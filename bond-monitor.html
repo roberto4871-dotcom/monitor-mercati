@@ -1027,7 +1027,6 @@
     <button class="tab-btn"        id="tab-yieldcurve" onclick="switchPanel('yieldcurve')">📈 Yield Curve</button>
     <button class="tab-btn"        id="tab-ladder"     onclick="switchPanel('ladder')">📊 Maturity Ladder</button>
     <button class="tab-btn" id="tab-macro"     onclick="switchPanel('macro')">🌍 Macro</button>
-    <button class="tab-btn" id="tab-portfolio" onclick="switchPanel('portfolio')">💼 Portafoglio</button>
   </div>
 
     <div class="loading-overlay" id="loadingOverlay">
@@ -1139,8 +1138,8 @@
       </div>
     </div>
 
-    <!-- PORTFOLIO PANEL -->
-    <div class="extra-panel" id="panelPortfolio">
+    <!-- PORTFOLIO PANEL (rimosso) -->
+    <div class="extra-panel" id="panelPortfolio" style="display:none!important">
 
       <!-- HEADER -->
       <div class="port-header">
@@ -1974,8 +1973,7 @@
         <td onclick="openChartByIdx(this.parentElement)"><span class="monitor-badge">${escHtml(b.monitor)}</span></td>
         <td class="emittente-cell" onclick="openChartByIdx(this.parentElement)">${escHtml(b.mercato || '—')}</td>
         <td class="print-hide" onclick="event.stopPropagation()" style="white-space:nowrap;">
-          <button class="btn-add-port" onclick="addToPortfolio(filteredBonds[${start+i}])" title="Aggiungi al portafoglio">+ Port.</button>
-          <button class="btn-add-port" onclick="openYTMCalculator('${b.isin}')" title="Calcolatore YTM" style="margin-left:2px;">🧮</button>
+          <button class="btn-add-port" onclick="openYTMCalculator('${b.isin}')" title="Calcolatore YTM">🧮</button>
         </td>
       </tr>`;
     }).join('');

@@ -262,6 +262,12 @@ td.ora{color:#64b5f6;font-size:10px}
 .mkt-badge { font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
 .mkt-badge.open { background:rgba(76,175,80,.2); color:#81c784; border:1px solid rgba(76,175,80,.4); }
 .mkt-badge.closed { background:rgba(96,125,139,.15); color:#546e7a; border:1px solid rgba(96,125,139,.25); }
+.bond-chip { font-size:10px; font-weight:700; padding:2px 9px; border-radius:10px; white-space:nowrap; cursor:default; }
+.bond-chip.green  { background:rgba(76,175,80,.18); color:#81c784; border:1px solid rgba(76,175,80,.35); }
+.bond-chip.amber  { background:rgba(255,193,7,.18); color:#ffd54f; border:1px solid rgba(255,193,7,.35); }
+.bond-chip.red    { background:rgba(239,83,80,.18); color:#ef9a9a; border:1px solid rgba(239,83,80,.35); }
+.bond-chip.blue   { background:rgba(59,130,246,.18); color:#90caf9; border:1px solid rgba(59,130,246,.35); }
+.bond-chip.grey   { background:rgba(96,125,139,.15); color:#78909c; border:1px solid rgba(96,125,139,.25); }
 
 /* ── REGIME BADGE ──────────────────────────────────── */
 #regime-badge{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 14px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);transition:background .5s,border-color .5s;cursor:default;min-width:120px;text-align:center}
@@ -643,6 +649,7 @@ body.light .cal-item{background:var(--bg3)}
     <h1>Market Compass</h1>
     <p>La direzione dei mercati, in un attimo</p>
     <div class="markets-bar" id="markets-bar"></div>
+    <div class="markets-bar" id="bond-macro-bar" style="margin-top:4px"></div>
   </div>
 <div class="header-right" style="display:flex;align-items:flex-start;gap:12px">
     <div>
@@ -6246,6 +6253,46 @@ function updateMarkets() {
 
 updateMarkets();
 setInterval(updateMarkets, 60000);
+
+// ── Widget BTP-Bund (dati da Bond Monitor integrato) ──────────────
+async function updateBondMacroBar() {
+  const bar = document.getElementById('bond-macro-bar');
+  if (!bar) return;
+  try {
+    const r = await fetch('/api/b/macro');
+    if (!r.ok) return;
+    const d = await r.json();
+    const chips = [];
+
+    const ecb = d.ecbRate?.value;
+    if (ecb != null)
+      chips.push(`<span class="bond-chip blue" title="Tasso BCE">BCE ${ecb.toFixed(2)}%</span>`);
+
+    const btp = d.ita10y?.value;
+    if (btp != null)
+      chips.push(`<span class="bond-chip grey" title="BTP 10Y (mediana monitor)">BTP 10Y ${btp.toFixed(2)}%</span>`);
+
+    const bund = d.ger10y?.value;
+    if (bund != null)
+      chips.push(`<span class="bond-chip grey" title="Bund 10Y">Bund 10Y ${bund.toFixed(2)}%</span>`);
+
+    const sp = d.spreadBtpBund?.value;
+    if (sp != null) {
+      const cls = sp < 100 ? 'green' : sp < 200 ? 'amber' : 'red';
+      chips.push(`<span class="bond-chip ${cls}" title="Spread BTP-Bund">Spread ${sp} bp</span>`);
+    }
+
+    const us10 = d.us10y?.value;
+    if (us10 != null)
+      chips.push(`<span class="bond-chip grey" title="Treasury USA 10Y">US 10Y ${us10.toFixed(2)}%</span>`);
+
+    bar.innerHTML = chips.join('');
+  } catch(e) {
+    bar.innerHTML = '';
+  }
+}
+updateBondMacroBar();
+setInterval(updateBondMacroBar, 5 * 60 * 1000);
 
 // ═══════════════════════════════════════════════════
 //  SCATTER PLOT — Forza Trend vs Forza Relativa
