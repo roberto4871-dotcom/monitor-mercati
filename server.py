@@ -2391,10 +2391,35 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path == '/api/lists':
             with _lists_lock:
                 self._json(dict(_lists_data))
+        elif self.path.startswith('/api/b/'):
+            _bond_handle(self, 'GET', self.path)
         else:
             super().do_GET()
 
+    def do_DELETE(self):
+        if self.path.startswith('/api/b/'):
+            _bond_handle(self, 'DELETE', self.path)
+        else:
+            self.send_response(405)
+            self.end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
+
     def do_POST(self):
+        if self.path.startswith('/api/b/'):
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                body   = self.rfile.read(length)
+                data   = json.loads(body) if body else {}
+            except Exception:
+                data = {}
+            _bond_handle(self, 'POST', self.path, data)
+            return
         if self.path == '/api/lists':
             try:
                 length = int(self.headers.get('Content-Length', 0))
@@ -2491,6 +2516,678 @@ def _start_cache_warmup():
     threading.Thread(target=_run, daemon=True, name='cache-warmup').start()
 
 _start_cache_warmup()
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# ■ BOND MONITOR MODULE — backend Python (ported from Node.js)
+#   Tutti i route: /api/b/*
+# ═══════════════════════════════════════════════════════════════════════
+import re as _re
+
+try:
+    from bs4 import BeautifulSoup as _BS
+    _BS4_OK = True
+except ImportError:
+    _BS4_OK = False
+    print('[bonds] WARN: beautifulsoup4 non installato — scraping bond disabilitato')
+
+_bond_server_build = int(time.time() * 1000)
+
+BOND_MONITORS = [
+    {'id': 5,  'name': 'BTP - Italia'},
+    {'id': 74, 'name': 'BTP Futura / Valore / Più'},
+    {'id': 72, 'name': 'BOT'},
+    {'id': 76, 'name': 'BTP in USD'},
+    {'id': 66, 'name': 'Titoli di stato europei'},
+    {'id': 43, 'name': 'Altri titoli di stato'},
+    {'id': 23, 'name': 'Governativi extra-UE'},
+    {'id': 10, 'name': 'Germania'},
+    {'id': 13, 'name': 'Francia'},
+    {'id': 78, 'name': 'Romania'},
+    {'id': 58, 'name': 'Stati Uniti'},
+    {'id': 62, 'name': 'Sovranazionali'},
+    {'id': 63, 'name': 'Unione Europea'},
+    {'id': 16, 'name': 'BEI / EIB'},
+]
+
+BOND_REFRESH_SEC = 20 * 60
+
+BOND_COUNTRY_MAP = {
+    'IT': 'Italia', 'DE': 'Germania', 'FR': 'Francia', 'ES': 'Spagna',
+    'PT': 'Portogallo', 'GR': 'Grecia', 'BE': 'Belgio', 'NL': 'Paesi Bassi',
+    'AT': 'Austria', 'FI': 'Finlandia', 'IE': 'Irlanda', 'RO': 'Romania',
+    'PL': 'Polonia', 'HU': 'Ungheria', 'CZ': 'Rep. Ceca', 'SK': 'Slovacchia',
+    'SI': 'Slovenia', 'HR': 'Croazia', 'BG': 'Bulgaria', 'LT': 'Lituania',
+    'LV': 'Lettonia', 'EE': 'Estonia', 'SE': 'Svezia', 'DK': 'Danimarca',
+    'NO': 'Norvegia', 'CH': 'Svizzera', 'GB': 'Regno Unito', 'US': 'Stati Uniti',
+    'JP': 'Giappone', 'CA': 'Canada', 'AU': 'Australia', 'EU': 'Unione Europea',
+}
+
+BOND_SUPRA_KW = [
+    'BEI ', 'EIB ', 'EUROPEAN INVESTMENT BANK',
+    'WORLD BANK', 'IBRD ', 'IFC ',
+    'EBRD', 'EUROPEAN BANK FOR RECONSTRUCTION',
+    'EFSF', 'ESM ', 'EUROPEAN STABILITY',
+    'EUROPEAN UNION', 'UNIONE EUROPEA',
+    'ASIAN DEVELOPMENT', 'AFRICAN DEVELOPMENT',
+    'INTER-AMERICAN', 'IADB ',
+    'COUNCIL OF EUROPE', 'KFW ',
+    'NORDIC INVESTMENT', 'NIB ',
+]
+
+BOND_DESC_PAESE = [
+    (_re.compile(r'\bTURCHIA\b|\bTURKEY\b'),               'Turchia'),
+    (_re.compile(r'\bNORVEGIA\b|\bNORWAY\b'),              'Norvegia'),
+    (_re.compile(r'\bSVEZIA\b|\bSWEDEN\b'),                'Svezia'),
+    (_re.compile(r'\bSVIZZERA\b|\bSWITZERLAND\b'),        'Svizzera'),
+    (_re.compile(r'\bREGNO UNITO\b|\bUNITED KINGDOM\b|\bUK GOV'), 'Regno Unito'),
+    (_re.compile(r'\bSERBIA\b'),                            'Serbia'),
+    (_re.compile(r'\bUCRAINA\b|\bUKRAINE\b'),              'Ucraina'),
+    (_re.compile(r'\bROMANIA\b'),                           'Romania'),
+    (_re.compile(r'\bUNGHERIA\b|\bHUNGARY\b'),             'Ungheria'),
+    (_re.compile(r'\bPOLONIA\b|\bPOLAND\b'),               'Polonia'),
+    (_re.compile(r'\bBULGARIA\b'),                          'Bulgaria'),
+    (_re.compile(r'\bCROAZIA\b|\bCROATIA\b'),              'Croazia'),
+    (_re.compile(r'\bSLOVENIA\b'),                          'Slovenia'),
+    (_re.compile(r'\bGRECIA\b|\bGREECE\b'),                'Grecia'),
+    (_re.compile(r'\bPORTOGALLO\b|\bPORTUGAL\b'),         'Portogallo'),
+    (_re.compile(r'\bSPAGNA\b|\bSPAIN\b'),                 'Spagna'),
+    (_re.compile(r'\bBELGIO\b|\bBELGIUM\b'),               'Belgio'),
+    (_re.compile(r'\bAUSTRIA\b'),                           'Austria'),
+    (_re.compile(r'\bFINLANDIA\b|\bFINLAND\b'),            'Finlandia'),
+    (_re.compile(r'\bIRLANDA\b|\bIRELAND\b'),              'Irlanda'),
+    (_re.compile(r'\bPAESI BASSI\b|\bNETHERLANDS\b'),      'Paesi Bassi'),
+    (_re.compile(r'\bLITUANIA\b|\bLITHUANIA\b'),           'Lituania'),
+    (_re.compile(r'\bLETTONIA\b|\bLATVIA\b'),               'Lettonia'),
+    (_re.compile(r'\bESTONIA\b'),                           'Estonia'),
+    (_re.compile(r'\bSLOVACCHIA\b|\bSLOVAKIA\b'),          'Slovacchia'),
+    (_re.compile(r'\bCIPRO\b|\bCYPRUS\b'),                 'Cipro'),
+    (_re.compile(r'\bUSA\b|\bU\.S\.A\.\b'),                'Stati Uniti'),
+    (_re.compile(r'\bGIAPPONE\b|\bJAPAN\b'),               'Giappone'),
+    (_re.compile(r'\bCINA\b|\bCHINA\b'),                   'Cina'),
+    (_re.compile(r'\bCANADA\b'),                            'Canada'),
+    (_re.compile(r'\bAUSTRALIA\b'),                         'Australia'),
+    (_re.compile(r'\bBRASILE\b|\bBRAZIL\b'),               'Brasile'),
+    (_re.compile(r'\bMESSICO\b|\bMEXICO\b'),               'Messico'),
+    (_re.compile(r'\bCOLOMBIA\b'),                          'Colombia'),
+    (_re.compile(r'\bCILE\b|\bCHILE\b'),                   'Cile'),
+    (_re.compile(r'\bPERU\b|\bPERÙ\b'),               'Perù'),
+    (_re.compile(r'\bARGENTINA\b'),                         'Argentina'),
+    (_re.compile(r'\bSUDAFRICA\b|\bSOUTH AFRICA\b'),       'Sudafrica'),
+    (_re.compile(r'\bEGITTO\b|\bEGYPT\b'),                 'Egitto'),
+    (_re.compile(r'\bBAHRAIN\b'),                           'Bahrain'),
+    (_re.compile(r'\bINDONESIA\b'),                         'Indonesia'),
+    (_re.compile(r'\bINDIA\b'),                             'India'),
+    (_re.compile(r'\bFILIPPINE\b|\bPHILIPPINES\b'),        'Filippine'),
+    (_re.compile(r'\bMAROCCO\b|\bMOROCCO\b'),              'Marocco'),
+    (_re.compile(r'\bKENYA\b'),                             'Kenya'),
+    (_re.compile(r'\bGHANA\b'),                             'Ghana'),
+    (_re.compile(r'\bNIGERIA\b'),                           'Nigeria'),
+    (_re.compile(r"\bIVORY COAST\b|\bCOTE D.IVOIRE\b"),    "Costa d'Avorio"),
+]
+
+BOND_EMITTENTE_KW = [
+    (_re.compile(r'INTESA\b|ISP\b', _re.I),                        'Italia'),
+    (_re.compile(r'UNICREDIT', _re.I),                              'Italia'),
+    (_re.compile(r'MEDIOBANCA', _re.I),                             'Italia'),
+    (_re.compile(r'MONTE.*PASCHI|BANCA MPS|\bMPS\b', _re.I),       'Italia'),
+    (_re.compile(r'\bENEL\b', _re.I),                              'Italia'),
+    (_re.compile(r'\bENI\b', _re.I),                               'Italia'),
+    (_re.compile(r'AUTOSTRADE', _re.I),                             'Italia'),
+    (_re.compile(r'FERROVIE|FERR\.? STATO', _re.I),                'Italia'),
+    (_re.compile(r'ITALGAS', _re.I),                                'Italia'),
+    (_re.compile(r'\bSNAM\b', _re.I),                              'Italia'),
+    (_re.compile(r'\bTERNA\b', _re.I),                             'Italia'),
+    (_re.compile(r'TELECOM ITALIA|\bTIM\b', _re.I),                 'Italia'),
+    (_re.compile(r'\bACEA\b', _re.I),                              'Italia'),
+    (_re.compile(r'\bNEXI\b', _re.I),                              'Italia'),
+    (_re.compile(r'ALPERIA|ALERION', _re.I),                        'Italia'),
+    (_re.compile(r'MEDIOCREDITO|BANCA IFIS|CREDITO EMILIANO|CREVAL', _re.I), 'Italia'),
+    (_re.compile(r'DEUTSCHE BANK', _re.I),                          'Germania'),
+    (_re.compile(r'COMMERZBANK', _re.I),                            'Germania'),
+    (_re.compile(r'DEUTSCHE TELEKOM', _re.I),                       'Germania'),
+    (_re.compile(r'\bE\.ON\b|\bEON\b', _re.I),                     'Germania'),
+    (_re.compile(r'VOLKSWAGEN|\bVW\b|BMW\b|MERCEDES|DAIMLER', _re.I), 'Germania'),
+    (_re.compile(r'BASF\b|BAYER\b|SIEMENS', _re.I),                'Germania'),
+    (_re.compile(r'CREDIT AGRICOLE|CALYON|CA CIB', _re.I),          'Francia'),
+    (_re.compile(r'SOCIETE GENERALE|SOC\.? GEN', _re.I),            'Francia'),
+    (_re.compile(r'\bORANGE\b', _re.I),                             'Francia'),
+    (_re.compile(r'\bBNP\b', _re.I),                                'Francia'),
+    (_re.compile(r'AXA\b|ENGIE\b|TOTAL\b', _re.I),                 'Francia'),
+    (_re.compile(r'TELEFONICA', _re.I),                             'Spagna'),
+    (_re.compile(r'SANTANDER', _re.I),                              'Spagna'),
+    (_re.compile(r'BBVA\b|IBERDROLA|ENDESA', _re.I),               'Spagna'),
+    (_re.compile(r'BARCLAYS', _re.I),                               'Regno Unito'),
+    (_re.compile(r'\bSHELL\b', _re.I),                             'Regno Unito'),
+    (_re.compile(r'VODAFONE', _re.I),                               'Regno Unito'),
+    (_re.compile(r'\bHSBC\b', _re.I),                              'Regno Unito'),
+    (_re.compile(r'LLOYDS|NATWEST|STANDARD CHARTERED', _re.I),      'Regno Unito'),
+    (_re.compile(r'\bING\b', _re.I),                                'Paesi Bassi'),
+    (_re.compile(r'RABOBANK', _re.I),                               'Paesi Bassi'),
+    (_re.compile(r'CITIGROUP|\bCITI\b', _re.I),                    'Stati Uniti'),
+    (_re.compile(r'GOLDMAN SACHS', _re.I),                          'Stati Uniti'),
+    (_re.compile(r'JPMORGAN|J\.P\. MORGAN', _re.I),                'Stati Uniti'),
+    (_re.compile(r'BANK OF AMERICA|\bBOFA\b', _re.I),              'Stati Uniti'),
+    (_re.compile(r'MORGAN STANLEY', _re.I),                         'Stati Uniti'),
+    (_re.compile(r'WELLS FARGO', _re.I),                            'Stati Uniti'),
+    (_re.compile(r'CREDIT SUISSE|\bUBS\b', _re.I),                 'Svizzera'),
+]
+
+
+def _bond_country_from_desc(desc):
+    for pat, paese in BOND_DESC_PAESE:
+        if pat.search(desc):
+            return paese
+    return None
+
+def _bond_country_from_emittente(emittente):
+    e = (emittente or '').upper()
+    for pat, paese in BOND_EMITTENTE_KW:
+        if pat.search(e):
+            return paese
+    return None
+
+def _bond_get_paese(isin, monitor_name, descrizione, emittente):
+    prefix = (isin or '')[:2].upper()
+    desc   = (descrizione or '').upper()
+    if monitor_name == 'Sovranazionali':
+        return 'Unione Europea' if prefix == 'EU' else 'Sovranazionale'
+    if monitor_name == 'Unione Europea':
+        return 'Unione Europea'
+    if prefix == 'EU':
+        return 'Unione Europea'
+    if prefix in BOND_COUNTRY_MAP:
+        if prefix == 'US':
+            fd = _bond_country_from_desc(desc)
+            if fd and fd != 'Stati Uniti':
+                return fd
+        return BOND_COUNTRY_MAP[prefix]
+    if prefix in ('XS', 'XF', 'XC', 'XB'):
+        if any(kw in desc for kw in BOND_SUPRA_KW):
+            return 'Sovranazionale'
+        fd = _bond_country_from_desc(desc)
+        if fd: return fd
+        fe = _bond_country_from_emittente(emittente)
+        if fe: return fe
+        fed = _bond_country_from_emittente(descrizione)
+        if fed: return fed
+        return 'Altro'
+    return 'Altro'
+
+def _bond_parse_number(s):
+    if not s or s in ('n.d.', 'N/A', '-', ''):
+        return None
+    cleaned = _re.sub(r'[^\d.\-]', '', s.replace(',', '.'))
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+def _bond_parse_date(s):
+    if not s:
+        return None
+    m = _re.match(r'(\d{2})/(\d{2})/(\d{4})', s)
+    if m:
+        return f'{m.group(3)}-{m.group(2)}-{m.group(1)}'
+    if _re.match(r'\d{4}-\d{2}-\d{2}', s):
+        return s[:10]
+    return s
+
+def _bond_extract_issuer(description):
+    if not description:
+        return ''
+    m = _re.match(r'^(.+?)\s+\d{2}[\/\-]\d{2}[\/\-]\d{4}', description)
+    if m:
+        return m.group(1).strip()
+    parts = description.split()
+    issuer = []
+    for p in parts:
+        if p and p[0].isdigit():
+            break
+        issuer.append(p)
+    return ' '.join(issuer).strip() or (parts[0] if parts else '')
+
+def _bond_parse_table(html, monitor_name):
+    if not _BS4_OK:
+        return []
+    bonds = []
+    soup  = _BS(html, 'html.parser')
+    for table in soup.find_all('table'):
+        col_map = None
+        for row in table.find_all('tr'):
+            if col_map is None:
+                ths = row.find_all('th')
+                if len(ths) >= 5:
+                    col_map = {}
+                    for idx, th in enumerate(ths):
+                        t = th.get_text(strip=True).lower()
+                        if 'isin' in t or 'codice' in t:         col_map['isin'] = idx
+                        elif 'descri' in t:                       col_map['descrizione'] = idx
+                        elif t in ('divisa', 'currency') or 'valuta' in t: col_map['divisa'] = idx
+                        elif 'scadenza' in t or 'maturity' in t: col_map['scadenza'] = idx
+                        elif 'lotto' in t or 'minimum' in t:     col_map['lotto'] = idx
+                        elif t == 'status':                       col_map['status'] = idx
+                        elif t in ('mercato', 'market'):          col_map['mercato'] = idx
+                        elif 'prezzo' in t or 'price' in t or 'riferimento' in t: col_map['prezzo'] = idx
+                        elif 'volume' in t and 'rating' not in t and t != 'vr': col_map['volume'] = idx
+                        elif t == 'vr':                           col_map['vr'] = idx
+                        elif 'tipo' in t or 'calcolo' in t:      col_map['tipoCalcolo'] = idx
+                        elif t in ('yield', 'rend.', 'ytm') or 'rendimento' in t or 'tasso' in t: col_map['yield'] = idx
+                        elif 'duration' in t:                     col_map['duration'] = idx
+                        elif 'spread' in t:                       col_map['zSpread'] = idx
+                continue
+            tds = row.find_all('td')
+            if len(tds) < 8:
+                continue
+            isin_idx = col_map.get('isin', 0)
+            isin     = tds[isin_idx].get_text(strip=True) if isin_idx < len(tds) else ''
+            if not _re.match(r'^[A-Z]{2}[A-Z0-9]{10}$', isin):
+                continue
+            def _get(key):
+                idx = col_map.get(key)
+                if idx is None or idx >= len(tds): return ''
+                return tds[idx].get_text(strip=True)
+            bondid = None; marketcode = 'MOT'
+            for a in row.find_all('a', href=True):
+                href = a['href']
+                bm = _re.search(r'bondid=(\d+)', href, _re.I)
+                if bm: bondid = bm.group(1)
+                mm = _re.search(r'marketcode=([A-Z]+)', href, _re.I)
+                if mm: marketcode = mm.group(1)
+            descr = _get('descrizione')
+            emit  = _bond_extract_issuer(descr)
+            bonds.append({
+                'isin': isin, 'monitor': monitor_name,
+                'paese': _bond_get_paese(isin, monitor_name, descr, emit),
+                'descrizione': descr, 'emittente': emit,
+                'divisa': _get('divisa') or 'EUR',
+                'scadenza': _bond_parse_date(_get('scadenza')),
+                'scadenzaRaw': _get('scadenza'),
+                'lottoMinimo': _get('lotto'), 'status': _get('status'), 'mercato': _get('mercato'),
+                'prezzo': _bond_parse_number(_get('prezzo')), 'prezzoRaw': _get('prezzo'),
+                'volume': _bond_parse_number(_get('volume')), 'vr': _get('vr'),
+                'tipoCalcolo': _get('tipoCalcolo'),
+                'yield': _bond_parse_number(_get('yield')), 'yieldRaw': _get('yield'),
+                'duration': _bond_parse_number(_get('duration')), 'durationRaw': _get('duration'),
+                'zSpread': _bond_parse_number(_get('zSpread')), 'zSpreadRaw': _get('zSpread'),
+                'bondid': bondid, 'marketcode': marketcode,
+            })
+        if bonds:
+            break
+    return bonds
+
+
+_bond_state      = {'bonds': [], 'last_update': None, 'is_updating': False, 'errors': [], 'next_update': None}
+_bond_state_lock = threading.Lock()
+
+BOND_DATA_DIR = os.environ.get('BOND_DATA_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bond-data'))
+os.makedirs(BOND_DATA_DIR, exist_ok=True)
+
+def _bond_load(filename, default=None):
+    path = os.path.join(BOND_DATA_DIR, filename)
+    try:
+        with open(path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default if default is not None else {}
+
+def _bond_save(filename, data):
+    try:
+        os.makedirs(BOND_DATA_DIR, exist_ok=True)
+        with open(os.path.join(BOND_DATA_DIR, filename), 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f'[bonds] save {filename}: {e}')
+
+def _bond_scrape_monitor(monitor):
+    url = f"https://www.simpletoolsforinvestors.eu/monitor_info.php?monitor={monitor['id']}&yieldtype=G&timescale=DUR"
+    r = _req.get(url, headers={
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'it-IT,it;q=0.9,en-US;q=0.8',
+    }, timeout=30)
+    return _bond_parse_table(r.text, monitor['name'])
+
+def _bond_refresh_data():
+    with _bond_state_lock:
+        if _bond_state['is_updating']:
+            return
+        _bond_state['is_updating'] = True
+        _bond_state['errors'] = []
+    ts = datetime.datetime.now().isoformat()
+    print(f'[{ts}] [bonds] Avvio aggiornamento…')
+    all_bonds = []; seen = set()
+    for monitor in BOND_MONITORS:
+        try:
+            bonds = _bond_scrape_monitor(monitor)
+            added = 0
+            for b in bonds:
+                if b['isin'] not in seen:
+                    seen.add(b['isin']); all_bonds.append(b); added += 1
+            print(f'  [bonds OK] {monitor["name"]}: {added} titoli')
+        except Exception as e:
+            msg = str(e)
+            print(f'  [bonds ERR] {monitor["name"]}: {msg}')
+            with _bond_state_lock:
+                _bond_state['errors'].append({'monitor': monitor['name'], 'error': msg})
+        time.sleep(0.8)
+    if all_bonds:
+        nxt = (datetime.datetime.now() + datetime.timedelta(seconds=BOND_REFRESH_SEC)).isoformat()
+        with _bond_state_lock:
+            _bond_state['bonds']       = all_bonds
+            _bond_state['last_update'] = datetime.datetime.now().isoformat()
+            _bond_state['next_update'] = nxt
+        print(f'[bonds] Completato: {len(all_bonds)} titoli totali')
+    else:
+        print('[bonds] Nessun dato scraped, mantengo precedenti')
+    with _bond_state_lock:
+        _bond_state['is_updating'] = False
+
+def _bond_start():
+    def _loop():
+        time.sleep(10)
+        _bond_refresh_data()
+        while True:
+            time.sleep(BOND_REFRESH_SEC)
+            _bond_refresh_data()
+    threading.Thread(target=_loop, daemon=True, name='bond-refresh').start()
+
+_bond_start()
+
+# ── Bond Chart ────────────────────────────────────────────────────
+_bond_chart_cache = {}
+BOND_CHART_TTL    = 3600
+
+def _bond_chart_site(bond):
+    if not bond or not bond.get('bondid'):
+        return None
+    url = (f"https://www.simpletoolsforinvestors.eu/historicalgraph.php"
+           f"?bondid={bond['bondid']}&marketcode={bond.get('marketcode','MOT')}")
+    try:
+        r = _req.get(url, headers={
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            'Referer': 'https://www.simpletoolsforinvestors.eu/',
+        }, timeout=20)
+        m = _re.search(r'"data"\s*:\s*(\[\[[\s\S]*?\]\])', r.text)
+        if not m: return None
+        raw = json.loads(m.group(1))
+        if not raw: return None
+        return {
+            'source': 'simpletoolsforinvestors', 'symbol': bond['isin'],
+            'currency': bond.get('divisa', 'EUR'),
+            'price':      [[row[0], row[1]] for row in raw if len(row) > 1 and row[1] is not None],
+            'yieldData':  [[row[0], row[2]] for row in raw if len(row) > 2 and row[2] is not None],
+            'zspreadData':[[row[0], row[3]] for row in raw if len(row) > 3 and row[3] is not None],
+        }
+    except Exception as e:
+        print(f'[bonds] chart site {bond.get("isin")}: {e}')
+        return None
+
+BOND_YAHOO_SFX = {
+    'IT': ['.MI', '.F'], 'DE': ['.DE', '.F', '.BE', '.MI'], 'FR': ['.PA', '.F', '.MI'],
+    'ES': ['.MC', '.MI'], 'XS': ['.MI', '.F', '.PA'], 'EU': ['.MI', '.F'],
+    'US': ['', '.MI'], 'GB': ['.L', '.MI'], 'RO': ['.MI', '.F'],
+}
+
+def _bond_chart_yahoo(isin):
+    prefix   = isin[:2].upper()
+    suffixes = BOND_YAHOO_SFX.get(prefix, ['.MI', '.F'])
+    for sfx in suffixes:
+        sym = isin + sfx
+        try:
+            data = fetch_symbol(sym, period='max', interval='1d')
+            if data and data.get('closes') and len(data.get('closes', [])) >= 20:
+                pts = [[ts * 1000, c] for ts, c in zip(data['timestamps'], data['closes']) if c is not None]
+                if pts:
+                    return {'source': 'Yahoo Finance', 'symbol': sym,
+                            'currency': data.get('currency', 'EUR'),
+                            'price': pts, 'yieldData': [], 'zspreadData': []}
+        except Exception:
+            pass
+    return None
+
+def _bond_merge_chart(yahoo, site):
+    if not yahoo and not site: return None
+    if not yahoo: return site
+    if not site:  return {**yahoo, 'source': 'Yahoo Finance'}
+    site_ts    = {r[0] for r in site['price']}
+    yonly      = [r for r in yahoo['price'] if r[0] not in site_ts]
+    merged_p   = sorted(yonly + site['price'], key=lambda r: r[0])
+    return {'source': 'Yahoo Finance + simpletoolsforinvestors', 'symbol': yahoo['symbol'],
+            'currency': yahoo.get('currency') or site.get('currency', 'EUR'),
+            'price': merged_p, 'yieldData': site['yieldData'], 'zspreadData': site['zspreadData']}
+
+def _bond_filter_range(data, rng):
+    now = datetime.datetime.now()
+    def cut():
+        d = now
+        if rng == 'ytd': return int(datetime.datetime(d.year, 1, 1).timestamp() * 1000)
+        if rng == '1y':  return int((d - datetime.timedelta(days=365)).timestamp() * 1000)
+        if rng == '2y':  return int((d - datetime.timedelta(days=730)).timestamp() * 1000)
+        if rng == '3y':  return int((d - datetime.timedelta(days=1095)).timestamp() * 1000)
+        if rng == '5y':  return int((d - datetime.timedelta(days=1825)).timestamp() * 1000)
+        return 0
+    c = cut()
+    return {**data, 'price': [r for r in data['price'] if r[0] >= c],
+            'yieldData': [r for r in data['yieldData'] if r[0] >= c],
+            'zspreadData': [r for r in data['zspreadData'] if r[0] >= c]}
+
+# ── Bond Macro ────────────────────────────────────────────────────
+def _bond_yield_10y(paese, target=10, rang=3):
+    today = datetime.datetime.now()
+    with _bond_state_lock:
+        bonds = list(_bond_state['bonds'])
+    cands = []
+    for b in bonds:
+        if b.get('paese') != paese or b.get('yield') is None or not b.get('scadenza'):
+            continue
+        try:
+            years = (datetime.datetime.fromisoformat(b['scadenza']) - today).days / 365.25
+        except Exception:
+            continue
+        if target - rang <= years <= target + rang and 0.5 <= b['yield'] <= 15:
+            cands.append(b['yield'])
+    if not cands: return None
+    cands.sort()
+    return round(cands[len(cands) // 2], 3)
+
+def _bond_get_macro():
+    result = {}
+    btp = _bond_yield_10y('Italia')
+    if btp: result['ita10y'] = {'value': btp, 'date': datetime.date.today().isoformat()}
+    try:
+        r  = _req.get('https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?format=jsondata&lastNObservations=1', timeout=8)
+        ds = r.json().get('dataSets', [{}])[0]
+        sv = list((ds.get('series') or {}).values())
+        if sv:
+            obs = sv[0].get('observations', {})
+            keys = sorted(obs.keys(), key=int)
+            if keys: result['ecbRate'] = {'value': round(obs[keys[-1]][0], 2)}
+    except Exception:
+        result['ecbRate'] = {'value': 2.25, 'isStale': True}
+    if not result.get('ecbRate'):
+        result['ecbRate'] = {'value': 2.25, 'isStale': True}
+    try:
+        r  = _req.get('https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=jsondata&lastNObservations=1', timeout=8)
+        ds = r.json().get('dataSets', [{}])[0]
+        sv = list((ds.get('series') or {}).values())
+        if sv:
+            obs = sv[0].get('observations', {})
+            keys = sorted(obs.keys(), key=int)
+            if keys: result['ger10y'] = {'value': round(obs[keys[-1]][0], 3), 'note': 'ECB YC AAA'}
+    except Exception:
+        bund = _bond_yield_10y('Germania')
+        if bund: result['ger10y'] = {'value': bund}
+    if result.get('ita10y') and result.get('ger10y'):
+        spread = round((result['ita10y']['value'] - result['ger10y']['value']) * 100)
+        result['spreadBtpBund'] = {'value': spread}
+    for sym, key in [('^TNX', 'us10y'), ('^IRX', 'us3m'), ('^TYX', 'us30y')]:
+        try:
+            d = fetch_symbol(sym, period='5d', interval='1d')
+            if d and d.get('closes'):
+                cls = [c for c in d['closes'] if c is not None]
+                if cls: result[key] = {'value': round(cls[-1], 3)}
+        except Exception:
+            pass
+    result['lastUpdate'] = datetime.datetime.now().isoformat()
+    return result
+
+_bond_macro_cache = {}; _bond_macro_ts = 0; BOND_MACRO_TTL = 1800
+
+def _bond_get_macro_indicators():
+    global _bond_macro_cache, _bond_macro_ts
+    if _bond_macro_cache and time.time() - _bond_macro_ts < BOND_MACRO_TTL:
+        return _bond_macro_cache
+    macro = _bond_get_macro(); ind = {}
+    if macro.get('ita10y'):       ind['btp10y']       = {'value': str(macro['ita10y']['value']),      'label': 'BTP 10Y',         'unit': '%'}
+    if macro.get('ger10y'):       ind['bund10y']       = {'value': str(macro['ger10y']['value']),      'label': 'Bund 10Y',        'unit': '%'}
+    if macro.get('spreadBtpBund'):ind['spreadBtpBund'] = {'value': str(macro['spreadBtpBund']['value']),'label': 'Spread BTP-Bund','unit': 'bp'}
+    if macro.get('ecbRate'):      ind['ecbRate']       = {'value': str(macro['ecbRate']['value']),     'label': 'Tasso BCE',       'unit': '%'}
+    if macro.get('us10y'):        ind['us10y']         = {'value': str(macro['us10y']['value']),       'label': 'US Treasury 10Y', 'unit': '%'}
+    for sym, key, label in [('EURUSD=X', 'eurusd', 'EUR/USD'), ('^VIX', 'vix', 'VIX'), ('GC=F', 'gold', 'Oro XAU/USD')]:
+        try:
+            d = fetch_symbol(sym, period='5d', interval='1d')
+            if d and d.get('closes'):
+                cls = [c for c in d['closes'] if c is not None]
+                if cls:
+                    fmt = f'{cls[-1]:.4f}' if key == 'eurusd' else (f'{cls[-1]:.1f}' if key == 'vix' else f'{cls[-1]:.0f}')
+                    ind[key] = {'value': fmt, 'label': label, 'unit': '' if key in ('eurusd','vix') else '$'}
+        except Exception:
+            pass
+    result = {'indicators': ind, 'updatedAt': datetime.datetime.now().isoformat()}
+    _bond_macro_cache = result; _bond_macro_ts = time.time()
+    return result
+
+BOND_ECB_DATES = [
+    '2026-01-29','2026-03-12','2026-04-30','2026-06-18',
+    '2026-07-23','2026-09-17','2026-10-29','2026-12-17',
+]
+
+def _bond_load_calendar():
+    today = datetime.date.today().isoformat()
+    ecb   = [{'date': d, 'type': 'ecb', 'title': 'Riunione BCE',
+               'desc': 'Governing Council — decisione tassi', 'color': '#3b82f6'}
+              for d in BOND_ECB_DATES if d >= today]
+    custom = _bond_load('calendar-events.json', [])
+    return sorted(ecb + custom, key=lambda e: e['date'])[:30]
+
+
+def _bond_handle(handler, method, path, body=None):
+    p = path[len('/api/b'):]  # /bonds, /chart/ISIN, /templates, ...
+
+    def j(data, status=200):
+        handler.send_response(status)
+        handler.send_header('Content-Type', 'application/json; charset=utf-8')
+        handler.send_header('Access-Control-Allow-Origin', '*')
+        handler.end_headers()
+        handler.wfile.write(json.dumps(data, ensure_ascii=False).encode('utf-8'))
+
+    if method == 'GET':
+        if p in ('/bonds', '/bonds/'):
+            with _bond_state_lock: s = dict(_bond_state)
+            j({'bonds': s['bonds'], 'lastUpdate': s['last_update'], 'nextUpdate': s['next_update'],
+               'total': len(s['bonds']), 'isUpdating': s['is_updating'], 'errors': s['errors']})
+
+        elif p == '/refresh':
+            if not _bond_state['is_updating']:
+                threading.Thread(target=_bond_refresh_data, daemon=True).start()
+            j({'message': 'Aggiornamento avviato', 'isUpdating': True})
+
+        elif p == '/status':
+            with _bond_state_lock: s = dict(_bond_state)
+            j({'lastUpdate': s['last_update'], 'nextUpdate': s['next_update'],
+               'total': len(s['bonds']), 'isUpdating': s['is_updating'], 'errors': s['errors']})
+
+        elif p.startswith('/chart/'):
+            isin    = p[len('/chart/'):].split('?')[0].upper()
+            parsed  = urllib.parse.parse_qs(urllib.parse.urlparse(path).query)
+            rng     = parsed.get('range', ['max'])[0]
+            if rng not in ('ytd','1y','2y','3y','5y','max'): rng = 'max'
+            cached  = _bond_chart_cache.get(isin)
+            if cached and time.time() - cached['ts'] < BOND_CHART_TTL:
+                j(_bond_filter_range(cached['data'], rng)); return
+            with _bond_state_lock:
+                bond = next((b for b in _bond_state['bonds'] if b['isin'] == isin), None)
+            yahoo = _bond_chart_yahoo(isin)
+            site  = _bond_chart_site(bond)
+            data  = _bond_merge_chart(yahoo, site)
+            if not data or not data.get('price'):
+                j({'error': 'Nessun dato storico disponibile', 'isin': isin}, 404); return
+            if data['price']:
+                min_ts = min(r[0] for r in data['price'])
+                data['yearsAvailable'] = round((time.time() * 1000 - min_ts) / (365.25 * 24 * 3600 * 1000), 1)
+            _bond_chart_cache[isin] = {'data': data, 'ts': time.time()}
+            j(_bond_filter_range(data, rng))
+
+        elif p == '/version':     j({'build': _bond_server_build})
+        elif p == '/templates':   j(_bond_load('custom-templates.json', []))
+        elif p == '/clients':     j(_bond_load('clients.json', []))
+        elif p.startswith('/portfolios/'):
+            j(_bond_load(f"portfolio_{p[len('/portfolios/'):]}.json", {}))
+        elif p == '/notes':       j(_bond_load('notes.json', {}))
+        elif p == '/watchlists':
+            j(_bond_load('watchlists.json', {'lists': {'1':[],'2':[],'3':[]}, 'names': {'1':'Lista 1','2':'Lista 2','3':'Lista 3'}}))
+        elif p == '/alerts':      j(_bond_load('alerts.json', []))
+        elif p == '/calendar':    j(_bond_load_calendar())
+        elif p == '/macro':
+            try: j(_bond_get_macro())
+            except Exception as e: j({'error': str(e)}, 500)
+        elif p == '/macro-indicators':
+            try: j(_bond_get_macro_indicators())
+            except Exception as e: j({'error': str(e)}, 500)
+        else: j({'error': 'Not found'}, 404)
+
+    elif method == 'POST':
+        data = body or {}
+        if p == '/templates':
+            if not data.get('key'): j({'error': 'key mancante'}, 400); return
+            lst = _bond_load('custom-templates.json', [])
+            idx = next((i for i,t in enumerate(lst) if t.get('key') == data['key']), -1)
+            if idx >= 0: lst[idx] = data
+            else: lst.append(data)
+            _bond_save('custom-templates.json', lst); j({'ok': True, 'count': len(lst)})
+        elif p == '/clients':
+            cid, name = data.get('id'), data.get('name')
+            if not cid or not name: j({'error': 'id and name required'}, 400); return
+            lst = _bond_load('clients.json', [])
+            if not any(c['id'] == cid for c in lst): lst.append({'id': cid, 'name': name})
+            _bond_save('clients.json', lst); j({'ok': True})
+        elif p.startswith('/portfolios/'):
+            _bond_save(f"portfolio_{p[len('/portfolios/'):]}.json", data); j({'ok': True})
+        elif p.startswith('/notes/'):
+            notes = _bond_load('notes.json', {})
+            notes[p[len('/notes/'):]] = data.get('text', '') if isinstance(data, dict) else ''
+            _bond_save('notes.json', notes); j({'ok': True})
+        elif p == '/watchlists':
+            _bond_save('watchlists.json', data); j({'ok': True})
+        elif p == '/alerts':
+            if not data.get('id'): data['id'] = str(int(time.time() * 1000))
+            lst = _bond_load('alerts.json', [])
+            idx = next((i for i,a in enumerate(lst) if a.get('id') == data['id']), -1)
+            if idx >= 0: lst[idx] = data
+            else: lst.append(data)
+            _bond_save('alerts.json', lst); j({'ok': True})
+        elif p == '/calendar':
+            custom = _bond_load('calendar-events.json', [])
+            custom.append({**data, 'id': 'evt_' + str(int(time.time() * 1000))})
+            _bond_save('calendar-events.json', custom); j({'ok': True})
+        else: j({'error': 'Not found'}, 404)
+
+    elif method == 'DELETE':
+        if p.startswith('/templates/'):
+            key = urllib.parse.unquote(p[len('/templates/'):])
+            lst = [t for t in _bond_load('custom-templates.json', []) if t.get('key') != key]
+            _bond_save('custom-templates.json', lst); j({'ok': True})
+        elif p.startswith('/clients/'):
+            lst = [c for c in _bond_load('clients.json', []) if c.get('id') != p[len('/clients/'):]]
+            _bond_save('clients.json', lst); j({'ok': True})
+        elif p.startswith('/alerts/'):
+            lst = [a for a in _bond_load('alerts.json', []) if a.get('id') != p[len('/alerts/'):]]
+            _bond_save('alerts.json', lst); j({'ok': True})
+        elif p.startswith('/calendar/'):
+            custom = [e for e in _bond_load('calendar-events.json', []) if e.get('id') != p[len('/calendar/'):]]
+            _bond_save('calendar-events.json', custom); j({'ok': True})
+        else: j({'error': 'Not found'}, 404)
 
 
 if __name__ == '__main__':
