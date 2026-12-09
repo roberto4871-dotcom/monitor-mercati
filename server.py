@@ -2548,6 +2548,9 @@ BOND_MONITORS = [
     {'id': 62, 'name': 'Sovranazionali'},
     {'id': 63, 'name': 'Unione Europea'},
     {'id': 16, 'name': 'BEI / EIB'},
+    {'id': 68, 'name': 'Bancari'},
+    {'id': 67, 'name': 'Corporate'},
+    {'id': 73, 'name': 'Green Bond'},
 ]
 
 BOND_REFRESH_SEC = 20 * 60
