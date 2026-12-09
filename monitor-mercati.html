@@ -674,6 +674,7 @@ body.light .cal-item{background:var(--bg3)}
 <div class="tabs">
   <div class="tab active" data-tab="table">Tabella</div>
   <div class="tab" data-tab="charts">Grafici</div>
+  <div class="tab" data-tab="bonds">🏦 Obbligazioni</div>
 </div>
 
 <div class="tab-content active" id="tab-table">
@@ -831,6 +832,51 @@ body.light .cal-item{background:var(--bg3)}
       </div>
     </div>
   </div>
+</div>
+
+<!-- ═══════════════════ TAB OBBLIGAZIONI ═══════════════════ -->
+<div class="tab-content" id="tab-bonds" style="overflow-y:auto;padding:20px;gap:20px;flex-direction:column">
+
+  <!-- FEAR & GREED + MACRO BOND su una riga -->
+  <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+
+    <!-- Fear & Greed meter -->
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 24px;min-width:220px;text-align:center;flex-shrink:0">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Fear & Greed</div>
+      <svg id="fg-arc" viewBox="0 0 200 110" style="width:180px;height:100px">
+        <!-- Track -->
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="var(--border)" stroke-width="14" stroke-linecap="round"/>
+        <!-- Gradient segments -->
+        <path d="M 20 100 A 80 80 0 0 1 60 29" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+        <path d="M 60 29 A 80 80 0 0 1 100 20" fill="none" stroke="#f97316" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+        <path d="M 100 20 A 80 80 0 0 1 140 29" fill="none" stroke="#eab308" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+        <path d="M 140 29 A 80 80 0 0 1 180 100" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+        <!-- Needle -->
+        <line id="fg-needle" x1="100" y1="100" x2="100" y2="28" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round" transform="rotate(0,100,100)"/>
+        <circle cx="100" cy="100" r="5" fill="var(--text)"/>
+      </svg>
+      <div id="fg-score" style="font-size:36px;font-weight:800;color:var(--text);line-height:1;margin-top:-4px">--</div>
+      <div id="fg-label" style="font-size:13px;font-weight:600;margin-top:4px;color:var(--text2)">Caricamento…</div>
+      <div id="fg-detail" style="font-size:10px;color:var(--text2);margin-top:8px;line-height:1.5"></div>
+    </div>
+
+    <!-- Macro bond indicators -->
+    <div style="flex:1;min-width:280px">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Tassi & Spread</div>
+      <div id="bond-macro-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"></div>
+      <div style="font-size:10px;color:var(--text2);margin-top:10px" id="bond-macro-upd"></div>
+    </div>
+  </div>
+
+  <!-- Watchlist condivisa -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px">Watchlist Bond</div>
+      <a href="/bond-monitor.html" style="font-size:11px;color:var(--accent);text-decoration:none;font-weight:600">Apri Bond Monitor →</a>
+    </div>
+    <div id="bond-watchlist-content" style="font-size:13px;color:var(--text2)">Caricamento…</div>
+  </div>
+
 </div>
 
 <div class="statusbar">
@@ -5122,8 +5168,143 @@ document.querySelectorAll('.tab').forEach(t => {
     t.classList.add('active');
     document.getElementById('tab-'+t.dataset.tab).classList.add('active');
     if (t.dataset.tab === 'charts') renderCharts();
+    if (t.dataset.tab === 'bonds')  loadBondTab();
   });
 });
+
+// ══════════════════════════════════════════════════════
+//  TAB OBBLIGAZIONI — Fear & Greed + Macro + Watchlist
+// ══════════════════════════════════════════════════════
+let _bondTabLoaded = false;
+
+async function loadBondTab() {
+  if (_bondTabLoaded) return;
+  _bondTabLoaded = true;
+  try {
+    const [macro, vixRaw, wlRaw, bondsRaw] = await Promise.allSettled([
+      fetch('/api/b/macro').then(r => r.json()),
+      fetch('/yf/%5EVIX/5d/1d').then(r => r.json()),
+      fetch('/api/b/watchlists').then(r => r.json()),
+      fetch('/api/b/bonds').then(r => r.json()),
+    ]);
+    const m     = macro.status    === 'fulfilled' ? macro.value    : {};
+    const vd    = vixRaw.status   === 'fulfilled' ? vixRaw.value   : {};
+    const wl    = wlRaw.status    === 'fulfilled' ? wlRaw.value    : {};
+    const bd    = bondsRaw.status === 'fulfilled' ? bondsRaw.value : {};
+
+    const vix    = vd.closes ? vd.closes.filter(c => c != null).at(-1) : null;
+    const spread = m.spreadBtpBund?.value ?? null;
+
+    renderFearGreed(vix, spread);
+    renderBondMacroCards(m);
+    renderBondWatchlist(wl, bd.bonds || []);
+  } catch(e) {
+    console.warn('[bond tab]', e);
+  }
+}
+
+function renderFearGreed(vix, spreadBp) {
+  // VIX component (50%): VIX=10→100, VIX=20→64, VIX=35→7
+  const vixScore    = vix    != null ? Math.max(0, Math.min(100, 110 - vix * 2.6))  : null;
+  // Spread component (50%): 0bp→100, 150bp→50, 300bp→0
+  const spreadScore = spreadBp != null ? Math.max(0, Math.min(100, 100 - spreadBp / 3)) : null;
+
+  let score = null;
+  let detail = [];
+  if (vixScore    != null) { score = (score ?? 0) + vixScore    * (spreadScore != null ? .5 : 1); detail.push(`VIX ${vix.toFixed(1)} → ${Math.round(vixScore)}`); }
+  if (spreadScore != null) { score = (score ?? 0) + spreadScore * (vixScore    != null ? .5 : 1); detail.push(`Spread ${spreadBp}bp → ${Math.round(spreadScore)}`); }
+
+  if (score == null) return;
+  score = Math.round(score);
+
+  const labels = [
+    [0,  20, '😱 Paura Estrema',  '#ef4444'],
+    [21, 39, '😨 Paura',          '#f97316'],
+    [40, 60, '😐 Neutrale',       '#eab308'],
+    [61, 79, '😊 Avidità',        '#84cc16'],
+    [80, 100,'🤑 Avidità Estrema','#22c55e'],
+  ];
+  const [,, lbl, col] = labels.find(([lo, hi]) => score >= lo && score <= hi) || labels[2];
+
+  document.getElementById('fg-score').textContent = score;
+  document.getElementById('fg-score').style.color  = col;
+  document.getElementById('fg-label').textContent  = lbl;
+  document.getElementById('fg-label').style.color  = col;
+  document.getElementById('fg-detail').innerHTML   = detail.join(' &nbsp;·&nbsp; ');
+
+  // Rotate needle: score 0 → -90deg, 50 → 0deg, 100 → +90deg
+  const deg = (score / 100) * 180 - 90;
+  document.getElementById('fg-needle').setAttribute('transform', `rotate(${deg},100,100)`);
+}
+
+function renderBondMacroCards(m) {
+  const cards = [
+    { key: 'ecbRate',       label: 'Tasso BCE',       fmt: v => v.toFixed(2) + '%', color: '#3b82f6' },
+    { key: 'ita10y',        label: 'BTP 10Y',         fmt: v => v.toFixed(2) + '%', color: '#f59e0b' },
+    { key: 'ger10y',        label: 'Bund 10Y',        fmt: v => v.toFixed(2) + '%', color: '#6366f1' },
+    { key: 'spreadBtpBund', label: 'Spread BTP-Bund', fmt: v => v + ' bp',
+      color: v => v < 100 ? '#22c55e' : v < 200 ? '#f59e0b' : '#ef4444' },
+    { key: 'us10y',         label: 'US Treasury 10Y', fmt: v => v.toFixed(2) + '%', color: '#64748b' },
+    { key: 'us3m',          label: 'US T-Bill 3M',    fmt: v => v.toFixed(2) + '%', color: '#64748b' },
+  ];
+  const container = document.getElementById('bond-macro-cards');
+  container.innerHTML = cards.map(c => {
+    const obj = m[c.key]; if (!obj) return '';
+    const val = obj.value;
+    const col = typeof c.color === 'function' ? c.color(val) : c.color;
+    return `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 14px">
+      <div style="font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.5px">${c.label}</div>
+      <div style="font-size:22px;font-weight:800;color:${col};margin-top:3px">${c.fmt(val)}</div>
+    </div>`;
+  }).join('');
+  if (m.lastUpdate) {
+    const d = new Date(m.lastUpdate);
+    document.getElementById('bond-macro-upd').textContent =
+      'Aggiornato: ' + d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+  }
+}
+
+function renderBondWatchlist(wl, bonds) {
+  const container = document.getElementById('bond-watchlist-content');
+  const lists  = wl.lists  || {};
+  const names  = wl.names  || {};
+  const bondMap = Object.fromEntries((bonds).map(b => [b.isin, b]));
+
+  const allIsins = [...new Set(Object.values(lists).flat())];
+  if (!allIsins.length) {
+    container.innerHTML = '<span style="color:var(--text2);font-size:12px">Nessun bond in watchlist. Aggiungili dal <a href="/bond-monitor.html" style="color:var(--accent)">Bond Monitor</a>.</span>';
+    return;
+  }
+
+  const rows = allIsins.map(isin => {
+    const b = bondMap[isin];
+    if (!b) return `<tr><td style="color:var(--text2)">${isin}</td><td colspan="4" style="color:var(--text2);font-size:11px">Dati non disponibili</td></tr>`;
+    const yld  = b.yield    != null ? `<span style="color:#22c55e;font-weight:700">${b.yield.toFixed(2)}%</span>` : '—';
+    const dur  = b.duration != null ? b.duration.toFixed(1) : '—';
+    const mat  = b.scadenza ? b.scadenza.slice(0,7) : '—';
+    const country = b.paese || b.isin.slice(0,2);
+    return `<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:7px 10px;font-weight:600;font-size:12px">${isin}</td>
+      <td style="padding:7px 10px;font-size:11px;color:var(--text2);max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.descrizione || '—'}</td>
+      <td style="padding:7px 10px;font-size:11px;color:var(--text2)">${country}</td>
+      <td style="padding:7px 10px;font-size:12px;text-align:right">${yld}</td>
+      <td style="padding:7px 10px;font-size:11px;color:var(--text2);text-align:right">${mat}</td>
+      <td style="padding:7px 10px;font-size:11px;color:var(--text2);text-align:right">Dur ${dur}</td>
+    </tr>`;
+  }).join('');
+
+  container.innerHTML = `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
+    <thead><tr style="border-bottom:2px solid var(--border)">
+      <th style="padding:5px 10px;font-size:10px;color:var(--text2);text-align:left;font-weight:700;text-transform:uppercase">ISIN</th>
+      <th style="padding:5px 10px;font-size:10px;color:var(--text2);text-align:left;font-weight:700;text-transform:uppercase">Descrizione</th>
+      <th style="padding:5px 10px;font-size:10px;color:var(--text2);text-align:left;font-weight:700;text-transform:uppercase">Paese</th>
+      <th style="padding:5px 10px;font-size:10px;color:var(--text2);text-align:right;font-weight:700;text-transform:uppercase">Yield</th>
+      <th style="padding:5px 10px;font-size:10px;color:var(--text2);text-align:right;font-weight:700;text-transform:uppercase">Scadenza</th>
+      <th style="padding:5px 10px;font-size:10px;color:var(--text2);text-align:right;font-weight:700;text-transform:uppercase">Duration</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
 
 document.querySelectorAll('.filter-btn').forEach(b => {
   if (!b.dataset.filter) return; // skip non-filter buttons (breadth, cols)
