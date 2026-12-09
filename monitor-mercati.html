@@ -675,6 +675,7 @@ body.light .cal-item{background:var(--bg3)}
   <div class="tab active" data-tab="table">Tabella</div>
   <div class="tab" data-tab="charts">Grafici</div>
   <div class="tab" data-tab="bonds">🏦 Obbligazioni</div>
+  <div class="tab" data-tab="etf">📊 ETF</div>
 </div>
 
 <div class="tab-content active" id="tab-table">
@@ -877,6 +878,58 @@ body.light .cal-item{background:var(--bg3)}
     <div id="bond-watchlist-content" style="font-size:13px;color:var(--text2)">Caricamento…</div>
   </div>
 
+</div>
+
+<!-- ═══════════════════ TAB ETF ═══════════════════ -->
+<div class="tab-content" id="tab-etf" style="overflow-y:auto;padding:20px;gap:16px;flex-direction:column">
+
+  <!-- toolbar -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input id="etf-search" type="text" placeholder="🔍  Cerca per nome o ticker…"
+      style="flex:1;min-width:180px;max-width:300px;padding:7px 12px;background:var(--bg2);
+             border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px"
+      oninput="etfRender()">
+    <div id="etf-cat-chips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    <button onclick="loadEtfTab(true)"
+      style="padding:6px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+             color:var(--text2);font-size:12px;cursor:pointer;white-space:nowrap">↻ Aggiorna</button>
+  </div>
+
+  <!-- aggiungi ticker personalizzato -->
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <input id="etf-custom" type="text" placeholder="Aggiungi ticker Yahoo (es. VWCE.DE, CSPX.MI, QQQ…)"
+      style="flex:1;min-width:200px;max-width:340px;padding:6px 12px;background:var(--bg2);
+             border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px"
+      onkeydown="if(event.key==='Enter')etfAddCustom()">
+    <button onclick="etfAddCustom()"
+      style="padding:6px 14px;background:var(--accent);color:#000;border:none;border-radius:8px;
+             font-size:12px;font-weight:700;cursor:pointer">+ Aggiungi</button>
+    <span id="etf-add-msg" style="font-size:11px;color:var(--text2)"></span>
+  </div>
+
+  <!-- tabella -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+    <div id="etf-loading" style="padding:32px;text-align:center;color:var(--text2);font-size:13px">Caricamento ETF…</div>
+    <div id="etf-table-wrap" style="display:none;overflow-x:auto">
+      <table id="etf-table" style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);background:var(--bg3)">
+            <th onclick="etfSort('name')"  style="padding:9px 12px;text-align:left;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">Nome ↕</th>
+            <th onclick="etfSort('sym')"   style="padding:9px 12px;text-align:left;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">Ticker ↕</th>
+            <th style="padding:9px 12px;text-align:left;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">Cat.</th>
+            <th onclick="etfSort('price')" style="padding:9px 12px;text-align:right;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">Prezzo ↕</th>
+            <th onclick="etfSort('1d')"    style="padding:9px 12px;text-align:right;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">1G ↕</th>
+            <th onclick="etfSort('1w')"    style="padding:9px 12px;text-align:right;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">1S ↕</th>
+            <th onclick="etfSort('1m')"    style="padding:9px 12px;text-align:right;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">1M ↕</th>
+            <th onclick="etfSort('ytd')"   style="padding:9px 12px;text-align:right;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">YTD ↕</th>
+            <th onclick="etfSort('1y')"    style="padding:9px 12px;text-align:right;cursor:pointer;white-space:nowrap;font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase">1A ↕</th>
+          </tr>
+        </thead>
+        <tbody id="etf-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div style="font-size:10px;color:var(--text2)">Dati via Yahoo Finance · aggiornamento ogni 15 min · prezzi ritardati</div>
 </div>
 
 <div class="statusbar">
@@ -5169,8 +5222,170 @@ document.querySelectorAll('.tab').forEach(t => {
     document.getElementById('tab-'+t.dataset.tab).classList.add('active');
     if (t.dataset.tab === 'charts') renderCharts();
     if (t.dataset.tab === 'bonds')  loadBondTab();
+    if (t.dataset.tab === 'etf')    loadEtfTab();
   });
 });
+
+// ══════════════════════════════════════════════════════
+//  TAB ETF
+// ══════════════════════════════════════════════════════
+const ETF_LIST = [
+  // Globale
+  {sym:'SWDA.MI',  name:'iShares Core MSCI World',           cat:'Globale'},
+  {sym:'VWCE.DE',  name:'Vanguard FTSE All-World Acc',       cat:'Globale'},
+  {sym:'IUSQ.DE',  name:'iShares MSCI ACWI',                 cat:'Globale'},
+  {sym:'SPYD.MI',  name:'SPDR S&P 500',                      cat:'Globale'},
+  // USA
+  {sym:'CSPX.MI',  name:'iShares Core S&P 500',              cat:'USA'},
+  {sym:'IUIT.MI',  name:'iShares S&P 500 IT Sector',         cat:'USA'},
+  {sym:'EQQQ.MI',  name:'Invesco NASDAQ-100',                cat:'USA'},
+  // Europa
+  {sym:'EXSA.DE',  name:'iShares Core MSCI Europe',          cat:'Europa'},
+  {sym:'MEUD.MI',  name:'Amundi MSCI Europe',                cat:'Europa'},
+  {sym:'IESE.MI',  name:'iShares MSCI EMU',                  cat:'Europa'},
+  // Emergenti
+  {sym:'EIMI.MI',  name:'iShares Core MSCI EM IMI',          cat:'Emergenti'},
+  {sym:'VFEM.MI',  name:'Vanguard FTSE Emerging Markets',    cat:'Emergenti'},
+  {sym:'AEEM.MI',  name:'Amundi MSCI Emerging Markets',      cat:'Emergenti'},
+  // Bond
+  {sym:'AGGH.MI',  name:'iShares Global Aggregate Bond Hdg', cat:'Bond'},
+  {sym:'IEAG.AS',  name:'iShares Euro Aggregate Bond',       cat:'Bond'},
+  {sym:'XGIU.MI',  name:'Xtrackers Eurozone Gov Bond',       cat:'Bond'},
+  {sym:'IBTS.MI',  name:'iShares € Govt Bond 1-3yr',         cat:'Bond'},
+  {sym:'IEGE.MI',  name:'iShares € Corp Bond',               cat:'Bond'},
+  // BTP
+  {sym:'BTPS.MI',  name:'iShares BTP ETF',                   cat:'BTP'},
+  {sym:'BTP5.MI',  name:'Xtrackers BTP 5-7yr',               cat:'BTP'},
+  // Commodities
+  {sym:'IGLN.MI',  name:'iShares Physical Gold',             cat:'Commodities'},
+  {sym:'ICOM.MI',  name:'iShares Diversified Commodity',     cat:'Commodities'},
+  {sym:'SXLE.MI',  name:'iShares S&P 500 Energy Sector',     cat:'Commodities'},
+  // Settoriale
+  {sym:'IQQH.DE',  name:'iShares Global Clean Energy',       cat:'Settoriale'},
+  {sym:'HEAL.MI',  name:'iShares Healthcare Innovation',     cat:'Settoriale'},
+  {sym:'IQQF.DE',  name:'iShares Global Financials',         cat:'Settoriale'},
+];
+
+let _etfData     = [];      // dati ricevuti dal backend
+let _etfCustom   = JSON.parse(localStorage.getItem('etf_custom') || '[]');
+let _etfLoaded   = false;
+let _etfSortKey  = 'ytd';
+let _etfSortAsc  = false;
+let _etfActiveCat= '';
+
+function etfAllList() {
+  const custom = _etfCustom.map(s => ({sym: s, name: s, cat: 'Personalizzato'}));
+  return [...ETF_LIST, ...custom];
+}
+
+async function loadEtfTab(force = false) {
+  if (_etfLoaded && !force) return;
+  _etfLoaded = true;
+  document.getElementById('etf-loading').style.display = 'block';
+  document.getElementById('etf-table-wrap').style.display = 'none';
+  etfBuildCatChips();
+
+  const syms = etfAllList().map(e => e.sym).join(',');
+  try {
+    const r = await fetch('/api/etf/data?symbols=' + encodeURIComponent(syms));
+    _etfData = await r.json();
+  } catch(e) { _etfData = []; }
+
+  document.getElementById('etf-loading').style.display = 'none';
+  document.getElementById('etf-table-wrap').style.display = 'block';
+  etfRender();
+}
+
+function etfBuildCatChips() {
+  const cats = ['', ...new Set(etfAllList().map(e => e.cat))];
+  document.getElementById('etf-cat-chips').innerHTML = cats.map(c =>
+    `<span onclick="etfSetCat('${c}')" style="cursor:pointer;font-size:11px;font-weight:700;
+      padding:3px 10px;border-radius:12px;border:1px solid var(--border);
+      background:${_etfActiveCat===c?'var(--accent)':'var(--bg2)'};
+      color:${_etfActiveCat===c?'#000':'var(--text2)'};white-space:nowrap">
+      ${c || 'Tutti'}
+    </span>`
+  ).join('');
+}
+
+function etfSetCat(c) { _etfActiveCat = c; etfBuildCatChips(); etfRender(); }
+function etfSort(k) {
+  if (_etfSortKey === k) _etfSortAsc = !_etfSortAsc;
+  else { _etfSortKey = k; _etfSortAsc = false; }
+  etfRender();
+}
+
+function etfRender() {
+  const search = (document.getElementById('etf-search')?.value || '').toLowerCase();
+  const dataMap = Object.fromEntries(_etfData.map(d => [d.symbol, d]));
+  const list    = etfAllList();
+
+  let rows = list.filter(e => {
+    if (_etfActiveCat && e.cat !== _etfActiveCat) return false;
+    if (search && !e.sym.toLowerCase().includes(search) && !e.name.toLowerCase().includes(search)) return false;
+    return true;
+  }).map(e => ({ ...e, ...(dataMap[e.sym] || {}) }));
+
+  const keyFn = r => {
+    if (_etfSortKey === 'name')  return r.name || '';
+    if (_etfSortKey === 'sym')   return r.sym  || '';
+    if (_etfSortKey === 'price') return r.price ?? -Infinity;
+    if (_etfSortKey === '1d')    return r.change1d  ?? -Infinity;
+    if (_etfSortKey === '1w')    return r.change1w  ?? -Infinity;
+    if (_etfSortKey === '1m')    return r.change1m  ?? -Infinity;
+    if (_etfSortKey === 'ytd')   return r.changeYTD ?? -Infinity;
+    if (_etfSortKey === '1y')    return r.change1y  ?? -Infinity;
+    return 0;
+  };
+  rows.sort((a, b) => {
+    const va = keyFn(a), vb = keyFn(b);
+    return _etfSortAsc ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
+  });
+
+  const pct = v => {
+    if (v == null) return '<span style="color:var(--text2)">—</span>';
+    const col = v > 0 ? '#4caf50' : v < 0 ? '#ef5350' : 'var(--text2)';
+    return `<span style="color:${col};font-weight:700">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+  };
+
+  const catColors = {
+    'Globale':'#3b82f6','USA':'#f59e0b','Europa':'#8b5cf6','Emergenti':'#ec4899',
+    'Bond':'#06b6d4','BTP':'#10b981','Commodities':'#f97316','Settoriale':'#6366f1','Personalizzato':'#64748b'
+  };
+
+  document.getElementById('etf-tbody').innerHTML = rows.map(r => {
+    const price = r.price != null ? `${r.price.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:4})} ${r.currency||''}` : '<span style="color:var(--text2)">—</span>';
+    const catCol = catColors[r.cat] || '#64748b';
+    return `<tr style="border-bottom:1px solid var(--border)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
+      <td style="padding:8px 12px;font-weight:600">${r.name}</td>
+      <td style="padding:8px 12px;font-family:monospace;color:var(--text2)">${r.sym}</td>
+      <td style="padding:8px 12px"><span style="font-size:10px;padding:2px 7px;border-radius:8px;background:${catCol}22;color:${catCol};font-weight:700">${r.cat}</span></td>
+      <td style="padding:8px 12px;text-align:right;font-weight:600">${price}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1d)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1w)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1m)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.changeYTD)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1y)}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="9" style="padding:24px;text-align:center;color:var(--text2)">Nessun ETF trovato</td></tr>`;
+}
+
+function etfAddCustom() {
+  const inp = document.getElementById('etf-custom');
+  const msg = document.getElementById('etf-add-msg');
+  const sym = inp.value.trim().toUpperCase();
+  if (!sym) return;
+  if (!_etfCustom.includes(sym) && !ETF_LIST.find(e => e.sym === sym)) {
+    _etfCustom.push(sym);
+    localStorage.setItem('etf_custom', JSON.stringify(_etfCustom));
+  }
+  inp.value = '';
+  msg.textContent = `${sym} aggiunto — aggiornamento dati…`;
+  setTimeout(() => { msg.textContent = ''; }, 3000);
+  etfBuildCatChips();
+  _etfLoaded = false;
+  loadEtfTab();
+}
 
 // ══════════════════════════════════════════════════════
 //  TAB OBBLIGAZIONI — Fear & Greed + Macro + Watchlist
