@@ -20,13 +20,21 @@
 html,body{height:100%}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;min-height:100vh;font-size:13px}
 
-.header{background:linear-gradient(135deg,var(--blue),var(--blue2));border-bottom:2px solid var(--accent);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
-.header h1{color:var(--accent);font-size:24px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
-.header p{color:rgba(255,255,255,.82);font-size:15px;font-weight:300;margin-top:5px;letter-spacing:.4px;font-style:italic}
-.header-right{text-align:right}
-.header-datetime{color:#fff;font-size:18px;font-weight:600}
-.header-meta{color:var(--text2);font-size:11px;margin-top:3px}
-.header-countdown{color:var(--accent);font-size:11px}
+.header{background:linear-gradient(135deg,var(--blue),var(--blue2));padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0}
+.header h1{color:var(--accent);font-size:22px;font-weight:900;letter-spacing:3px;text-transform:uppercase}
+.header p{color:rgba(255,255,255,.65);font-size:11px;font-weight:300;margin-top:3px;letter-spacing:.4px;font-style:italic}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.header-datetime{color:#fff;font-size:15px;font-weight:700;text-align:right}
+.header-meta{color:rgba(255,255,255,.5);font-size:10px;margin-top:1px;text-align:right}
+.header-countdown{color:var(--accent);font-size:10px;text-align:right}
+.hdr-btns{display:flex;gap:6px;align-items:center}
+.hdr-btn{display:flex;align-items:center;gap:5px;padding:7px 14px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);border-radius:8px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none;transition:all .15s;letter-spacing:.2px}
+.hdr-btn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.65)}
+.hdr-btn-morning{background:rgba(255,215,0,.18);border-color:rgba(255,215,0,.5);color:#FFD700}
+.hdr-btn-morning:hover{background:rgba(255,215,0,.3);border-color:rgba(255,215,0,.8)}
+.hdr-btn-round{width:32px;height:32px;padding:0;border-radius:50%;justify-content:center;font-size:15px}
+.hdr-bond-bar{background:rgba(0,0,10,.35);border-top:1px solid rgba(255,255,255,.08);border-bottom:2px solid var(--accent);padding:4px 24px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;flex-shrink:0}
+.hdr-bond-bar .markets-bar{margin-top:0;gap:8px}
 
 .tabs{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;padding:0 16px;flex-shrink:0}
 .tab{padding:10px 18px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);border-bottom:3px solid transparent;transition:color .15s,border-color .15s;user-select:none}
@@ -115,8 +123,7 @@ body.light .mret-zero{background:rgba(0,0,0,.06);color:var(--text3)}
 .font-btn.active{background:var(--blue2);color:#fff;border-color:var(--accent)}
 
 /* ── BOTTONE TEMA ──────────────────────────────────────────── */
-.btn-theme{background:transparent;border:1px solid var(--border);color:var(--text2);width:32px;height:26px;border-radius:16px;cursor:pointer;font-size:14px;transition:all .15s;display:flex;align-items:center;justify-content:center}
-.btn-theme:hover{border-color:var(--accent);color:var(--text)}
+.btn-theme{cursor:pointer;font-size:15px;transition:all .15s;display:flex;align-items:center;justify-content:center}
 
 /* ── COLONNE DROPDOWN ──────────────────────────────────────── */
 .cols-dropdown{position:absolute;z-index:500;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;min-width:280px;top:100%;left:0;margin-top:4px}
@@ -781,56 +788,25 @@ body.light .cal-item{background:var(--bg3)}
   <div>
     <h1>Market Compass</h1>
     <p>La direzione dei mercati, in un attimo</p>
-    <div class="markets-bar" id="markets-bar"></div>
-    <div class="markets-bar" id="bond-macro-bar" style="margin-top:4px"></div>
+    <div class="markets-bar" id="markets-bar" style="margin-top:7px"></div>
   </div>
-<div class="header-right" style="display:flex;align-items:flex-start;gap:12px">
+  <div class="header-right">
     <div>
       <div class="header-datetime" id="hdr-dt">--</div>
       <div class="header-meta" id="hdr-upd">Caricamento in corso…</div>
       <div class="header-countdown" id="hdr-cd"></div>
     </div>
-    <a href="/bond-monitor.html" title="Apri Bond Monitor"
-       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
-              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
-              border-radius:16px;color:#fff;text-decoration:none;font-size:11px;font-weight:700;
-              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
-       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
-       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
-      🏦 Bond Monitor
-    </a>
-    <button onclick="openMorningView()" title="Vista Morning"
-       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
-              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
-              border-radius:16px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;
-              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
-       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
-       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
-      🌅 Morning
-    </button>
-    <button onclick="openKitPanel()" title="Kit Settimanale — 3 prompt pronti"
-       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
-              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
-              border-radius:16px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;
-              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
-       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
-       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
-      📅 Kit
-    </button>
-    <button onclick="openDocPanel('global')" title="Genera prompt documento"
-       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
-              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
-              border-radius:16px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;
-              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
-       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
-       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
-      📝 Documento
-    </button>
-    <button class="btn-theme" id="btn-theme" title="Cambia tema" onclick="toggleTheme()"
-       style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s"
-       onmouseover="this.style.background='rgba(255,255,255,0.22)'"
-       onmouseout="this.style.background='rgba(255,255,255,0.12)'">🌙</button>
+    <div class="hdr-btns">
+      <a href="/bond-monitor.html" class="hdr-btn" title="Apri Bond Monitor">🏦 Bond Monitor</a>
+      <button class="hdr-btn hdr-btn-morning" onclick="openMorningView()" title="Vista Morning">🌅 Morning</button>
+      <button class="hdr-btn" onclick="openKitPanel()" title="Kit Settimanale">📅 Kit</button>
+      <button class="hdr-btn" onclick="openDocPanel('global')" title="Genera prompt documento">📝 Documento</button>
+      <button class="btn-theme hdr-btn hdr-btn-round" id="btn-theme" title="Cambia tema" onclick="toggleTheme()">🌙</button>
+    </div>
   </div>
+</div>
+<div class="hdr-bond-bar">
+  <div class="markets-bar" id="bond-macro-bar"></div>
 </div>
 
 <div id="cd-bar-wrap" title="Prossimo aggiornamento automatico"><div id="cd-bar"></div></div>
