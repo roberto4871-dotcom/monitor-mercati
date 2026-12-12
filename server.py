@@ -2523,11 +2523,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._json(fetch_symbol(symbol, period=period, interval=interval))
 
 
+_ETF_WARMUP_SYMS = [
+    'SWDA.MI','VWCE.DE','IUSQ.DE','SPYD.MI',
+    'CSPX.MI','IUIT.MI','EQQQ.MI',
+    'EXSA.DE','MEUD.MI','IESE.MI',
+    'EIMI.MI','VFEM.MI','AEEM.MI',
+    'AGGH.MI','IEAG.AS','XGIU.MI','IBTS.MI','IEGE.MI',
+    'BTPS.MI','BTP5.MI',
+    'IGLN.MI','ICOM.MI','SXLE.MI',
+    'IQQH.DE','HEAL.MI','IQQF.DE',
+]
+
 def _start_cache_warmup():
-    """Popola le cache macro/yields in background all'avvio, così il primo utente non aspetta."""
+    """Popola le cache macro/yields/ETF in background all'avvio."""
     def _run():
-        time.sleep(3)  # breve pausa per completare il binding del server
-        print('[warmup] Avvio pre-riscaldamento cache macro e rendimenti…')
+        time.sleep(3)
+        print('[warmup] Avvio pre-riscaldamento cache…')
         try:
             fetch_global_yields()
             print('[warmup] global-yields OK')
@@ -2543,6 +2554,15 @@ def _start_cache_warmup():
             print('[warmup] news-feed OK')
         except Exception as e:
             print(f'[warmup] news-feed: {e}')
+        # Pre-fetch ETF con 1y di dati a chunk di 8 (più robusto)
+        chunk_size = 8
+        for i in range(0, len(_ETF_WARMUP_SYMS), chunk_size):
+            chunk = _ETF_WARMUP_SYMS[i:i+chunk_size]
+            try:
+                fetch_batch_bulk(chunk, period='1y', interval='1d')
+                print(f'[warmup] ETF chunk {i//chunk_size+1} OK ({chunk})')
+            except Exception as e:
+                print(f'[warmup] ETF chunk {i//chunk_size+1}: {e}')
         print('[warmup] Pre-riscaldamento completato.')
     threading.Thread(target=_run, daemon=True, name='cache-warmup').start()
 
