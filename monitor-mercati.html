@@ -3003,23 +3003,40 @@ function computeMomentumScores() {
 function pushSignalsToServer() {
   try {
     const today = new Date().toISOString().slice(0, 10);
+    const r2 = v => v != null ? Math.round(v * 100) / 100 : null;
+    const r1 = v => v != null ? Math.round(v * 10)  / 10  : null;
+    const r0 = v => v != null ? Math.round(v)              : null;
+    const stripArrow = s => (s || '').replace(/^[↑↓]+\s*/, '').trim();
+    const stripEmoji = s => (s || '').replace(/^\S+\s+/, '').trim();
+    const nomeIt    = s => (s || '').replace(/\s*\([^)]*\)/g, '').trim();
+
     const segnali = rows
       .filter(r => !r._loading && !r._err && (r._action === 3 || r._action === 1))
       .map(r => {
         const priceDate = r._priceTs
           ? new Date(r._priceTs * 1000).toISOString().slice(0, 10)
           : today;
+        const tc    = computeTrendConsistency(r);
+        const trend = tc ? stripArrow(tc.label) : null;
         return {
-          simbolo:      r.s,
-          nome:         r.i,
-          segnale:      r._action === 3 ? 'BUY' : 'SELL',
-          data_segnale: today,
-          prezzo:       r.valore ?? null,
-          data_prezzo:  priceDate,
-          categoria:    r.a,
-          link:         'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#' + encodeURIComponent(r.s),
+          simbolo:     r.s,
+          nome:        nomeIt(r.i),
+          segnale:     r._action === 3 ? 'BUY' : 'SELL',
+          prezzo:      r.valore ?? null,
+          data_prezzo: priceDate,
+          categoria:   r.a,
+          link:        'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#' + encodeURIComponent(r.s),
+          var_1s:      r2(r.p7),
+          var_1m:      r2(r.p30),
+          var_3m:      r2(r.p90),
+          dist_mm200:  r1(r._pctFromMA200),
+          trend,
+          azione:      stripEmoji(r._signal?.label),
+          forza:       r._signal?.strengthLabel ?? null,
+          forza_punti: r0(r._signal?.rawScore),
         };
       });
+
     const seen = new Set();
     const deduped = segnali.filter(s => { if (seen.has(s.simbolo)) return false; seen.add(s.simbolo); return true; });
     const nBuy  = deduped.filter(s => s.segnale === 'BUY').length;

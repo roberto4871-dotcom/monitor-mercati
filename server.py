@@ -2326,49 +2326,107 @@ def fetch_calendar():
 # Settimanale:  200 settimane = 1400 gg calendario + buffer → 1450
 import threading as _threading
 
-_signals_store = {}
-_signals_lock  = _threading.Lock()
+_signals_store   = {}
+_signals_lock    = _threading.Lock()
+_signal_history  = {}   # {symbol: {signal, start_date, changed_date}}
+_HISTORY_FILE    = 'signal_history.json'
+
+def _load_signal_history():
+    global _signal_history
+    try:
+        if os.path.exists(_HISTORY_FILE):
+            with open(_HISTORY_FILE, 'r', encoding='utf-8') as f:
+                _signal_history = json.load(f)
+            print(f'[signals] storia caricata: {len(_signal_history)} simboli')
+    except Exception as e:
+        print(f'[signals] storia non caricata: {e}')
+
+def _save_signal_history():
+    try:
+        with open(_HISTORY_FILE, 'w', encoding='utf-8') as f:
+            json.dump(_signal_history, f)
+    except Exception as e:
+        print(f'[signals] storia non salvata: {e}')
+
+_load_signal_history()
+
+def _update_signal_history(segnali):
+    today = datetime.date.today().isoformat()
+    changed = False
+    for s in segnali:
+        sym = s.get('simbolo')
+        sig = s.get('segnale')
+        if not sym or not sig:
+            continue
+        existing = _signal_history.get(sym)
+        if existing and existing.get('signal') == sig:
+            pass  # stesso segnale: mantieni start_date
+        else:
+            _signal_history[sym] = {'signal': sig, 'start_date': today, 'changed_date': today}
+            changed = True
+    if changed:
+        _save_signal_history()
+
+def _enrich_segnale(sg):
+    sym = sg.get('simbolo', '')
+    today = datetime.date.today()
+    h = _signal_history.get(sym, {})
+    start_date = h.get('start_date', sg.get('data_prezzo', today.isoformat()))
+    changed_str = h.get('changed_date', start_date)
+    try:
+        nuovo = (today - datetime.date.fromisoformat(changed_str)).days <= 7
+    except Exception:
+        nuovo = False
+    return {**sg, 'data_segnale': start_date, 'nuovo': nuovo}
 
 def _signals_json():
     with _signals_lock:
         s = dict(_signals_store)
     if not s:
         return {'error': 'nessun dato — aprire la dashboard almeno una volta'}
-    import datetime as _dt
     aggiornato = s.get('aggiornato_al', '')
     fermo = False
     if aggiornato:
         try:
-            days_old = (_dt.date.today() - _dt.date.fromisoformat(aggiornato)).days
+            days_old = (datetime.date.today() - datetime.date.fromisoformat(aggiornato)).days
             fermo = days_old > 8
         except Exception:
             pass
+    segnali = [_enrich_segnale(sg) for sg in s.get('segnali', [])]
     out = {
         'aggiornato_al': aggiornato,
         'generato_il':   s.get('generato_il', ''),
         'conteggio':     s.get('conteggio', {}),
-        'segnali':       s.get('segnali', []),
+        'segnali':       segnali,
     }
     if fermo:
         out['fermo'] = True
     return out
 
+_TXT_HDR = ('simbolo | nome | segnale | data_segnale | nuovo | prezzo | data_prezzo | categoria'
+            ' | var_1s | var_1m | var_3m | dist_mm200 | trend | azione | forza | forza_punti')
+
 def _signals_txt():
     data = _signals_json()
     if 'error' in data:
         return data['error']
+    def _f(v, dec=2): return f'{float(v):.{dec}f}' if v is not None else ''
     lines = []
     if data.get('fermo'):
         lines.append('FERMO')
     lines.append(f"aggiornato_al: {data['aggiornato_al']}")
     cnt = data.get('conteggio', {})
     lines.append(f"conteggio: BUY {cnt.get('BUY',0)}, SELL {cnt.get('SELL',0)}")
-    lines.append('simbolo | nome | segnale | data_segnale | prezzo | data_prezzo | categoria')
+    lines.append(_TXT_HDR)
     for sg in data.get('segnali', []):
-        pr = f"{sg['prezzo']:.4f}" if sg.get('prezzo') is not None else ''
+        nuovo_str = 'SI' if sg.get('nuovo') else 'NO'
         lines.append(
-            f"{sg['simbolo']} | {sg['nome']} | {sg['segnale']} | "
-            f"{sg['data_segnale']} | {pr} | {sg['data_prezzo']} | {sg['categoria']}"
+            f"{sg.get('simbolo','')} | {sg.get('nome','')} | {sg.get('segnale','')} | "
+            f"{sg.get('data_segnale','')} | {nuovo_str} | {_f(sg.get('prezzo'),4)} | "
+            f"{sg.get('data_prezzo','')} | {sg.get('categoria','')} | "
+            f"{_f(sg.get('var_1s'))} | {_f(sg.get('var_1m'))} | {_f(sg.get('var_3m'))} | "
+            f"{_f(sg.get('dist_mm200'),1)} | {sg.get('trend','')} | {sg.get('azione','')} | "
+            f"{sg.get('forza','')} | {_f(sg.get('forza_punti'),0)}"
         )
     return '\n'.join(lines)
 
@@ -2600,6 +2658,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 length = int(self.headers.get('Content-Length', 0))
                 body   = self.rfile.read(length)
                 data   = json.loads(body) if body else {}
+                _update_signal_history(data.get('segnali', []))
                 with _signals_lock:
                     _signals_store.clear()
                     _signals_store.update(data)
