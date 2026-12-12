@@ -2321,60 +2321,90 @@ def fetch_calendar():
 
 
 
-_SERIES_RANGES = {
-    '3m':  ('3mo', '1d'),
-    '6m':  ('6mo', '1d'),
-    '1y':  ('1y',  '1d'),
-    '5y':  ('5y',  '1wk'),
-}
+# Giorni calendario di lookback extra per calcolare MA50/MA200 correttamente dal primo giorno
+# Giornaliero: 200 gg trading ≈ 290 gg calendario + buffer → 320
+# Settimanale:  200 settimane = 1400 gg calendario + buffer → 1450
+_SERIES_INTERVALS = {'3m': '1d', '6m': '1d', '1y': '1d', '5y': '1wk'}
+_SERIES_DAYS      = {'3m': 92,  '6m': 183,  '1y': 366,  '5y': 1827}
+_SERIES_EXTRA     = {'3m': 320, '6m': 320,  '1y': 320,  '5y': 1450}
 
 def _fetch_series(path):
     """
-    GET /api/series/{symbol}?range=1y
-    Ritorna: { symbol, name, currency, range, series: [{date, close, ma50, ma200}] }
+    GET /api/series/{symbol}?range=1y   (range: 3m | 6m | 1y | 5y)
+    Ritorna: { symbol, name, currency, range, interval, series }
+    series: [{ date, close, ma50, ma200 }]
+    ma50/ma200 = null dove i dati storici non bastano (mai media parziale).
     """
     try:
         import urllib.parse as _up
-        parsed = _up.urlparse(path)
-        sym = parsed.path.split('/api/series/')[-1].strip('/')
-        params = _up.parse_qs(parsed.query)
-        rng = params.get('range', ['1y'])[0]
-        if rng not in _SERIES_RANGES:
-            rng = '1y'
-        period, interval = _SERIES_RANGES[rng]
+        import datetime, math as _math, pandas as _pd
 
-        tk = yf.Ticker(sym)
-        hist = tk.history(period=period, interval=interval, auto_adjust=True)
+        parsed = _up.urlparse(path)
+        sym    = parsed.path.split('/api/series/')[-1].strip('/')
+        rng    = _up.parse_qs(parsed.query).get('range', ['1y'])[0]
+        if rng not in _SERIES_INTERVALS:
+            rng = '1y'
+
+        interval = _SERIES_INTERVALS[rng]
+        today    = datetime.date.today()
+        rng_start    = today - datetime.timedelta(days=_SERIES_DAYS[rng])
+        fetch_start  = rng_start - datetime.timedelta(days=_SERIES_EXTRA[rng])
+        fetch_end    = today + datetime.timedelta(days=1)
+
+        tk   = yf.Ticker(sym)
+        hist = tk.history(
+            start=fetch_start.strftime('%Y-%m-%d'),
+            end=fetch_end.strftime('%Y-%m-%d'),
+            interval=interval, auto_adjust=True
+        )
         if hist.empty:
             return {'error': f'No data for {sym}'}
 
-        info = {}
+        # Nome completo dallo strumento
+        name     = sym
+        currency = ''
         try:
-            info = tk.fast_info or {}
+            info     = tk.info or {}
+            name     = info.get('longName') or info.get('shortName') or sym
+            currency = info.get('currency', '')
         except Exception:
-            pass
-
-        name = getattr(info, 'name', None) or sym
-        currency = getattr(info, 'currency', None) or ''
+            try:
+                fi       = tk.fast_info
+                currency = getattr(fi, 'currency', '') or ''
+            except Exception:
+                pass
 
         closes = hist['Close'].dropna()
         if len(closes) == 0:
             return {'error': 'No closes'}
 
-        # Moving averages (pandas rolling, min_periods=1)
-        ma50  = closes.rolling(50,  min_periods=1).mean()
-        ma200 = closes.rolling(200, min_periods=1).mean()
+        # MA con min_periods stretti: null dove non ci sono abbastanza giorni
+        ma50  = closes.rolling(50,  min_periods=50).mean()
+        ma200 = closes.rolling(200, min_periods=200).mean()
 
+        # Ritorna solo il periodo richiesto
+        cutoff = _pd.Timestamp(rng_start)
         series = []
         for ts, c in closes.items():
-            d = ts.strftime('%Y-%m-%d')
+            if ts.date() < rng_start:
+                continue
             m50  = ma50.get(ts)
             m200 = ma200.get(ts)
+
+            def _r(v):
+                if v is None:
+                    return None
+                try:
+                    f = float(v)
+                    return None if (_math.isnan(f) or _math.isinf(f)) else round(f, 4)
+                except Exception:
+                    return None
+
             series.append({
-                'date':  d,
-                'close': round(float(c), 4),
-                'ma50':  round(float(m50),  4) if m50  is not None else None,
-                'ma200': round(float(m200), 4) if m200 is not None else None,
+                'date':  ts.strftime('%Y-%m-%d'),
+                'close': _r(c),
+                'ma50':  _r(m50),
+                'ma200': _r(m200),
             })
 
         return {'symbol': sym, 'name': name, 'currency': currency,
