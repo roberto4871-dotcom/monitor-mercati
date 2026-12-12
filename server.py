@@ -2326,58 +2326,100 @@ def fetch_calendar():
 # Settimanale:  200 settimane = 1400 gg calendario + buffer → 1450
 import threading as _threading
 
-_signals_store   = {}
-_signals_lock    = _threading.Lock()
-_signal_history  = {}   # {symbol: {signal, start_date, changed_date}}
-_HISTORY_FILE    = 'signal_history.json'
+_signals_store      = {}
+_signals_lock       = _threading.Lock()
+_start_dates        = {}   # {symbol: {signal, data_segnale, nuovo}}
+_start_dates_lock   = _threading.Lock()
 
-def _load_signal_history():
-    global _signal_history
+def _classify_day(closes, i):
+    """Simplified 3-vote rule: returns 'BUY', 'SELL', 'HOLD', or None."""
+    if i < 7 or closes[i] <= 0:
+        return None
+    def pct(j):
+        v = closes[j] if closes[j] > 0 else None
+        return (closes[i] - v) / v * 100 if v else None
+
+    p7  = pct(i - 7)
+    j30 = max(0, i - 30)
+    p30 = pct(j30)
+    p90 = pct(max(0, i - 90)) if i >= 30 else None
+
+    votes = []
+    if p7  is not None: votes.append(1 if p7  > 0 else -1)
+    if p30 is not None: votes.append(1 if p30 > 0 else -1)
+    if p90 is not None: votes.append(1 if p90 > 0 else -1)
+
+    if not votes: return None
+    total = sum(votes)
+    thr   = 2 if len(votes) >= 3 else len(votes)
+    if total >=  thr: return 'BUY'
+    if total <= -thr: return 'SELL'
+    return 'HOLD'
+
+def _compute_start_date(sg):
+    """Downloads ~220 days of history, walks back to find streak start."""
+    sym = sg.get('simbolo', '')
+    sig = sg.get('segnale', '')
+    today = datetime.date.today()
+    fallback = (sg.get('data_prezzo') or today.isoformat(), True)
     try:
-        if os.path.exists(_HISTORY_FILE):
-            with open(_HISTORY_FILE, 'r', encoding='utf-8') as f:
-                _signal_history = json.load(f)
-            print(f'[signals] storia caricata: {len(_signal_history)} simboli')
+        import yfinance as yf
+        start = today - datetime.timedelta(days=240)
+        hist  = yf.Ticker(sym).history(
+            start=(today - datetime.timedelta(days=240)).isoformat(),
+            end=(today + datetime.timedelta(days=1)).isoformat()
+        )
+        if hist is None or hist.empty or len(hist) < 10:
+            return fallback
+        closes = hist['Close'].values
+        dates  = [d.date().isoformat() for d in hist.index]
+        n      = len(closes)
+
+        start_date = dates[-1]
+        for i in range(n - 2, -1, -1):
+            if _classify_day(closes, i) != sig:
+                break
+            start_date = dates[i]
+
+        nuovo = (today - datetime.date.fromisoformat(start_date)).days <= 7
+        return start_date, nuovo
     except Exception as e:
-        print(f'[signals] storia non caricata: {e}')
+        print(f'[signals] {sym}: {e}')
+        return fallback
 
-def _save_signal_history():
-    try:
-        with open(_HISTORY_FILE, 'w', encoding='utf-8') as f:
-            json.dump(_signal_history, f)
-    except Exception as e:
-        print(f'[signals] storia non salvata: {e}')
-
-_load_signal_history()
-
-def _update_signal_history(segnali):
-    today = datetime.date.today().isoformat()
-    changed = False
-    for s in segnali:
-        sym = s.get('simbolo')
-        sig = s.get('segnale')
-        if not sym or not sig:
-            continue
-        existing = _signal_history.get(sym)
-        if existing and existing.get('signal') == sig:
-            pass  # stesso segnale: mantieni start_date
-        else:
-            _signal_history[sym] = {'signal': sig, 'start_date': today, 'changed_date': today}
-            changed = True
-    if changed:
-        _save_signal_history()
+def _compute_all_start_dates(segnali):
+    """Background thread: computes start dates only for symbols whose signal changed."""
+    to_compute = []
+    with _start_dates_lock:
+        for sg in segnali:
+            sym = sg.get('simbolo', '')
+            existing = _start_dates.get(sym, {})
+            if existing.get('signal') != sg.get('segnale') or not existing.get('data_segnale'):
+                to_compute.append(sg)
+    if not to_compute:
+        return
+    print(f'[signals] calcolo date su {len(to_compute)} simboli…')
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futures = {ex.submit(_compute_start_date, sg): sg.get('simbolo', '') for sg in to_compute}
+        for f in as_completed(futures):
+            sym = futures[f]
+            try:
+                start_date, nuovo = f.result()
+                sg_sig = next((s.get('segnale') for s in to_compute if s.get('simbolo') == sym), '')
+                with _start_dates_lock:
+                    _start_dates[sym] = {'signal': sg_sig, 'data_segnale': start_date, 'nuovo': nuovo}
+            except Exception as e:
+                print(f'[signals] {sym} result error: {e}')
+    print('[signals] calcolo completato')
 
 def _enrich_segnale(sg):
-    sym = sg.get('simbolo', '')
-    today = datetime.date.today()
-    h = _signal_history.get(sym, {})
-    start_date = h.get('start_date', sg.get('data_prezzo', today.isoformat()))
-    changed_str = h.get('changed_date', start_date)
-    try:
-        nuovo = (today - datetime.date.fromisoformat(changed_str)).days <= 7
-    except Exception:
-        nuovo = False
-    return {**sg, 'data_segnale': start_date, 'nuovo': nuovo}
+    sym   = sg.get('simbolo', '')
+    today = datetime.date.today().isoformat()
+    with _start_dates_lock:
+        h = dict(_start_dates.get(sym, {}))
+    return {**sg,
+            'data_segnale': h.get('data_segnale', today),
+            'nuovo':        h.get('nuovo', True)}
 
 def _signals_json():
     with _signals_lock:
@@ -2658,10 +2700,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 length = int(self.headers.get('Content-Length', 0))
                 body   = self.rfile.read(length)
                 data   = json.loads(body) if body else {}
-                _update_signal_history(data.get('segnali', []))
+                segnali = data.get('segnali', [])
                 with _signals_lock:
                     _signals_store.clear()
                     _signals_store.update(data)
+                _threading.Thread(
+                    target=_compute_all_start_dates,
+                    args=(segnali,),
+                    daemon=True
+                ).start()
                 self._json({'ok': True})
             except Exception as e:
                 self._json({'error': str(e)})
