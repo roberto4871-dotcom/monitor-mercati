@@ -2524,13 +2524,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 _ETF_WARMUP_SYMS = [
-    'SWDA.MI','VWCE.DE','IUSQ.DE','SPYD.MI',
-    'CSPX.MI','IUIT.MI','EQQQ.MI',
+    'SWDA.MI','VWCE.DE','IUSQ.DE','SPY5.MI',
+    'CSSPX.MI','IUS3.DE','EQQQ.MI',
     'EXSA.DE','MEUD.MI','IESE.MI',
     'EIMI.MI','VFEM.MI','AEEM.MI',
     'AGGH.MI','IEAG.AS','XGIU.MI','IBTS.MI','IEGE.MI',
-    'BTPS.MI','BTP5.MI',
-    'IGLN.MI','ICOM.MI','SXLE.MI',
+    'IBTM.MI',
+    'SGLN.MI','CMOD.MI','EXXY.MI','SXLE.MI',
     'IQQH.DE','HEAL.MI','IQQF.DE',
 ]
 

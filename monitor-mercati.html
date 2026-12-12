@@ -791,38 +791,45 @@ body.light .cal-item{background:var(--bg3)}
       <div class="header-countdown" id="hdr-cd"></div>
     </div>
     <a href="/bond-monitor.html" title="Apri Bond Monitor"
-       style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
-              border:1px solid var(--border);border-radius:16px;color:var(--text2);
-              text-decoration:none;font-size:11px;font-weight:600;transition:all .15s;white-space:nowrap"
-       onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
-       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
+              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
+              border-radius:16px;color:#fff;text-decoration:none;font-size:11px;font-weight:700;
+              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
+       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
+       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
       🏦 Bond Monitor
     </a>
     <button onclick="openMorningView()" title="Vista Morning"
-       style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
-              border:1px solid var(--border);border-radius:16px;color:var(--text2);
-              font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap"
-       onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
-       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
+              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
+              border-radius:16px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;
+              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
+       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
+       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
       🌅 Morning
     </button>
     <button onclick="openKitPanel()" title="Kit Settimanale — 3 prompt pronti"
-       style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
-              border:1px solid var(--border);border-radius:16px;color:var(--text2);
-              font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap"
-       onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
-       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
+              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
+              border-radius:16px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;
+              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
+       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
+       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
       📅 Kit
     </button>
     <button onclick="openDocPanel('global')" title="Genera prompt documento"
-       style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
-              border:1px solid var(--border);border-radius:16px;color:var(--text2);
-              font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap"
-       onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
-       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+       style="display:flex;align-items:center;gap:5px;padding:5px 13px;
+              background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);
+              border-radius:16px;color:#fff;font-size:11px;font-weight:700;cursor:pointer;
+              transition:all .15s;white-space:nowrap;letter-spacing:.2px"
+       onmouseover="this.style.background='rgba(255,255,255,0.22)';this.style.borderColor='rgba(255,255,255,0.6)'"
+       onmouseout="this.style.background='rgba(255,255,255,0.12)';this.style.borderColor='rgba(255,255,255,0.3)'">
       📝 Documento
     </button>
-    <button class="btn-theme" id="btn-theme" title="Cambia tema" onclick="toggleTheme()">🌙</button>
+    <button class="btn-theme" id="btn-theme" title="Cambia tema" onclick="toggleTheme()"
+       style="background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.3);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s"
+       onmouseover="this.style.background='rgba(255,255,255,0.22)'"
+       onmouseout="this.style.background='rgba(255,255,255,0.12)'">🌙</button>
   </div>
 </div>
 
@@ -5468,10 +5475,10 @@ const ETF_LIST = [
   {sym:'SWDA.MI',  name:'iShares Core MSCI World',           cat:'Globale'},
   {sym:'VWCE.DE',  name:'Vanguard FTSE All-World Acc',       cat:'Globale'},
   {sym:'IUSQ.DE',  name:'iShares MSCI ACWI',                 cat:'Globale'},
-  {sym:'SPYD.MI',  name:'SPDR S&P 500',                      cat:'Globale'},
+  {sym:'SPY5.MI',  name:'SPDR S&P 500',                      cat:'Globale'},
   // USA
-  {sym:'CSPX.MI',  name:'iShares Core S&P 500',              cat:'USA'},
-  {sym:'IUIT.MI',  name:'iShares S&P 500 IT Sector',         cat:'USA'},
+  {sym:'CSSPX.MI', name:'iShares Core S&P 500',              cat:'USA'},
+  {sym:'IUS3.DE',  name:'iShares S&P 500 IT Sector',         cat:'USA'},
   {sym:'EQQQ.MI',  name:'Invesco NASDAQ-100',                cat:'USA'},
   // Europa
   {sym:'EXSA.DE',  name:'iShares Core MSCI Europe',          cat:'Europa'},
@@ -5488,11 +5495,11 @@ const ETF_LIST = [
   {sym:'IBTS.MI',  name:'iShares € Govt Bond 1-3yr',         cat:'Bond'},
   {sym:'IEGE.MI',  name:'iShares € Corp Bond',               cat:'Bond'},
   // BTP
-  {sym:'BTPS.MI',  name:'iShares BTP ETF',                   cat:'BTP'},
-  {sym:'BTP5.MI',  name:'Xtrackers BTP 5-7yr',               cat:'BTP'},
+  {sym:'IBTM.MI',  name:'iShares BTP ETF (Med Term)',        cat:'BTP'},
+  {sym:'EXXY.MI',  name:'iShares Diversified Commodity',     cat:'Commodities'},
   // Commodities
-  {sym:'IGLN.MI',  name:'iShares Physical Gold',             cat:'Commodities'},
-  {sym:'ICOM.MI',  name:'iShares Diversified Commodity',     cat:'Commodities'},
+  {sym:'SGLN.MI',  name:'WisdomTree Physical Gold',          cat:'Commodities'},
+  {sym:'CMOD.MI',  name:'iShares Commodity',                 cat:'Commodities'},
   {sym:'SXLE.MI',  name:'iShares S&P 500 Energy Sector',     cat:'Commodities'},
   // Settoriale
   {sym:'IQQH.DE',  name:'iShares Global Clean Energy',       cat:'Settoriale'},
@@ -5527,13 +5534,22 @@ async function loadEtfTab(force = false) {
   const yrStart = new Date(new Date().getFullYear(), 0, 1).getTime() / 1000;
   const parseRaw = raw => Object.entries(raw).map(([sym, d]) => {
     if (!d || !d.closes || d.closes.length < 5) return null;
-    const cl = d.closes.filter(v => v != null);
-    const ts = d.timestamps || [];
-    if (cl.length < 5) return null;
+    // Filtra pairs validi (closes e timestamps allineati)
+    const pairs = (d.timestamps||[]).map((t,i) => [t, d.closes[i]]).filter(([t,c]) => c != null && c > 0);
+    if (pairs.length < 5) return null;
+    const cl = pairs.map(p => p[1]);
+    const ts = pairs.map(p => p[0]);
     const last = cl[cl.length - 1];
     const chg = n => { const ref = cl[Math.max(0, cl.length-1-n)]; return ref ? Math.round((last/ref-1)*10000)/100 : null; };
+    // YTD: cerca il primo giorno dell'anno nei timestamps
     let ytd = null;
-    for (let i = 0; i < ts.length; i++) { if (ts[i] >= yrStart) { const r = i>0?cl[i-1]:cl[0]; ytd = r?Math.round((last/r-1)*10000)/100:null; break; } }
+    let ytdRef = null;
+    for (let i = 0; i < ts.length; i++) {
+      if (ts[i] >= yrStart) { ytdRef = i > 0 ? cl[i-1] : cl[0]; break; }
+    }
+    // Se non trovato (tutti i ts < yrStart), usa il primo disponibile
+    if (ytdRef == null && cl.length > 0) ytdRef = cl[0];
+    if (ytdRef) ytd = Math.round((last/ytdRef-1)*10000)/100;
     return { symbol:sym, price:last, currency:d.currency||'', change1d:chg(1), change1w:chg(5), change1m:chg(21), changeYTD:ytd, change1y:chg(252) };
   }).filter(Boolean);
   try {
