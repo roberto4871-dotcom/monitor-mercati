@@ -8672,8 +8672,11 @@ function renderMorningView() {
 
   // ── HELPERS ───────────────────────────────────────────────────
   const colPos = '#4caf50', colNeg = '#ef5350', colWarn = '#ff9800';
-  const mRow = (lbl, valHtml, onClick='') =>
-    `<div class="mrn-row${onClick?' clickable':''">${onClick?` onclick="${onClick}"`:''}><span class="mrn-lbl">${lbl}</span><span class="mrn-val">${valHtml}</span></div>`;
+  const mRow = (lbl, valHtml, onClick) => {
+    const cls = 'mrn-row' + (onClick ? ' clickable' : '');
+    const oc  = onClick ? ' onclick="' + onClick + '"' : '';
+    return '<div class="' + cls + '"' + oc + '><span class="mrn-lbl">' + lbl + '</span><span class="mrn-val">' + valHtml + '</span></div>';
+  };
   const mSub = txt => `<div class="mrn-sub">${txt}</div>`;
   const bold = (v, col='') => `<span style="font-weight:800${col?';color:'+col:''}">${v}</span>`;
 
