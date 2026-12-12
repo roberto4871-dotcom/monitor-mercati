@@ -550,6 +550,17 @@ body.light .cal-item{background:var(--bg3)}
 .morning-rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .morning-rank-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)}
 .morning-rank-item:last-child{border-bottom:none}
+.mrn-panels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mrn-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
+.mrn-panel-title{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:10px}
+.mrn-sub{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px}
+.mrn-sub:first-child{margin-top:0}
+.mrn-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);gap:8px}
+.mrn-row:last-child{border-bottom:none}
+.mrn-lbl{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mrn-val{font-size:12px;font-weight:800;color:var(--text);white-space:nowrap;flex-shrink:0}
+.mrn-row.clickable{cursor:pointer}
+.mrn-row.clickable:hover .mrn-lbl{color:var(--accent)}
 
 /* ── KIT SETTIMANALE ───────────────────────────────────── */
 .kit-overlay{position:fixed;inset:0;z-index:3600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s}
@@ -1148,16 +1159,7 @@ body.light .cal-item{background:var(--bg3)}
       <button class="morning-close-btn" onclick="closeMorningView()">✕ Chiudi</button>
     </div>
   </div>
-  <div class="morning-body">
-    <div>
-      <div class="morning-section-title">Mercati principali</div>
-      <div class="morning-grid" id="morning-grid"></div>
-    </div>
-    <div>
-      <div class="morning-section-title">Classifica momentum — più forti / più deboli</div>
-      <div class="morning-rank-grid" id="morning-rank-grid"></div>
-    </div>
-  </div>
+  <div class="morning-body" id="morning-body"></div>
 </div>
 
 <div class="statusbar">
@@ -8596,13 +8598,20 @@ function renderMomentumRank() {
 // ═══════════════════════════════════════════════════
 
 const MORNING_SYMS = [
-  {s:'^GSPC',      label:'S&P 500'},
-  {s:'^NDX',       label:'Nasdaq 100'},
-  {s:'FTSEMIB.MI', label:'FTSE MIB'},
-  {s:'GC=F',       label:'Oro'},
-  {s:'BZ=F',       label:'Petrolio Brent'},
-  {s:'EURUSD=X',   label:'EUR/USD'},
-  {s:'^VIX',       label:'VIX'},
+  {s:'^GSPC',      label:'S&P 500',       isVIX:false, isFX:false},
+  {s:'^NDX',       label:'Nasdaq 100',    isVIX:false, isFX:false},
+  {s:'^DJI',       label:'Dow Jones',     isVIX:false, isFX:false},
+  {s:'FTSEMIB.MI', label:'FTSE MIB',      isVIX:false, isFX:false},
+  {s:'^GDAXI',     label:'DAX',           isVIX:false, isFX:false},
+  {s:'^STOXX50E',  label:'EuroStoxx 50',  isVIX:false, isFX:false},
+  {s:'^N225',      label:'Nikkei 225',    isVIX:false, isFX:false},
+  {s:'GC=F',       label:'Oro',           isVIX:false, isFX:false},
+  {s:'SI=F',       label:'Argento',       isVIX:false, isFX:false},
+  {s:'BZ=F',       label:'Petrolio Brent',isVIX:false, isFX:false},
+  {s:'NG=F',       label:'Gas Naturale',  isVIX:false, isFX:false},
+  {s:'EURUSD=X',   label:'EUR/USD',       isVIX:false, isFX:true},
+  {s:'DX-Y.NYB',   label:'USD Index',     isVIX:false, isFX:false},
+  {s:'^VIX',       label:'VIX',           isVIX:true,  isFX:false},
 ];
 
 let _morningTimer = null;
@@ -8630,27 +8639,25 @@ function renderMorningView() {
   document.getElementById('morning-date-str').textContent =
     now.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 
-  // Tiles principali
-  const grid = document.getElementById('morning-grid');
-  grid.innerHTML = MORNING_SYMS.map(ms => {
+  // ── TILES MERCATI ─────────────────────────────────────────────
+  const tilesHtml = MORNING_SYMS.map(ms => {
     const r = rows.find(rx => rx.s === ms.s);
     if (!r || r._loading) return `<div class="morning-tile">
       <div class="morning-tile-name">${ms.label}</div>
-      <div class="morning-tile-val" style="font-size:16px;color:var(--text3)">…</div>
+      <div class="morning-tile-val" style="font-size:14px;color:var(--text3)">…</div>
     </div>`;
-    const isVIX = ms.s === '^VIX';
-    const isFX  = ms.s === 'EURUSD=X';
-    const dec   = isFX ? 4 : 2;
-    const val   = r.valore != null ? r.valore.toLocaleString('it-IT', {minimumFractionDigits:dec, maximumFractionDigits:dec}) : '—';
-    const chg   = r.varAtt != null ? r.varAtt : null;
-    const chgCls = isVIX
+    const dec = ms.isFX ? 4 : 2;
+    const val = r.valore != null ? r.valore.toLocaleString('it-IT', {minimumFractionDigits:dec, maximumFractionDigits:dec}) : '—';
+    const chg = r.varAtt;
+    const chgCls = ms.isVIX
       ? (chg > 0 ? 'neg' : chg < 0 ? 'pos' : 'zero')
       : (chg > 0 ? 'pos' : chg < 0 ? 'neg' : 'zero');
     const chgCol = chgCls === 'pos' ? '#4caf50' : chgCls === 'neg' ? '#ef5350' : 'var(--text3)';
     const chgTxt = chg != null ? `${chg>0?'+':''}${chg.toFixed(2)}%` : '—';
-    const ytdTxt = !isVIX && !isFX && r.ytdEur != null ? `YTD ${r.ytdEur>0?'+':''}${r.ytdEur.toFixed(1)}%` : '';
+    const ytdTxt = !ms.isVIX && !ms.isFX && r.ytdEur != null
+      ? `YTD ${r.ytdEur>0?'+':''}${r.ytdEur.toFixed(1)}%` : '';
     const borderCol = chgCls === 'pos' ? 'rgba(76,175,80,.4)' : chgCls === 'neg' ? 'rgba(239,83,80,.4)' : 'var(--border)';
-    return `<div class="morning-tile" style="border-color:${borderCol}" onclick="openModal(${rows.indexOf(r)})">
+    return `<div class="morning-tile" style="border-color:${borderCol}" onclick="closeMorningView();openModal(${rows.indexOf(r)})">
       <div class="morning-tile-name">${ms.label}</div>
       <div class="morning-tile-val">${val}</div>
       <div class="morning-tile-chg" style="color:${chgCol}">${chgTxt}</div>
@@ -8658,33 +8665,143 @@ function renderMorningView() {
     </div>`;
   }).join('');
 
-  // Momentum rank
-  const rankGrid = document.getElementById('morning-rank-grid');
-  const valid = rows.filter(r => r._momentum != null && !r._loading && !r._err && r.a !== 'VOLATILITA');
-  if (valid.length) {
-    const sorted = [...valid].sort((a, b) => b._momentum - a._momentum);
-    const top3 = sorted.slice(0, 3);
-    const bot3 = sorted.slice(-3).reverse();
-    const mkItem = r => {
-      const sc = Math.round(r._momentum);
-      const {fc, bg} = momentumColor(r._momentum);
-      const lbl = r.i.length > 26 ? r.i.slice(0, 25) + '…' : r.i;
-      return `<div class="morning-rank-item">
-        <span style="font-size:12px;color:var(--text2)">${lbl}</span>
-        <span style="font-size:12px;font-weight:800;background:${bg};color:${fc};border-radius:4px;padding:2px 10px">${sc}</span>
-      </div>`;
-    };
-    rankGrid.innerHTML = `<div>
-      <div style="font-size:9px;color:#66bb6a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🔝 Top 3 Forza</div>
-      ${top3.map(mkItem).join('')}
-    </div>
-    <div>
-      <div style="font-size:9px;color:#ef9a9a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🔻 Bottom 3 Forza</div>
-      ${bot3.map(mkItem).join('')}
+  // ── HELPER ROW ────────────────────────────────────────────────
+  const mRow = (lbl, valHtml, onClick='') =>
+    `<div class="mrn-row${onClick?' clickable':''}${onClick ? '" onclick="'+onClick+'"' : '"'}>
+      <span class="mrn-lbl">${lbl}</span>
+      <span class="mrn-val">${valHtml}</span>
     </div>`;
-  } else {
-    rankGrid.innerHTML = '<div style="color:var(--text3);font-size:12px">Dati in caricamento…</div>';
-  }
+  const mSub = (txt) => `<div class="mrn-sub">${txt}</div>`;
+  const colPos = '#4caf50', colNeg = '#ef5350', colWarn = '#ff9800';
+
+  // ── PANNELLO 1: RENDIMENTI ────────────────────────────────────
+  const GY = _globalYields?.countries;
+  const fmtY = v => v != null ? `<span style="font-weight:800">${(+v).toFixed(2)}%</span>` : '—';
+  const it10 = GY?.IT?.yields?.['10Y'];
+  const it2  = GY?.IT?.yields?.['2Y'];
+  const de10 = GY?.DE?.yields?.['10Y'];
+  const us10 = GY?.US?.yields?.['10Y'];
+  const us2  = GY?.US?.yields?.['2Y'];
+  const us30 = GY?.US?.yields?.['30Y'];
+  const uk10 = GY?.GB?.yields?.['10Y'];
+  const jp10 = GY?.JP?.yields?.['10Y'];
+  const spread = (it10 != null && de10 != null) ? Math.round((+it10 - +de10) * 100) : null;
+  const curveUS = (us10 != null && us2 != null) ? Math.round((+us10 - +us2) * 100) : null;
+  const spreadCol = spread != null ? (spread > 200 ? colNeg : spread > 150 ? colWarn : colPos) : 'var(--text)';
+  const curveCol  = curveUS != null ? (curveUS < 0 ? colNeg : curveUS < 25 ? colWarn : colPos) : 'var(--text)';
+
+  const bondsPanel = `<div class="mrn-panel">
+    <div class="mrn-panel-title">🏦 Rendimenti Obbligazionari</div>
+    ${mSub('Italia / Germania')}
+    ${mRow('🇮🇹 BTP 10Y', fmtY(it10))}
+    ${it2 != null ? mRow('🇮🇹 BTP 2Y', fmtY(it2)) : ''}
+    ${mRow('🇩🇪 Bund 10Y', fmtY(de10))}
+    ${spread != null ? mRow('Spread BTP-Bund', `<span style="color:${spreadCol};font-weight:800">${spread} bp</span>`) : ''}
+    ${mSub('USA')}
+    ${mRow('🇺🇸 Treasury 10Y', fmtY(us10))}
+    ${mRow('🇺🇸 Treasury 2Y', fmtY(us2))}
+    ${curveUS != null ? mRow('Curva 10Y-2Y', `<span style="color:${curveCol};font-weight:800">${curveUS > 0 ? '+' : ''}${curveUS} bp</span>`) : ''}
+    ${us30 != null ? mRow('🇺🇸 Treasury 30Y', fmtY(us30)) : ''}
+    ${mSub('Internazionale')}
+    ${uk10 != null ? mRow('🇬🇧 Gilt 10Y', fmtY(uk10)) : ''}
+    ${jp10 != null ? mRow('🇯🇵 JGB 10Y', fmtY(jp10)) : ''}
+  </div>`;
+
+  // ── PANNELLO 2: BANCHE CENTRALI & MACRO ──────────────────────
+  const liveRates = _macroLive?.rates || {};
+  const infl      = _macroLive?.inflation || {};
+  const fmtRate = key => {
+    const r = liveRates[key];
+    return r ? `<span style="font-weight:800">${r.v.toFixed(2)}%</span>` : '—';
+  };
+  const fmtInfl = key => {
+    const d = infl[key];
+    if (!d) return '—';
+    const v = +d.v;
+    const col = v > 3 ? colNeg : v > 2 ? colWarn : colPos;
+    return `<span style="color:${col};font-weight:800">${v.toFixed(1)}%</span>`;
+  };
+
+  const macroPanel = `<div class="mrn-panel">
+    <div class="mrn-panel-title">🏛 Banche Centrali & Macro</div>
+    ${mSub('Tassi Ufficiali')}
+    ${mRow('🇺🇸 Federal Reserve', fmtRate('FED'))}
+    ${mRow('🇪🇺 BCE (DFR)', fmtRate('ECB_DFR'))}
+    ${mRow('🇬🇧 Bank of England', fmtRate('BOE'))}
+    ${liveRates['BOJ'] ? mRow('🇯🇵 Bank of Japan', fmtRate('BOJ')) : ''}
+    ${liveRates['SNB'] ? mRow('🇨🇭 SNB', fmtRate('SNB')) : ''}
+    ${mSub('Inflazione YoY')}
+    ${mRow('🇺🇸 USA', fmtInfl('US'))}
+    ${mRow('🇪🇺 Eurozona', fmtInfl('U2'))}
+    ${mRow('🇮🇹 Italia', fmtInfl('IT'))}
+    ${infl['DE'] ? mRow('🇩🇪 Germania', fmtInfl('DE')) : ''}
+    ${mSub('Risk & FX')}
+    ${(() => { const r = rows.find(x=>x.s==='^VIX'); return r?.valore != null ? mRow('VIX', `<span style="color:${r.valore>25?colNeg:r.valore>18?colWarn:'var(--text)'};font-weight:800">${r.valore.toFixed(2)}</span>`) : ''; })()}
+    ${(() => { const r = rows.find(x=>x.s==='DX-Y.NYB'); return r?.valore != null ? mRow('USD Index', `<span style="font-weight:800">${r.valore.toFixed(2)}</span>`) : ''; })()}
+  </div>`;
+
+  // ── PANNELLO 3: PERFORMANCE GIORNALIERA ───────────────────────
+  const validRows = rows.filter(r => r.varAtt != null && !r._loading && !r._err && r.a !== 'VOLATILITA');
+  const sortedPerf = [...validRows].sort((a,b) => b.varAtt - a.varAtt);
+  const top5perf = sortedPerf.slice(0, 5);
+  const bot5perf = sortedPerf.slice(-5).reverse();
+
+  const mkPerfRow = (r, isBest) => {
+    const col = isBest ? colPos : colNeg;
+    const pct = `${r.varAtt > 0 ? '+' : ''}${r.varAtt.toFixed(2)}%`;
+    const lbl = r.i.length > 22 ? r.i.slice(0,21)+'…' : r.i;
+    const idx = rows.indexOf(r);
+    return mRow(lbl, `<span style="color:${col};font-weight:800">${pct}</span>`,
+      `closeMorningView();openModal(${idx})`);
+  };
+
+  const perfPanel = `<div class="mrn-panel">
+    <div class="mrn-panel-title">📈 Performance Giornaliera</div>
+    ${mSub('🟢 Migliori Oggi')}
+    ${top5perf.map(r => mkPerfRow(r, true)).join('')}
+    ${mSub('🔴 Peggiori Oggi')}
+    ${bot5perf.map(r => mkPerfRow(r, false)).join('')}
+  </div>`;
+
+  // ── PANNELLO 4: MOMENTUM & SEGNALI ───────────────────────────
+  const validMom = rows.filter(r => r._momentum != null && !r._loading && !r._err && r.a !== 'VOLATILITA');
+  const sortedMom = [...validMom].sort((a,b) => b._momentum - a._momentum);
+  const topMom = sortedMom.slice(0, 5);
+  const botMom = sortedMom.slice(-5).reverse();
+
+  const mkMomRow = r => {
+    const sc = Math.round(r._momentum);
+    const {fc, bg} = momentumColor(r._momentum);
+    const lbl = r.i.length > 22 ? r.i.slice(0,21)+'…' : r.i;
+    return `<div class="mrn-row">
+      <span class="mrn-lbl">${lbl}</span>
+      <span style="font-size:11px;font-weight:800;background:${bg};color:${fc};border-radius:4px;padding:1px 8px;flex-shrink:0">${sc}</span>
+    </div>`;
+  };
+
+  let buyN = 0, sellN = 0, holdN = 0;
+  rows.forEach(r => { if (!r._action) return; if(r._action==='buy') buyN++; else if(r._action==='sell') sellN++; else holdN++; });
+  const sigTotal = buyN + sellN + holdN;
+
+  const momPanel = `<div class="mrn-panel">
+    <div class="mrn-panel-title">🧲 Momentum & Segnali</div>
+    ${mSub('💪 Top 5 Forza')}
+    ${topMom.map(mkMomRow).join('')}
+    ${mSub('🔻 Bottom 5 Forza')}
+    ${botMom.map(mkMomRow).join('')}
+    ${sigTotal ? `${mSub('⚡ Segnali Operativi')}
+      ${mRow('🟢 BUY', `<span style="color:${colPos};font-weight:800">${buyN}</span>`)}
+      ${mRow('🔴 SELL', `<span style="color:${colNeg};font-weight:800">${sellN}</span>`)}
+      ${mRow('⚪ HOLD / NEUTRO', `<span style="color:var(--text3);font-weight:800">${holdN}</span>`)}
+    ` : ''}
+  </div>`;
+
+  // ── RENDER ────────────────────────────────────────────────────
+  document.getElementById('morning-body').innerHTML = `
+    <div class="morning-section-title">Mercati</div>
+    <div class="morning-grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-bottom:4px">${tilesHtml}</div>
+    <div class="mrn-panels">${bondsPanel}${macroPanel}${perfPanel}${momPanel}</div>
+  `;
 }
 
 // ═══════════════════════════════════════════════════
