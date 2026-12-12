@@ -2321,6 +2321,68 @@ def fetch_calendar():
 
 
 
+_SERIES_RANGES = {
+    '3m':  ('3mo', '1d'),
+    '6m':  ('6mo', '1d'),
+    '1y':  ('1y',  '1d'),
+    '5y':  ('5y',  '1wk'),
+}
+
+def _fetch_series(path):
+    """
+    GET /api/series/{symbol}?range=1y
+    Ritorna: { symbol, name, currency, range, series: [{date, close, ma50, ma200}] }
+    """
+    try:
+        import urllib.parse as _up
+        parsed = _up.urlparse(path)
+        sym = parsed.path.split('/api/series/')[-1].strip('/')
+        params = _up.parse_qs(parsed.query)
+        rng = params.get('range', ['1y'])[0]
+        if rng not in _SERIES_RANGES:
+            rng = '1y'
+        period, interval = _SERIES_RANGES[rng]
+
+        tk = yf.Ticker(sym)
+        hist = tk.history(period=period, interval=interval, auto_adjust=True)
+        if hist.empty:
+            return {'error': f'No data for {sym}'}
+
+        info = {}
+        try:
+            info = tk.fast_info or {}
+        except Exception:
+            pass
+
+        name = getattr(info, 'name', None) or sym
+        currency = getattr(info, 'currency', None) or ''
+
+        closes = hist['Close'].dropna()
+        if len(closes) == 0:
+            return {'error': 'No closes'}
+
+        # Moving averages (pandas rolling, min_periods=1)
+        ma50  = closes.rolling(50,  min_periods=1).mean()
+        ma200 = closes.rolling(200, min_periods=1).mean()
+
+        series = []
+        for ts, c in closes.items():
+            d = ts.strftime('%Y-%m-%d')
+            m50  = ma50.get(ts)
+            m200 = ma200.get(ts)
+            series.append({
+                'date':  d,
+                'close': round(float(c), 4),
+                'ma50':  round(float(m50),  4) if m50  is not None else None,
+                'ma200': round(float(m200), 4) if m200 is not None else None,
+            })
+
+        return {'symbol': sym, 'name': name, 'currency': currency,
+                'range': rng, 'interval': interval, 'series': series}
+    except Exception as e:
+        return {'error': str(e)}
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         path = self.path[4:] if self.path.startswith('/yf/') else self.path
@@ -2422,6 +2484,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json([])
             else:
                 self._json(_etf_fetch_batch(syms))
+        elif self.path.startswith('/api/series/'):
+            self._json(_fetch_series(self.path))
         elif self.path.startswith('/api/b/'):
             _bond_handle(self, 'GET', self.path)
         else:
