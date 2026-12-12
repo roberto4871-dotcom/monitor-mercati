@@ -1545,6 +1545,26 @@ def _ecb_hicp(country_code):
     return None
 
 
+def _nyfed_effr():
+    """Tasso Fed dalla NY Fed EFFR API (ufficiale, no API key, affidabile su Railway)."""
+    try:
+        import requests as req
+        url = 'https://markets.newyorkfed.org/api/rates/effr/last/1.json'
+        r = req.get(url, timeout=10, headers={'User-Agent': 'Mozilla/5.0'})
+        if r.status_code != 200:
+            return None
+        data = r.json()
+        entry = data.get('refRates', [{}])[0]
+        v = entry.get('percentRate')
+        d = entry.get('effectiveDate', '')
+        if v is None:
+            return None
+        return {'v': float(v), 'date': d, '_src': 'NYFED'}
+    except Exception as e:
+        print(f'  [macro-live] NYFED EFFR: {e}')
+        return None
+
+
 def _fred_rate(series_id):
     """Ultimo valore da una serie FRED (es. DFEDTARU, IRSTJPRESLN, IRSTCHRESLN)."""
     import requests as req
@@ -1703,17 +1723,18 @@ def fetch_macro_live():
     if boe:
         rates['BOE'] = {'name':'Bank of England', 'flag':'🇬🇧', 'src':'BOE', **boe}
 
-    # Fed funds upper target (DFEDTARU — aggiornato giornalmente da FRED)
-    fed = _fred_rate('DFEDTARU')
+    # Fed funds — fonte primaria: NY Fed EFFR API (ufficiale, no key)
+    #             fallback: FRED CSV / .txt
+    fed = _nyfed_effr() or _fred_rate('DFEDTARU')
     if fed:
-        rates['FED'] = {'name':'Federal Reserve', 'flag':'🇺🇸', 'src':'FRED', **fed}
+        rates['FED'] = {'name':'Federal Reserve', 'flag':'🇺🇸', 'src': fed.pop('_src', 'NYFED'), **fed}
 
-    # BOJ policy rate — uncollateralized overnight call rate (IRSTJPRESLN)
+    # BOJ policy rate
     boj = _fred_rate('IRSTJPRESLN')
     if boj:
         rates['BOJ'] = {'name':'Banca del Giappone', 'flag':'🇯🇵', 'src':'FRED', **boj}
 
-    # SNB policy rate — overnight rate (IRSTCHRESLN)
+    # SNB policy rate
     snb = _fred_rate('IRSTCHRESLN')
     if snb:
         rates['SNB'] = {'name':'SNB Svizzera', 'flag':'🇨🇭', 'src':'FRED', **snb}
