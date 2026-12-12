@@ -550,6 +550,24 @@ body.light .cal-item{background:var(--bg3)}
 .morning-rank-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)}
 .morning-rank-item:last-child{border-bottom:none}
 
+/* ── KIT SETTIMANALE ───────────────────────────────────── */
+.kit-overlay{position:fixed;inset:0;z-index:3600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .2s}
+.kit-overlay.open{opacity:1;pointer-events:all}
+.kit-panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:620px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 56px rgba(0,0,0,.7)}
+.kit-panel-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.kit-panel-title{font-size:14px;font-weight:800;color:var(--accent);letter-spacing:.4px}
+.kit-panel-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.kit-panel-close{cursor:pointer;font-size:18px;color:var(--text3);padding:2px 6px;border-radius:6px;border:none;background:transparent;transition:color .15s}
+.kit-panel-close:hover{color:var(--text)}
+.kit-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.kit-item{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.kit-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.kit-item-label{font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.6px}
+.kit-copy-btn{padding:4px 12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.kit-copy-btn:hover{opacity:.85}
+.kit-copy-btn.copied{background:#4caf50}
+.kit-ta{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:11px;font-family:inherit;line-height:1.5;padding:8px 10px;resize:vertical;min-height:80px}
+
 /* ── DOC PANEL ──────────────────────────────────────────── */
 .doc-overlay{position:fixed;inset:0;z-index:3500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .2s}
 .doc-overlay.open{opacity:1;pointer-events:all}
@@ -591,6 +609,42 @@ body.light .cal-item{background:var(--bg3)}
       <div class="doc-prompt-label">Prompt da copiare in Claude →</div>
       <textarea class="doc-prompt-ta" id="doc-prompt-ta" readonly placeholder="Seleziona uno stile qui sopra…"></textarea>
       <button class="doc-copy-btn" id="doc-copy-btn" onclick="copyDocPrompt()">📋 Copia prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ KIT SETTIMANALE ════════ -->
+<div class="kit-overlay" id="kit-overlay" onclick="if(event.target===this)closeKitPanel()">
+  <div class="kit-panel">
+    <div class="kit-panel-header">
+      <div>
+        <div class="kit-panel-title">📅 Kit Settimanale</div>
+        <div class="kit-panel-sub">3 prompt pronti — copia in Claude per generare i documenti</div>
+      </div>
+      <button class="kit-panel-close" onclick="closeKitPanel()">✕</button>
+    </div>
+    <div class="kit-body" id="kit-body">
+      <div class="kit-item">
+        <div class="kit-item-header">
+          <div class="kit-item-label">☀️ Morning Bid</div>
+          <button class="kit-copy-btn" id="kit-copy-1" onclick="copyKitItem(1)">📋 Copia</button>
+        </div>
+        <textarea class="kit-ta" id="kit-ta-1" readonly></textarea>
+      </div>
+      <div class="kit-item">
+        <div class="kit-item-header">
+          <div class="kit-item-label">🏛 House View</div>
+          <button class="kit-copy-btn" id="kit-copy-2" onclick="copyKitItem(2)">📋 Copia</button>
+        </div>
+        <textarea class="kit-ta" id="kit-ta-2" readonly></textarea>
+      </div>
+      <div class="kit-item">
+        <div class="kit-item-header">
+          <div class="kit-item-label">📧 Mail Mercato</div>
+          <button class="kit-copy-btn" id="kit-copy-3" onclick="copyKitItem(3)">📋 Copia</button>
+        </div>
+        <textarea class="kit-ta" id="kit-ta-3" readonly></textarea>
+      </div>
     </div>
   </div>
 </div>
@@ -739,6 +793,14 @@ body.light .cal-item{background:var(--bg3)}
        onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
       🌅 Morning
+    </button>
+    <button onclick="openKitPanel()" title="Kit Settimanale — 3 prompt pronti"
+       style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
+              border:1px solid var(--border);border-radius:16px;color:var(--text2);
+              font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap"
+       onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
+       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+      📅 Kit
     </button>
     <button onclick="openDocPanel('global')" title="Genera prompt documento"
        style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
@@ -947,7 +1009,10 @@ body.light .cal-item{background:var(--bg3)}
 
     <!-- Macro bond indicators -->
     <div style="flex:1;min-width:280px">
-      <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px">Tassi & Spread</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.8px">Tassi & Spread</div>
+        <button onclick="openDocPanel('bonds')" style="padding:3px 10px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--text2);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">📝 Documento</button>
+      </div>
       <div id="bond-macro-cards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"></div>
       <div style="font-size:10px;color:var(--text2);margin-top:10px" id="bond-macro-upd"></div>
     </div>
@@ -4082,6 +4147,7 @@ function showBuySellSplit(btn) {
     .sort((a,b) => (strOrd[b._signal.strength]||0) - (strOrd[a._signal.strength]||0) || (b._signal.rawScore||0) - (a._signal.rawScore||0));
   const sells = src.filter(r => r._signal.key === 'reduce')
     .sort((a,b) => (strOrd[b._signal.strength]||0) - (strOrd[a._signal.strength]||0) || (a._signal.rawScore||0) - (b._signal.rawScore||0));
+  _lastBuySellSignals = { buys, sells };
 
   const strColor = s => s === 'strong' ? '#ff6f00' : s === 'medium' ? '#ffc107' : '#78909c';
   const mkRow = (r, side) => {
@@ -4133,7 +4199,10 @@ function showBuySellSplit(btn) {
         </div>
         <div style="font-size:10px;color:var(--text3);margin-top:1px">Filtro attivo: <span style="color:var(--text2)">${activeLabel}</span></div>
       </div>
-      <span onclick="document.getElementById('buysell-split-popup')?.remove()" style="cursor:pointer;font-size:16px;color:var(--text3);padding:2px 4px" title="Chiudi">✕</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button onclick="openDocFromBuySell()" style="padding:3px 10px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--text2);font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">📝 Idee Operative</button>
+        <span onclick="document.getElementById('buysell-split-popup')?.remove()" style="cursor:pointer;font-size:16px;color:var(--text3);padding:2px 4px" title="Chiudi">✕</span>
+      </div>
     </div>
     <div style="display:flex;gap:0;padding:10px 6px 10px;min-height:100px">
       ${col('<span style="color:#a5d6a7">▲ BUY</span>', '#4caf50', buys, 'Nessun segnale BUY')}
@@ -5616,6 +5685,7 @@ function renderFearGreed(vix, spreadBp) {
 }
 
 function renderBondMacroCards(m) {
+  _bondMacroCache = m;
   const cards = [
     { key: 'ecbRate',       label: 'Tasso BCE',       fmt: v => v.toFixed(2) + '%', color: '#3b82f6' },
     { key: 'ita10y',        label: 'BTP 10Y',         fmt: v => v.toFixed(2) + '%', color: '#f59e0b' },
@@ -8687,6 +8757,17 @@ const DOC_STYLES_MAP = {
     { key:'scheda-grafico', label:'📊 Scheda Grafico',    skill:'/word-stile-scheda-grafico' },
     { key:'nota-tecnica',   label:'📐 Nota Tecnica',       skill:'/nota-tecnica-neutra' },
   ],
+  buysell: [
+    { key:'idee-operative', label:'💡 Idee Operative',       skill:'/word-idee-operative' },
+    { key:'morning-bid',    label:'☀️ Morning Bid',           skill:'/word-stile-morning-bid' },
+    { key:'house-view',     label:'🏛 House View',            skill:'/word-stile-house-view' },
+  ],
+  bonds: [
+    { key:'analisi-income',    label:'📊 Analisi Income',         skill:'/analisi-income' },
+    { key:'resa-del-reddito',  label:'💰 Resa del Reddito',       skill:'/word-stile-resa-del-reddito' },
+    { key:'sorveglianza',      label:'🔍 Sorveglianza Credito',    skill:'/word-stile-sorveglianza-del-credito' },
+    { key:'carta-obbligazionaria', label:'🏦 Carta Obbligazionaria', skill:'/word-stile-carta-identita-obbligazionaria' },
+  ],
 };
 const DOC_STYLES_FALLBACK = [
   { key:'scheda-grafico',     label:'📊 Scheda Grafico',    skill:'/word-stile-scheda-grafico' },
@@ -8695,6 +8776,8 @@ const DOC_STYLES_FALLBACK = [
 ];
 
 let _docMode = 'global';
+let _bondMacroCache = null;
+let _lastBuySellSignals = { buys: [], sells: [] };
 
 function _dpFmtPct(v) {
   if (v === null || v === undefined || isNaN(v)) return 'N/D';
@@ -8731,12 +8814,32 @@ function _dpTickerBlock(row) {
   return lines.join('\n');
 }
 
-function _dpGenPrompt(key, skill, row) {
+function _dpGenPrompt(key, skill, row, mode) {
+  if (!mode) mode = _docMode;
   const date = _dpTodayIT();
   const mkt  = _dpMktLine();
   if (!row) {
-    // Modalità macro: usa contesto ricco con dati reali
-    const isMacro = _docMode === 'macro';
+    if (mode === 'buysell') {
+      const ctx = _dpBuySellContext();
+      const tails = {
+        'idee-operative': '[Sviluppa le idee operative BUY/SELL — entry, target, stop, timeframe, rationale per ciascun segnale chiave]',
+        'morning-bid':    '[Commento Morning Bid con focus sui segnali operativi del giorno — cosa comprare, cosa ridurre, cosa monitorare]',
+        'house-view':     '[House View aggiornata — posizionamento consigliato sulla base dei segnali correnti, view tattica e rischi]',
+      };
+      return `${skill}\n\nData: ${date}\n\n${ctx}\n\n${tails[key] || '[Aggiungi il tuo commento operativo]'}`;
+    }
+    if (mode === 'bonds') {
+      const ctx = _dpBondsContext();
+      const tails = {
+        'analisi-income':       '[Analisi income — rendimenti attesi, posizionamento sulla curva, opportunità di carry]',
+        'resa-del-reddito':     '[Resa del reddito — calcola e commenta la distribuzione dei rendimenti nel portafoglio obbligazionario]',
+        'sorveglianza':         '[Sorveglianza credito — spread, rating watch, trigger di allerta, raccomandazioni di portafoglio]',
+        'carta-obbligazionaria':'[Carta identità obbligazionaria — descrivi il contesto attuale dei tassi e le implicazioni per la duration]',
+      };
+      return `${skill}\n\nData: ${date}\n\n${ctx}\n\n${tails[key] || '[Aggiungi il tuo commento obbligazionario]'}`;
+    }
+    // Modalità macro/global
+    const isMacro = mode === 'macro';
     const ctx = isMacro ? _dpMacroContext() : mkt;
     const prefix = isMacro ? '' : 'Mercati: ';
     const tails = {
@@ -8805,6 +8908,78 @@ function _dpMacroContext() {
   return lines.length ? lines.join('\n') : _dpMktLine();
 }
 
+function _dpBuySellContext() {
+  const { buys, sells } = _lastBuySellSignals;
+  const lines = [`Mercati: ${_dpMktLine()}`];
+  const fmtSig = r => {
+    const s = r._signal;
+    const score = r._momentum != null ? Math.round(r._momentum) : '—';
+    return `  • ${r.i || r.s} (${r.a}) — ${s.strength.toUpperCase()} | Momentum ${score}`;
+  };
+  if (buys.length)  lines.push(`\nSegnali BUY (${buys.length}):\n${buys.slice(0,10).map(fmtSig).join('\n')}`);
+  if (sells.length) lines.push(`\nSegnali SELL (${sells.length}):\n${sells.slice(0,10).map(fmtSig).join('\n')}`);
+  return lines.join('\n') || _dpMktLine();
+}
+
+function _dpBondsContext() {
+  const m = _bondMacroCache;
+  const lines = [];
+  if (m) {
+    if (m.ecbRate)       lines.push(`Tasso BCE: ${m.ecbRate.value?.toFixed(2)}%`);
+    if (m.ita10y)        lines.push(`BTP 10Y: ${m.ita10y.value?.toFixed(2)}%`);
+    if (m.ger10y)        lines.push(`Bund 10Y: ${m.ger10y.value?.toFixed(2)}%`);
+    if (m.spreadBtpBund) lines.push(`Spread BTP-Bund: ${m.spreadBtpBund.value} bp`);
+    if (m.us10y)         lines.push(`US Treasury 10Y: ${m.us10y.value?.toFixed(2)}%`);
+    if (m.us3m)          lines.push(`US T-Bill 3M: ${m.us3m.value?.toFixed(2)}%`);
+  }
+  // Curva US da globalYields se disponibile
+  const us = _globalYields?.countries?.US?.yields;
+  if (us) {
+    const pts = ['3M','2Y','5Y','10Y','30Y'].map(t => us[t] != null ? `${t} ${(+us[t]).toFixed(2)}%` : null).filter(Boolean);
+    if (pts.length) lines.push(`Curva US: ${pts.join(' | ')}`);
+  }
+  return lines.length ? lines.join('\n') : 'Dati obbligazionari in caricamento';
+}
+
+function openDocFromBuySell() {
+  document.getElementById('buysell-split-popup')?.remove();
+  openDocPanel('buysell');
+}
+
+function openKitPanel() {
+  const date = _dpTodayIT();
+  const mkt  = _dpMktLine();
+  const macroCtx = _dpMacroContext();
+
+  const items = [
+    { n: 1, skill: '/word-stile-morning-bid', ctx: `Mercati: ${mkt}`, tail: '[Scrivi il commento Morning Bid — apertura mercati, temi principali, cosa monitorare]' },
+    { n: 2, skill: '/word-stile-house-view',  ctx: macroCtx,          tail: '[Aggiorna la House View — posizionamento, view tattica, rischi principali]' },
+    { n: 3, skill: '/mail-mercato',            ctx: `Mercati: ${mkt}`, tail: '[Scrivi la mail di aggiornamento mercati per i clienti]' },
+  ];
+  items.forEach(({ n, skill, ctx, tail }) => {
+    const ta  = document.getElementById(`kit-ta-${n}`);
+    const btn = document.getElementById(`kit-copy-${n}`);
+    if (ta)  ta.value = `${skill}\n\nData: ${date}\n${ctx}\n\n${tail}`;
+    if (btn) { btn.textContent = '📋 Copia'; btn.classList.remove('copied'); }
+  });
+  document.getElementById('kit-overlay').classList.add('open');
+}
+
+function closeKitPanel() {
+  document.getElementById('kit-overlay').classList.remove('open');
+}
+
+function copyKitItem(n) {
+  const ta  = document.getElementById(`kit-ta-${n}`);
+  const btn = document.getElementById(`kit-copy-${n}`);
+  if (!ta?.value) return;
+  const done = () => { btn.textContent = '✅ Copiato!'; btn.classList.add('copied'); };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(ta.value).then(done).catch(() => { ta.select(); document.execCommand('copy'); done(); });
+  } else { ta.select(); document.execCommand('copy'); done(); }
+  setTimeout(() => { btn.textContent = '📋 Copia'; btn.classList.remove('copied'); }, 2500);
+}
+
 function openDocPanel(mode) {
   _docMode = mode;
   const row = (mode === 'ticker') ? modalRow : null;
@@ -8820,6 +8995,12 @@ function openDocPanel(mode) {
   } else if (mode === 'macro') {
     panelTitle.textContent = '📝 Genera Prompt — Dati Macro';
     panelSub.textContent   = 'Curva rendimenti, tassi, inflazione — scegli lo stile';
+  } else if (mode === 'buysell') {
+    panelTitle.textContent = '📝 Genera Prompt — Segnali BUY/SELL';
+    panelSub.textContent   = `${_lastBuySellSignals.buys.length} BUY · ${_lastBuySellSignals.sells.length} SELL — scegli lo stile`;
+  } else if (mode === 'bonds') {
+    panelTitle.textContent = '📝 Genera Prompt — Obbligazioni';
+    panelSub.textContent   = 'Tassi, spread, curve — scegli lo stile';
   } else {
     panelTitle.textContent = '📝 Genera Prompt Documento';
     panelSub.textContent   = 'Panoramica mercati — scegli lo stile';
@@ -8827,8 +9008,10 @@ function openDocPanel(mode) {
 
   const cat    = row ? row.a : null;
   const styles = (cat && DOC_STYLES_MAP[cat]) ? DOC_STYLES_MAP[cat]
-               : (mode === 'global' ? DOC_STYLES_MAP.global
-               : mode === 'macro'  ? DOC_STYLES_MAP.macro
+               : (mode === 'global'  ? DOC_STYLES_MAP.global
+               : mode === 'macro'   ? DOC_STYLES_MAP.macro
+               : mode === 'buysell' ? DOC_STYLES_MAP.buysell
+               : mode === 'bonds'   ? DOC_STYLES_MAP.bonds
                : DOC_STYLES_FALLBACK);
 
   stylesEl.innerHTML = styles.map(s =>
@@ -8849,7 +9032,7 @@ function selectDocStyle(btn) {
   btn.classList.add('active');
   const row = (_docMode === 'ticker') ? modalRow : null;
   document.getElementById('doc-prompt-ta').value =
-    _dpGenPrompt(btn.dataset.skey, btn.dataset.skill, row);
+    _dpGenPrompt(btn.dataset.skey, btn.dataset.skill, row, _docMode);
   const cb = document.getElementById('doc-copy-btn');
   cb.textContent = '📋 Copia prompt';
   cb.classList.remove('copied');
