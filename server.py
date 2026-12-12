@@ -2325,70 +2325,207 @@ def fetch_calendar():
 # Giornaliero: 200 gg trading ≈ 290 gg calendario + buffer → 320
 # Settimanale:  200 settimane = 1400 gg calendario + buffer → 1450
 import threading as _threading
+import bisect   as _bisect
 
 _signals_store      = {}
 _signals_lock       = _threading.Lock()
 _start_dates        = {}   # {symbol: {signal, data_segnale, nuovo}}
 _start_dates_lock   = _threading.Lock()
 
-def _classify_day(closes, i):
-    """Simplified 3-vote rule: returns 'BUY', 'SELL', 'HOLD', or None."""
-    if i < 7 or closes[i] <= 0:
-        return None
-    def pct(j):
-        v = closes[j] if closes[j] > 0 else None
-        return (closes[i] - v) / v * 100 if v else None
+# ── market history cache (VIX + S&P500, one download per day) ─────────────────
+_mkt_hist        = {}   # {'vix': {date_str: float}, 'sp500': {date_str: float}}
+_mkt_hist_lock   = _threading.Lock()
+_mkt_hist_date   = None
 
-    p7  = pct(i - 7)
-    j30 = max(0, i - 30)
-    p30 = pct(j30)
-    p90 = pct(max(0, i - 90)) if i >= 30 else None
+def _ensure_market_history():
+    """Downloads VIX and S&P500 history once per calendar day."""
+    global _mkt_hist_date
+    today_str = datetime.date.today().isoformat()
+    with _mkt_hist_lock:
+        if _mkt_hist_date == today_str:
+            return
+    try:
+        import yfinance as yf
+        end   = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
+        start = (datetime.date.today() - datetime.timedelta(days=420)).isoformat()
+        def _fetch(sym):
+            h = yf.Ticker(sym).history(start=start, end=end)
+            if h is None or h.empty:
+                return {}
+            return {d.date().isoformat(): float(v)
+                    for d, v in zip(h.index, h['Close'])}
+        vix_d   = _fetch('^VIX')
+        sp500_d = _fetch('^GSPC')
+        with _mkt_hist_lock:
+            _mkt_hist.update({'vix': vix_d, 'sp500': sp500_d})
+            _mkt_hist_date = today_str
+        print(f'[history] VIX {len(vix_d)} days, SP500 {len(sp500_d)} days')
+    except Exception as e:
+        print(f'[history] load error: {e}')
 
-    votes = []
-    if p7  is not None: votes.append(1 if p7  > 0 else -1)
-    if p30 is not None: votes.append(1 if p30 > 0 else -1)
-    if p90 is not None: votes.append(1 if p90 > 0 else -1)
+# ── signal formula constants — mirror JS computeAssetSignal exactly ───────────
+_STOCK_CATS  = frozenset(['TITOLI USA','TITOLI EUROPA','TITOLI IT BIG CAP','SVIZZERA','ULTRABIG'])
+_BOND_CATS   = frozenset(['INDICE OBBLIGAZIONARIO','ETF OBB. MASTER'])
+_COMM_CATS   = frozenset(['MATERIE PRIME','ETF COMM. MASTER'])
+_EQUITY_CATS = frozenset([
+    'TITOLI USA','TITOLI EUROPA','TITOLI IT BIG CAP','SVIZZERA','ULTRABIG',
+    'INDICI USA','INDICI EUROPA','INDICI MONDO','SETTORI ETF','ETF AZ. MASTER','ETF MEGATREND',
+])
+# CB_RATES: ECB hike + BOJ hike = 2 hikes, 0 cuts → hikes > cuts → bond adj = -15
+_BOND_ADJ = -15
+_COMMODITY_SEASONAL = {
+    'GC=F': [4,4,-2,-3,-3,1,2,6,8,5,3,4],
+    'SI=F': [3,3,4,2,-2,-2,-1,5,6,4,2,3],
+    'CL=F': [-3,-2,4,6,5,3,2,-1,-2,-1,-2,-3],
+    'NG=F': [5,2,-3,-5,-4,-4,-3,-1,1,3,5,6],
+    'HG=F': [-1,1,3,3,2,-1,-2,-2,1,2,2,1],
+    'ZW=F': [2,3,5,4,6,-2,-3,-2,-1,1,2,2],
+    'ZC=F': [-1,1,2,4,5,6,3,-2,-3,-1,-1,-1],
+}
 
-    if not votes: return None
-    total = sum(votes)
-    thr   = 2 if len(votes) >= 3 else len(votes)
-    if total >=  thr: return 'BUY'
-    if total <= -thr: return 'SELL'
-    return 'HOLD'
+def _momentum_score_py(p7, p30, p60, p90):
+    """Exact replica of JS momentumScore() base score (without RS blend)."""
+    def _n(v, maxp):
+        if v is None: return None
+        return max(0.0, min(100.0, (v / maxp) * 50.0 + 50.0))
+    ws, wt = 0.0, 0.0
+    for v, w in [(_n(p7,10), 0.15), (_n(p30,15), 0.25), (_n(p60,20), 0.30), (_n(p90,25), 0.30)]:
+        if v is not None:
+            ws += v * w
+            wt += w
+    return ws / wt if wt > 0 else None
+
 
 def _compute_start_date(sg):
-    """Downloads ~220 days of history, walks back to find streak start."""
-    sym = sg.get('simbolo', '')
-    sig = sg.get('segnale', '')
+    """Downloads ~420 days; uses full momentumScore formula + VIX/MA/RS/bond/seasonal."""
+    sym   = sg.get('simbolo', '')
+    sig   = sg.get('segnale', '')
+    cat   = sg.get('categoria', '')
     today = datetime.date.today()
     fallback = (sg.get('data_prezzo') or today.isoformat(), True)
     try:
         import yfinance as yf
-        start = today - datetime.timedelta(days=240)
-        hist  = yf.Ticker(sym).history(
-            start=(today - datetime.timedelta(days=240)).isoformat(),
-            end=(today + datetime.timedelta(days=1)).isoformat()
-        )
-        if hist is None or hist.empty or len(hist) < 10:
+
+        with _mkt_hist_lock:
+            vix_hist   = dict(_mkt_hist.get('vix',   {}))
+            sp500_hist = dict(_mkt_hist.get('sp500', {}))
+
+        # Download symbol prices (420 days covers MA200 + 220 day lookback)
+        start_dl = (today - datetime.timedelta(days=420)).isoformat()
+        end_dl   = (today + datetime.timedelta(days=1)).isoformat()
+        hist     = yf.Ticker(sym).history(start=start_dl, end=end_dl)
+        if hist is None or hist.empty or len(hist) < 15:
             return fallback
-        closes = hist['Close'].values
+        closes = hist['Close'].tolist()
         dates  = [d.date().isoformat() for d in hist.index]
         n      = len(closes)
 
+        is_stock  = cat in _STOCK_CATS
+        is_equity = is_stock or cat in _EQUITY_CATS
+        is_bond   = cat in _BOND_CATS
+        is_comm   = cat in _COMM_CATS
+
+        # Precompute MA50/MA200 arrays for stocks
+        ma50_arr  = [None] * n
+        ma200_arr = [None] * n
+        if is_stock:
+            for i in range(49, n):
+                ma50_arr[i]  = sum(closes[i-49:i+1]) / 50
+            for i in range(199, n):
+                ma200_arr[i] = sum(closes[i-199:i+1]) / 200
+
+        # Sorted arrays for binary-search lookups
+        sp_items = sorted(sp500_hist.items())
+        sp_dates = [d for d, _ in sp_items]
+        sp_cls   = [v for _, v in sp_items]
+
+        vx_items = sorted(vix_hist.items())
+        vx_dates = [d for d, _ in vx_items]
+        vx_cls   = [v for _, v in vx_items]
+
+        def _sp500_p30(date_str):
+            idx = _bisect.bisect_right(sp_dates, date_str) - 1
+            if idx < 30: return None
+            j30 = max(0, idx - 30)
+            return (sp_cls[idx] / sp_cls[j30] - 1) * 100 if sp_cls[j30] > 0 else None
+
+        def _vix_smooth(date_str):
+            idx = _bisect.bisect_right(vx_dates, date_str) - 1
+            if idx < 0: return None
+            vals = vx_cls[max(0, idx-4):idx+1]  # 5-day smooth
+            return sum(vals) / len(vals) if vals else None
+
+        def _classify_full(i):
+            if i < 15: return None
+            c = closes[i]
+            if c <= 0: return None
+            def pct(j): return (c / closes[j] - 1) * 100 if closes[j] > 0 else None
+            p7  = pct(i-7)  if i >= 7  else None
+            p30 = pct(i-30) if i >= 30 else None
+            p60 = pct(i-60) if i >= 60 else None
+            p90 = pct(i-90) if i >= 90 else None
+
+            score = _momentum_score_py(p7, p30, p60, p90)
+            if score is None: return None
+
+            # RS blend for stocks (70% base + 30% RS vs S&P500 p30)
+            if is_stock and p30 is not None:
+                bench = _sp500_p30(dates[i])
+                if bench is not None:
+                    rs = ((1 + p30/100) / (1 + bench/100) - 1) * 100
+                    rs_score = max(0.0, min(100.0, (rs / 20) * 50 + 50))
+                    score = score * 0.70 + rs_score * 0.30
+
+            # VIX adjustment for equity categories
+            if is_equity:
+                vix = _vix_smooth(dates[i])
+                if vix is not None:
+                    if   vix >= 35: score = max(0.0, score - 15)
+                    elif vix >= 25: score = max(0.0, score - 10)
+                    elif vix >= 20: score = max(0.0, score -  5)
+                    elif vix <  15: score = min(100.0, score + 5)
+
+            # MA adjustment for stocks
+            if is_stock and ma50_arr[i] is not None and ma200_arr[i] is not None:
+                above50, above200 = c > ma50_arr[i], c > ma200_arr[i]
+                if   not above50 and not above200: score = max(0.0, score - 10)
+                elif above50     and above200:     score = min(100.0, score + 5)
+                elif not above50 and above200:     score = max(0.0, score -  5)
+
+            # Bond adjustment (static from CB_RATES config)
+            if is_bond:
+                score = max(0.0, min(100.0, score + _BOND_ADJ))
+
+            # Commodity seasonality
+            if is_comm and sym in _COMMODITY_SEASONAL:
+                try:
+                    m = datetime.date.fromisoformat(dates[i]).month - 1
+                    score = max(0.0, min(100.0, score + _COMMODITY_SEASONAL[sym][m]))
+                except Exception:
+                    pass
+
+            if score >= 70: return 'BUY'
+            if score <= 29: return 'SELL'
+            return 'HOLD'
+
+        # Walk backwards from second-to-last bar to find start of current streak
         start_date = dates[-1]
-        for i in range(n - 2, -1, -1):
-            if _classify_day(closes, i) != sig:
+        for i in range(n - 2, max(-1, n - 181), -1):
+            if _classify_full(i) != sig:
                 break
             start_date = dates[i]
 
         nuovo = (today - datetime.date.fromisoformat(start_date)).days <= 7
         return start_date, nuovo
+
     except Exception as e:
         print(f'[signals] {sym}: {e}')
         return fallback
 
+
 def _compute_all_start_dates(segnali):
-    """Background thread: computes start dates only for symbols whose signal changed."""
+    """Background thread: loads market history once, then computes start dates for changed signals."""
+    _ensure_market_history()   # VIX + SP500 downloaded once here, before threads spawn
     to_compute = []
     with _start_dates_lock:
         for sg in segnali:
@@ -2700,8 +2837,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 length = int(self.headers.get('Content-Length', 0))
                 body   = self.rfile.read(length)
                 data   = json.loads(body) if body else {}
-                segnali = data.get('segnali', [])
+                new_ts = data.get('generato_il', '')
                 with _signals_lock:
+                    old_ts = _signals_store.get('generato_il', '')
+                    if new_ts and old_ts and new_ts < old_ts:
+                        # Discard out-of-order POST (first batch arrived after second)
+                        self._json({'ok': True, 'skipped': True})
+                        return
+                    segnali = data.get('segnali', [])
                     _signals_store.clear()
                     _signals_store.update(data)
                 _threading.Thread(
