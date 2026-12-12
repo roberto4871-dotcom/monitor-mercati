@@ -1,0 +1,100 @@
+name: Salva Segnali
+
+on:
+  schedule:
+    - cron: '30 22 * * *'   # 23:30 CET (22:30 UTC in inverno; 00:30 CEST in estate)
+    - cron: '30 8 * * 6'    # 09:30 CET sabato (08:30 UTC in inverno)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  salva:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scarica segnali con retry
+        run: |
+          set -e
+          URL_JSON="https://monitor-mercati-production.up.railway.app/api/signals"
+          URL_TXT="https://monitor-mercati-production.up.railway.app/api/signals.txt"
+
+          for attempt in 1 2 3; do
+            echo "=== Tentativo $attempt ==="
+            if curl -sf --max-time 30 "$URL_JSON" -o /tmp/ultimo.json \
+            && curl -sf --max-time 30 "$URL_TXT"  -o /tmp/ultimo.txt; then
+              echo "Download completato"
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Fallito, attendo 120s prima del prossimo tentativo..."
+              sleep 120
+            else
+              echo "Tutti e 3 i tentativi falliti, interruzione."
+              exit 1
+            fi
+          done
+
+      - name: Valida JSON
+        run: |
+          python3 - <<'PYEOF'
+          import json, sys, re
+
+          with open('/tmp/ultimo.json') as f:
+              d = json.load(f)   # lancia eccezione se non è JSON valido
+
+          segnali = d.get('segnali', [])
+          if len(segnali) < 150:
+              print(f'ERRORE: solo {len(segnali)} segnali (minimo 150)')
+              sys.exit(1)
+
+          data = d.get('aggiornato_al', '')
+          if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(data)):
+              print(f'ERRORE: aggiornato_al non è una data valida: {data!r}')
+              sys.exit(1)
+
+          cnt = d.get('conteggio', {})
+          print(f'OK — {len(segnali)} segnali, aggiornato_al={data}, '
+                f'BUY={cnt.get("BUY",0)} SELL={cnt.get("SELL",0)}')
+          PYEOF
+
+      - name: Pubblica su ramo dati-segnali
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+
+          git config --global user.email "action@github.com"
+          git config --global user.name "GitHub Action"
+
+          # Clona solo il ramo dati-segnali
+          git clone --branch dati-segnali --single-branch \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" \
+            /tmp/repo-dati
+
+          cd /tmp/repo-dati
+          mkdir -p segnali/archivio
+
+          # Leggi la data di aggiornamento dal JSON
+          DATA=$(python3 -c "
+          import json
+          with open('/tmp/ultimo.json') as f:
+              print(json.load(f).get('aggiornato_al', ''))
+          ")
+
+          cp /tmp/ultimo.json segnali/ultimo.json
+          cp /tmp/ultimo.txt  segnali/ultimo.txt
+          if [ -n "$DATA" ]; then
+            cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
+          fi
+
+          git add segnali/
+
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica rispetto al commit precedente, skip."
+          else
+            git commit -m "Segnali ${DATA} — $(date -u '+%H:%M UTC')"
+            git push
+            echo "Commit e push completati."
+          fi
