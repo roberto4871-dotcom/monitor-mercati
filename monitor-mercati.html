@@ -526,6 +526,30 @@ body.light .macro-panel{background:var(--bg2);border-color:var(--border)}
 body.light .cal-item{background:var(--bg3)}
 /* Dual yield curve */
 
+/* ── MORNING VIEW ───────────────────────────────────────── */
+.morning-overlay{position:fixed;inset:0;z-index:3000;background:var(--bg);display:none;flex-direction:column;overflow-y:auto}
+.morning-overlay.open{display:flex}
+.morning-header{background:linear-gradient(135deg,var(--blue),var(--blue2));border-bottom:2px solid var(--accent);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.morning-clock{font-size:48px;font-weight:800;color:#fff;letter-spacing:2px;line-height:1}
+.morning-date-str{color:rgba(255,255,255,.75);font-size:15px;margin-top:4px;letter-spacing:.5px}
+.morning-actions{display:flex;align-items:center;gap:10px}
+.morning-bid-btn{background:rgba(255,215,0,.2);border:2px solid var(--accent);color:var(--accent);font-weight:800;font-size:14px;padding:10px 24px;border-radius:24px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.morning-bid-btn:hover{background:rgba(255,215,0,.35)}
+.morning-close-btn{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:8px 16px;border-radius:16px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.morning-close-btn:hover{border-color:#fff;color:#fff}
+.morning-body{padding:20px 28px;display:flex;flex-direction:column;gap:20px;flex:1}
+.morning-section-title{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px}
+.morning-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.morning-tile{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .15s}
+.morning-tile:hover{border-color:var(--accent);transform:translateY(-1px)}
+.morning-tile-name{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.morning-tile-val{font-size:22px;font-weight:800;color:var(--text);letter-spacing:.5px;line-height:1.1}
+.morning-tile-chg{font-size:13px;font-weight:700;margin-top:4px}
+.morning-tile-ytd{font-size:10px;color:var(--text3);margin-top:3px}
+.morning-rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.morning-rank-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)}
+.morning-rank-item:last-child{border-bottom:none}
+
 /* ── DOC PANEL ──────────────────────────────────────────── */
 .doc-overlay{position:fixed;inset:0;z-index:3500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .2s}
 .doc-overlay.open{opacity:1;pointer-events:all}
@@ -708,6 +732,14 @@ body.light .cal-item{background:var(--bg3)}
        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
       🏦 Bond Monitor
     </a>
+    <button onclick="openMorningView()" title="Vista Morning"
+       style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
+              border:1px solid var(--border);border-radius:16px;color:var(--text2);
+              font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap"
+       onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
+       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+      🌅 Morning
+    </button>
     <button onclick="openDocPanel('global')" title="Genera prompt documento"
        style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
               border:1px solid var(--border);border-radius:16px;color:var(--text2);
@@ -727,6 +759,7 @@ body.light .cal-item{background:var(--bg3)}
   <div class="tab" data-tab="charts">Grafici</div>
   <div class="tab" data-tab="bonds">🏦 Obbligazioni</div>
   <div class="tab" data-tab="etf">📊 ETF</div>
+  <div class="tab" data-tab="macro">🌍 Macro</div>
 </div>
 
 <div class="tab-content active" id="tab-table">
@@ -981,6 +1014,82 @@ body.light .cal-item{background:var(--bg3)}
     </div>
   </div>
   <div style="font-size:10px;color:var(--text2)">Dati via Yahoo Finance · aggiornamento ogni 15 min · prezzi ritardati</div>
+</div>
+
+<!-- ═══════════════════ TAB MACRO ═══════════════════ -->
+<div class="tab-content" id="tab-macro">
+  <div class="macro-wrap">
+    <div class="macro-refresh-bar">
+      <span id="macro-lastupd" style="font-size:11px;color:var(--text3)">— premi Aggiorna per caricare</span>
+      <button onclick="loadMacroTab(true)"
+        style="padding:3px 14px;background:rgba(255,215,0,.12);border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:11px;border-radius:14px;cursor:pointer">↻ Aggiorna</button>
+    </div>
+
+    <!-- Riga 1: Banche Centrali + Inflazione -->
+    <div class="macro-row macro-row-2">
+      <div class="macro-panel">
+        <div class="macro-panel-title"><span>🏛</span>Banche Centrali</div>
+        <div id="macro-cb-body"><div class="yc-section-loading">Premi Aggiorna</div></div>
+      </div>
+      <div class="macro-panel">
+        <div class="macro-panel-title"><span>📈</span>Inflazione</div>
+        <div id="macro-infl-body"><div class="yc-section-loading">Premi Aggiorna</div></div>
+      </div>
+    </div>
+
+    <!-- Riga 2: Tassi + Classifica Momentum -->
+    <div class="macro-row macro-row-2">
+      <div class="macro-panel">
+        <div class="macro-panel-title"><span>💹</span>Tassi Ufficiali BCE/BOE</div>
+        <div id="macro-rates-body"><div class="yc-section-loading">Premi Aggiorna</div></div>
+      </div>
+      <div class="macro-panel">
+        <div class="macro-panel-title"><span>⚡</span>Classifica Momentum</div>
+        <div id="macro-momentum-rank"><div class="yc-section-loading">Dati in caricamento…</div></div>
+      </div>
+    </div>
+
+    <!-- Riga 3: Curva Rendimenti Globale -->
+    <div class="macro-panel">
+      <div class="macro-panel-title" style="display:flex;align-items:center;justify-content:space-between">
+        <span><span>🌍</span>Curva dei Rendimenti — Governi Principali</span>
+        <span id="gy-lastupd" style="font-size:9px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0"></span>
+      </div>
+      <div id="macro-global-yields"><div class="yc-section-loading">Premi Aggiorna</div></div>
+    </div>
+
+    <!-- Riga 4: Calendario Macro -->
+    <div class="macro-panel" style="min-height:auto">
+      <div class="macro-panel-title"><span>📅</span>Calendario Macro</div>
+      <div class="cal-list" id="macro-cal-list" style="max-height:340px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MORNING VIEW ════════ -->
+<div class="morning-overlay" id="morning-overlay">
+  <div class="morning-header">
+    <div>
+      <div class="morning-clock" id="morning-clock">--:--</div>
+      <div class="morning-date-str" id="morning-date-str">--</div>
+    </div>
+    <div class="morning-actions">
+      <button class="morning-bid-btn" onclick="openDocPanel('global');setTimeout(()=>{document.querySelectorAll('.doc-style-btn').forEach((b,i)=>{if(i===0)b.click()})},50)">
+        ☀️ Genera Morning Bid
+      </button>
+      <button class="morning-close-btn" onclick="closeMorningView()">✕ Chiudi</button>
+    </div>
+  </div>
+  <div class="morning-body">
+    <div>
+      <div class="morning-section-title">Mercati principali</div>
+      <div class="morning-grid" id="morning-grid"></div>
+    </div>
+    <div>
+      <div class="morning-section-title">Classifica momentum — più forti / più deboli</div>
+      <div class="morning-rank-grid" id="morning-rank-grid"></div>
+    </div>
+  </div>
 </div>
 
 <div class="statusbar">
@@ -5274,6 +5383,7 @@ document.querySelectorAll('.tab').forEach(t => {
     if (t.dataset.tab === 'charts') renderCharts();
     if (t.dataset.tab === 'bonds')  loadBondTab();
     if (t.dataset.tab === 'etf')    loadEtfTab();
+    if (t.dataset.tab === 'macro')  { loadMacroTab(); renderMomentumRank(); }
   });
 });
 
@@ -8145,6 +8255,7 @@ function renderMacro() {
   renderMacroInflation();
   renderMacroRates();
   renderMacroCalendar();
+  renderMomentumRank();
 }
 
 // ── Helper: formatta date macro (YYYY-MM → "Gen 2025", "Mar 2026", ecc.) ─
@@ -8373,6 +8484,135 @@ function renderMacroCalendar() {
 
 // ── Trigger caricamento quando si apre il tab ─────────────────
 // (aggiunto nel tab-click handler già esistente)
+
+// ═══════════════════════════════════════════════════
+//  MOMENTUM RANK — classifica per tab macro e morning
+// ═══════════════════════════════════════════════════
+
+function renderMomentumRank() {
+  const el = document.getElementById('macro-momentum-rank');
+  if (!el) return;
+  const valid = rows.filter(r => r._momentum != null && !r._loading && !r._err && r.a !== 'VOLATILITA');
+  if (!valid.length) { el.innerHTML = '<div class="yc-section-loading">Dati non ancora disponibili</div>'; return; }
+  const sorted = [...valid].sort((a, b) => b._momentum - a._momentum);
+  const top5 = sorted.slice(0, 5);
+  const bot5 = sorted.slice(-5).reverse();
+  const mkRow = (r, side) => {
+    const sc = Math.round(r._momentum);
+    const {fc, bg} = momentumColor(r._momentum);
+    const lbl = r.i.length > 22 ? r.i.slice(0, 21) + '…' : r.i;
+    return `<div class="morning-rank-item">
+      <span style="font-size:11px;color:var(--text2)">${lbl}</span>
+      <span style="font-size:11px;font-weight:800;background:${bg};color:${fc};border-radius:4px;padding:1px 8px;min-width:28px;text-align:center">${sc}</span>
+    </div>`;
+  };
+  el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div>
+      <div style="font-size:9px;color:#66bb6a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🔝 Più Forti</div>
+      ${top5.map(r => mkRow(r, 'top')).join('')}
+    </div>
+    <div>
+      <div style="font-size:9px;color:#ef9a9a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🔻 Più Deboli</div>
+      ${bot5.map(r => mkRow(r, 'bot')).join('')}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════
+//  MORNING VIEW
+// ═══════════════════════════════════════════════════
+
+const MORNING_SYMS = [
+  {s:'^GSPC',      label:'S&P 500'},
+  {s:'^NDX',       label:'Nasdaq 100'},
+  {s:'FTSEMIB.MI', label:'FTSE MIB'},
+  {s:'GC=F',       label:'Oro'},
+  {s:'BZ=F',       label:'Petrolio Brent'},
+  {s:'EURUSD=X',   label:'EUR/USD'},
+  {s:'^VIX',       label:'VIX'},
+];
+
+let _morningTimer = null;
+
+function openMorningView() {
+  const ov = document.getElementById('morning-overlay');
+  ov.classList.add('open');
+  renderMorningView();
+  _morningTimer = setInterval(() => {
+    const now = new Date();
+    const cl = document.getElementById('morning-clock');
+    if (cl) cl.textContent = now.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+  }, 1000);
+}
+
+function closeMorningView() {
+  document.getElementById('morning-overlay').classList.remove('open');
+  if (_morningTimer) { clearInterval(_morningTimer); _morningTimer = null; }
+}
+
+function renderMorningView() {
+  const now = new Date();
+  document.getElementById('morning-clock').textContent =
+    now.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+  document.getElementById('morning-date-str').textContent =
+    now.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  // Tiles principali
+  const grid = document.getElementById('morning-grid');
+  grid.innerHTML = MORNING_SYMS.map(ms => {
+    const r = rows.find(rx => rx.s === ms.s);
+    if (!r || r._loading) return `<div class="morning-tile">
+      <div class="morning-tile-name">${ms.label}</div>
+      <div class="morning-tile-val" style="font-size:16px;color:var(--text3)">…</div>
+    </div>`;
+    const isVIX = ms.s === '^VIX';
+    const isFX  = ms.s === 'EURUSD=X';
+    const dec   = isFX ? 4 : 2;
+    const val   = r.valore != null ? r.valore.toLocaleString('it-IT', {minimumFractionDigits:dec, maximumFractionDigits:dec}) : '—';
+    const chg   = r.varAtt != null ? r.varAtt : null;
+    const chgCls = isVIX
+      ? (chg > 0 ? 'neg' : chg < 0 ? 'pos' : 'zero')
+      : (chg > 0 ? 'pos' : chg < 0 ? 'neg' : 'zero');
+    const chgCol = chgCls === 'pos' ? '#4caf50' : chgCls === 'neg' ? '#ef5350' : 'var(--text3)';
+    const chgTxt = chg != null ? `${chg>0?'+':''}${chg.toFixed(2)}%` : '—';
+    const ytdTxt = !isVIX && !isFX && r.ytdEur != null ? `YTD ${r.ytdEur>0?'+':''}${r.ytdEur.toFixed(1)}%` : '';
+    const borderCol = chgCls === 'pos' ? 'rgba(76,175,80,.4)' : chgCls === 'neg' ? 'rgba(239,83,80,.4)' : 'var(--border)';
+    return `<div class="morning-tile" style="border-color:${borderCol}" onclick="openModal(${rows.indexOf(r)})">
+      <div class="morning-tile-name">${ms.label}</div>
+      <div class="morning-tile-val">${val}</div>
+      <div class="morning-tile-chg" style="color:${chgCol}">${chgTxt}</div>
+      ${ytdTxt ? `<div class="morning-tile-ytd">${ytdTxt}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // Momentum rank
+  const rankGrid = document.getElementById('morning-rank-grid');
+  const valid = rows.filter(r => r._momentum != null && !r._loading && !r._err && r.a !== 'VOLATILITA');
+  if (valid.length) {
+    const sorted = [...valid].sort((a, b) => b._momentum - a._momentum);
+    const top3 = sorted.slice(0, 3);
+    const bot3 = sorted.slice(-3).reverse();
+    const mkItem = r => {
+      const sc = Math.round(r._momentum);
+      const {fc, bg} = momentumColor(r._momentum);
+      const lbl = r.i.length > 26 ? r.i.slice(0, 25) + '…' : r.i;
+      return `<div class="morning-rank-item">
+        <span style="font-size:12px;color:var(--text2)">${lbl}</span>
+        <span style="font-size:12px;font-weight:800;background:${bg};color:${fc};border-radius:4px;padding:2px 10px">${sc}</span>
+      </div>`;
+    };
+    rankGrid.innerHTML = `<div>
+      <div style="font-size:9px;color:#66bb6a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🔝 Top 3 Forza</div>
+      ${top3.map(mkItem).join('')}
+    </div>
+    <div>
+      <div style="font-size:9px;color:#ef9a9a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">🔻 Bottom 3 Forza</div>
+      ${bot3.map(mkItem).join('')}
+    </div>`;
+  } else {
+    rankGrid.innerHTML = '<div style="color:var(--text3);font-size:12px">Dati in caricamento…</div>';
+  }
+}
 
 // ═══════════════════════════════════════════════════
 //  DOC PANEL — genera prompt per il catalogo stili
