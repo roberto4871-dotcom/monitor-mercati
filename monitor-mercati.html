@@ -538,7 +538,7 @@ body.light .cal-item{background:var(--bg3)}
 .morning-bid-btn:hover{background:rgba(255,215,0,.35)}
 .morning-close-btn{background:transparent;border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.7);font-size:12px;font-weight:600;padding:8px 16px;border-radius:16px;cursor:pointer;transition:all .15s;white-space:nowrap}
 .morning-close-btn:hover{border-color:#fff;color:#fff}
-.morning-body{padding:20px 28px;display:flex;flex-direction:column;gap:20px;flex:1}
+.morning-body{padding:20px 28px;display:flex;flex-direction:column;gap:16px;flex:1;min-height:0}
 .morning-section-title{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:10px}
 .morning-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .morning-tile{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;transition:all .15s}
@@ -550,7 +550,7 @@ body.light .cal-item{background:var(--bg3)}
 .morning-rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .morning-rank-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)}
 .morning-rank-item:last-child{border-bottom:none}
-.mrn-panels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mrn-panels{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;flex:1}
 .mrn-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
 .mrn-panel-title{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:10px}
 .mrn-sub{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 5px}
@@ -2398,10 +2398,10 @@ async function loadAll() {
   });
 
   // Calcola prima la Forza Relativa (richiesta dallo score titoli)
-  computeRS();
+  try { computeRS(); } catch(e) { console.warn('computeRS err:', e); }
 
   // Poi calcola Score Momentum Composito (usa _rs per i singoli titoli)
-  computeMomentumScores();
+  try { computeMomentumScores(); } catch(e) { console.warn('computeMomentumScores err:', e); }
 
   // Salva in localStorage (yield già valorizzati)
   try {
@@ -2415,6 +2415,7 @@ async function loadAll() {
   document.getElementById('hdr-upd').textContent = `Ultimo aggiornamento: ${now}`;
   document.getElementById('sb-rows').textContent = `${rows.length} strumenti monitorati`;
   setStatus('ok', `● Live — ${now}`);
+  // Reset loading PRIMA di qualsiasi operazione che potrebbe fallire
   setLoading(false);
   setProgress(100);
   loading = false;
@@ -8616,7 +8617,7 @@ const MORNING_SYMS = [
 
 let _morningTimer = null;
 
-function openMorningView() {
+async function openMorningView() {
   const ov = document.getElementById('morning-overlay');
   ov.classList.add('open');
   renderMorningView();
@@ -8625,6 +8626,17 @@ function openMorningView() {
     const cl = document.getElementById('morning-clock');
     if (cl) cl.textContent = now.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
   }, 1000);
+  // Carica dati macro/yield se non già disponibili (tab Macro mai aperto)
+  if (!_globalYields || !_macroLive) {
+    try {
+      [_globalYields, _macroLive] = await Promise.all([
+        fetch('/global-yields').then(r => r.json()),
+        fetch('/macro-live').then(r => r.json()),
+      ]);
+      _macroLoaded = true;
+      if (document.getElementById('morning-overlay').classList.contains('open')) renderMorningView();
+    } catch(e) { console.warn('Morning macro fetch err:', e); }
+  }
 }
 
 function closeMorningView() {
