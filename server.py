@@ -2443,34 +2443,45 @@ def _compute_start_date(sg):
         vx_dates = [d for d, _ in vx_items]
         vx_cls   = [v for _, v in vx_items]
 
-        def _sp500_p30(date_str):
+        def _sp500_p21(date_str):
+            """SP500 return over 21 bars — matches browser's p30 period (priceNAgo 21)."""
             idx = _bisect.bisect_right(sp_dates, date_str) - 1
-            if idx < 30: return None
-            j30 = max(0, idx - 30)
-            return (sp_cls[idx] / sp_cls[j30] - 1) * 100 if sp_cls[j30] > 0 else None
+            if idx < 21: return None
+            j21 = idx - 21
+            return (sp_cls[idx] / sp_cls[j21] - 1) * 100 if sp_cls[j21] > 0 else None
 
-        def _vix_smooth(date_str):
+        def _vix_at(date_str):
+            """Single daily VIX close — matches browser's getVixLevel() (unsmoothed)."""
             idx = _bisect.bisect_right(vx_dates, date_str) - 1
-            if idx < 0: return None
-            vals = vx_cls[max(0, idx-4):idx+1]  # 5-day smooth
-            return sum(vals) / len(vals) if vals else None
+            return vx_cls[idx] if idx >= 0 else None
+
+        def _week_start_p_sd(i):
+            """Last close BEFORE Monday of the week containing dates[i].
+            Mirrors browser's priceAtWeekStart()."""
+            d = datetime.date.fromisoformat(dates[i])
+            monday_str = (d - datetime.timedelta(days=d.weekday())).isoformat()
+            j = _bisect.bisect_left(dates, monday_str) - 1
+            return closes[j] if j >= 0 else None
 
         def _classify_full(i):
-            if i < 15: return None
+            if i < 65: return None  # need 63 bars for p90
             c = closes[i]
             if c <= 0: return None
+            # p7: price at week start (last Friday before current Monday)
+            ws = _week_start_p_sd(i)
+            p7  = (c / ws - 1) * 100 if ws and ws > 0 else None
+            # p30=21bars, p60=42bars, p90=63bars — mirrors browser priceNAgo(21/42/63)
             def pct(j): return (c / closes[j] - 1) * 100 if closes[j] > 0 else None
-            p7  = pct(i-7)  if i >= 7  else None
-            p30 = pct(i-30) if i >= 30 else None
-            p60 = pct(i-60) if i >= 60 else None
-            p90 = pct(i-90) if i >= 90 else None
+            p30 = pct(i-21) if i >= 21 else None
+            p60 = pct(i-42) if i >= 42 else None
+            p90 = pct(i-63) if i >= 63 else None
 
             score = _momentum_score_py(p7, p30, p60, p90)
             if score is None: return None
 
-            # RS blend for stocks (70% base + 30% RS vs S&P500 p30)
+            # RS blend for stocks: use 21-bar SP500 (matches browser's p30 period)
             if is_stock and p30 is not None:
-                bench = _sp500_p30(dates[i])
+                bench = _sp500_p21(dates[i])
                 if bench is not None:
                     rs = ((1 + p30/100) / (1 + bench/100) - 1) * 100
                     rs_score = max(0.0, min(100.0, (rs / 20) * 50 + 50))
@@ -2478,7 +2489,7 @@ def _compute_start_date(sg):
 
             # VIX adjustment for equity categories
             if is_equity:
-                vix = _vix_smooth(dates[i])
+                vix = _vix_at(dates[i])
                 if vix is not None:
                     if   vix >= 35: score = max(0.0, score - 15)
                     elif vix >= 25: score = max(0.0, score - 10)
@@ -2505,7 +2516,7 @@ def _compute_start_date(sg):
                     pass
 
             if score >= 70: return 'BUY'
-            if score <= 29: return 'SELL'
+            if score < 30:  return 'SELL'  # mirrors browser: score < 30 (not <= 29)
             return 'HOLD'
 
         # Walk backwards from second-to-last bar to find start of current streak
@@ -2984,7 +2995,9 @@ _AUTO_COMPUTE_EVENT  = _threading.Event()
 _AUTO_COMPUTE_EVENT.set()   # SET = nessun calcolo in corso
 
 def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
-    """Scarica 420gg di prezzi e calcola il segnale completo per un simbolo."""
+    """Scarica 420gg di prezzi e calcola il segnale completo.
+    Usa le stesse formule della dashboard: priceAtWeekStart per p7,
+    21/42/63 barre per p30/p60/p90, RS a 21 barre, soglia SELL < 30."""
     try:
         import yfinance as yf
         today    = datetime.date.today()
@@ -2996,7 +3009,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         closes = hist['Close'].tolist()
         dates  = [d.date().isoformat() for d in hist.index]
         n      = len(closes)
-        if n < 92:
+        if n < 65:  # need 63 bars for p90
             return None
 
         is_stock  = cat in _STOCK_CATS
@@ -3004,7 +3017,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         is_bond   = cat in _BOND_CATS
         is_comm   = cat in _COMM_CATS
 
-        # Precompute MA arrays
+        # Precompute MA arrays (all symbols, needed for MA check and dist_mm200)
         ma50_arr  = [None] * n
         ma200_arr = [None] * n
         if is_stock:
@@ -3021,33 +3034,47 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         vx_dates = [d for d, _ in vx_items]
         vx_cls   = [v for _, v in vx_items]
 
-        def _sp500_p30(ds):
+        def _sp500_p21(ds):
+            """SP500 return over 21 bars — matches browser's p30 period."""
             idx = _bisect.bisect_right(sp_dates, ds) - 1
-            if idx < 30: return None
-            j30 = max(0, idx - 30)
-            return (sp_cls[idx] / sp_cls[j30] - 1) * 100 if sp_cls[j30] > 0 else None
+            if idx < 21: return None
+            j21 = idx - 21
+            return (sp_cls[idx] / sp_cls[j21] - 1) * 100 if sp_cls[j21] > 0 else None
 
-        def _vix_smooth(ds):
+        def _vix_latest(ds):
+            """Single daily VIX close — mirrors browser's getVixLevel() (unsmoothed)."""
             idx = _bisect.bisect_right(vx_dates, ds) - 1
-            if idx < 0: return None
-            vals = vx_cls[max(0, idx-4):idx+1]
-            return sum(vals) / len(vals) if vals else None
+            return vx_cls[idx] if idx >= 0 else None
+
+        def _week_start_p(i):
+            """Last close BEFORE Monday of week containing dates[i].
+            Mirrors browser's priceAtWeekStart()."""
+            d = datetime.date.fromisoformat(dates[i])
+            monday_str = (d - datetime.timedelta(days=d.weekday())).isoformat()
+            j = _bisect.bisect_left(dates, monday_str) - 1
+            return closes[j] if j >= 0 else None
 
         def _action_at(i):
-            if i < 15: return None
+            if i < 65: return None  # need 63 bars for p90
             c = closes[i]
             if c <= 0: return None
-            def p_(d): return (c / closes[i-d] - 1) * 100 if i >= d and closes[i-d] > 0 else None
-            p7_ = p_(7); p30_ = p_(30); p60_ = p_(60); p90_ = p_(90)
+            # p7: week start (mirrors browser priceAtWeekStart)
+            ws = _week_start_p(i)
+            p7_ = (c / ws - 1) * 100 if ws and ws > 0 else None
+            # p30=21bars, p60=42bars, p90=63bars (mirrors browser priceNAgo 21/42/63)
+            def pn(d): return (c / closes[i-d] - 1) * 100 if i >= d and closes[i-d] > 0 else None
+            p30_ = pn(21); p60_ = pn(42); p90_ = pn(63)
             s = _momentum_score_py(p7_, p30_, p60_, p90_)
             if s is None: return None
+            # RS for stocks: 21-bar SP500 (same period as p30)
             if is_stock and p30_ is not None:
-                b = _sp500_p30(dates[i])
+                b = _sp500_p21(dates[i])
                 if b is not None:
                     rs_ = ((1 + p30_/100) / (1 + b/100) - 1) * 100
                     s = s * 0.70 + max(0.0, min(100.0, (rs_/20)*50+50)) * 0.30
+            # VIX: unsmoothed daily value (mirrors browser's current VIX)
             if is_equity:
-                vix_i = _vix_smooth(dates[i])
+                vix_i = _vix_latest(dates[i])
                 if vix_i is not None:
                     if   vix_i >= 35: s = max(0.0, s - 15)
                     elif vix_i >= 25: s = max(0.0, s - 10)
@@ -3067,7 +3094,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
                 except Exception:
                     pass
             if s >= 70: return 'BUY'
-            if s <= 29: return 'SELL'
+            if s < 30:  return 'SELL'  # mirrors browser: score < 30 (not <= 29)
             return 'HOLD'
 
         segnale = _action_at(n - 1)
@@ -3077,27 +3104,28 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         price      = closes[-1]
         price_date = dates[-1]
 
+        # Current bar: p7 via week start, p30/p60/p90 at 21/42/63 bars
+        ws_now = _week_start_p(n - 1)
+        p7_v   = (price / ws_now - 1) * 100 if ws_now and ws_now > 0 else None
         def pct(d):
             idx = n - 1 - d
             return (price / closes[idx] - 1) * 100 if idx >= 0 and closes[idx] > 0 else None
+        p30_v = pct(21)
+        p60_v = pct(42)
+        p90_v = pct(63)
 
-        p7_v  = pct(7)
-        p30_v = pct(30)
-        p60_v = pct(60)
-        p90_v = pct(90)
-
-        # _momentum (= forza_punti): base + RS for stocks, nessun altro aggiustamento
+        # _momentum (= forza_punti): base + RS for stocks, NO other adjustments
         base = _momentum_score_py(p7_v, p30_v, p60_v, p90_v)
         if base is None:
             return None
         momentum = base
         if is_stock and p30_v is not None:
-            b_now = _sp500_p30(price_date)
+            b_now = _sp500_p21(price_date)
             if b_now is not None:
                 rs_v = ((1 + p30_v/100) / (1 + b_now/100) - 1) * 100
                 momentum = base * 0.70 + max(0.0, min(100.0, (rs_v/20)*50+50)) * 0.30
 
-        # data_segnale: risale la striscia
+        # data_segnale: walk back the streak
         start_date = dates[-1]
         for i in range(n - 2, max(-1, n - 181), -1):
             if _action_at(i) != segnale:
@@ -3105,12 +3133,12 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
             start_date = dates[i]
         nuovo = (today - datetime.date.fromisoformat(start_date)).days <= 7
 
-        # Distanza da MA200
+        # MA200 distance (stocks only)
         ma200_now  = ma200_arr[-1]
         dist_mm200 = round((price / ma200_now - 1) * 100, 1) if ma200_now and ma200_now > 0 else None
 
-        # Avviso VIX
-        cur_vix = _vix_smooth(price_date)
+        # VIX avviso: unsmoothed latest (mirrors browser's getVixLevel())
+        cur_vix = _vix_latest(price_date)
         avviso  = ''
         if cur_vix is not None and is_equity:
             if   cur_vix >= 35: avviso = 'VIX Crisis'
@@ -3118,24 +3146,71 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
             elif cur_vix >= 20: avviso = 'VIX Elevato'
             elif cur_vix <  15: avviso = 'VIX Basso'
 
-        # Trend (direzione p7, p30, p60, p90)
-        pts = [x > 0 for x in [p7_v, p30_v, p60_v, p90_v] if x is not None]
-        pos = sum(pts); neg = len(pts) - pos
-        if pos == len(pts):   trend = 'Rialzo su tutti i periodi'
-        elif pos > neg:       trend = 'Rialzo prevalente'
-        elif neg > pos:       trend = 'Ribasso prevalente'
-        elif neg == len(pts): trend = 'Ribasso su tutti i periodi'
-        else:                 trend = 'Misto'
+        # Trend: exact replica of browser's computeTrendConsistency()
+        # (with acceleration detection: p7*4 vs p30 for all-up/all-down)
+        def _trend_consistency():
+            vals = [v for v in [p7_v, p30_v, p60_v, p90_v] if v is not None]
+            if len(vals) < 3: return None
+            pos = sum(1 for v in vals if v > 0)
+            neg = sum(1 for v in vals if v < 0)
+            if pos == len(vals):
+                accel = (p7_v * 4 > p30_v) if (p7_v is not None and p30_v is not None) else True
+                return 'Rialzo su tutti i periodi' if accel else 'Rialzo in rallentamento'
+            if neg == len(vals):
+                accel = (p7_v * 4 < p30_v) if (p7_v is not None and p30_v is not None) else True
+                return 'Ribasso su tutti i periodi' if accel else 'Ribasso in rallentamento'
+            if pos > neg: return '↗ Recupero in corso'
+            if neg > pos: return '↘ Pressione ribassista'
+            return '→ Laterale'
+        trend = _trend_consistency()
 
-        # Forza: quante dei p7/p30/p60 concordano col segnale
-        c_dir = segnale == 'BUY'
-        n_cond = sum([
-            p7_v  is not None and ((p7_v  > 0) == c_dir),
-            p30_v is not None and ((p30_v > 0) == c_dir),
-            p60_v is not None and ((p60_v > 0) == c_dir),
-        ])
-        forza_str = 'Forte' if n_cond >= 3 else ('Medio' if n_cond == 2 else 'Debole')
-        azione    = 'Accumula' if segnale == 'BUY' else 'Riduci'
+        # forza: replica of browser's computeSignal3Conditions()
+        # 1. trendOk: trend direction matches signal (↑ for BUY, ↓ for SELL)
+        tc_label   = trend or ''
+        is_buy_sig = segnale == 'BUY'
+        trendOk    = (is_buy_sig and '↑' in tc_label) or (not is_buy_sig and '↓' in tc_label)
+        # 2. momentumOk: final_score >= 65 (buy) or <= 35 (sell), + MA200 alignment
+        # Recompute final adjusted score for the current bar
+        fs = _momentum_score_py(p7_v, p30_v, p60_v, p90_v) or 50.0
+        if is_stock and p30_v is not None:
+            b_fs = _sp500_p21(price_date)
+            if b_fs is not None:
+                rs_fs = ((1 + p30_v/100) / (1 + b_fs/100) - 1) * 100
+                fs = fs * 0.70 + max(0.0, min(100.0, (rs_fs/20)*50+50)) * 0.30
+        if is_equity and cur_vix is not None:
+            if   cur_vix >= 35: fs = max(0.0, fs - 15)
+            elif cur_vix >= 25: fs = max(0.0, fs - 10)
+            elif cur_vix >= 20: fs = max(0.0, fs -  5)
+            elif cur_vix <  15: fs = min(100.0, fs + 5)
+        if is_stock and ma50_arr[-1] is not None and ma200_arr[-1] is not None:
+            a50, a200 = price > ma50_arr[-1], price > ma200_arr[-1]
+            if   not a50 and not a200: fs = max(0.0, fs - 10)
+            elif a50     and a200:     fs = min(100.0, fs + 5)
+            elif not a50 and a200:     fs = max(0.0, fs -  5)
+        if is_bond: fs = max(0.0, min(100.0, fs + _BOND_ADJ))
+        if is_comm and sym in _COMMODITY_SEASONAL:
+            try:
+                m_fs = datetime.date.fromisoformat(price_date).month - 1
+                fs = max(0.0, min(100.0, fs + _COMMODITY_SEASONAL[sym][m_fs]))
+            except Exception: pass
+        ma200_flag = (price > ma200_arr[-1]) if ma200_arr[-1] is not None else None
+        if is_buy_sig:  momentumOk = fs >= 65 and ma200_flag is not False
+        else:           momentumOk = fs <= 35 and ma200_flag is not True
+        # 3. macroOk: vixPt (<=20) + spPt (SP500 > MA200), mirrors regScore >= 2 or vix threshold
+        sp_ma200_flag = None
+        sp_idx = _bisect.bisect_right(sp_dates, price_date) - 1
+        if sp_idx >= 199:
+            sp_ma200_val = sum(sp_cls[sp_idx-199:sp_idx+1]) / 200
+            sp_ma200_flag = sp_cls[sp_idx] > sp_ma200_val
+        vixPt   = 1 if cur_vix is not None and cur_vix <= 20 else 0
+        spPt    = 1 if sp_ma200_flag else 0
+        reg_s   = vixPt + spPt  # 0-2 (breadth not available)
+        if is_buy_sig: macroOk = reg_s >= 2 or (cur_vix is not None and cur_vix < 20)
+        else:          macroOk = reg_s <= 1 or (cur_vix is not None and cur_vix > 25)
+
+        cond_count = sum([trendOk, momentumOk, macroOk])
+        forza_str  = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
+        azione     = 'Accumula' if segnale == 'BUY' else 'Riduci'
 
         return {
             'simbolo':     sym,
