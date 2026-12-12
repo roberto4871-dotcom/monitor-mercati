@@ -3017,14 +3017,15 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         is_bond   = cat in _BOND_CATS
         is_comm   = cat in _COMM_CATS
 
-        # Precompute MA arrays (all symbols, needed for MA check and dist_mm200)
+        # MA200 for ALL symbols (breadth counting needs it)
+        # MA50 only for stocks (score adjustment)
         ma50_arr  = [None] * n
         ma200_arr = [None] * n
+        for i in range(199, n):
+            ma200_arr[i] = sum(closes[i-199:i+1]) / 200
         if is_stock:
             for i in range(49, n):
-                ma50_arr[i]  = sum(closes[i-49:i+1]) / 50
-            for i in range(199, n):
-                ma200_arr[i] = sum(closes[i-199:i+1]) / 200
+                ma50_arr[i] = sum(closes[i-49:i+1]) / 50
 
         sp_items = sorted(sp500_hist.items())
         sp_dates = [d for d, _ in sp_items]
@@ -3164,13 +3165,12 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
             return '→ Laterale'
         trend = _trend_consistency()
 
-        # forza: replica of browser's computeSignal3Conditions()
-        # 1. trendOk: trend direction matches signal (↑ for BUY, ↓ for SELL)
+        # forza components: computed locally (trendOk, momentumOk)
+        # macroOk needs global breadth — computed later in _auto_compute_signals
         tc_label   = trend or ''
         is_buy_sig = segnale == 'BUY'
         trendOk    = (is_buy_sig and '↑' in tc_label) or (not is_buy_sig and '↓' in tc_label)
-        # 2. momentumOk: final_score >= 65 (buy) or <= 35 (sell), + MA200 alignment
-        # Recompute final adjusted score for the current bar
+        # momentumOk: final adjusted score threshold + MA200 alignment
         fs = _momentum_score_py(p7_v, p30_v, p60_v, p90_v) or 50.0
         if is_stock and p30_v is not None:
             b_fs = _sp500_p21(price_date)
@@ -3196,21 +3196,8 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         ma200_flag = (price > ma200_arr[-1]) if ma200_arr[-1] is not None else None
         if is_buy_sig:  momentumOk = fs >= 65 and ma200_flag is not False
         else:           momentumOk = fs <= 35 and ma200_flag is not True
-        # 3. macroOk: vixPt (<=20) + spPt (SP500 > MA200), mirrors regScore >= 2 or vix threshold
-        sp_ma200_flag = None
-        sp_idx = _bisect.bisect_right(sp_dates, price_date) - 1
-        if sp_idx >= 199:
-            sp_ma200_val = sum(sp_cls[sp_idx-199:sp_idx+1]) / 200
-            sp_ma200_flag = sp_cls[sp_idx] > sp_ma200_val
-        vixPt   = 1 if cur_vix is not None and cur_vix <= 20 else 0
-        spPt    = 1 if sp_ma200_flag else 0
-        reg_s   = vixPt + spPt  # 0-2 (breadth not available)
-        if is_buy_sig: macroOk = reg_s >= 2 or (cur_vix is not None and cur_vix < 20)
-        else:          macroOk = reg_s <= 1 or (cur_vix is not None and cur_vix > 25)
 
-        cond_count = sum([trendOk, momentumOk, macroOk])
-        forza_str  = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
-        azione     = 'Accumula' if segnale == 'BUY' else 'Riduci'
+        azione = 'Accumula' if segnale == 'BUY' else 'Riduci'
 
         return {
             'simbolo':     sym,
@@ -3226,11 +3213,18 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
             'dist_mm200':  dist_mm200,
             'trend':       trend,
             'azione':      azione,
-            'forza':       forza_str,
+            'forza':       None,  # finalized in _auto_compute_signals after breadth
             'forza_punti': round(momentum),
             'avviso':      avviso,
             'data_segnale':start_date,
             'nuovo':       nuovo,
+            # helper fields removed before final storage
+            '_trendOk':    trendOk,
+            '_momentumOk': momentumOk,
+            '_ma200_above':ma200_flag,
+            '_cur_vix':    cur_vix,
+            '_is_buy_sig': is_buy_sig,
+            '_is_equity':  is_equity,
         }
     except Exception as e:
         print(f'[auto] {sym}: {e}')
@@ -3271,6 +3265,48 @@ def _auto_compute_signals():
             if r['simbolo'] not in seen:
                 seen.add(r['simbolo'])
                 deduped.append(r)
+
+        # ── Calcolo breadth globale (% simboli sopra MA200) ─────────────────
+        # mirrors browser's computeRegimeScore() breadthPt
+        ma200_flags = [r['_ma200_above'] for r in deduped if r.get('_ma200_above') is not None]
+        breadth = (sum(1 for f in ma200_flags if f) / len(ma200_flags) * 100) if ma200_flags else None
+
+        # regScore: vixPt (VIX < 18) + breadthPt (breadth > 55%) + spPt (SP500 > MA200)
+        # mirrors computeRegimeScore() with VIX threshold < 18 (not <= 20)
+        vx_items = sorted(vix_hist.items())
+        vix_latest_val = vx_items[-1][1] if vx_items else None
+        vixPt_g = 1 if (vix_latest_val is not None and vix_latest_val < 18) else 0
+        breadthPt_g = 1 if (breadth is not None and breadth > 55) else 0
+        sp_items_g = sorted(sp500_hist.items())
+        sp_cls_g   = [v for _, v in sp_items_g]
+        spPt_g = 0
+        if len(sp_cls_g) >= 200:
+            sp_ma200_g = sum(sp_cls_g[-200:]) / 200
+            spPt_g = 1 if sp_cls_g[-1] > sp_ma200_g else 0
+        reg_score_g = vixPt_g + breadthPt_g + spPt_g  # 0-3
+        print(f'[auto] regScore={reg_score_g} (vix={vixPt_g} breadth={breadthPt_g} sp500={spPt_g})'
+              f' vix={vix_latest_val:.1f} breadth={breadth:.1f}%' if vix_latest_val and breadth else '')
+
+        # ── Finalizza forza per ogni segnale usando il regScore globale ──────
+        for r in deduped:
+            trendOk    = r.get('_trendOk', False)
+            momentumOk = r.get('_momentumOk', False)
+            cur_vix_r  = r.get('_cur_vix')
+            is_buy_r   = r.get('_is_buy_sig', r['segnale'] == 'BUY')
+            is_eq_r    = r.get('_is_equity', False)
+            # macroOk: mirrors computeSignal3Conditions regScore check
+            if is_eq_r:
+                if is_buy_r:
+                    macroOk = reg_score_g >= 2 or (cur_vix_r is not None and cur_vix_r < 20)
+                else:
+                    macroOk = reg_score_g <= 1 or (cur_vix_r is not None and cur_vix_r > 25)
+            else:
+                macroOk = reg_score_g >= 1 and reg_score_g <= 2
+            cond_count = sum([trendOk, momentumOk, macroOk])
+            r['forza'] = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
+            # remove helper fields before storage
+            for k in ('_trendOk','_momentumOk','_ma200_above','_cur_vix','_is_buy_sig','_is_equity'):
+                r.pop(k, None)
 
         buy  = sorted([r for r in deduped if r['segnale'] == 'BUY'],  key=lambda x: -x['forza_punti'])
         sell = sorted([r for r in deduped if r['segnale'] == 'SELL'], key=lambda x: -x['forza_punti'])
