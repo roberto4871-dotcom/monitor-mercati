@@ -525,9 +525,51 @@ body.light .corr-table td.corr-label{background:var(--bg3) !important}
 body.light .macro-panel{background:var(--bg2);border-color:var(--border)}
 body.light .cal-item{background:var(--bg3)}
 /* Dual yield curve */
+
+/* ── DOC PANEL ──────────────────────────────────────────── */
+.doc-overlay{position:fixed;inset:0;z-index:3500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .2s}
+.doc-overlay.open{opacity:1;pointer-events:all}
+.doc-panel{background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:min(560px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.doc-panel-header{background:linear-gradient(135deg,var(--blue),var(--blue2));border-bottom:2px solid var(--accent);padding:14px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.doc-panel-title{color:var(--accent);font-size:14px;font-weight:800;letter-spacing:.8px}
+.doc-panel-sub{color:rgba(255,255,255,.7);font-size:11px;margin-top:3px}
+.doc-panel-close{background:none;border:none;color:rgba(255,255,255,.6);font-size:18px;cursor:pointer;padding:0 4px;line-height:1;transition:color .15s;flex-shrink:0}
+.doc-panel-close:hover{color:#fff}
+.doc-styles{padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border);flex-shrink:0}
+.doc-style-btn{background:var(--bg3);border:1.5px solid var(--border);color:var(--text2);border-radius:20px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap}
+.doc-style-btn:hover{border-color:var(--accent);color:var(--accent)}
+.doc-style-btn.active{background:rgba(255,215,0,.12);border-color:var(--accent);color:var(--accent)}
+.doc-prompt-wrap{padding:14px 18px;flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.doc-prompt-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;flex-shrink:0}
+.doc-prompt-ta{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:12px;font-size:12px;font-family:monospace;resize:vertical;min-height:160px;line-height:1.6;width:100%;box-sizing:border-box}
+.doc-prompt-ta:focus{outline:none;border-color:var(--accent)}
+.doc-copy-btn{background:rgba(255,215,0,.15);border:1.5px solid var(--accent);color:var(--accent);font-weight:800;font-size:12px;padding:8px 20px;border-radius:20px;cursor:pointer;transition:all .15s;align-self:flex-end;flex-shrink:0}
+.doc-copy-btn:hover{background:rgba(255,215,0,.25)}
+.doc-copy-btn.copied{background:rgba(76,175,80,.2);border-color:#4caf50;color:#4caf50}
+.doc-chart-btn{background:rgba(255,215,0,.12);border:1.5px solid var(--accent);color:var(--accent);font-weight:800;font-size:11px;padding:4px 12px;border-radius:16px;cursor:pointer;white-space:nowrap;transition:all .15s}
+.doc-chart-btn:hover{background:rgba(255,215,0,.2)}
 </style>
 </head>
 <body>
+
+<!-- ════════ DOC PANEL ════════ -->
+<div class="doc-overlay" id="doc-overlay" onclick="if(event.target===this)closeDocPanel()">
+  <div class="doc-panel">
+    <div class="doc-panel-header">
+      <div>
+        <div class="doc-panel-title" id="doc-panel-title">📝 Genera Prompt Documento</div>
+        <div class="doc-panel-sub" id="doc-panel-sub">Scegli lo stile, poi copia il prompt in Claude</div>
+      </div>
+      <button class="doc-panel-close" onclick="closeDocPanel()">✕</button>
+    </div>
+    <div class="doc-styles" id="doc-styles"></div>
+    <div class="doc-prompt-wrap">
+      <div class="doc-prompt-label">Prompt da copiare in Claude →</div>
+      <textarea class="doc-prompt-ta" id="doc-prompt-ta" readonly placeholder="Seleziona uno stile qui sopra…"></textarea>
+      <button class="doc-copy-btn" id="doc-copy-btn" onclick="copyDocPrompt()">📋 Copia prompt</button>
+    </div>
+  </div>
+</div>
 
 <!-- ════════ MODAL GRAFICO ════════ -->
 <div class="modal-overlay" id="modal-overlay">
@@ -545,6 +587,7 @@ body.light .cal-item{background:var(--bg3)}
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
+        <button class="doc-chart-btn" onclick="openDocPanel('ticker')" title="Genera prompt per questo asset">📝 Prompt</button>
         <button onclick="exportModalPDF()" title="Esporta in PDF"
           style="background:rgba(255,215,0,.12);border:1.5px solid var(--accent);color:var(--accent);font-weight:800;font-size:11px;padding:4px 12px;border-radius:16px;cursor:pointer;white-space:nowrap">📄 PDF</button>
         <button class="modal-close" id="modal-close">✕</button>
@@ -665,6 +708,14 @@ body.light .cal-item{background:var(--bg3)}
        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
       🏦 Bond Monitor
     </a>
+    <button onclick="openDocPanel('global')" title="Genera prompt documento"
+       style="display:flex;align-items:center;gap:5px;padding:4px 11px;background:transparent;
+              border:1px solid var(--border);border-radius:16px;color:var(--text2);
+              font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap"
+       onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--text)'"
+       onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">
+      📝 Documento
+    </button>
     <button class="btn-theme" id="btn-theme" title="Cambia tema" onclick="toggleTheme()">🌙</button>
   </div>
 </div>
@@ -8322,6 +8373,209 @@ function renderMacroCalendar() {
 
 // ── Trigger caricamento quando si apre il tab ─────────────────
 // (aggiunto nel tab-click handler già esistente)
+
+// ═══════════════════════════════════════════════════
+//  DOC PANEL — genera prompt per il catalogo stili
+// ═══════════════════════════════════════════════════
+
+const DOC_STYLES_MAP = {
+  global: [
+    { key:'morning-bid',    label:'☀️ Morning Bid',      skill:'/word-stile-morning-bid' },
+    { key:'report-mercato', label:'📊 Report Mercato',    skill:'/report-mercato' },
+    { key:'house-view',     label:'🏛 House View',         skill:'/word-stile-house-view' },
+    { key:'mail-mercato',   label:'📧 Mail Mercato',       skill:'/mail-mercato' },
+    { key:'memo',           label:'📝 Memo',               skill:'/word-stile-memo' },
+    { key:'cinque-cose',    label:'5️⃣ Cinque Cose',       skill:'/word-stile-cinque-cose' },
+  ],
+  'INDICE AZIONARIO': [
+    { key:'scheda-grafico',     label:'📊 Scheda Grafico',      skill:'/word-stile-scheda-grafico' },
+    { key:'grafico-del-giorno', label:'🗓 Grafico del Giorno',   skill:'/word-stile-grafico-del-giorno' },
+    { key:'morning-bid',        label:'☀️ Morning Bid',         skill:'/word-stile-morning-bid' },
+    { key:'nota-tecnica',       label:'📐 Nota Tecnica',         skill:'/nota-tecnica-neutra' },
+  ],
+  'INDICE OBBLIGAZIONARIO': [
+    { key:'carta-obbligazionaria', label:'🏦 Carta Identità Obbl.', skill:'/word-stile-carta-identita-obbligazionaria' },
+    { key:'scheda-grafico',        label:'📊 Scheda Grafico',         skill:'/word-stile-scheda-grafico' },
+    { key:'sorveglianza',          label:'🔍 Sorveglianza Credito',   skill:'/word-stile-sorveglianza-del-credito' },
+  ],
+  'TITOLI EUROPA': [
+    { key:'carta-azionaria', label:'📋 Carta Identità Az.', skill:'/word-stile-carta-identita-azionaria' },
+    { key:'scheda-grafico',  label:'📊 Scheda Grafico',      skill:'/word-stile-scheda-grafico' },
+    { key:'radiografia',     label:'🩻 Radiografia',         skill:'/word-stile-radiografia' },
+  ],
+  'TITOLI IT BIG CAP': [
+    { key:'carta-azionaria', label:'📋 Carta Identità Az.', skill:'/word-stile-carta-identita-azionaria' },
+    { key:'scheda-grafico',  label:'📊 Scheda Grafico',      skill:'/word-stile-scheda-grafico' },
+    { key:'radiografia',     label:'🩻 Radiografia',         skill:'/word-stile-radiografia' },
+  ],
+  'TITOLI USA': [
+    { key:'carta-azionaria', label:'📋 Carta Identità Az.', skill:'/word-stile-carta-identita-azionaria' },
+    { key:'scheda-grafico',  label:'📊 Scheda Grafico',      skill:'/word-stile-scheda-grafico' },
+    { key:'analisi-titoli',  label:'🔎 Analisi Titoli',      skill:'/analisi-titoli' },
+  ],
+  'ULTRABIG': [
+    { key:'carta-azionaria', label:'📋 Carta Identità Az.', skill:'/word-stile-carta-identita-azionaria' },
+    { key:'scheda-grafico',  label:'📊 Scheda Grafico',      skill:'/word-stile-scheda-grafico' },
+    { key:'analisi-titoli',  label:'🔎 Analisi Titoli',      skill:'/analisi-titoli' },
+  ],
+  'ETF AZ. MASTER': [
+    { key:'scheda-grafico', label:'📊 Scheda Grafico', skill:'/word-stile-scheda-grafico' },
+    { key:'factsheet',      label:'📋 Factsheet',       skill:'/modulo-factsheet' },
+    { key:'etf-ricerca',    label:'🔎 Ricerca ETF',     skill:'/etf-ricerca' },
+  ],
+  'ETF OBB. MASTER': [
+    { key:'scheda-grafico', label:'📊 Scheda Grafico',  skill:'/word-stile-scheda-grafico' },
+    { key:'factsheet',      label:'📋 Factsheet',        skill:'/modulo-factsheet' },
+    { key:'sorveglianza',   label:'🔍 Sorveglianza',     skill:'/word-stile-sorveglianza-del-credito' },
+  ],
+  'MATERIA PRIMA': [
+    { key:'scheda-grafico',     label:'📊 Scheda Grafico',    skill:'/word-stile-scheda-grafico' },
+    { key:'grafico-del-giorno', label:'🗓 Grafico del Giorno', skill:'/word-stile-grafico-del-giorno' },
+    { key:'nota-tecnica',       label:'📐 Nota Tecnica',       skill:'/nota-tecnica-neutra' },
+  ],
+  'VALUTA': [
+    { key:'scheda-grafico', label:'📊 Scheda Grafico',    skill:'/word-stile-scheda-grafico' },
+    { key:'nota-tecnica',   label:'📐 Nota Tecnica',       skill:'/nota-tecnica-neutra' },
+  ],
+};
+const DOC_STYLES_FALLBACK = [
+  { key:'scheda-grafico',     label:'📊 Scheda Grafico',    skill:'/word-stile-scheda-grafico' },
+  { key:'grafico-del-giorno', label:'🗓 Grafico del Giorno', skill:'/word-stile-grafico-del-giorno' },
+  { key:'nota-tecnica',       label:'📐 Nota Tecnica',       skill:'/nota-tecnica-neutra' },
+];
+
+let _docMode = 'global';
+
+function _dpFmtPct(v) {
+  if (v === null || v === undefined || isNaN(v)) return 'N/D';
+  return `${v > 0 ? '+' : ''}${v.toFixed(2)}%`;
+}
+function _dpFmtVal(v, dec = 2) {
+  if (v === null || v === undefined || isNaN(v)) return 'N/D';
+  return v.toLocaleString('it-IT', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function _dpTodayIT() {
+  return new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+}
+function _dpMktLine() {
+  const find = sym => rows.find(r => r.s === sym) || null;
+  const sp  = find('^GSPC'), ndx = find('^NDX'), mib = find('FTSEMIB.MI');
+  const eur = find('EURUSD=X'), vix = find('^VIX');
+  const parts = [];
+  if (sp)  parts.push(`S&P 500 ${_dpFmtPct(sp.varAtt)}`);
+  if (ndx) parts.push(`Nasdaq 100 ${_dpFmtPct(ndx.varAtt)}`);
+  if (mib) parts.push(`FTSE MIB ${_dpFmtPct(mib.varAtt)}`);
+  if (eur) parts.push(`EUR/USD ${_dpFmtVal(eur.valore, 4)}`);
+  if (vix) parts.push(`VIX ${_dpFmtVal(vix.valore)}`);
+  return parts.join(' | ') || 'dati in caricamento';
+}
+function _dpTickerBlock(row) {
+  const lines = [`Titolo: ${row.i} (${row.s}) | ${row.a}`];
+  if (row.valore !== undefined) lines.push(`Prezzo: ${_dpFmtVal(row.valore)} ${row.c || ''}`);
+  const perf = [];
+  if (row.varAtt !== undefined) perf.push(`Oggi ${_dpFmtPct(row.varAtt)}`);
+  if (row.p7     !== undefined) perf.push(`7gg ${_dpFmtPct(row.p7)}`);
+  if (row.p30    !== undefined) perf.push(`30gg ${_dpFmtPct(row.p30)}`);
+  if (row.ytdEur !== undefined) perf.push(`YTD ${_dpFmtPct(row.ytdEur)}`);
+  if (perf.length) lines.push(`Performance: ${perf.join(' | ')}`);
+  return lines.join('\n');
+}
+
+function _dpGenPrompt(key, skill, row) {
+  const date = _dpTodayIT();
+  const mkt  = _dpMktLine();
+  if (!row) {
+    const tails = {
+      'morning-bid':    '[Scrivi il commento per la Morning Bid di oggi — apertura mercati, temi principali, cosa monitorare]',
+      'report-mercato': '[Scrivi il report di mercato — performance settimana, macro, outlook]',
+      'house-view':     '[Descrivi il posizionamento — asset allocation, view tattica, rischi principali]',
+      'mail-mercato':   '[Scrivi la mail di aggiornamento mercati per i clienti]',
+      'memo':           '[Scrivi il memo — oggetto, messaggio principale, azione consigliata]',
+      'cinque-cose':    '[Elenca le 5 cose più importanti da sapere sui mercati oggi]',
+    };
+    return `${skill}\n\nData: ${date}\nMercati: ${mkt}\n\n${tails[key] || '[Aggiungi il tuo commento]'}`;
+  }
+  const block = _dpTickerBlock(row);
+  const tails = {
+    'scheda-grafico':        '[Commento tecnico e fondamentale — trend, livelli chiave, outlook]',
+    'grafico-del-giorno':    '[Descrivi cosa mostra il grafico oggi — pattern, momentum, messaggio principale]',
+    'morning-bid':           `Mercati: ${mkt}\n\n[Commento Morning Bid con focus su questo asset]`,
+    'nota-tecnica':          '[Analisi tecnica — supporti, resistenze, segnali, scenario atteso]',
+    'carta-azionaria':       '[Compila la carta identità azionaria — business, valutazione, catalizzatori, rischi]',
+    'carta-obbligazionaria': '[Carta identità obbligazionaria — emittente, rating, duration, rendimento, rischi]',
+    'radiografia':           '[Radiografia completa del titolo — settore, posizionamento, numeri chiave]',
+    'analisi-titoli':        '[Analisi approfondita — fondamentali, tecnico, contesto macro]',
+    'factsheet':             '[Compila il factsheet — gestore, strategia, esposizioni, costi, performance]',
+    'etf-ricerca':           '[Ricerca ETF — indice replicato, TER, liquidità, alternative]',
+    'sorveglianza':          '[Sorveglianza credito — spread, rating, trigger di allerta, posizionamento]',
+  };
+  return `${skill}\n\nData: ${date}\n${block}\n\n${tails[key] || '[Aggiungi il tuo commento]'}`;
+}
+
+function openDocPanel(mode) {
+  _docMode = mode;
+  const row = (mode === 'ticker') ? modalRow : null;
+  const panelTitle = document.getElementById('doc-panel-title');
+  const panelSub   = document.getElementById('doc-panel-sub');
+  const stylesEl   = document.getElementById('doc-styles');
+  const ta         = document.getElementById('doc-prompt-ta');
+  const copyBtn    = document.getElementById('doc-copy-btn');
+
+  if (mode === 'ticker' && row) {
+    panelTitle.textContent = `📝 Prompt — ${row.i}`;
+    panelSub.textContent   = `${row.a} | Scegli lo stile`;
+  } else {
+    panelTitle.textContent = '📝 Genera Prompt Documento';
+    panelSub.textContent   = 'Panoramica mercati — scegli lo stile';
+  }
+
+  const cat    = row ? row.a : null;
+  const styles = (cat && DOC_STYLES_MAP[cat]) ? DOC_STYLES_MAP[cat]
+               : (mode === 'global' ? DOC_STYLES_MAP.global : DOC_STYLES_FALLBACK);
+
+  stylesEl.innerHTML = styles.map(s =>
+    `<button class="doc-style-btn" data-skey="${s.key}" data-skill="${s.skill}" onclick="selectDocStyle(this)">${s.label}</button>`
+  ).join('');
+
+  ta.value = '';
+  copyBtn.textContent = '📋 Copia prompt';
+  copyBtn.classList.remove('copied');
+  document.getElementById('doc-overlay').classList.add('open');
+
+  const first = stylesEl.querySelector('.doc-style-btn');
+  if (first) first.click();
+}
+
+function selectDocStyle(btn) {
+  document.querySelectorAll('.doc-style-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const row = (_docMode === 'ticker') ? modalRow : null;
+  document.getElementById('doc-prompt-ta').value =
+    _dpGenPrompt(btn.dataset.skey, btn.dataset.skill, row);
+  const cb = document.getElementById('doc-copy-btn');
+  cb.textContent = '📋 Copia prompt';
+  cb.classList.remove('copied');
+}
+
+function closeDocPanel() {
+  document.getElementById('doc-overlay').classList.remove('open');
+}
+
+function copyDocPrompt() {
+  const ta  = document.getElementById('doc-prompt-ta');
+  const btn = document.getElementById('doc-copy-btn');
+  if (!ta.value) return;
+  const done = () => {
+    btn.textContent = '✅ Copiato!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copia prompt'; btn.classList.remove('copied'); }, 2500);
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(ta.value).then(done).catch(() => { ta.select(); document.execCommand('copy'); done(); });
+  } else {
+    ta.select(); document.execCommand('copy'); done();
+  }
+}
 </script>
 </body>
 </html>
