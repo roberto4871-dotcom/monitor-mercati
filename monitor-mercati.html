@@ -3033,7 +3033,8 @@ function pushSignalsToServer() {
           trend,
           azione:      stripEmoji(r._signal?.label),
           forza:       r._signal?.strengthLabel ?? null,
-          forza_punti: r0(r._signal?.rawScore),
+          forza_punti: r0(r._momentum),
+          avviso:      stripEmoji(r._signal?.tags?.find(t => t.label.includes('VIX'))?.label || ''),
         };
       });
 

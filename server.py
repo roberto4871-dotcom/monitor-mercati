@@ -2583,7 +2583,7 @@ def _signals_json():
     return out
 
 _TXT_HDR = ('simbolo | nome | segnale | data_segnale | nuovo | prezzo | data_prezzo | categoria'
-            ' | var_1s | var_1m | var_3m | dist_mm200 | trend | azione | forza | forza_punti')
+            ' | var_1s | var_1m | var_3m | dist_mm200 | trend | azione | forza | forza_punti | avviso')
 
 def _signals_txt():
     data = _signals_json()
@@ -2605,7 +2605,7 @@ def _signals_txt():
             f"{sg.get('data_prezzo','')} | {sg.get('categoria','')} | "
             f"{_f(sg.get('var_1s'))} | {_f(sg.get('var_1m'))} | {_f(sg.get('var_3m'))} | "
             f"{_f(sg.get('dist_mm200'),1)} | {sg.get('trend','')} | {sg.get('azione','')} | "
-            f"{sg.get('forza','')} | {_f(sg.get('forza_punti'),0)}"
+            f"{sg.get('forza','')} | {_f(sg.get('forza_punti'),0)} | {sg.get('avviso','')}"
         )
     return '\n'.join(lines)
 
