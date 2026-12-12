@@ -2652,6 +2652,7 @@ _AUTO_SYMBOLS = [
     ('VIV.PA','TITOLI EUROPA','Vivendi'),
     ('DHER.DE','TITOLI EUROPA','Delivery Hero'),
     ('EL.PA','TITOLI EUROPA','EssilorLuxottica'),
+    ('OR.PA','TITOLI EUROPA',"L'Oréal"),
     ('A2A.MI','TITOLI IT BIG CAP','A2A'),
     ('AMP.MI','TITOLI IT BIG CAP','Amplifon'),
     ('AZM.MI','TITOLI IT BIG CAP','Azimut'),
@@ -2746,6 +2747,7 @@ _AUTO_SYMBOLS = [
     ('WMT','TITOLI USA','Walmart'),
     ('DIS','TITOLI USA','Walt Disney'),
     ('WFC','TITOLI USA','Wells Fargo'),
+    ('MCD','TITOLI USA',"McDonald's"),
     ('EXSA.DE','ETF AZ. MASTER','iSh. Euro Stoxx'),
     ('DJMC.AS','ETF AZ. MASTER','iSh. Euro Stoxx Mid'),
     ('DJSC.AS','ETF AZ. MASTER','iSh. Euro Stoxx Small'),
@@ -2986,6 +2988,7 @@ _AUTO_SYMBOLS = [
     ('IB27.MI','ETF OBB. MIL','iSh. iBonds Dec 2027 Corp EUR (Acc)'),
     ('CSH2.L','ETF OBB. MIL','Amundi EUR Overnight Return (Acc)'),
     ('XEON.MI','ETF OBB. MIL','Xtrackers EUR Overnight Rate Swap (Acc)'),
+    ('BTC-USD','VALUTA','Bitcoin (USD)'),
 ]
 
 _AUTO_SYM_ORDER = {sym: i for i, (sym, _, _) in enumerate(_AUTO_SYMBOLS)}
@@ -3169,7 +3172,9 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         # macroOk needs global breadth — computed later in _auto_compute_signals
         tc_label   = trend or ''
         is_buy_sig = segnale == 'BUY'
-        trendOk    = (is_buy_sig and '↑' in tc_label) or (not is_buy_sig and '↓' in tc_label)
+        # mirrors browser: tc.label.includes('↑') for BUY, tc.label.includes('↓') for SELL
+        # server labels use 'Rialzo'/'Ribasso' instead of '↑↑'/'↓↓' prefix
+        trendOk    = (is_buy_sig and 'Rialzo' in tc_label) or (not is_buy_sig and 'Ribasso' in tc_label)
         # momentumOk: final adjusted score threshold + MA200 alignment
         fs = _momentum_score_py(p7_v, p30_v, p60_v, p90_v) or 50.0
         if is_stock and p30_v is not None:
@@ -3294,14 +3299,11 @@ def _auto_compute_signals():
             cur_vix_r  = r.get('_cur_vix')
             is_buy_r   = r.get('_is_buy_sig', r['segnale'] == 'BUY')
             is_eq_r    = r.get('_is_equity', False)
-            # macroOk: mirrors computeSignal3Conditions regScore check
-            if is_eq_r:
-                if is_buy_r:
-                    macroOk = reg_score_g >= 2 or (cur_vix_r is not None and cur_vix_r < 20)
-                else:
-                    macroOk = reg_score_g <= 1 or (cur_vix_r is not None and cur_vix_r > 25)
+            # macroOk: mirrors computeSignal3Conditions — depends on signal direction, not category
+            if is_buy_r:
+                macroOk = reg_score_g >= 2 or (cur_vix_r is not None and cur_vix_r < 20)
             else:
-                macroOk = reg_score_g >= 1 and reg_score_g <= 2
+                macroOk = reg_score_g <= 1 or (cur_vix_r is not None and cur_vix_r > 25)
             cond_count = sum([trendOk, momentumOk, macroOk])
             r['forza'] = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
             # remove helper fields before storage
