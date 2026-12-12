@@ -551,8 +551,8 @@ body.light .cal-item{background:var(--bg3)}
 .morning-rank-item:last-child{border-bottom:none}
 
 /* ── KIT SETTIMANALE ───────────────────────────────────── */
-.kit-overlay{position:fixed;inset:0;z-index:3600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .2s}
-.kit-overlay.open{opacity:1;pointer-events:all}
+.kit-overlay{position:fixed;inset:0;z-index:3600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s}
+.kit-overlay.open{opacity:1;pointer-events:all;visibility:visible}
 .kit-panel{background:var(--bg2);border:1px solid var(--border);border-radius:16px;width:620px;max-width:96vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 56px rgba(0,0,0,.7)}
 .kit-panel-header{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .kit-panel-title{font-size:14px;font-weight:800;color:var(--accent);letter-spacing:.4px}
@@ -569,8 +569,8 @@ body.light .cal-item{background:var(--bg3)}
 .kit-ta{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:11px;font-family:inherit;line-height:1.5;padding:8px 10px;resize:vertical;min-height:80px}
 
 /* ── DOC PANEL ──────────────────────────────────────────── */
-.doc-overlay{position:fixed;inset:0;z-index:3500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;transition:opacity .2s}
-.doc-overlay.open{opacity:1;pointer-events:all}
+.doc-overlay{position:fixed;inset:0;z-index:3500;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s}
+.doc-overlay.open{opacity:1;pointer-events:all;visibility:visible}
 .doc-panel{background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:min(560px,95vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .doc-panel-header{background:linear-gradient(135deg,var(--blue),var(--blue2));border-bottom:2px solid var(--accent);padding:14px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .doc-panel-title{color:var(--accent);font-size:14px;font-weight:800;letter-spacing:.8px}
