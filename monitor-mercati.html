@@ -2414,10 +2414,10 @@ async function loadAll() {
   setStatus('ok', `● Live — ${now}`);
   setLoading(false);
   setProgress(100);
-  setTimeout(() => { document.getElementById('prog-wrap').classList.remove('visible'); }, 800);
-  renderCharts();
-  renderHeatmap();
   loading = false;
+  setTimeout(() => { document.getElementById('prog-wrap').classList.remove('visible'); }, 800);
+  try { renderCharts(); } catch(e) { console.warn('renderCharts err:', e); }
+  try { renderHeatmap(); } catch(e) { console.warn('renderHeatmap err:', e); }
   scheduleRefresh();
   startCdBar(600);
   // Carica MA50/MA200 in background (richiede ~365 giorni di dati)
