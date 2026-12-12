@@ -2349,7 +2349,7 @@ def _ensure_market_history():
         end   = (datetime.date.today() + datetime.timedelta(days=1)).isoformat()
         start = (datetime.date.today() - datetime.timedelta(days=420)).isoformat()
         def _fetch(sym):
-            h = yf.Ticker(sym).history(start=start, end=end)
+            h = yf.Ticker(sym).history(start=start, end=end, auto_adjust=False)
             if h is None or h.empty:
                 return {}
             return {d.date().isoformat(): float(v)
@@ -2413,7 +2413,7 @@ def _compute_start_date(sg):
         # Download symbol prices (420 days covers MA200 + 220 day lookback)
         start_dl = (today - datetime.timedelta(days=420)).isoformat()
         end_dl   = (today + datetime.timedelta(days=1)).isoformat()
-        hist     = yf.Ticker(sym).history(start=start_dl, end=end_dl)
+        hist     = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
         if hist is None or hist.empty or len(hist) < 15:
             return fallback
         closes = hist['Close'].tolist()
@@ -3003,7 +3003,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         today    = datetime.date.today()
         start_dl = (today - datetime.timedelta(days=420)).isoformat()
         end_dl   = (today + datetime.timedelta(days=1)).isoformat()
-        hist = yf.Ticker(sym).history(start=start_dl, end=end_dl)
+        hist = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
         if hist is None or hist.empty or len(hist) < 15:
             return None
         closes = hist['Close'].tolist()
