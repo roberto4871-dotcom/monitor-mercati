@@ -5521,8 +5521,35 @@ async function loadEtfTab(force = false) {
 
   const syms = etfAllList().map(e => e.sym).join(',');
   try {
-    const r = await fetch('/api/etf/data?symbols=' + encodeURIComponent(syms));
-    _etfData = await r.json();
+    // Usa /yf/batch con period=1y — stesso endpoint della tabella principale
+    const r = await fetch('/yf/batch?syms=' + encodeURIComponent(syms) + '&period=1y');
+    const raw = await r.json();
+    // raw è un oggetto {sym: {closes:[...], timestamps:[...], currency:'...'}}
+    const now = Date.now() / 1000;
+    const yrStart = new Date(new Date().getFullYear(), 0, 1).getTime() / 1000;
+    _etfData = Object.entries(raw).map(([sym, d]) => {
+      if (!d || !d.closes || d.closes.length < 5) return null;
+      const cl = d.closes.filter(v => v != null);
+      const ts = d.timestamps || [];
+      if (cl.length < 5) return null;
+      const last = cl[cl.length - 1];
+      const chg = n => {
+        const idx = Math.max(0, cl.length - 1 - n);
+        const ref = cl[idx];
+        return ref ? Math.round((last / ref - 1) * 10000) / 100 : null;
+      };
+      let ytd = null;
+      for (let i = 0; i < ts.length; i++) {
+        if (ts[i] >= yrStart) {
+          const ref = i > 0 ? cl[i-1] : cl[0];
+          ytd = ref ? Math.round((last / ref - 1) * 10000) / 100 : null;
+          break;
+        }
+      }
+      return { symbol: sym, price: last, currency: d.currency || '',
+               change1d: chg(1), change1w: chg(5), change1m: chg(21),
+               changeYTD: ytd, change1y: chg(252) };
+    }).filter(Boolean);
   } catch(e) { _etfData = []; }
 
   document.getElementById('etf-loading').style.display = 'none';
