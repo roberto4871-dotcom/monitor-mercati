@@ -1023,6 +1023,8 @@ body.light .cal-item{background:var(--bg3)}
       <span id="macro-lastupd" style="font-size:11px;color:var(--text3)">— premi Aggiorna per caricare</span>
       <button onclick="loadMacroTab(true)"
         style="padding:3px 14px;background:rgba(255,215,0,.12);border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:11px;border-radius:14px;cursor:pointer">↻ Aggiorna</button>
+      <button onclick="openDocPanel('macro')"
+        style="padding:3px 14px;background:rgba(255,215,0,.12);border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:11px;border-radius:14px;cursor:pointer">📝 Documento</button>
     </div>
 
     <!-- Riga 1: Banche Centrali + Inflazione -->
@@ -8619,6 +8621,14 @@ function renderMorningView() {
 // ═══════════════════════════════════════════════════
 
 const DOC_STYLES_MAP = {
+  macro: [
+    { key:'house-view',     label:'🏛 House View',          skill:'/word-stile-house-view' },
+    { key:'report-mercato', label:'📊 Report Mercato',       skill:'/report-mercato' },
+    { key:'morning-bid',    label:'☀️ Morning Bid',          skill:'/word-stile-morning-bid' },
+    { key:'mail-mercato',   label:'📧 Mail Mercato',          skill:'/mail-mercato' },
+    { key:'memo',           label:'📝 Memo Tensione',         skill:'/word-stile-memo' },
+    { key:'analisi-scenario',label:'🎯 Analisi Scenario',    skill:'/analisi-scenario' },
+  ],
   global: [
     { key:'morning-bid',    label:'☀️ Morning Bid',      skill:'/word-stile-morning-bid' },
     { key:'report-mercato', label:'📊 Report Mercato',    skill:'/report-mercato' },
@@ -8725,15 +8735,20 @@ function _dpGenPrompt(key, skill, row) {
   const date = _dpTodayIT();
   const mkt  = _dpMktLine();
   if (!row) {
+    // Modalità macro: usa contesto ricco con dati reali
+    const isMacro = _docMode === 'macro';
+    const ctx = isMacro ? _dpMacroContext() : mkt;
+    const prefix = isMacro ? '' : 'Mercati: ';
     const tails = {
-      'morning-bid':    '[Scrivi il commento per la Morning Bid di oggi — apertura mercati, temi principali, cosa monitorare]',
-      'report-mercato': '[Scrivi il report di mercato — performance settimana, macro, outlook]',
-      'house-view':     '[Descrivi il posizionamento — asset allocation, view tattica, rischi principali]',
-      'mail-mercato':   '[Scrivi la mail di aggiornamento mercati per i clienti]',
-      'memo':           '[Scrivi il memo — oggetto, messaggio principale, azione consigliata]',
-      'cinque-cose':    '[Elenca le 5 cose più importanti da sapere sui mercati oggi]',
+      'morning-bid':       '[Scrivi il commento per la Morning Bid di oggi — apertura mercati, temi principali, cosa monitorare]',
+      'report-mercato':    '[Scrivi il report di mercato — performance settimana, macro, outlook]',
+      'house-view':        '[Descrivi il posizionamento — asset allocation, view tattica, rischi principali]',
+      'mail-mercato':      '[Scrivi la mail di aggiornamento mercati per i clienti]',
+      'memo':              '[Scrivi il memo — oggetto, messaggio principale, azione consigliata]',
+      'cinque-cose':       '[Elenca le 5 cose più importanti da sapere sui mercati oggi]',
+      'analisi-scenario':  '[Descrivi i 3 scenari principali (base, rialzista, ribassista) con probabilità e implicazioni di portafoglio]',
     };
-    return `${skill}\n\nData: ${date}\nMercati: ${mkt}\n\n${tails[key] || '[Aggiungi il tuo commento]'}`;
+    return `${skill}\n\nData: ${date}\n${prefix}${ctx}\n\n${tails[key] || '[Aggiungi il tuo commento]'}`;
   }
   const block = _dpTickerBlock(row);
   const tails = {
@@ -8752,6 +8767,44 @@ function _dpGenPrompt(key, skill, row) {
   return `${skill}\n\nData: ${date}\n${block}\n\n${tails[key] || '[Aggiungi il tuo commento]'}`;
 }
 
+function _dpMacroContext() {
+  const lines = [];
+  // Curva US
+  const us = _globalYields?.countries?.US?.yields;
+  if (us) {
+    const pts = ['3M','2Y','5Y','10Y','30Y'].map(m => us[m] != null ? `${m} ${(+us[m]).toFixed(2)}%` : null).filter(Boolean);
+    if (pts.length) lines.push(`Curva US: ${pts.join(' | ')}`);
+  }
+  // Spread BTP-Bund (da globalYields IT vs DE)
+  const it10 = _globalYields?.countries?.IT?.yields?.['10Y'];
+  const de10 = _globalYields?.countries?.DE?.yields?.['10Y'];
+  if (it10 != null && de10 != null) {
+    const spread = Math.round((+it10 - +de10) * 100);
+    lines.push(`Spread BTP-Bund: ${spread} bp (BTP ${(+it10).toFixed(2)}% | Bund ${(+de10).toFixed(2)}%)`);
+  }
+  // Tassi BCE/BOE
+  const rates = _macroLive?.rates || {};
+  const ratesParts = [];
+  if (rates['ECB_DFR']) ratesParts.push(`BCE ${rates['ECB_DFR'].v.toFixed(2)}%`);
+  if (rates['BOE'])     ratesParts.push(`BOE ${rates['BOE'].v.toFixed(2)}%`);
+  if (ratesParts.length) lines.push(`Tassi ufficiali: ${ratesParts.join(' | ')}`);
+  // Inflazione
+  const infl = _macroLive?.inflation || {};
+  const inflParts = [];
+  if (infl['US'])   inflParts.push(`US ${(+infl['US'].v).toFixed(1)}%`);
+  if (infl['U2'])   inflParts.push(`EU ${(+infl['U2'].v).toFixed(1)}%`);
+  if (infl['IT'])   inflParts.push(`IT ${(+infl['IT'].v).toFixed(1)}%`);
+  if (inflParts.length) lines.push(`Inflazione: ${inflParts.join(' | ')}`);
+  // VIX e USD
+  const vix = rows.find(r => r.s === '^VIX');
+  const usd = rows.find(r => r.s === 'DX-Y.NYB');
+  const mkts = [];
+  if (vix?.valore) mkts.push(`VIX ${_dpFmtVal(vix.valore)}`);
+  if (usd?.valore) mkts.push(`USD Index ${_dpFmtVal(usd.valore)}`);
+  if (mkts.length) lines.push(mkts.join(' | '));
+  return lines.length ? lines.join('\n') : _dpMktLine();
+}
+
 function openDocPanel(mode) {
   _docMode = mode;
   const row = (mode === 'ticker') ? modalRow : null;
@@ -8764,6 +8817,9 @@ function openDocPanel(mode) {
   if (mode === 'ticker' && row) {
     panelTitle.textContent = `📝 Prompt — ${row.i}`;
     panelSub.textContent   = `${row.a} | Scegli lo stile`;
+  } else if (mode === 'macro') {
+    panelTitle.textContent = '📝 Genera Prompt — Dati Macro';
+    panelSub.textContent   = 'Curva rendimenti, tassi, inflazione — scegli lo stile';
   } else {
     panelTitle.textContent = '📝 Genera Prompt Documento';
     panelSub.textContent   = 'Panoramica mercati — scegli lo stile';
@@ -8771,7 +8827,9 @@ function openDocPanel(mode) {
 
   const cat    = row ? row.a : null;
   const styles = (cat && DOC_STYLES_MAP[cat]) ? DOC_STYLES_MAP[cat]
-               : (mode === 'global' ? DOC_STYLES_MAP.global : DOC_STYLES_FALLBACK);
+               : (mode === 'global' ? DOC_STYLES_MAP.global
+               : mode === 'macro'  ? DOC_STYLES_MAP.macro
+               : DOC_STYLES_FALLBACK);
 
   stylesEl.innerHTML = styles.map(s =>
     `<button class="doc-style-btn" data-skey="${s.key}" data-skill="${s.skill}" onclick="selectDocStyle(this)">${s.label}</button>`
