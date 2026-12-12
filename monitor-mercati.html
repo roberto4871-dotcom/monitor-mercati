@@ -2261,6 +2261,7 @@ function processChart(inst, res) {
   return {
     ...inst,
     ora:      formatTS(meta.regularMarketTime, meta.exchangeTimezoneName),
+    _priceTs: meta.regularMarketTime || null,
     valore:   cur,
     varAtt,
     fine2025,
@@ -2995,6 +2996,42 @@ function computeMomentumScores() {
   });
   updateGlobalBias();
   updateTopSignalsBtn();
+  pushSignalsToServer();
+}
+
+function pushSignalsToServer() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const segnali = rows
+      .filter(r => !r._loading && !r._err && (r._action === 3 || r._action === 1))
+      .map(r => {
+        const priceDate = r._priceTs
+          ? new Date(r._priceTs * 1000).toISOString().slice(0, 10)
+          : today;
+        return {
+          simbolo:      r.s,
+          nome:         r.i,
+          segnale:      r._action === 3 ? 'BUY' : 'SELL',
+          data_segnale: today,
+          prezzo:       r.valore ?? null,
+          data_prezzo:  priceDate,
+          categoria:    r.a,
+          link:         'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#' + encodeURIComponent(r.s),
+        };
+      });
+    const seen = new Set();
+    const deduped = segnali.filter(s => { if (seen.has(s.simbolo)) return false; seen.add(s.simbolo); return true; });
+    const nBuy  = deduped.filter(s => s.segnale === 'BUY').length;
+    const nSell = deduped.filter(s => s.segnale === 'SELL').length;
+    const payload = {
+      aggiornato_al: today,
+      generato_il:   new Date().toISOString().replace('Z', '+00:00'),
+      conteggio:     { BUY: nBuy, SELL: nSell },
+      segnali:       deduped,
+    };
+    fetch('/api/signals', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) })
+      .catch(() => {});
+  } catch(e) {}
 }
 
 function updateTopSignalsBtn(filteredRows) {

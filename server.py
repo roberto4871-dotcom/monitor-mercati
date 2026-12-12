@@ -2324,6 +2324,54 @@ def fetch_calendar():
 # Giorni calendario di lookback extra per calcolare MA50/MA200 correttamente dal primo giorno
 # Giornaliero: 200 gg trading ≈ 290 gg calendario + buffer → 320
 # Settimanale:  200 settimane = 1400 gg calendario + buffer → 1450
+import threading as _threading
+
+_signals_store = {}
+_signals_lock  = _threading.Lock()
+
+def _signals_json():
+    with _signals_lock:
+        s = dict(_signals_store)
+    if not s:
+        return {'error': 'nessun dato — aprire la dashboard almeno una volta'}
+    import datetime as _dt
+    aggiornato = s.get('aggiornato_al', '')
+    fermo = False
+    if aggiornato:
+        try:
+            days_old = (_dt.date.today() - _dt.date.fromisoformat(aggiornato)).days
+            fermo = days_old > 8
+        except Exception:
+            pass
+    out = {
+        'aggiornato_al': aggiornato,
+        'generato_il':   s.get('generato_il', ''),
+        'conteggio':     s.get('conteggio', {}),
+        'segnali':       s.get('segnali', []),
+    }
+    if fermo:
+        out['fermo'] = True
+    return out
+
+def _signals_txt():
+    data = _signals_json()
+    if 'error' in data:
+        return data['error']
+    lines = []
+    if data.get('fermo'):
+        lines.append('FERMO')
+    lines.append(f"aggiornato_al: {data['aggiornato_al']}")
+    cnt = data.get('conteggio', {})
+    lines.append(f"conteggio: BUY {cnt.get('BUY',0)}, SELL {cnt.get('SELL',0)}")
+    lines.append('simbolo | nome | segnale | data_segnale | prezzo | data_prezzo | categoria')
+    for sg in data.get('segnali', []):
+        pr = f"{sg['prezzo']:.4f}" if sg.get('prezzo') is not None else ''
+        lines.append(
+            f"{sg['simbolo']} | {sg['nome']} | {sg['segnale']} | "
+            f"{sg['data_segnale']} | {pr} | {sg['data_prezzo']} | {sg['categoria']}"
+        )
+    return '\n'.join(lines)
+
 _SERIES_INTERVALS = {'3m': '1d', '6m': '1d', '1y': '1d', '5y': '1wk'}
 _SERIES_DAYS      = {'3m': 92,  '6m': 183,  '1y': 366,  '5y': 1827}
 _SERIES_EXTRA     = {'3m': 320, '6m': 320,  '1y': 320,  '5y': 1450}
@@ -2514,6 +2562,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json([])
             else:
                 self._json(_etf_fetch_batch(syms))
+        elif self.path == '/api/signals' or self.path.startswith('/api/signals?'):
+            self._json(_signals_json())
+        elif self.path == '/api/signals.txt':
+            body = _signals_txt().encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         elif self.path.startswith('/api/series/'):
             self._json(_fetch_series(self.path))
         elif self.path.startswith('/api/b/'):
@@ -2536,6 +2595,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_POST(self):
+        if self.path == '/api/signals':
+            try:
+                length = int(self.headers.get('Content-Length', 0))
+                body   = self.rfile.read(length)
+                data   = json.loads(body) if body else {}
+                with _signals_lock:
+                    _signals_store.clear()
+                    _signals_store.update(data)
+                self._json({'ok': True})
+            except Exception as e:
+                self._json({'error': str(e)})
+            return
         if self.path.startswith('/api/b/'):
             try:
                 length = int(self.headers.get('Content-Length', 0))
