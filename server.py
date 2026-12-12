@@ -1547,29 +1547,31 @@ def _ecb_hicp(country_code):
 
 def _fred_rate(series_id):
     """Ultimo valore da una serie FRED (es. DFEDTARU, IRSTJPRESLN, IRSTCHRESLN)."""
-    try:
-        import requests as req
-        url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}'
-        r = req.get(url, timeout=10, headers={'User-Agent': 'Mozilla/5.0'})
-        if r.status_code != 200:
-            return None
-        lines = [l for l in r.text.splitlines() if l and not l.startswith('DATE')]
-        # scorri dalla fine finché trovi un valore valido (FRED usa '.' per N/D)
-        for line in reversed(lines):
-            parts = line.split(',')
-            if len(parts) < 2:
+    import requests as req
+    urls = [
+        f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}',
+        f'https://fred.stlouisfed.org/data/{series_id}.txt',
+    ]
+    for url in urls:
+        try:
+            r = req.get(url, timeout=12, headers={'User-Agent': 'Mozilla/5.0 (compatible; MarketMonitor/1.0)'})
+            if r.status_code != 200:
                 continue
-            val_str = parts[1].strip()
-            if val_str == '.' or not val_str:
-                continue
-            try:
-                return {'v': float(val_str), 'date': parts[0].strip()}
-            except ValueError:
-                continue
-        return None
-    except Exception as e:
-        print(f'  [macro-live] FRED {series_id}: {e}')
-        return None
+            lines = [l for l in r.text.splitlines() if l and not l.startswith('DATE') and not l.startswith('Title') and not l.startswith('Series') and not l.startswith('Source') and not l.startswith('Release') and not l.startswith('Units') and not l.startswith('Multiplier') and not l.startswith('Currency') and not l.startswith('Unique') and not l.startswith('Seasonal') and not l.startswith('Last') and not l.startswith('Notes')]
+            for line in reversed(lines):
+                parts = line.split(',') if ',' in line else line.split()
+                if len(parts) < 2:
+                    continue
+                val_str = parts[1].strip()
+                if val_str in ('.', 'Value', '') or not val_str:
+                    continue
+                try:
+                    return {'v': float(val_str), 'date': parts[0].strip()}
+                except ValueError:
+                    continue
+        except Exception as e:
+            print(f'  [macro-live] FRED {series_id} {url}: {e}')
+    return None
 
 
 def _ecb_policy_rates():

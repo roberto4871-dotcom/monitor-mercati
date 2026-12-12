@@ -8640,6 +8640,51 @@ async function openMorningView() {
 function closeMorningView() {
   document.getElementById('morning-overlay').classList.remove('open');
   if (_morningTimer) { clearInterval(_morningTimer); _morningTimer = null; }
+  document.getElementById('mrn-signal-popup')?.remove();
+}
+
+function showMrnSignalList(actionNum, label, col) {
+  document.getElementById('mrn-signal-popup')?.remove();
+  const assets = rows.filter(r => r._action === actionNum && !r._loading && !r._err)
+    .sort((a,b) => (b._momentum||0) - (a._momentum||0));
+  if (!assets.length) return;
+
+  const popup = document.createElement('div');
+  popup.id = 'mrn-signal-popup';
+  popup.style.cssText = 'position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7)';
+  popup.onclick = e => { if(e.target===popup) popup.remove(); };
+
+  const inner = document.createElement('div');
+  inner.style.cssText = `background:var(--bg2);border:2px solid ${col};border-radius:16px;padding:0;width:600px;max-width:95vw;max-height:80vh;display:flex;flex-direction:column;overflow:hidden`;
+
+  const rows_html = assets.map(r => {
+    const sc = r._momentum != null ? Math.round(r._momentum) : '—';
+    const {fc, bg} = r._momentum != null ? momentumColor(r._momentum) : {fc:'var(--text3)',bg:'transparent'};
+    const pct = r.varAtt != null ? `${r.varAtt>0?'+':''}${r.varAtt.toFixed(2)}%` : '—';
+    const pctCol = r.varAtt > 0 ? '#4caf50' : r.varAtt < 0 ? '#ef5350' : 'var(--text3)';
+    const idx = rows.indexOf(r);
+    return `<div onclick="popup_close();closeMorningView();openModal(${idx})" style="display:flex;align-items:center;justify-content:space-between;padding:8px 18px;border-bottom:1px solid var(--border);cursor:pointer;gap:12px" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
+      <div style="min-width:0">
+        <div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.i}</div>
+        <div style="font-size:10px;color:var(--text3)">${r.a}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+        <span style="font-size:12px;font-weight:700;color:${pctCol}">${pct}</span>
+        <span style="font-size:11px;font-weight:800;background:${bg};color:${fc};border-radius:4px;padding:1px 8px;min-width:30px;text-align:center">${sc}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  inner.innerHTML = `
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+      <div style="font-size:14px;font-weight:800;color:${col}">${label} — ${assets.length} asset</div>
+      <button onclick="document.getElementById('mrn-signal-popup').remove()" style="background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:0 4px">✕</button>
+    </div>
+    <div style="overflow-y:auto;flex:1">${rows_html}</div>`;
+
+  window.popup_close = () => popup.remove();
+  popup.appendChild(inner);
+  document.body.appendChild(popup);
 }
 
 function renderMorningView() {
@@ -8828,11 +8873,11 @@ function renderMorningView() {
     ${sortedMom.slice(0,7).map(mkMomRow).join('')}
     ${mSub('🔻 Bottom 7 Forza')}
     ${sortedMom.slice(-7).reverse().map(mkMomRow).join('')}
-    ${mSub('⚡ Segnali BUY / SELL')}
-    ${mRow('🟢 BUY (Accumula)',   bold(buyN,  colPos))}
-    ${mRow('🔴 SELL (Riduci)',    bold(sellN, colNeg))}
-    ${mRow('🔵 HOLD (Mantieni)',  bold(holdN, '#29b6f6'))}
-    ${topCats.length ? mSub('BUY per categoria') + topCats.map(([k,v])=>mRow(k.length>22?k.slice(0,21)+'…':k, bold(v+' BUY', colPos))).join('') : ''}
+    ${mSub('⚡ Segnali — clicca per vedere la lista')}
+    ${mRow('🟢 BUY (Accumula)',   bold(buyN,  colPos)  + ' <span style="font-size:9px;color:var(--text3)">▶</span>', "showMrnSignalList(3,'🟢 BUY — Accumula','#4caf50')")}
+    ${mRow('🔴 SELL (Riduci)',    bold(sellN, colNeg)  + ' <span style="font-size:9px;color:var(--text3)">▶</span>', "showMrnSignalList(1,'🔴 SELL — Riduci','#ef5350')")}
+    ${mRow('🔵 HOLD (Mantieni)', bold(holdN, '#29b6f6') + ' <span style="font-size:9px;color:var(--text3)">▶</span>', "showMrnSignalList(2,'🔵 HOLD — Mantieni','#29b6f6')")}
+    ${topCats.length ? mSub('BUY per categoria') + topCats.map(([k,v])=>mRow(k.length>22?k.slice(0,21)+'…':k, bold(v+' BUY', colPos), "showMrnSignalList(3,'🟢 BUY — Accumula','#4caf50')")).join('') : ''}
   </div>`;
 
   // ── RENDER ────────────────────────────────────────────────────
