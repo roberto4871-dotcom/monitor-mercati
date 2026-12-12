@@ -6643,7 +6643,7 @@ document.addEventListener('click', e => {
   const cmpInp  = document.getElementById('cmp-input');
   if (cmpDrop && !cmpDrop.contains(e.target) && e.target !== cmpInp)
     cmpDrop.style.display = 'none';
-  if (!overlay.contains(e.target)) {
+  if (!overlay.contains(e.target) && !e.target.closest('#doc-overlay, #kit-overlay')) {
     e.stopPropagation();
     e.preventDefault();
   }
