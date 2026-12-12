@@ -2549,6 +2549,716 @@ def _compute_all_start_dates(segnali):
                 print(f'[signals] {sym} result error: {e}')
     print('[signals] calcolo completato')
 
+# ═══════════════════════════════════════════════════════
+#  AUTO-COMPUTE: lista simboli (da INSTRUMENTS nel HTML, VALUTA/VOLATILITA escluse)
+# ═══════════════════════════════════════════════════════
+_AUTO_SYMBOLS = [
+    ('IWRD.AS','INDICE AZIONARIO','MSCI World (ETF)'),
+    ('FTSEMIB.MI','INDICE AZIONARIO','FTSE MIB'),
+    ('^STOXX50E','INDICE AZIONARIO','Euro Stoxx 50'),
+    ('^STOXX','INDICE AZIONARIO','STOXX Europe 600'),
+    ('^FTSE','INDICE AZIONARIO','FTSE 100'),
+    ('^GDAXI','INDICE AZIONARIO','DAX'),
+    ('^FCHI','INDICE AZIONARIO','CAC 40'),
+    ('^SSMI','INDICE AZIONARIO','SMI'),
+    ('^IBEX','INDICE AZIONARIO','IBEX 35'),
+    ('^DJI','INDICE AZIONARIO','Dow Jones'),
+    ('^IXIC','INDICE AZIONARIO','Nasdaq Composite'),
+    ('^NDX','INDICE AZIONARIO','Nasdaq 100'),
+    ('^GSPC','INDICE AZIONARIO','S&P 500'),
+    ('^BVSP','INDICE AZIONARIO','BOVESPA'),
+    ('^MXX','INDICE AZIONARIO','S&P/BMV IPC'),
+    ('^N225','INDICE AZIONARIO','Nikkei 225'),
+    ('^HSI','INDICE AZIONARIO','Hang Seng'),
+    ('000001.SS','INDICE AZIONARIO','Shanghai Composite'),
+    ('399001.SZ','INDICE AZIONARIO','SZSE Component'),
+    ('^BSESN','INDICE AZIONARIO','BSE Sensex'),
+    ('^NSEI','INDICE AZIONARIO','Nifty 50'),
+    ('^AXJO','INDICE AZIONARIO','S&P/ASX 200'),
+    ('IBTS.AS','INDICE OBBLIGAZIONARIO','EUR Govt Bond 1-3Y (ETF)'),
+    ('IBGL.AS','INDICE OBBLIGAZIONARIO','EUR Govt Bond Broad (ETF)'),
+    ('IEAC.AS','INDICE OBBLIGAZIONARIO','EUR Corp Bond IG (ETF)'),
+    ('HYLE.DE','INDICE OBBLIGAZIONARIO','EUR High Yield (ETF)'),
+    ('TLT','INDICE OBBLIGAZIONARIO','US Treasury 20+Y (ETF)'),
+    ('IEF','INDICE OBBLIGAZIONARIO','US Treasury 7-10Y (ETF)'),
+    ('AGG','INDICE OBBLIGAZIONARIO','US Aggregate Bond (ETF)'),
+    ('HYG','INDICE OBBLIGAZIONARIO','US High Yield (ETF)'),
+    ('EMB','INDICE OBBLIGAZIONARIO','EM Bond USD (ETF)'),
+    ('GC=F','MATERIA PRIMA','Oro (Gold)'),
+    ('SI=F','MATERIA PRIMA','Argento (Silver)'),
+    ('PL=F','MATERIA PRIMA','Platino'),
+    ('HG=F','MATERIA PRIMA','Rame (Copper)'),
+    ('CL=F','MATERIA PRIMA','Petrolio WTI'),
+    ('BZ=F','MATERIA PRIMA','Petrolio Brent'),
+    ('NG=F','MATERIA PRIMA','Gas Naturale'),
+    ('ZW=F','MATERIA PRIMA','Grano (Wheat)'),
+    ('ZC=F','MATERIA PRIMA','Mais (Corn)'),
+    ('NOKIA.HE','TITOLI EUROPA','Nokia'),
+    ('IBE.MC','TITOLI EUROPA','Iberdrola'),
+    ('ENGI.PA','TITOLI EUROPA','Engie'),
+    ('TTE.PA','TITOLI EUROPA','TotalEnergies'),
+    ('AD.AS','TITOLI EUROPA','Ahold Delhaize'),
+    ('BAS.DE','TITOLI EUROPA','BASF'),
+    ('DTE.DE','TITOLI EUROPA','Deutsche Telekom'),
+    ('DG.PA','TITOLI EUROPA','Vinci'),
+    ('LIN.DE','TITOLI EUROPA','Linde'),
+    ('ABI.BR','TITOLI EUROPA','Anheuser-Busch InBev'),
+    ('DB1.DE','TITOLI EUROPA','Deutsche Börse'),
+    ('AI.PA','TITOLI EUROPA','Air Liquide'),
+    ('BNP.PA','TITOLI EUROPA','BNP Paribas'),
+    ('MUV2.DE','TITOLI EUROPA','Munich Re'),
+    ('SU.PA','TITOLI EUROPA','Schneider Electric'),
+    ('UNA.AS','TITOLI EUROPA','Unilever'),
+    ('CS.PA','TITOLI EUROPA','AXA'),
+    ('BAYN.DE','TITOLI EUROPA','Bayer'),
+    ('DHL.DE','TITOLI EUROPA','DHL Group'),
+    ('INGA.AS','TITOLI EUROPA','ING Groep'),
+    ('SAN.MC','TITOLI EUROPA','Banco Santander'),
+    ('PHIA.AS','TITOLI EUROPA','Philips'),
+    ('ALV.DE','TITOLI EUROPA','Allianz'),
+    ('BN.PA','TITOLI EUROPA','Danone'),
+    ('SAF.PA','TITOLI EUROPA','Safran'),
+    ('ITX.MC','TITOLI EUROPA','Inditex'),
+    ('SAN.PA','TITOLI EUROPA','Sanofi'),
+    ('KNEBV.HE','TITOLI EUROPA','KONE'),
+    ('VNA.DE','TITOLI EUROPA','Vonovia'),
+    ('KER.PA','TITOLI EUROPA','Kering'),
+    ('LHA.DE','TITOLI EUROPA','Lufthansa'),
+    ('BMW.DE','TITOLI EUROPA','BMW'),
+    ('SIE.DE','TITOLI EUROPA','Siemens'),
+    ('MBG.DE','TITOLI EUROPA','Mercedes-Benz'),
+    ('VOW3.DE','TITOLI EUROPA','Volkswagen'),
+    ('ADS.DE','TITOLI EUROPA','Adidas'),
+    ('MC.PA','TITOLI EUROPA','LVMH'),
+    ('AMS.MC','TITOLI EUROPA','Amadeus IT'),
+    ('TUI1.DE','TITOLI EUROPA','TUI'),
+    ('AF.PA','TITOLI EUROPA','Air France-KLM'),
+    ('AIR.PA','TITOLI EUROPA','Airbus'),
+    ('PRX.AS','TITOLI EUROPA','Prosus'),
+    ('SAP.DE','TITOLI EUROPA','SAP'),
+    ('RI.PA','TITOLI EUROPA','Pernod-Ricard'),
+    ('ADYEN.AS','TITOLI EUROPA','Adyen'),
+    ('VIV.PA','TITOLI EUROPA','Vivendi'),
+    ('DHER.DE','TITOLI EUROPA','Delivery Hero'),
+    ('EL.PA','TITOLI EUROPA','EssilorLuxottica'),
+    ('A2A.MI','TITOLI IT BIG CAP','A2A'),
+    ('AMP.MI','TITOLI IT BIG CAP','Amplifon'),
+    ('AZM.MI','TITOLI IT BIG CAP','Azimut'),
+    ('BMED.MI','TITOLI IT BIG CAP','Banca Mediolanum'),
+    ('BMPS.MI','TITOLI IT BIG CAP','Monte Paschi Siena'),
+    ('BPSO.MI','TITOLI IT BIG CAP','Banca Pop. Sondrio'),
+    ('BAMI.MI','TITOLI IT BIG CAP','Banco BPM'),
+    ('BPE.MI','TITOLI IT BIG CAP','BPER Banca'),
+    ('BC.MI','TITOLI IT BIG CAP','Brunello Cucinelli'),
+    ('BZU.MI','TITOLI IT BIG CAP','Buzzi'),
+    ('CPR.MI','TITOLI IT BIG CAP','Campari'),
+    ('DIA.MI','TITOLI IT BIG CAP','DiaSorin'),
+    ('ENEL.MI','TITOLI IT BIG CAP','Enel'),
+    ('ENI.MI','TITOLI IT BIG CAP','Eni'),
+    ('RACE.MI','TITOLI IT BIG CAP','Ferrari'),
+    ('FBK.MI','TITOLI IT BIG CAP','FinecoBank'),
+    ('G.MI','TITOLI IT BIG CAP','Generali Ass.'),
+    ('HER.MI','TITOLI IT BIG CAP','Hera'),
+    ('IP.MI','TITOLI IT BIG CAP','Interpump Group'),
+    ('ISP.MI','TITOLI IT BIG CAP','Intesa Sanpaolo'),
+    ('INW.MI','TITOLI IT BIG CAP','INWIT'),
+    ('IG.MI','TITOLI IT BIG CAP','Italgas'),
+    ('IVG.MI','TITOLI IT BIG CAP','Iveco Group'),
+    ('LDO.MI','TITOLI IT BIG CAP','Leonardo'),
+    ('MB.MI','TITOLI IT BIG CAP','Mediobanca'),
+    ('MONC.MI','TITOLI IT BIG CAP','Moncler'),
+    ('NEXI.MI','TITOLI IT BIG CAP','Nexi'),
+    ('PIRC.MI','TITOLI IT BIG CAP','Pirelli & C.'),
+    ('PST.MI','TITOLI IT BIG CAP','Poste Italiane'),
+    ('PRY.MI','TITOLI IT BIG CAP','Prysmian'),
+    ('REC.MI','TITOLI IT BIG CAP','Recordati'),
+    ('SPM.MI','TITOLI IT BIG CAP','Saipem'),
+    ('SRG.MI','TITOLI IT BIG CAP','Snam'),
+    ('STLAM.MI','TITOLI IT BIG CAP','Stellantis'),
+    ('STM','TITOLI IT BIG CAP','STMicroelectronics'),
+    ('TIT.MI','TITOLI IT BIG CAP','Telecom Italia'),
+    ('TEN.MI','TITOLI IT BIG CAP','Tenaris'),
+    ('TRN.MI','TITOLI IT BIG CAP','Terna'),
+    ('UCG.MI','TITOLI IT BIG CAP','UniCredit'),
+    ('UNI.MI','TITOLI IT BIG CAP','Unipol'),
+    ('MMM','TITOLI USA','3M Company'),
+    ('ADBE','TITOLI USA','Adobe Systems'),
+    ('BABA','TITOLI USA','Alibaba Group'),
+    ('GOOGL','TITOLI USA','Alphabet'),
+    ('AMZN','TITOLI USA','Amazon'),
+    ('AMD','TITOLI USA','AMD'),
+    ('AMGN','TITOLI USA','Amgen'),
+    ('AAPL','TITOLI USA','Apple'),
+    ('ASML','TITOLI USA','ASML Holding'),
+    ('T','TITOLI USA','AT&T'),
+    ('BAC','TITOLI USA','Bank of America'),
+    ('BRK-B','TITOLI USA','Berkshire Hath. B'),
+    ('BA','TITOLI USA','Boeing'),
+    ('AVGO','TITOLI USA','Broadcom'),
+    ('CVX','TITOLI USA','Chevron'),
+    ('C','TITOLI USA','Citigroup'),
+    ('KO','TITOLI USA','Coca Cola'),
+    ('CMCSA','TITOLI USA','Comcast'),
+    ('COST','TITOLI USA','Costco'),
+    ('LLY','TITOLI USA','Eli Lilly'),
+    ('XOM','TITOLI USA','Exxon Mobil'),
+    ('GS','TITOLI USA','Goldman Sachs'),
+    ('HD','TITOLI USA','Home Depot'),
+    ('INTC','TITOLI USA','Intel'),
+    ('QQQ','TITOLI USA','Invesco QQQ Trust'),
+    ('JNJ','TITOLI USA','Johnson & Johnson'),
+    ('JPM','TITOLI USA','JP Morgan'),
+    ('MA','TITOLI USA','Mastercard'),
+    ('MRK','TITOLI USA','Merck & Co.'),
+    ('META','TITOLI USA','Meta Platforms'),
+    ('MU','TITOLI USA','Micron Technology'),
+    ('MSFT','TITOLI USA','Microsoft'),
+    ('MS','TITOLI USA','Morgan Stanley'),
+    ('NFLX','TITOLI USA','Netflix'),
+    ('NVDA','TITOLI USA','Nvidia'),
+    ('OXY','TITOLI USA','Occidental'),
+    ('PYPL','TITOLI USA','PayPal'),
+    ('PEP','TITOLI USA','PepsiCo'),
+    ('PFE','TITOLI USA','Pfizer'),
+    ('PDD','TITOLI USA','PDD Holdings'),
+    ('PG','TITOLI USA','Procter & Gamble'),
+    ('QCOM','TITOLI USA','Qualcomm'),
+    ('CRM','TITOLI USA','Salesforce'),
+    ('SHOP','TITOLI USA','Shopify'),
+    ('GLD','TITOLI USA','SPDR Gold Shares'),
+    ('TSM','TITOLI USA','Taiwan Semiconductor'),
+    ('TSLA','TITOLI USA','Tesla'),
+    ('TXN','TITOLI USA','Texas Instruments'),
+    ('UNH','TITOLI USA','UnitedHealth Group'),
+    ('VZ','TITOLI USA','Verizon'),
+    ('V','TITOLI USA','Visa'),
+    ('WMT','TITOLI USA','Walmart'),
+    ('DIS','TITOLI USA','Walt Disney'),
+    ('WFC','TITOLI USA','Wells Fargo'),
+    ('EXSA.DE','ETF AZ. MASTER','iSh. Euro Stoxx'),
+    ('DJMC.AS','ETF AZ. MASTER','iSh. Euro Stoxx Mid'),
+    ('DJSC.AS','ETF AZ. MASTER','iSh. Euro Stoxx Small'),
+    ('CN1.PA','ETF AZ. MASTER','Amundi MSCI Nordic'),
+    ('SXR8.DE','ETF AZ. MASTER','iSh. Core S&P500'),
+    ('IUSE.L','ETF AZ. MASTER','iSh. S&P500 EUR Hedged'),
+    ('NDXH.PA','ETF AZ. MASTER','Amundi Nasdaq-100 Hed.'),
+    ('CNDX.AS','ETF AZ. MASTER','iSh. Nasdaq 100'),
+    ('IJPE.AS','ETF AZ. MASTER','iSh. MSCI Japan EUR Hdg'),
+    ('IWDE.AS','ETF AZ. MASTER','iSh. MSCI World EUR Hdg'),
+    ('AEEM.PA','ETF AZ. MASTER','Amundi MSCI Emerging'),
+    ('XCS6.DE','ETF AZ. MASTER','Xtrackers MSCI China'),
+    ('ALAT.PA','ETF AZ. MASTER','Amundi MSCI Latin America'),
+    ('EGOV.PA','ETF OBB. MASTER','Amundi Euro Govt Bond'),
+    ('IHYG.L','ETF OBB. MASTER','iSh. High Yield Corp'),
+    ('ITPS.L','ETF OBB. MASTER','iSh. $ TIPS'),
+    ('IBTM.L','ETF OBB. MASTER','iSh. Treasury 7-10yr'),
+    ('LQDE.L','ETF OBB. MASTER','iSh. $ Corp Bond'),
+    ('IHYU.L','ETF OBB. MASTER','iSh. $ High Yield'),
+    ('XEMB.DE','ETF OBB. MASTER','Xtrackers EM Bond EUR H'),
+    ('XGIN.DE','ETF OBB. MASTER','Xtrackers Gl Inf-Link'),
+    ('PHAU.AS','ETF COMM. MASTER','WisdomTree Phys. Gold'),
+    ('PHAG.AS','ETF COMM. MASTER','WisdomTree Phys. Silver'),
+    ('COMO.PA','ETF COMM. MASTER','Amundi Bloom. Cmd Ex Agr'),
+    ('BRNT.L','ETF COMM. MASTER','WisdomTree Brent Crude'),
+    ('INFL.PA','ETF OBB. MASTER','Lyxor EUR 2-10y Inflat.'),
+    ('INFU.PA','ETF OBB. MASTER','Lyxor USD 10Y Inflation'),
+    ('GLUX.PA','ETF MEGATREND','Amundi S&P Global Luxury'),
+    ('GOAI.PA','ETF MEGATREND','Amundi Stx Glob AI'),
+    ('FSKY.L','ETF MEGATREND','First Trust Cloud Computing'),
+    ('BLOK.L','ETF MEGATREND','First Trust Blockchain'),
+    ('URNU.L','ETF MEGATREND','Global X Uranium'),
+    ('BCHN.L','ETF MEGATREND','Invesco Global Blockchain'),
+    ('SBIO.AS','ETF MEGATREND','Invesco Nasdaq Biotech'),
+    ('AGED.AS','ETF MEGATREND','iSh. Ageing Population'),
+    ('RBOT.L','ETF MEGATREND','iSh. Automation & Robotics'),
+    ('DGTL.AS','ETF MEGATREND','iSh. Digitalisation'),
+    ('ECAR.AS','ETF MEGATREND','iSh. Electric Vehicles'),
+    ('INRG.L','ETF MEGATREND','iSh. Global Clean Energy'),
+    ('INFR.AS','ETF MEGATREND','iSh. Global Infrastr.'),
+    ('IH2O.L','ETF MEGATREND','iSh. Global Water'),
+    ('HEAL.AS','ETF MEGATREND','iSh. Healthcare Innov.'),
+    ('KWBE.L','ETF MEGATREND','KraneShares CSI China Int.'),
+    ('AIAI.L','ETF MEGATREND','L&G Artificial Intelligence'),
+    ('BATT.AS','ETF MEGATREND','L&G Battery Value Chain'),
+    ('ISPY.AS','ETF MEGATREND','L&G Cyber Security'),
+    ('ROBO.AS','ETF MEGATREND','L&G Global Robo & Auto'),
+    ('HTWO.L','ETF MEGATREND','L&G Hydrogen Economy'),
+    ('ELCR.PA','ETF MEGATREND','Lyxor MSCI Future Mobility'),
+    ('WAT.PA','ETF MEGATREND','Lyxor World Water'),
+    ('DFNS.L','ETF MEGATREND','VanEck Defense'),
+    ('GDX.MI','ETF MEGATREND','VanEck Gold Miners'),
+    ('SMH.DE','ETF MEGATREND','VanEck Semiconductor'),
+    ('NUCL.L','ETF MEGATREND','VanEck Uranium & Nuclear'),
+    ('ESPO.L','ETF MEGATREND','VanEck Video Gaming Esports'),
+    ('WTAI.DE','ETF MEGATREND','WisdomTree Artif. Intel.'),
+    ('XAIX.DE','ETF MEGATREND','Xtrackers AI & Big Data'),
+    ('XLPE.L','ETF MEGATREND','Xtrackers LPX Private Eq.'),
+    ('XDWT.DE','ETF MEGATREND','Xtrackers MSCI World IT'),
+    ('XSGI.L','ETF MEGATREND','Xtrackers S&P Glob Infrastr'),
+    ('SAUS.L','ETF SINGLE COUNTRY','iSh. MSCI Australia'),
+    ('TUR.PA','ETF SINGLE COUNTRY','Amundi MSCI Turkey'),
+    ('TWN.PA','ETF SINGLE COUNTRY','Amundi MSCI Taiwan'),
+    ('XMBR.DE','ETF SINGLE COUNTRY','Xtrackers MSCI Brazil'),
+    ('CSMIB.MI','ETF SINGLE COUNTRY','iSh. FTSE MIB'),
+    ('XMEX.L','ETF SINGLE COUNTRY','Xtrackers MSCI Mexico'),
+    ('EWY','ETF SINGLE COUNTRY','iSh. MSCI Korea'),
+    ('GRE.PA','ETF SINGLE COUNTRY','Amundi MSCI Greece'),
+    ('CSCA.L','ETF SINGLE COUNTRY','iSh. MSCI Canada'),
+    ('XMJP.L','ETF SINGLE COUNTRY','Xtrackers MSCI Japan'),
+    ('L100.PA','ETF SINGLE COUNTRY','Lyxor FTSE 100'),
+    ('IWDE.L','ETF SINGLE COUNTRY','iSh. MSCI World EUR H'),
+    ('IRSA.L','ETF SINGLE COUNTRY','iSh. MSCI South Africa'),
+    ('SW2CHB.SW','ETF SINGLE COUNTRY','UBS MSCI Switzerland 20/35'),
+    ('CSSPX.SW','ETF SINGLE COUNTRY','iSh. Core S&P500 (CHF)'),
+    ('C40.PA','ETF SINGLE COUNTRY','Amundi CAC 40'),
+    ('XFVT.DE','ETF SINGLE COUNTRY','Xtrackers FTSE Vietnam'),
+    ('FXC.L','ETF SINGLE COUNTRY','iSh. China A Shares'),
+    ('NDIA.L','ETF SINGLE COUNTRY','WisdomTree MSCI India'),
+    ('EXS1.DE','ETF SINGLE COUNTRY','iSh. Core DAX'),
+    ('HMCH.L','ETF SINGLE COUNTRY','HSBC MSCI Hong Kong'),
+    ('XAIN.DE','ETF SINGLE COUNTRY','Xtrackers MSCI Indonesia'),
+    ('VONN.SW','SVIZZERA','Vontobel'),
+    ('AVOL.SW','SVIZZERA','Avolta'),
+    ('BCVN.SW','SVIZZERA','BC Vaudoise'),
+    ('EMSN.SW','SVIZZERA','EMS-Chemie'),
+    ('VACN.SW','SVIZZERA','VAT Group'),
+    ('HBAN.SW','SVIZZERA','Helvetia Baloise'),
+    ('SUN.SW','SVIZZERA','Sulzer'),
+    ('BANB.SW','SVIZZERA','Bachem'),
+    ('SLHN.SW','SVIZZERA','Swiss Life'),
+    ('CMBN.SW','SVIZZERA','Cembra Money Bank'),
+    ('AMS.SW','SVIZZERA','AMS-Osram'),
+    ('KNIN.SW','SVIZZERA','Kuehne & Nagel'),
+    ('CLN.SW','SVIZZERA','Clariant'),
+    ('ABBN.SW','SVIZZERA','ABB'),
+    ('SCMN.SW','SVIZZERA','Swisscom'),
+    ('UHRN.SW','SVIZZERA','Swatch Group'),
+    ('SPSN.SW','SVIZZERA','Swiss Prime Site'),
+    ('ARYN.SW','SVIZZERA','Aryzta'),
+    ('PSPN.SW','SVIZZERA','PSP Swiss Property'),
+    ('KUD.SW','SVIZZERA','Kudelski'),
+    ('OERL.SW','SVIZZERA','OC Oerlikon'),
+    ('DKSH.SW','SVIZZERA','DKSH Holding'),
+    ('SIGN.SW','SVIZZERA','SIG Group'),
+    ('NOVN.SW','SVIZZERA','Novartis'),
+    ('ALLN.SW','SVIZZERA','Allreal Holding'),
+    ('SREN.SW','SVIZZERA','Swiss Re'),
+    ('TECN.SW','SVIZZERA','Tecan Group'),
+    ('NESN.SW','SVIZZERA','Nestlé'),
+    ('FHZN.SW','SVIZZERA','Flughafen Zürich'),
+    ('UBSG.SW','SVIZZERA','UBS Group'),
+    ('BAER.SW','SVIZZERA','Julius Baer'),
+    ('HOLN.SW','SVIZZERA','Holcim'),
+    ('BION.SW','SVIZZERA','BB Biotech'),
+    ('ROG.SW','SVIZZERA','Roche Holding'),
+    ('SFZN.SW','SVIZZERA','Siegfried Holding'),
+    ('BARN.SW','SVIZZERA','Barry Callebaut'),
+    ('TEMN.SW','SVIZZERA','Temenos'),
+    ('GALE.SW','SVIZZERA','Galenica'),
+    ('LOGN.SW','SVIZZERA','Logitech'),
+    ('LONN.SW','SVIZZERA','Lonza'),
+    ('PGHN.SW','SVIZZERA','Partners Group'),
+    ('LISP.SW','SVIZZERA','Lindt & Sprüngli PS'),
+    ('ALC.SW','SVIZZERA','Alcon'),
+    ('DOKA.SW','SVIZZERA','Dormakaba'),
+    ('CFR.SW','SVIZZERA','Richemont'),
+    ('FORN.SW','SVIZZERA','Forbo Holding'),
+    ('GIVN.SW','SVIZZERA','Givaudan'),
+    ('SIKA.SW','SVIZZERA','Sika'),
+    ('SGSN.SW','SVIZZERA','SGS'),
+    ('GEBN.SW','SVIZZERA','Geberit'),
+    ('SCHP.SW','SVIZZERA','Schindler PS'),
+    ('ZURN.SW','SVIZZERA','Zurich Insurance'),
+    ('GF.SW','SVIZZERA','Georg Fischer'),
+    ('ADEN.SW','SVIZZERA','Adecco'),
+    ('SOON.SW','SVIZZERA','Sonova'),
+    ('STMN.SW','SVIZZERA','Straumann'),
+    ('ITWN.L','ETF INDICI','iSh. MSCI Taiwan'),
+    ('CPXJ.L','ETF INDICI','iSh. MSCI Pacific ex Japan'),
+    ('IBZL.L','ETF INDICI','iSh. MSCI Brazil'),
+    ('ETFMIB.MI','ETF INDICI','Amundi FTSE MIB'),
+    ('MMS.PA','ETF INDICI','Amundi MSCI EMU Small Cap'),
+    ('AEJ.PA','ETF INDICI','Amundi MSCI Asia Pac ex Jap'),
+    ('IJPE.L','ETF INDICI','iSh. MSCI Japan EUR H'),
+    ('WNRG.L','ETF INDICI','SPDR MSCI World Energy'),
+    ('XCHA.DE','ETF INDICI','Xtrackers CSI300'),
+    ('XMAS.L','ETF INDICI','Xtrackers MSCI EM Asia'),
+    ('PAEEM.PA','ETF INDICI','Amundi PEA MSCI Emerging'),
+    ('IEEM.L','ETF INDICI','iSh. MSCI Emerging Markets'),
+    ('XSFR.L','ETF INDICI','Xtrackers S&P Frontier'),
+    ('SSAC.L','ETF INDICI','iSh. MSCI ACWI'),
+    ('XDWD.DE','ETF INDICI','Xtrackers MSCI World'),
+    ('XSPS.L','ETF INDICI','Xtrackers S&P500 Inv Short'),
+    ('ISF.L','ETF INDICI','iSh. Core FTSE 100'),
+    ('MEU.PA','ETF INDICI','Amundi MSCI Europe'),
+    ('EXSI.DE','ETF INDICI','iSh. Euro Stoxx'),
+    ('UST.PA','ETF INDICI','Amundi Nasdaq 100'),
+    ('IWRD.L','ETF INDICI','iSh. MSCI World'),
+    ('SP5.PA','ETF INDICI','Amundi S&P 500'),
+    ('EUE.L','ETF INDICI','iSh. Core Euro Stoxx 50'),
+    ('PAEM.L','ETF INDICI','VanEck Pan Africa'),
+    ('EUN.L','ETF INDICI','iSh. Stoxx Europe 50'),
+    ('AUCO.L','ETF INDICI','L&G Gold Mining'),
+    ('WLD.PA','ETF INDICI','Amundi MSCI World'),
+    ('DJSC.L','ETF INDICI','iSh. Euro Stoxx Small Cap'),
+    ('INAA.L','ETF INDICI','iSh. MSCI North America'),
+    ('IUSA.L','ETF INDICI','iSh. Core S&P500 (GBP)'),
+    ('XDEW.L','ETF INDICI','Xtrackers S&P500 Equal Weight'),
+    ('XSSX.L','ETF INDICI','Xtrackers Euro Stoxx 50 Short'),
+    ('SBIO.L','ETF INDICI','Invesco Nasdaq Biotech'),
+    ('ITAMID.MI','ETF INDICI','Amundi FTSE Italia PIR'),
+    ('MUSA.PA','ETF INDICI','iSh. MSCI USA'),
+    ('BERMIB.MI','ETF INDICI','Amundi FTSE MIB -1x Short'),
+    ('DJE.PA','ETF INDICI','Amundi DJ Industrial'),
+    ('EXSD.DE','ETF INDICI','iSh. Core DAX'),
+    ('ZN=F','INDICE OBBLIGAZIONARIO','T-Note 10Y (fut)'),
+    ('^TWII','INDICE AZIONARIO','Taiwan Weighted'),
+    ('^RUT','INDICE AZIONARIO','Russell 2000'),
+    ('^KS11','INDICE AZIONARIO','KOSPI (Corea)'),
+    ('^AEX','INDICE AZIONARIO','AEX Amsterdam'),
+    ('^MERV','INDICE AZIONARIO','Merval (Argentina)'),
+    ('^STI','INDICE AZIONARIO','Straits Times (Singap.)'),
+    ('^GSPTSE','INDICE AZIONARIO','TSX Composite (Canada)'),
+    ('PSEI.PS','INDICE AZIONARIO','PSEi (Filippine)'),
+    ('^JKSE','INDICE AZIONARIO','Jakarta Composite'),
+    ('ENRG.PA','ETF SETTORIALE','AMU STOXX 600 Oil & Gas'),
+    ('UTI.PA','ETF SETTORIALE','AMU STOXX 600 Utilities'),
+    ('TELE.PA','ETF SETTORIALE','AMU STOXX 600 Telecom'),
+    ('BRES.PA','ETF SETTORIALE','AMU STOXX 600 Basic Resources'),
+    ('CHM.PA','ETF SETTORIALE','AMU STOXX 600 Chemicals'),
+    ('BNK.PA','ETF SETTORIALE','AMU STOXX 600 Banks'),
+    ('INS.PA','ETF SETTORIALE','AMU STOXX 600 Insurance'),
+    ('MEUD.PA','ETF SETTORIALE','AMU Core STOXX 600'),
+    ('IND.PA','ETF SETTORIALE','AMU STOXX 600 Ind. Goods & Serv.'),
+    ('TNO.PA','ETF SETTORIALE','AMU STOXX 600 Technology'),
+    ('FOO.PA','ETF SETTORIALE','AMU STOXX 600 Food & Beverage'),
+    ('HLT.PA','ETF SETTORIALE','AMU STOXX 600 Healthcare'),
+    ('REEU.MI','ETF SETTORIALE','AMU STOXX 600 Real Estate'),
+    ('TRVL.MI','ETF SETTORIALE','AMU STOXX 600 Travel & Leisure'),
+    ('XLUS.L','ETF SETTORIALE','Invesco US Utilities Sector'),
+    ('XRES.L','ETF SETTORIALE','Invesco Real Estate S&P US'),
+    ('XLES.L','ETF SETTORIALE','Invesco US Energy Sector'),
+    ('XLIS.L','ETF SETTORIALE','Invesco US Industrials Sector'),
+    ('XLBS.L','ETF SETTORIALE','Invesco US Materials Sector'),
+    ('XLPS.L','ETF SETTORIALE','Invesco US Cons. Staples Sector'),
+    ('XLKS.L','ETF SETTORIALE','Invesco US Technology Sector'),
+    ('CSSPX.MI','ETF SETTORIALE','iShares Core S&P500'),
+    ('XLCS.L','ETF SETTORIALE','Invesco Communic. S&P US Sector'),
+    ('XLVS.L','ETF SETTORIALE','Invesco US Health Care Sector'),
+    ('XLYS.L','ETF SETTORIALE','Invesco US Cons. Disc. Sector'),
+    ('XLFS.L','ETF SETTORIALE','Invesco US Financials Sector'),
+    ('COPX.MI','INFRASTRUTTURA ENERGETICA AI','Gl.X Copper Miners UCITS'),
+    ('ICOP.MI','INFRASTRUTTURA ENERGETICA AI','iSh. Copper Miners UCITS'),
+    ('INRG.MI','INFRASTRUTTURA ENERGETICA AI','iSh. Global Clean Energy Trans.'),
+    ('INFR.MI','INFRASTRUTTURA ENERGETICA AI','iSh. Global Infrastructure'),
+    ('PAVE.MI','INFRASTRUTTURA ENERGETICA AI','Gl.X U.S. Infrastructure Dev.'),
+    ('NUCL.MI','INFRASTRUTTURA ENERGETICA AI','VanEck Uranium & Nuclear Tech.'),
+    ('GEV','INFRASTRUTTURA ENERGETICA AI','GE Vernova'),
+    ('ENR.MI','INFRASTRUTTURA ENERGETICA AI','Siemens Energy'),
+    ('ETN','INFRASTRUTTURA ENERGETICA AI','Eaton Corporation'),
+    ('PWR','INFRASTRUTTURA ENERGETICA AI','Quanta Services'),
+    ('XGLE.MI','ETF OBB. MIL','Xtrackers Eurozone Govt Bond (Acc)'),
+    ('EGOV.MI','ETF OBB. MIL','Amundi Core Euro Govt Bond (Acc)'),
+    ('XGSH.MI','ETF OBB. MIL','Xtrackers II Global Govt Bond EUR Hdg'),
+    ('IB01.L','ETF OBB. MIL','iSh. USD Treasury Bond 0-1yr (Acc)'),
+    ('DBXG.DE','ETF OBB. MIL','Xtrackers US Treasuries 10+ EUR Hdg'),
+    ('AGGH.MI','ETF OBB. MIL','iSh. Core Global Aggregate EUR Hdg (Acc)'),
+    ('VAGF.MI','ETF OBB. MIL','Vanguard Global Aggregate EUR Hdg (Acc)'),
+    ('IUAA.L','ETF OBB. MIL','iSh. US Aggregate Bond (Acc)'),
+    ('XBLC.MI','ETF OBB. MIL','Xtrackers EUR Corporate Bond (Acc)'),
+    ('CRPE.MI','ETF OBB. MIL','Amundi EUR Corp SRI 0-3Y (Acc)'),
+    ('AHYE.PA','ETF OBB. MIL','Amundi EUR HY Liq Bond iBoxx (Acc)'),
+    ('IBCI.MI','ETF OBB. MIL','iSh. EUR Inflation Linked Govt Bond (Acc)'),
+    ('XINF.L','ETF OBB. MIL','Xtrackers II Global Infl-Linked EUR Hdg'),
+    ('XEMB.MI','ETF OBB. MIL','Xtrackers USD EM Bond EUR Hdg (Acc)'),
+    ('AT1.MI','ETF OBB. MIL','Invesco AT1 Capital Bond (Acc)'),
+    ('IB27.MI','ETF OBB. MIL','iSh. iBonds Dec 2027 Corp EUR (Acc)'),
+    ('CSH2.L','ETF OBB. MIL','Amundi EUR Overnight Return (Acc)'),
+    ('XEON.MI','ETF OBB. MIL','Xtrackers EUR Overnight Rate Swap (Acc)'),
+]
+
+_AUTO_SYM_ORDER = {sym: i for i, (sym, _, _) in enumerate(_AUTO_SYMBOLS)}
+_AUTO_COMPUTING      = False
+_AUTO_COMPUTING_LOCK = _threading.Lock()
+_AUTO_COMPUTE_EVENT  = _threading.Event()
+_AUTO_COMPUTE_EVENT.set()   # SET = nessun calcolo in corso
+
+def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
+    """Scarica 420gg di prezzi e calcola il segnale completo per un simbolo."""
+    try:
+        import yfinance as yf
+        today    = datetime.date.today()
+        start_dl = (today - datetime.timedelta(days=420)).isoformat()
+        end_dl   = (today + datetime.timedelta(days=1)).isoformat()
+        hist = yf.Ticker(sym).history(start=start_dl, end=end_dl)
+        if hist is None or hist.empty or len(hist) < 15:
+            return None
+        closes = hist['Close'].tolist()
+        dates  = [d.date().isoformat() for d in hist.index]
+        n      = len(closes)
+        if n < 92:
+            return None
+
+        is_stock  = cat in _STOCK_CATS
+        is_equity = is_stock or cat in _EQUITY_CATS
+        is_bond   = cat in _BOND_CATS
+        is_comm   = cat in _COMM_CATS
+
+        # Precompute MA arrays
+        ma50_arr  = [None] * n
+        ma200_arr = [None] * n
+        if is_stock:
+            for i in range(49, n):
+                ma50_arr[i]  = sum(closes[i-49:i+1]) / 50
+            for i in range(199, n):
+                ma200_arr[i] = sum(closes[i-199:i+1]) / 200
+
+        sp_items = sorted(sp500_hist.items())
+        sp_dates = [d for d, _ in sp_items]
+        sp_cls   = [v for _, v in sp_items]
+
+        vx_items = sorted(vix_hist.items())
+        vx_dates = [d for d, _ in vx_items]
+        vx_cls   = [v for _, v in vx_items]
+
+        def _sp500_p30(ds):
+            idx = _bisect.bisect_right(sp_dates, ds) - 1
+            if idx < 30: return None
+            j30 = max(0, idx - 30)
+            return (sp_cls[idx] / sp_cls[j30] - 1) * 100 if sp_cls[j30] > 0 else None
+
+        def _vix_smooth(ds):
+            idx = _bisect.bisect_right(vx_dates, ds) - 1
+            if idx < 0: return None
+            vals = vx_cls[max(0, idx-4):idx+1]
+            return sum(vals) / len(vals) if vals else None
+
+        def _action_at(i):
+            if i < 15: return None
+            c = closes[i]
+            if c <= 0: return None
+            def p_(d): return (c / closes[i-d] - 1) * 100 if i >= d and closes[i-d] > 0 else None
+            p7_ = p_(7); p30_ = p_(30); p60_ = p_(60); p90_ = p_(90)
+            s = _momentum_score_py(p7_, p30_, p60_, p90_)
+            if s is None: return None
+            if is_stock and p30_ is not None:
+                b = _sp500_p30(dates[i])
+                if b is not None:
+                    rs_ = ((1 + p30_/100) / (1 + b/100) - 1) * 100
+                    s = s * 0.70 + max(0.0, min(100.0, (rs_/20)*50+50)) * 0.30
+            if is_equity:
+                vix_i = _vix_smooth(dates[i])
+                if vix_i is not None:
+                    if   vix_i >= 35: s = max(0.0, s - 15)
+                    elif vix_i >= 25: s = max(0.0, s - 10)
+                    elif vix_i >= 20: s = max(0.0, s -  5)
+                    elif vix_i <  15: s = min(100.0, s + 5)
+            if is_stock and ma50_arr[i] is not None and ma200_arr[i] is not None:
+                above50, above200 = c > ma50_arr[i], c > ma200_arr[i]
+                if   not above50 and not above200: s = max(0.0, s - 10)
+                elif above50     and above200:     s = min(100.0, s + 5)
+                elif not above50 and above200:     s = max(0.0, s -  5)
+            if is_bond:
+                s = max(0.0, min(100.0, s + _BOND_ADJ))
+            if is_comm and sym in _COMMODITY_SEASONAL:
+                try:
+                    m_ = datetime.date.fromisoformat(dates[i]).month - 1
+                    s = max(0.0, min(100.0, s + _COMMODITY_SEASONAL[sym][m_]))
+                except Exception:
+                    pass
+            if s >= 70: return 'BUY'
+            if s <= 29: return 'SELL'
+            return 'HOLD'
+
+        segnale = _action_at(n - 1)
+        if segnale not in ('BUY', 'SELL'):
+            return None
+
+        price      = closes[-1]
+        price_date = dates[-1]
+
+        def pct(d):
+            idx = n - 1 - d
+            return (price / closes[idx] - 1) * 100 if idx >= 0 and closes[idx] > 0 else None
+
+        p7_v  = pct(7)
+        p30_v = pct(30)
+        p60_v = pct(60)
+        p90_v = pct(90)
+
+        # _momentum (= forza_punti): base + RS for stocks, nessun altro aggiustamento
+        base = _momentum_score_py(p7_v, p30_v, p60_v, p90_v)
+        if base is None:
+            return None
+        momentum = base
+        if is_stock and p30_v is not None:
+            b_now = _sp500_p30(price_date)
+            if b_now is not None:
+                rs_v = ((1 + p30_v/100) / (1 + b_now/100) - 1) * 100
+                momentum = base * 0.70 + max(0.0, min(100.0, (rs_v/20)*50+50)) * 0.30
+
+        # data_segnale: risale la striscia
+        start_date = dates[-1]
+        for i in range(n - 2, max(-1, n - 181), -1):
+            if _action_at(i) != segnale:
+                break
+            start_date = dates[i]
+        nuovo = (today - datetime.date.fromisoformat(start_date)).days <= 7
+
+        # Distanza da MA200
+        ma200_now  = ma200_arr[-1]
+        dist_mm200 = round((price / ma200_now - 1) * 100, 1) if ma200_now and ma200_now > 0 else None
+
+        # Avviso VIX
+        cur_vix = _vix_smooth(price_date)
+        avviso  = ''
+        if cur_vix is not None and is_equity:
+            if   cur_vix >= 35: avviso = 'VIX Crisis'
+            elif cur_vix >= 25: avviso = 'VIX Alto'
+            elif cur_vix >= 20: avviso = 'VIX Elevato'
+            elif cur_vix <  15: avviso = 'VIX Basso'
+
+        # Trend (direzione p7, p30, p60, p90)
+        pts = [x > 0 for x in [p7_v, p30_v, p60_v, p90_v] if x is not None]
+        pos = sum(pts); neg = len(pts) - pos
+        if pos == len(pts):   trend = 'Rialzo su tutti i periodi'
+        elif pos > neg:       trend = 'Rialzo prevalente'
+        elif neg > pos:       trend = 'Ribasso prevalente'
+        elif neg == len(pts): trend = 'Ribasso su tutti i periodi'
+        else:                 trend = 'Misto'
+
+        # Forza: quante dei p7/p30/p60 concordano col segnale
+        c_dir = segnale == 'BUY'
+        n_cond = sum([
+            p7_v  is not None and ((p7_v  > 0) == c_dir),
+            p30_v is not None and ((p30_v > 0) == c_dir),
+            p60_v is not None and ((p60_v > 0) == c_dir),
+        ])
+        forza_str = 'Forte' if n_cond >= 3 else ('Medio' if n_cond == 2 else 'Debole')
+        azione    = 'Accumula' if segnale == 'BUY' else 'Riduci'
+
+        return {
+            'simbolo':     sym,
+            'nome':        name,
+            'segnale':     segnale,
+            'prezzo':      round(price, 4),
+            'data_prezzo': price_date,
+            'categoria':   cat,
+            'link':        f'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#{sym}',
+            'var_1s':      round(p7_v,  2) if p7_v  is not None else None,
+            'var_1m':      round(p30_v, 2) if p30_v is not None else None,
+            'var_3m':      round(p90_v, 2) if p90_v is not None else None,
+            'dist_mm200':  dist_mm200,
+            'trend':       trend,
+            'azione':      azione,
+            'forza':       forza_str,
+            'forza_punti': round(momentum),
+            'avviso':      avviso,
+            'data_segnale':start_date,
+            'nuovo':       nuovo,
+        }
+    except Exception as e:
+        print(f'[auto] {sym}: {e}')
+        return None
+
+
+def _auto_compute_signals():
+    """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
+    global _AUTO_COMPUTING
+    try:
+        print('[auto] Avvio calcolo autonomo segnali...')
+        _ensure_market_history()
+
+        with _mkt_hist_lock:
+            vix_hist   = dict(_mkt_hist.get('vix',   {}))
+            sp500_hist = dict(_mkt_hist.get('sp500', {}))
+
+        if not vix_hist or not sp500_hist:
+            print('[auto] Dati storici non disponibili, interruzione.')
+            return
+
+        results = []
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            futures = {
+                ex.submit(_compute_full_signal_py, sym, cat, name, sp500_hist, vix_hist): sym
+                for sym, cat, name in _AUTO_SYMBOLS
+            }
+            for f in as_completed(futures):
+                r = f.result()
+                if r:
+                    results.append(r)
+
+        # Deduplica mantenendo l'ordine di _AUTO_SYMBOLS (come pushSignalsToServer)
+        results.sort(key=lambda r: _AUTO_SYM_ORDER.get(r['simbolo'], 9999))
+        seen     = set()
+        deduped  = []
+        for r in results:
+            if r['simbolo'] not in seen:
+                seen.add(r['simbolo'])
+                deduped.append(r)
+
+        buy  = sorted([r for r in deduped if r['segnale'] == 'BUY'],  key=lambda x: -x['forza_punti'])
+        sell = sorted([r for r in deduped if r['segnale'] == 'SELL'], key=lambda x: -x['forza_punti'])
+        all_signals = buy + sell
+
+        today   = datetime.date.today().isoformat()
+        payload = {
+            'aggiornato_al': today,
+            'generato_il':   datetime.datetime.utcnow().isoformat() + '+00:00',
+            'conteggio':     {'BUY': len(buy), 'SELL': len(sell)},
+            'segnali':       all_signals,
+        }
+
+        with _signals_lock:
+            _signals_store.clear()
+            _signals_store.update(payload)
+
+        with _start_dates_lock:
+            for r in all_signals:
+                _start_dates[r['simbolo']] = {
+                    'signal':       r['segnale'],
+                    'data_segnale': r['data_segnale'],
+                    'nuovo':        r['nuovo'],
+                }
+
+        print(f'[auto] Completato: {len(buy)} BUY, {len(sell)} SELL, totale {len(all_signals)}')
+
+    except Exception as e:
+        print(f'[auto] Errore: {e}')
+    finally:
+        with _AUTO_COMPUTING_LOCK:
+            _AUTO_COMPUTING = False
+        _AUTO_COMPUTE_EVENT.set()
+
+
+def _needs_auto_compute():
+    """True se i segnali sono vuoti o più vecchi di 12 ore."""
+    with _signals_lock:
+        s = dict(_signals_store)
+    if not s or not s.get('segnali'):
+        return True
+    ts = s.get('generato_il', '')
+    if not ts:
+        return True
+    try:
+        gen_dt = datetime.datetime.fromisoformat(ts.replace('+00:00', '').replace('Z', ''))
+        age_h  = (datetime.datetime.utcnow() - gen_dt).total_seconds() / 3600
+        return age_h > 12
+    except Exception:
+        return True
+
+
+def _trigger_auto_compute_and_wait(timeout=180):
+    """Avvia il calcolo autonomo se non è già in corso; aspetta fino a timeout secondi."""
+    global _AUTO_COMPUTING
+    with _AUTO_COMPUTING_LOCK:
+        if not _AUTO_COMPUTING:
+            _AUTO_COMPUTING = True
+            _AUTO_COMPUTE_EVENT.clear()
+            _threading.Thread(target=_auto_compute_signals, daemon=True).start()
+    _AUTO_COMPUTE_EVENT.wait(timeout=timeout)
+
+
 def _enrich_segnale(sg):
     sym   = sg.get('simbolo', '')
     today = datetime.date.today().isoformat()
@@ -2559,10 +3269,14 @@ def _enrich_segnale(sg):
             'nuovo':        h.get('nuovo', True)}
 
 def _signals_json():
+    # Avvia auto-compute se i dati sono vuoti o più vecchi di 12 ore
+    if _needs_auto_compute():
+        _trigger_auto_compute_and_wait(timeout=180)
+
     with _signals_lock:
         s = dict(_signals_store)
     if not s:
-        return {'error': 'nessun dato — aprire la dashboard almeno una volta'}
+        return {'error': 'nessun dato — calcolo autonomo fallito, riprovare'}
     aggiornato = s.get('aggiornato_al', '')
     fermo = False
     if aggiornato:

@@ -22,8 +22,8 @@ jobs:
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
-            if curl -sf --max-time 30 "$URL_JSON" -o /tmp/ultimo.json \
-            && curl -sf --max-time 30 "$URL_TXT"  -o /tmp/ultimo.txt; then
+            if curl -sf --max-time 240 "$URL_JSON" -o /tmp/ultimo.json \
+            && curl -sf --max-time 240 "$URL_TXT"  -o /tmp/ultimo.txt; then
               echo "Download completato"
               break
             fi
