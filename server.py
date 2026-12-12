@@ -2421,16 +2421,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if not syms:
                 self._json([])
             else:
-                results = []
-                with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
-                    futs = {ex.submit(_etf_fetch_perf, s): s for s in syms}
-                    for f in concurrent.futures.as_completed(futs):
-                        try:
-                            d = f.result()
-                            if d: results.append(d)
-                        except Exception: pass
-                results.sort(key=lambda r: syms.index(r['symbol']) if r['symbol'] in syms else 999)
-                self._json(results)
+                self._json(_etf_fetch_batch(syms))
         elif self.path.startswith('/api/b/'):
             _bond_handle(self, 'GET', self.path)
         else:
@@ -3239,47 +3230,88 @@ def _bond_handle(handler, method, path, body=None):
 _etf_cache    = {}
 ETF_CACHE_TTL = 900  # 15 min
 
-def _etf_fetch_perf(symbol):
+def _etf_fetch_batch(symbols):
+    """Fetch ETF performance usando yf.download() batch — 1 sola chiamata HTTP per tutti i simboli."""
+    import pandas as pd
     now = time.time()
-    cached = _etf_cache.get(symbol)
-    if cached and now - cached['ts'] < ETF_CACHE_TTL:
-        return cached['data']
+
+    # Usa cache per i simboli già fetchati di recente
+    to_fetch = [s for s in symbols if not (
+        _etf_cache.get(s) and now - _etf_cache[s]['ts'] < ETF_CACHE_TTL
+    )]
+    cached_results = [_etf_cache[s]['data'] for s in symbols if s not in to_fetch and _etf_cache.get(s)]
+
+    if not to_fetch:
+        return sorted(cached_results, key=lambda r: symbols.index(r['symbol']) if r['symbol'] in symbols else 999)
+
     try:
-        data = fetch_symbol(symbol, period='1y', interval='1d')
-        if not data or not data.get('closes'):
-            return None
-        pairs  = [(t, c) for t, c in zip(data['timestamps'], data['closes']) if c is not None]
-        if len(pairs) < 2:
-            return None
-        ts_list, closes = zip(*pairs)
-        last   = closes[-1]
-        now_dt = datetime.datetime.now()
-        yr_st  = datetime.datetime(now_dt.year, 1, 1).timestamp()
+        import datetime as dt
+        today = dt.date.today()
+        start = today.replace(year=today.year - 1)
+        raw = _yf_download(
+            to_fetch, start=str(start), end=str(today),
+            interval='1d', auto_adjust=False, timeout=25,
+            progress=False
+        )
+        if raw is None or raw.empty:
+            return cached_results
 
-        def _chg(n):
-            idx = max(0, len(closes) - 1 - n)
-            ref = closes[idx]
-            return round((last / ref - 1) * 100, 2) if ref else None
+        # Gestisci sia multi-ticker (MultiIndex) che singolo
+        if isinstance(raw.columns, pd.MultiIndex):
+            close_df = raw['Close'] if 'Close' in raw.columns.get_level_values(0) else raw.xs('Close', axis=1, level=0)
+        else:
+            close_df = raw[['Close']] if 'Close' in raw.columns else raw
 
-        def _ytd():
-            for i, ts in enumerate(ts_list):
-                if ts >= yr_st:
-                    ref = closes[i - 1] if i > 0 else closes[0]
+        yr_start_ts = dt.datetime(today.year, 1, 1).timestamp()
+        new_results = []
+        for sym in to_fetch:
+            try:
+                if isinstance(raw.columns, pd.MultiIndex):
+                    closes_s = close_df[sym].dropna() if sym in close_df.columns else pd.Series(dtype=float)
+                else:
+                    closes_s = close_df['Close'].dropna() if len(to_fetch) == 1 else pd.Series(dtype=float)
+
+                if len(closes_s) < 5:
+                    continue
+
+                closes = closes_s.tolist()
+                ts_list = [t.timestamp() for t in closes_s.index]
+                last = closes[-1]
+
+                def _chg(n, cl=closes):
+                    idx = max(0, len(cl) - 1 - n)
+                    ref = cl[idx]
                     return round((last / ref - 1) * 100, 2) if ref else None
-            return _chg(len(closes) - 1)
 
-        result = {
-            'symbol': symbol, 'price': round(last, 4),
-            'currency': data.get('currency', ''),
-            'change1d': _chg(1), 'change1w': _chg(5),
-            'change1m': _chg(21), 'changeYTD': _ytd(),
-            'change1y': _chg(252),
-        }
-        _etf_cache[symbol] = {'data': result, 'ts': now}
-        return result
+                def _ytd(cl=closes, tsl=ts_list):
+                    for i, ts in enumerate(tsl):
+                        if ts >= yr_start_ts:
+                            ref = cl[i - 1] if i > 0 else cl[0]
+                            return round((last / ref - 1) * 100, 2) if ref else None
+                    return _chg(len(cl) - 1)
+
+                result = {
+                    'symbol': sym, 'price': round(last, 4), 'currency': '',
+                    'change1d': _chg(1), 'change1w': _chg(5),
+                    'change1m': _chg(21), 'changeYTD': _ytd(),
+                    'change1y': _chg(252),
+                }
+                _etf_cache[sym] = {'data': result, 'ts': now}
+                new_results.append(result)
+            except Exception as e:
+                print(f'[etf-batch] {sym}: {e}')
+
+        all_results = cached_results + new_results
+        return sorted(all_results, key=lambda r: symbols.index(r['symbol']) if r['symbol'] in symbols else 999)
+
     except Exception as e:
-        print(f'[etf] {symbol}: {e}')
-        return None
+        print(f'[etf-batch] errore generale: {e}')
+        return cached_results
+
+
+def _etf_fetch_perf(symbol):
+    """Fallback per singolo simbolo (non più usato dal batch, mantenuto per compatibilità)."""
+    return _etf_fetch_batch([symbol])[0] if _etf_fetch_batch([symbol]) else None
 
 
 if __name__ == '__main__':
