@@ -5105,8 +5105,8 @@ def _movimenti_impl():
             'superata': abs(var) >= soglia,
         })
 
-    # BTP/Bund yields from bond state (populated by background refresh thread)
-    bonds_snap = list(_bond_state.get('bonds', {}).values())
+    # BTP/Bund yields from bond state (bonds is a list, populated by background thread)
+    bonds_snap = _bond_state.get('bonds') or []
     cur_curve  = _bond_yield_curve(bonds_snap) if bonds_snap else {}
     # btp10_prev / bund10_prev already fetched concurrently above
 
