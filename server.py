@@ -4716,6 +4716,234 @@ def _handle_portafogli_rendimenti():
     return result
 
 
+# ── /api/settori ─────────────────────────────────────────────────────────────
+_USA_SECTORS = [
+    ('Energia',                  '^SP500-10', 'XLE'),
+    ('Materiali',                '^SP500-15', 'XLB'),
+    ('Industria',                '^SP500-20', 'XLI'),
+    ('Beni voluttuari',          '^SP500-25', 'XLY'),
+    ('Beni di prima necessità',  '^SP500-30', 'XLP'),
+    ('Salute',                   '^SP500-35', 'XLV'),
+    ('Finanza',                  '^SP500-40', 'XLF'),
+    ('Tecnologia',               '^SP500-45', 'XLK'),
+    ('Comunicazione',            '^SP500-50', 'XLC'),
+    ('Utility',                  '^SP500-55', 'XLU'),
+    ('Immobiliare',              '^SP500-60', 'XLRE'),
+]
+_EUR_SECTORS = [
+    ('Banche',                        '^SX7P',  'EXV1.DE'),
+    ('Assicurazioni',                 '^SXIP',  'EXH5.DE'),
+    ('Servizi finanziari',            '^SXFP',  'EXH2.DE'),
+    ('Tecnologia',                    '^SX8P',  'EXV3.DE'),
+    ('Salute',                        '^SXDP',  'EXV4.DE'),
+    ('Energia',                       '^SXEP',  'EXH1.DE'),
+    ('Utility',                       '^SX6P',  'EXH9.DE'),
+    ('Industria',                     '^SXNP',  'EXH4.DE'),
+    ('Auto',                          '^SXAP',  'EXV5.DE'),
+    ('Alimentari e bevande',          '^SX3P',  'EXH3.DE'),
+    ('Beni per la persona e la casa', '^SXQP',  'EXH7.DE'),
+    ('Distribuzione',                 '^SXRP',  'EXH8.DE'),
+    ('Viaggi e tempo libero',         '^SXTP',  'EXV9.DE'),
+    ('Media',                         '^SXMP',  'EXH6.DE'),
+    ('Telecomunicazioni',             '^SXKP',  'EXV2.DE'),
+    ('Materie prime',                 '^SXPP',  'EXV6.DE'),
+    ('Chimica',                       '^SX4P',  'EXV7.DE'),
+    ('Costruzioni',                   '^SXOP',  'EXV8.DE'),
+    ('Immobiliare',                   '^SX86P', 'EXI5.DE'),
+]
+
+_settori_cache      = {'data': None, 'ts': 0}
+_settori_cache_lock = threading.Lock()
+SETTORI_TTL = 3600
+
+
+def _prev_friday(close_date):
+    """Most recent Friday strictly before close_date."""
+    days_back = (close_date.weekday() - 4) % 7
+    if days_back == 0:
+        days_back = 7
+    return close_date - datetime.timedelta(days=days_back)
+
+
+def _handle_settori_api():
+    with _settori_cache_lock:
+        if _settori_cache['data'] and (time.time() - _settori_cache['ts']) < SETTORI_TTL:
+            return _settori_cache['data']
+
+    today  = datetime.date.today()
+    start  = today - datetime.timedelta(days=420)  # cover ytd from prior year
+
+    # Collect all sector symbols (primary indices + ETF fallbacks)
+    all_sec_syms = []
+    for _, pri, fb in _USA_SECTORS + _EUR_SECTORS:
+        for s in (pri, fb):
+            if s not in all_sec_syms:
+                all_sec_syms.append(s)
+
+    print(f'[settori] downloading {len(all_sec_syms)} sector symbols…', flush=True)
+    try:
+        import pandas as pd
+        sec_raw = _yf_download(
+            all_sec_syms,
+            start=str(start),
+            end=str(today + datetime.timedelta(days=1)),
+            interval='1d', auto_adjust=False,
+            group_by='ticker', progress=False, threads=True,
+            timeout=300,
+        )
+    except Exception as e:
+        print(f'[settori] sector download error: {e}', flush=True)
+        sec_raw = None
+
+    # Equity stocks for best/worst
+    eq_syms = [s for s, (cat, _) in _INSTRUMENTS_LOOKUP.items()
+               if cat in _MERCATO_TOTAL_CATS]
+    eq_start = today - datetime.timedelta(days=20)
+    print(f'[settori] downloading {len(eq_syms)} equity stocks…', flush=True)
+    try:
+        eq_raw = _yf_download(
+            eq_syms,
+            start=str(eq_start),
+            end=str(today + datetime.timedelta(days=1)),
+            interval='1d', auto_adjust=False,
+            group_by='ticker', progress=False, threads=True,
+            timeout=120,
+        )
+    except Exception as e:
+        print(f'[settori] equity download error: {e}', flush=True)
+        eq_raw = None
+
+    sec_is_multi = (sec_raw is not None and not sec_raw.empty and
+                    isinstance(sec_raw.columns, pd.MultiIndex))
+    eq_is_multi  = (eq_raw  is not None and not eq_raw.empty  and
+                    isinstance(eq_raw.columns,  pd.MultiIndex))
+
+    def _get_hist(raw, is_multi, sym):
+        """Return sorted list of (date_str, close) for symbol."""
+        try:
+            df = (raw[sym] if is_multi else raw) if raw is not None and not raw.empty else None
+            if df is None or df.empty:
+                return []
+            rows = []
+            for idx, row in df.iterrows():
+                v = row.get('Close')
+                if v is not None and float(v) == float(v) and float(v) > 0:
+                    rows.append((str(idx.date()), float(v)))
+            return sorted(rows)
+        except Exception:
+            return []
+
+    def _last_on_or_before(hist, ref_str):
+        result = None
+        for d, c in hist:
+            if d <= ref_str:
+                result = (d, c)
+            else:
+                break
+        return result
+
+    def _compute_vars(hist):
+        if len(hist) < 2:
+            return None
+        last_date_str, last_close = hist[-1]
+        last_dt = datetime.date.fromisoformat(last_date_str)
+        ref_w   = _prev_friday(last_dt)
+        ref_1m  = last_dt - datetime.timedelta(days=31)
+        ref_ytd = datetime.date(last_dt.year, 1, 1) - datetime.timedelta(days=1)
+
+        def _ret(ref_dt):
+            r = _last_on_or_before(hist, ref_dt.isoformat())
+            if r is None or r[0] == last_date_str:
+                return None
+            return round((last_close / r[1] - 1) * 100, 2)
+
+        return {
+            'data':     last_date_str,
+            'chiusura': round(last_close, 4),
+            'var_sett': _ret(ref_w),
+            'var_1m':   _ret(ref_1m),
+            'var_ytd':  _ret(ref_ytd),
+        }
+
+    def _sector_row(settore, pri, fb):
+        h = _get_hist(sec_raw, sec_is_multi, pri)
+        v = _compute_vars(h)
+        if v and v.get('var_sett') is not None:
+            return {'settore': settore, 'simbolo': pri, 'fonte': 'indice', **v}, None
+        # fallback ETF
+        h = _get_hist(sec_raw, sec_is_multi, fb)
+        v = _compute_vars(h)
+        if v and v.get('var_sett') is not None:
+            return {'settore': settore, 'simbolo': fb, 'fonte': 'ETF', **v}, None
+        return None, {'settore': settore, 'simbolo_indice': pri, 'simbolo_etf': fb,
+                      'motivo': 'nessun dato disponibile'}
+
+    usa_rows, eur_rows, mancanti = [], [], []
+
+    for settore, pri, fb in _USA_SECTORS:
+        row, miss = _sector_row(settore, pri, fb)
+        (usa_rows if row else mancanti).append(row or miss)
+
+    for settore, pri, fb in _EUR_SECTORS:
+        row, miss = _sector_row(settore, pri, fb)
+        (eur_rows if row else mancanti).append(row or miss)
+
+    usa_rows.sort(key=lambda x: x.get('var_sett') or -999, reverse=True)
+    eur_rows.sort(key=lambda x: x.get('var_sett') or -999, reverse=True)
+
+    all_dates = [r['data'] for r in usa_rows + eur_rows if r.get('data')]
+    last_data = max(all_dates) if all_dates else None
+
+    # Build area_map
+    area_map = {}
+    for area, cats in _MERCATO_AREA_CATS.items():
+        for sym, (cat, _) in _INSTRUMENTS_LOOKUP.items():
+            if cat in cats:
+                area_map[sym] = area
+
+    # Best/worst 5 stocks
+    stock_rows = []
+    for sym in eq_syms:
+        h = _get_hist(eq_raw, eq_is_multi, sym)
+        if not h:
+            continue
+        last_date_str, last_close = h[-1]
+        last_dt = datetime.date.fromisoformat(last_date_str)
+        ref_w = _prev_friday(last_dt)
+        ref = _last_on_or_before(h, ref_w.isoformat())
+        if ref is None or ref[0] == last_date_str:
+            continue
+        var_sett = round((last_close / ref[1] - 1) * 100, 2)
+        name = (_INSTRUMENTS_LOOKUP.get(sym) or ('', sym))[1] or sym
+        stock_rows.append({
+            'nome':     name,
+            'simbolo':  sym,
+            'area':     area_map.get(sym, ''),
+            'var_sett': var_sett,
+            'chiusura': round(last_close, 4),
+        })
+
+    stock_rows.sort(key=lambda x: x['var_sett'], reverse=True)
+
+    result = {
+        'aggiornato_al': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'data':          last_data,
+        'usa':           usa_rows,
+        'europa':        eur_rows,
+        'titoli': {
+            'migliori': stock_rows[:5],
+            'peggiori': list(reversed(stock_rows[-5:])),
+        },
+        'mancanti': mancanti,
+    }
+    with _settori_cache_lock:
+        _settori_cache['data'] = result
+        _settori_cache['ts']   = time.time()
+    print(f'[settori] ok — usa={len(usa_rows)}, eur={len(eur_rows)}, '
+          f'mancanti={len(mancanti)}, stocks={len(stock_rows)}', flush=True)
+    return result
+
+
 def _auto_compute_signals():
     """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
     global _AUTO_COMPUTING
@@ -5131,6 +5359,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_mercato_api())
         elif self.path.startswith('/api/portafogli/rendimenti'):
             self._json(_handle_portafogli_rendimenti())
+        elif self.path.startswith('/api/settori'):
+            self._json(_handle_settori_api())
         elif self.path.startswith('/api/snapshot'):
             parsed   = urllib.parse.urlparse(self.path)
             params   = urllib.parse.parse_qs(parsed.query)

@@ -27,6 +27,7 @@ jobs:
           URL_BOND="$BASE/api/b/titoli"
           URL_MERCATO="$BASE/api/mercato"
           URL_PORTAFOGLI="$BASE/api/portafogli/rendimenti"
+          URL_SETTORI="$BASE/api/settori"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
@@ -38,7 +39,8 @@ jobs:
             && curl -sf --max-time 60  "$URL_NOMI"        -o /tmp/serienomi.json \
             && curl -sf --max-time 300 "$URL_BOND"        -o /tmp/bond.json \
             && curl -sf --max-time 600 "$URL_MERCATO"     -o /tmp/mercato.json \
-            && curl -sf --max-time 120 "$URL_PORTAFOGLI"  -o /tmp/portafogli.json; then
+            && curl -sf --max-time 120 "$URL_PORTAFOGLI"  -o /tmp/portafogli.json \
+            && curl -sf --max-time 300 "$URL_SETTORI"     -o /tmp/settori.json; then
               echo "Download completato"
               break
             fi
@@ -170,6 +172,24 @@ jobs:
               print(f'ERRORE portafogli: rendimento ytd mancante per {missing_ret}')
               sys.exit(1)
           print(f'OK portafogli — {len(etf_list)} ETF, ritardi={pd_data.get("ritardi",[])}')
+
+          # Valida settori
+          with open('/tmp/settori.json') as f:
+              sd = json.load(f)
+          usa_ok = [r for r in sd.get('usa', []) if r.get('var_sett') is not None]
+          eur_ok = [r for r in sd.get('europa', []) if r.get('var_sett') is not None]
+          migliori = sd.get('titoli', {}).get('migliori', [])
+          if len(usa_ok) < 8:
+              print(f'ERRORE settori: solo {len(usa_ok)} settori USA (minimo 8)')
+              sys.exit(1)
+          if len(eur_ok) < 10:
+              print(f'ERRORE settori: solo {len(eur_ok)} settori Europa (minimo 10)')
+              sys.exit(1)
+          if len(migliori) < 3:
+              print(f'ERRORE settori: meno di 3 titoli migliori')
+              sys.exit(1)
+          print(f'OK settori — usa={len(usa_ok)}, eur={len(eur_ok)}, '
+                f'mancanti={len(sd.get("mancanti",[]))}, migliori={len(migliori)}')
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
@@ -205,6 +225,7 @@ jobs:
           cp /tmp/bond.json       bond/titoli.json
           cp /tmp/mercato.json    segnali/mercato.json
           cp /tmp/portafogli.json portafogli/rendimenti.json
+          cp /tmp/settori.json    segnali/settori.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
