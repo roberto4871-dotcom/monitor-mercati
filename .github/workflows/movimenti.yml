@@ -1,0 +1,71 @@
+name: Salva movimenti del giorno
+
+on:
+  schedule:
+    # 16:40 UTC = 17:40 CET (winter); in summer (CEST) = 18:40 Rome — adjust manually
+    - cron: '40 16 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  salva:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout dati-segnali
+        uses: actions/checkout@v4
+        with:
+          ref: dati-segnali
+
+      - name: Fetch e valida movimenti
+        env:
+          BASE: https://monitor-mercati-production.up.railway.app
+        run: |
+          set -e
+          URL="$BASE/api/movimenti"
+
+          for attempt in 1 2 3; do
+            echo "=== Tentativo $attempt ==="
+            if curl -sf --max-time 120 "$URL" -o /tmp/movimenti.json; then
+              echo "Download OK"
+              break
+            fi
+            echo "Tentativo $attempt fallito"
+            if [ $attempt -eq 3 ]; then
+              echo "ERRORE: tutti i tentativi falliti"
+              exit 1
+            fi
+            sleep 30
+          done
+
+          python3 - <<'PYEOF'
+          import json, sys
+          with open('/tmp/movimenti.json') as f:
+              d = json.load(f)
+          strumenti = d.get('strumenti', [])
+          if len(strumenti) < 5:
+              print(f'ERRORE movimenti: solo {len(strumenti)} strumenti (minimo 5)')
+              sys.exit(1)
+          ok = [s for s in strumenti if s.get('var') is not None]
+          if len(ok) < 4:
+              print(f'ERRORE movimenti: solo {len(ok)} strumenti con variazione')
+              sys.exit(1)
+          superate = d.get('superate', [])
+          print(f'OK movimenti — {len(strumenti)} strumenti, superate={superate}')
+          for s in strumenti:
+              print(f'  {s["nome"]:30s} {s.get("livello","?")} '
+                    f'var={s.get("var","?")} {s.get("unita","")} '
+                    f'chiuso={s.get("chiuso")} soglia={s.get("soglia")}')
+          PYEOF
+
+      - name: Commit e push segnali/movimenti.json
+        run: |
+          mkdir -p segnali
+          cp /tmp/movimenti.json segnali/movimenti.json
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add segnali/movimenti.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica"
+          else
+            git commit -m "aggiorna segnali/movimenti.json — $(date -u '+%Y-%m-%dT%H:%MZ')"
+            git push
+          fi

@@ -4718,17 +4718,18 @@ def _handle_portafogli_rendimenti():
 
 # ── /api/settori ─────────────────────────────────────────────────────────────
 _USA_SECTORS = [
-    ('Energia',                  '^SP500-10', 'XLE'),
-    ('Materiali',                '^SP500-15', 'XLB'),
-    ('Industria',                '^SP500-20', 'XLI'),
-    ('Beni voluttuari',          '^SP500-25', 'XLY'),
-    ('Beni di prima necessità',  '^SP500-30', 'XLP'),
-    ('Salute',                   '^SP500-35', 'XLV'),
-    ('Finanza',                  '^SP500-40', 'XLF'),
-    ('Tecnologia',               '^SP500-45', 'XLK'),
-    ('Comunicazione',            '^SP500-50', 'XLC'),
-    ('Utility',                  '^SP500-55', 'XLU'),
-    ('Immobiliare',              '^SP500-60', 'XLRE'),
+    # ETF first → always used; index kept as fallback only
+    ('Energia',                  'XLE',   '^SP500-10'),
+    ('Materiali',                'XLB',   '^SP500-15'),
+    ('Industria',                'XLI',   '^SP500-20'),
+    ('Beni voluttuari',          'XLY',   '^SP500-25'),
+    ('Beni di prima necessità',  'XLP',   '^SP500-30'),
+    ('Salute',                   'XLV',   '^SP500-35'),
+    ('Finanza',                  'XLF',   '^SP500-40'),
+    ('Tecnologia',               'XLK',   '^SP500-45'),
+    ('Comunicazione',            'XLC',   '^SP500-50'),
+    ('Utility',                  'XLU',   '^SP500-55'),
+    ('Immobiliare',              'XLRE',  '^SP500-60'),
 ]
 _EUR_SECTORS = [
     ('Banche',                        '^SX7P',  'EXV1.DE'),
@@ -4866,16 +4867,13 @@ def _handle_settori_api():
         }
 
     def _sector_row(settore, pri, fb):
-        h = _get_hist(sec_raw, sec_is_multi, pri)
-        v = _compute_vars(h)
-        if v and v.get('var_sett') is not None:
-            return {'settore': settore, 'simbolo': pri, 'fonte': 'indice', **v}, None
-        # fallback ETF
-        h = _get_hist(sec_raw, sec_is_multi, fb)
-        v = _compute_vars(h)
-        if v and v.get('var_sett') is not None:
-            return {'settore': settore, 'simbolo': fb, 'fonte': 'ETF', **v}, None
-        return None, {'settore': settore, 'simbolo_indice': pri, 'simbolo_etf': fb,
+        for sym in (pri, fb):
+            h = _get_hist(sec_raw, sec_is_multi, sym)
+            v = _compute_vars(h)
+            if v and v.get('var_sett') is not None:
+                fonte = 'indice' if sym.startswith('^') else 'ETF'
+                return {'settore': settore, 'simbolo': sym, 'fonte': fonte, **v}, None
+        return None, {'settore': settore, 'simbolo_pri': pri, 'simbolo_fb': fb,
                       'motivo': 'nessun dato disponibile'}
 
     usa_rows, eur_rows, mancanti = [], [], []
@@ -4941,6 +4939,208 @@ def _handle_settori_api():
         _settori_cache['ts']   = time.time()
     print(f'[settori] ok — usa={len(usa_rows)}, eur={len(eur_rows)}, '
           f'mancanti={len(mancanti)}, stocks={len(stock_rows)}', flush=True)
+    return result
+
+
+# ── /api/movimenti ────────────────────────────────────────────────────────────
+_MOVIMENTI_CFG = [
+    # (nome, simbolo_primario, simbolo_fallback|None, unita, soglia, exchange)
+    # exchange: 'eu'=European (closed ~17:30 Rome), 'us'=US (closed ~21:30), '24h'=continuous
+    ('S&P 500',          '^GSPC',      None,       '%',  2.0,  'us'),
+    ('Nasdaq 100',       '^NDX',       None,       '%',  2.0,  'us'),
+    ('STOXX Europe 600', '^STOXX',     'EXSA.DE',  '%',  2.0,  'eu'),
+    ('FTSE MIB',         'FTSEMIB.MI', '^FTSEMIB', '%',  2.0,  'eu'),
+    ('EUR/USD',          'EURUSD=X',   None,       '%',  1.0,  '24h'),
+    ('Oro',              'GC=F',       None,       '%',  2.5,  '24h'),
+    ('Brent',            'BZ=F',       None,       '%',  4.0,  '24h'),
+]
+
+_movimenti_cache      = {'data': None, 'ts': 0}
+_movimenti_cache_lock = threading.Lock()
+MOVIMENTI_TTL = 600  # 10 min
+
+_prev_yields_cache      = {'btp10': None, 'bund10': None, 'ts': 0}
+_prev_yields_cache_lock = threading.Lock()
+
+
+def _get_prev_yields():
+    """Fetch BTP/Bund 10yr yields from previous evening's saved bond.json (GitHub)."""
+    with _prev_yields_cache_lock:
+        if (_prev_yields_cache['ts'] and
+                time.time() - _prev_yields_cache['ts'] < 23 * 3600):
+            return _prev_yields_cache['btp10'], _prev_yields_cache['bund10']
+    try:
+        import urllib.request
+        url = ('https://raw.githubusercontent.com/roberto4871-dotcom/'
+               'monitor-mercati/dati-segnali/bond/titoli.json')
+        with urllib.request.urlopen(url, timeout=10) as r:
+            prev_bond = json.loads(r.read())
+        def _find_10yr(curve_pts):
+            if not curve_pts:
+                return None
+            best = min(curve_pts, key=lambda x: abs(x[0] - 10))
+            return best[1] if abs(best[0] - 10) <= 4 else None
+        curva   = prev_bond.get('curva', {})
+        btp10   = _find_10yr(curva.get('BTP',  []))
+        bund10  = _find_10yr(curva.get('Bund', []))
+        with _prev_yields_cache_lock:
+            _prev_yields_cache.update({'btp10': btp10, 'bund10': bund10,
+                                       'ts': time.time()})
+        return btp10, bund10
+    except Exception as e:
+        print(f'[movimenti] prev yields fetch error: {e}', flush=True)
+        return None, None
+
+
+def _rome_time():
+    """Return (rome_datetime, rome_hour_float) for now."""
+    utc_now = datetime.datetime.utcnow()
+    # CET = UTC+1 (Nov–Mar), CEST = UTC+2 (Mar–Oct last Sun)
+    offset = 2 if 3 <= utc_now.month <= 10 else 1
+    rome_dt = utc_now + datetime.timedelta(hours=offset)
+    return rome_dt, rome_dt.hour + rome_dt.minute / 60.0
+
+
+def _handle_movimenti_api():
+    with _movimenti_cache_lock:
+        if _movimenti_cache['data'] and (time.time() - _movimenti_cache['ts']) < MOVIMENTI_TTL:
+            return _movimenti_cache['data']
+
+    today = datetime.date.today()
+    rome_dt, rome_hour = _rome_time()
+    is_weekend = today.weekday() >= 5  # Sat=5, Sun=6
+
+    eu_closed  = is_weekend or rome_hour >= 17.5
+    us_closed  = is_weekend or rome_hour >= 21.5
+
+    # Collect symbols to download
+    all_mkt_syms = []
+    for _, pri, fb, *_ in _MOVIMENTI_CFG:
+        for s in ([pri] + ([fb] if fb else [])):
+            if s not in all_mkt_syms:
+                all_mkt_syms.append(s)
+
+    mkt_start = str(today - datetime.timedelta(days=7))
+    print(f'[movimenti] downloading {len(all_mkt_syms)} symbols…', flush=True)
+    try:
+        import pandas as pd
+        mkt_raw = _yf_download(
+            all_mkt_syms,
+            start=mkt_start,
+            end=str(today + datetime.timedelta(days=1)),
+            interval='1d', auto_adjust=False,
+            group_by='ticker', progress=False, threads=True,
+            timeout=60,
+        )
+    except Exception as e:
+        print(f'[movimenti] download error: {e}', flush=True)
+        mkt_raw = None
+
+    is_multi = (mkt_raw is not None and not mkt_raw.empty and
+                isinstance(mkt_raw.columns, pd.MultiIndex))
+
+    def _two_rows(sym):
+        """Return (current, prev_close, last_date) or (None, None, None)."""
+        try:
+            df = (mkt_raw[sym] if is_multi else mkt_raw) if mkt_raw is not None and not mkt_raw.empty else None
+            if df is None or df.empty:
+                return None, None, None
+            df = df.dropna(subset=['Close'])
+            rows = sorted((str(r.name.date()), float(r['Close']))
+                          for _, r in df.iterrows()
+                          if float(r['Close']) == float(r['Close']) and float(r['Close']) > 0)
+            if len(rows) < 2:
+                return None, None, None
+            return rows[-1][1], rows[-2][1], rows[-1][0]
+        except Exception:
+            return None, None, None
+
+    # Build strumenti list
+    strumenti = []
+
+    for nome, pri, fb, unita, soglia, exchange in _MOVIMENTI_CFG:
+        level, prev, dt = None, None, None
+        used = None
+        for sym in ([pri] + ([fb] if fb else [])):
+            level, prev, dt = _two_rows(sym)
+            if level is not None:
+                used = sym
+                break
+        if level is None or prev is None:
+            continue
+
+        var = round((level / prev - 1) * 100, 2)
+        chiuso = eu_closed if exchange == 'eu' else (us_closed if exchange == 'us' else False)
+        strumenti.append({
+            'nome':     nome,
+            'simbolo':  used,
+            'livello':  round(level, 4),
+            'var':      var,
+            'unita':    unita,
+            'ora_dato': dt,
+            'chiuso':   chiuso,
+            'soglia':   soglia,
+            'superata': abs(var) >= soglia,
+        })
+
+    # BTP/Bund yields from bond state
+    _ensure_bonds()
+    cur_curve  = _bond_yield_curve(list(_bond_state['bonds'].values()))
+    btp10_prev, bund10_prev = _get_prev_yields()
+
+    def _find_10yr(pts):
+        if not pts:
+            return None
+        best = min(pts, key=lambda x: abs(x[0] - 10))
+        return round(best[1], 3) if abs(best[0] - 10) <= 4 else None
+
+    btp10_cur  = _find_10yr(cur_curve.get('BTP',  []))
+    bund10_cur = _find_10yr(cur_curve.get('Bund', []))
+
+    if btp10_cur is not None:
+        var_btp = round((btp10_cur - btp10_prev) * 100, 1) if btp10_prev else None
+        strumenti.append({
+            'nome':     'BTP 10 anni',
+            'simbolo':  'BTP_10Y',
+            'livello':  btp10_cur,
+            'var':      var_btp,
+            'unita':    'pb',
+            'ora_dato': str(today),
+            'chiuso':   eu_closed,
+            'soglia':   15,
+            'superata': abs(var_btp) >= 15 if var_btp is not None else False,
+        })
+
+    if btp10_cur is not None and bund10_cur is not None:
+        spread_cur  = round(btp10_cur - bund10_cur, 3)
+        spread_prev = (round(btp10_prev - bund10_prev, 3)
+                       if btp10_prev and bund10_prev else None)
+        var_spread  = round((spread_cur - spread_prev) * 100, 1) if spread_prev else None
+        strumenti.append({
+            'nome':     'Spread BTP-Bund 10 anni',
+            'simbolo':  'BTP_BUND_SPREAD',
+            'fonte':    'curva',
+            'livello':  spread_cur,
+            'var':      var_spread,
+            'unita':    'pb',
+            'ora_dato': str(today),
+            'chiuso':   eu_closed,
+            'soglia':   15,
+            'superata': abs(var_spread) >= 15 if var_spread is not None else False,
+        })
+
+    # aggiornato_al in Rome time
+    tz_rome = datetime.timezone(datetime.timedelta(hours=(2 if 3 <= today.month <= 10 else 1)))
+    result = {
+        'aggiornato_al': datetime.datetime.now(tz_rome).isoformat(),
+        'strumenti':     strumenti,
+        'superate':      [r['nome'] for r in strumenti if r.get('superata')],
+    }
+    with _movimenti_cache_lock:
+        _movimenti_cache['data'] = result
+        _movimenti_cache['ts']   = time.time()
+    print(f'[movimenti] ok — {len(strumenti)} strumenti, superate={result["superate"]}',
+          flush=True)
     return result
 
 
@@ -5361,6 +5561,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_portafogli_rendimenti())
         elif self.path.startswith('/api/settori'):
             self._json(_handle_settori_api())
+        elif self.path.startswith('/api/movimenti'):
+            self._json(_handle_movimenti_api())
         elif self.path.startswith('/api/snapshot'):
             parsed   = urllib.parse.urlparse(self.path)
             params   = urllib.parse.parse_qs(parsed.query)
