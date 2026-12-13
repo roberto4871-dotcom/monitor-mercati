@@ -152,7 +152,7 @@ AIAI.L | L&G Artificial Intelligence | SELL | 2026-12-04 | NO | 33.5600 | 2026-1
 INTC | Intel | SELL | 2026-12-04 | NO | 54.6500 | 2026-12-11 | TITOLI USA | -6.60 | -12.56 | -43.77 | -38.1 | Ribasso su tutti i periodi | Riduci | Medio | 14 | VIX Elevato
 NUCL.L | VanEck Uranium & Nuclear | SELL | 2026-10-12 | NO | 37.8150 | 2026-12-11 | ETF MEGATREND | -3.14 | -8.63 | -25.13 | -28.1 | Ribasso su tutti i periodi | Riduci | Medio | 14 | VIX Elevato
 BATT.AS | L&G Battery Value Chain | SELL | 2026-12-04 | NO | 20.0415 | 2026-12-11 | ETF MEGATREND | -5.49 | -8.69 | -22.33 | -27.3 | Ribasso su tutti i periodi | Riduci | Medio | 11 | VIX Elevato
-BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 47892.0117 | 2026-12-13 | VALUTA | 3.20 | -21.70 | -42.77 | -31.3 | ↘ Pressione ribassista | Riduci | Debole | 10 | 
+BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 47897.6406 | 2026-12-13 | VALUTA | 3.21 | -21.69 | -42.76 | -31.3 | ↘ Pressione ribassista | Riduci | Debole | 10 | 
 ETN | Eaton Corporation | SELL | 2026-12-03 | NO | 320.3700 | 2026-12-11 | INFRASTRUTTURA ENERGETICA AI | -6.54 | -11.16 | -18.51 | -18.7 | Ribasso su tutti i periodi | Riduci | Medio | 10 | 
 CL=F | Petrolio WTI | SELL | 2026-12-07 | SI | 77.2000 | 2026-12-11 | MATERIA PRIMA | -7.16 | -10.78 | -23.86 | -13.8 | Ribasso su tutti i periodi | Riduci | Medio | 8 | 
 TSM | Taiwan Semiconductor | SELL | 2026-11-16 | NO | 330.9700 | 2026-12-11 | TITOLI USA | -7.66 | -19.93 | -20.82 | -17.8 | Ribasso su tutti i periodi | Riduci | Medio | 8 | VIX Elevato
