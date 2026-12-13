@@ -273,64 +273,10 @@ jobs:
           for c in cambi:
               print(f'  {c["simbolo"]:20s} {c["da"]:6s} -> {c["a"]:6s}  {c["data"]}  forza={c.get("forza")}')
 
-          # --- cambi_venerdi: confronto con il venerdi' precedente ---
-          # Trova il venerdi' che chiude la settimana PRIMA di quella corrente
-          today_dt   = datetime.date.fromisoformat(today_str)
-          dow        = today_dt.weekday()  # 0=lun, 6=dom
-          # Lunedi' della settimana corrente
-          monday_cw  = today_dt - datetime.timedelta(days=dow if dow <= 5 else 6)
-          prev_friday = monday_cw - datetime.timedelta(days=3)  # venerdi' settimana precedente
-          pf_str      = prev_friday.isoformat()
+          # cambi_venerdi e segnale_venerdi_prec vengono gia' dal server
+          pf_str  = oggi.get('venerdi_prec_data', '')
+          cambi_v = oggi.get('cambi_venerdi', [])
           print(f'Venerdi precedente: {pf_str}', flush=True)
-
-          # Cerca il file archivio piu' vicino a prev_friday (<=)
-          venerdi_segnali = {}
-          if os.path.exists(archive_dir):
-              candidates = []
-              for fn in os.listdir(archive_dir):
-                  if not fn.endswith('.json'): continue
-                  ds = fn[:-5]
-                  try:
-                      d = datetime.date.fromisoformat(ds)
-                      if d <= prev_friday:
-                          candidates.append((d, os.path.join(archive_dir, fn)))
-                  except: pass
-              if candidates:
-                  _, best_path = max(candidates, key=lambda x: x[0])
-                  with open(best_path) as f:
-                      arc_ven = json.load(f)
-                  for s in arc_ven.get('segnali', []):
-                      venerdi_segnali[s['simbolo']] = s.get('segnale', 'NEUTRO')
-                  print(f'Archivio venerdi usato: {max(candidates, key=lambda x: x[0])[0]}  ({len(venerdi_segnali)} simboli)', flush=True)
-
-          # Aggiungi segnale_venerdi_prec a ogni strumento
-          for sig in oggi.get('segnali', []):
-              sig['segnale_venerdi_prec'] = venerdi_segnali.get(sig['simbolo'], 'NEUTRO')
-
-          # Costruisci cambi_venerdi
-          cambi_v = []
-          all_syms = {s['simbolo'] for s in oggi.get('segnali', [])}
-          all_names = {s['simbolo']: s.get('nome', s['simbolo']) for s in oggi.get('segnali', [])}
-          # Simboli che erano nel venerdi' precedente ma non oggi (usciti -> NEUTRO)
-          for sym, old_sig in venerdi_segnali.items():
-              new_sig = next((s['segnale'] for s in oggi.get('segnali', []) if s['simbolo'] == sym), 'NEUTRO')
-              nome    = next((s.get('nome', sym) for s in oggi.get('segnali', []) if s['simbolo'] == sym),
-                             next((s.get('nome', sym) for s in arc_ven.get('segnali', []) if s['simbolo'] == sym), sym)
-                             if 'arc_ven' in dir() else sym)
-              forza   = next((s.get('forza') for s in oggi.get('segnali', []) if s['simbolo'] == sym), None)
-              if new_sig != old_sig:
-                  cambi_v.append({'simbolo': sym, 'nome': nome, 'da': old_sig, 'a': new_sig, 'forza': forza})
-          # Simboli nuovi oggi (non erano nel venerdi')
-          for sig in oggi.get('segnali', []):
-              sym = sig['simbolo']
-              if sym not in venerdi_segnali and sig.get('segnale', 'NEUTRO') != 'NEUTRO':
-                  cambi_v.append({'simbolo': sym, 'nome': sig.get('nome', sym),
-                                  'da': 'NEUTRO', 'a': sig['segnale'], 'forza': sig.get('forza')})
-
-          cambi_v.sort(key=lambda x: x.get('a', ''))
-          today_data = oggi
-          today_data['cambi_venerdi']   = cambi_v
-          today_data['venerdi_prec_data'] = pf_str
           from collections import Counter
           cnt_v = Counter(f'{c["da"]}->{c["a"]}' for c in cambi_v)
           print(f'cambi_venerdi: {len(cambi_v)} totale — {dict(cnt_v)}', flush=True)

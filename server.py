@@ -2337,6 +2337,14 @@ _mkt_hist        = {}   # {'vix': {date_str: float}, 'sp500': {date_str: float}}
 _mkt_hist_lock   = _threading.Lock()
 _mkt_hist_date   = None
 
+def _prev_friday_str():
+    """ISO date of the Friday ending the PREVIOUS calendar week."""
+    today = datetime.date.today()
+    dow   = today.weekday()  # 0=Mon, 6=Sun
+    monday_cw = today - datetime.timedelta(days=dow if dow <= 5 else 6)
+    return (monday_cw - datetime.timedelta(days=3)).isoformat()
+
+
 def _ensure_market_history():
     """Downloads VIX and S&P500 history once per calendar day."""
     global _mkt_hist_date
@@ -3085,7 +3093,7 @@ _AUTO_COMPUTE_EVENT.set()   # SET = nessun calcolo in corso
 _last_regime_score   = 0    # updated by _auto_compute_signals; used by /api/trend
 _last_breadthPt      = 0    # updated by _auto_compute_signals; used by /api/trend for fresh reg_score
 
-def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
+def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_str=None):
     """Scarica 420gg di prezzi e calcola il segnale completo.
     Usa le stesse formule della dashboard: priceAtWeekStart per p7,
     21/42/63 barre per p30/p60/p90, RS a 21 barre, soglia SELL < 30."""
@@ -3190,7 +3198,25 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
             return 'HOLD'
 
         segnale = _action_at(n - 1)
+
+        # segnale_venerdi_prec: segnale alla chiusura del venerdi' precedente
+        # calcolato con _action_at che usa gia' dati storici (VIX, RS, MA)
+        segnale_ven_prec = 'NEUTRO'
+        if prev_friday_str:
+            pf_idx = None
+            for j in range(n - 1, max(n - 20, -1), -1):
+                if dates[j] <= prev_friday_str:
+                    pf_idx = j
+                    break
+            if pf_idx is not None:
+                prec = _action_at(pf_idx)
+                segnale_ven_prec = prec if prec in ('BUY', 'SELL') else 'NEUTRO'
+
         if segnale not in ('BUY', 'SELL'):
+            # Strumento NEUTRO oggi ma BUY/SELL venerdi' scorso: restituiamo record minimale
+            if segnale_ven_prec != 'NEUTRO':
+                return {'simbolo': sym, 'nome': name, 'segnale': 'NEUTRO',
+                        'segnale_venerdi_prec': segnale_ven_prec, '_uscito': True}
             return None
 
         price      = closes[-1]
@@ -3315,11 +3341,12 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
             'forza':       None,  # finalized in _auto_compute_signals after breadth
             'forza_punti': round(momentum),
             'avviso':      avviso,
-            'data_segnale': start_date,
-            'segnale_dal':  start_date,
-            'segnale_prec': segnale_prec,
-            'sedute':       sedute,
-            'nuovo':        nuovo,
+            'data_segnale':       start_date,
+            'segnale_dal':        start_date,
+            'segnale_prec':       segnale_prec,
+            'sedute':             sedute,
+            'nuovo':              nuovo,
+            'segnale_venerdi_prec': segnale_ven_prec,
             # helper fields removed before final storage
             '_trendOk':    trendOk,
             '_momentumOk': momentumOk,
@@ -5275,17 +5302,23 @@ def _auto_compute_signals():
             print('[auto] Dati storici non disponibili, interruzione.')
             return
 
+        prev_friday = _prev_friday_str()
+
         results = []
+        usciti  = []  # erano BUY/SELL venerdi' scorso, oggi NEUTRO
         with ThreadPoolExecutor(max_workers=10) as ex:
             futures = {
-                ex.submit(_compute_full_signal_py, sym, cat, name, sp500_hist, vix_hist): sym
+                ex.submit(_compute_full_signal_py, sym, cat, name, sp500_hist, vix_hist, prev_friday): sym
                 for sym, cat, name in _AUTO_SYMBOLS
                 if cat != 'VOLATILITA'  # mirrors dashboard: no signals for volatility indices
             }
             for f in as_completed(futures):
                 r = f.result()
                 if r:
-                    results.append(r)
+                    if r.pop('_uscito', False):
+                        usciti.append(r)
+                    else:
+                        results.append(r)
 
         # Deduplica mantenendo l'ordine di _AUTO_SYMBOLS (come pushSignalsToServer)
         results.sort(key=lambda r: _AUTO_SYM_ORDER.get(r['simbolo'], 9999))
@@ -5344,12 +5377,40 @@ def _auto_compute_signals():
         sell = sorted([r for r in deduped if r['segnale'] == 'SELL'], key=lambda x: -x['forza_punti'])
         all_signals = buy + sell
 
+        # cambi_venerdi: differenze rispetto al venerdi' precedente
+        seen_cv = set()
+        cambi_venerdi = []
+        for sig in deduped:  # forza gia' finalizzata
+            ven = sig.get('segnale_venerdi_prec', 'NEUTRO')
+            if sig['segnale'] != ven:
+                seen_cv.add(sig['simbolo'])
+                cambi_venerdi.append({
+                    'simbolo': sig['simbolo'],
+                    'nome':    sig.get('nome', sig['simbolo']),
+                    'da':      ven,
+                    'a':       sig['segnale'],
+                    'forza':   sig.get('forza'),
+                })
+        for u in usciti:  # erano BUY/SELL venerdi', ora NEUTRO
+            if u['simbolo'] not in seen_cv:
+                seen_cv.add(u['simbolo'])
+                cambi_venerdi.append({
+                    'simbolo': u['simbolo'],
+                    'nome':    u.get('nome', u['simbolo']),
+                    'da':      u['segnale_venerdi_prec'],
+                    'a':       'NEUTRO',
+                    'forza':   None,
+                })
+        cambi_venerdi.sort(key=lambda x: x.get('a', ''))
+
         today   = datetime.date.today().isoformat()
         payload = {
-            'aggiornato_al': today,
-            'generato_il':   datetime.datetime.utcnow().isoformat() + '+00:00',
-            'conteggio':     {'BUY': len(buy), 'SELL': len(sell)},
-            'segnali':       all_signals,
+            'aggiornato_al':    today,
+            'generato_il':      datetime.datetime.utcnow().isoformat() + '+00:00',
+            'conteggio':        {'BUY': len(buy), 'SELL': len(sell)},
+            'cambi_venerdi':    cambi_venerdi,
+            'venerdi_prec_data': prev_friday,
+            'segnali':          all_signals,
         }
 
         with _signals_lock:
