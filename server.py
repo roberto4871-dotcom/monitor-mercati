@@ -3567,6 +3567,7 @@ def _auto_compute_signals():
             futures = {
                 ex.submit(_compute_full_signal_py, sym, cat, name, sp500_hist, vix_hist): sym
                 for sym, cat, name in _AUTO_SYMBOLS
+                if cat != 'VOLATILITA'  # mirrors dashboard: no signals for volatility indices
             }
             for f in as_completed(futures):
                 r = f.result()
