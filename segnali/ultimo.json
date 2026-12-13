@@ -1,6 +1,6 @@
 {
   "aggiornato_al": "2026-12-13",
-  "generato_il": "2026-12-13T17:48:09.928542+00:00",
+  "generato_il": "2026-12-13T17:57:20.493788+00:00",
   "conteggio": {
     "BUY": 40,
     "SELL": 129
@@ -27,7 +27,8 @@
       "segnale_dal": "2026-11-24",
       "segnale_prec": "NEUTRO",
       "sedute": 13,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AF.PA",
@@ -50,7 +51,8 @@
       "segnale_dal": "2026-11-05",
       "segnale_prec": "NEUTRO",
       "sedute": 27,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "KUD.SW",
@@ -73,7 +75,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "UHRN.SW",
@@ -96,7 +99,8 @@
       "segnale_dal": "2026-11-25",
       "segnale_prec": "NEUTRO",
       "sedute": 13,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SAN.PA",
@@ -119,7 +123,8 @@
       "segnale_dal": "2026-10-30",
       "segnale_prec": "NEUTRO",
       "sedute": 31,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "LDO.MI",
@@ -142,7 +147,8 @@
       "segnale_dal": "2026-12-02",
       "segnale_prec": "NEUTRO",
       "sedute": 8,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PDD",
@@ -165,7 +171,8 @@
       "segnale_dal": "2026-12-08",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "DIS",
@@ -188,7 +195,8 @@
       "segnale_dal": "2026-11-23",
       "segnale_prec": "NEUTRO",
       "sedute": 14,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ISPY.AS",
@@ -211,7 +219,8 @@
       "segnale_dal": "2026-11-30",
       "segnale_prec": "NEUTRO",
       "sedute": 10,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "LHA.DE",
@@ -234,7 +243,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SPM.MI",
@@ -257,7 +267,8 @@
       "segnale_dal": "2026-12-01",
       "segnale_prec": "NEUTRO",
       "sedute": 9,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SOON.SW",
@@ -280,7 +291,8 @@
       "segnale_dal": "2026-09-21",
       "segnale_prec": "NEUTRO",
       "sedute": 60,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BARN.SW",
@@ -303,7 +315,8 @@
       "segnale_dal": "2026-11-24",
       "segnale_prec": "NEUTRO",
       "sedute": 14,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "CPR.MI",
@@ -326,7 +339,8 @@
       "segnale_dal": "2026-11-26",
       "segnale_prec": "NEUTRO",
       "sedute": 12,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "LONN.SW",
@@ -349,7 +363,8 @@
       "segnale_dal": "2026-11-26",
       "segnale_prec": "NEUTRO",
       "sedute": 12,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "STMN.SW",
@@ -372,7 +387,8 @@
       "segnale_dal": "2026-11-02",
       "segnale_prec": "NEUTRO",
       "sedute": 30,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "KNEBV.HE",
@@ -395,7 +411,8 @@
       "segnale_dal": "2026-11-27",
       "segnale_prec": "NEUTRO",
       "sedute": 11,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "CMCSA",
@@ -418,7 +435,8 @@
       "segnale_dal": "2026-12-08",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BION.SW",
@@ -441,7 +459,8 @@
       "segnale_dal": "2026-11-26",
       "segnale_prec": "NEUTRO",
       "sedute": 12,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "GIVN.SW",
@@ -464,7 +483,8 @@
       "segnale_dal": "2026-11-26",
       "segnale_prec": "NEUTRO",
       "sedute": 12,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "OR.PA",
@@ -487,7 +507,8 @@
       "segnale_dal": "2026-11-26",
       "segnale_prec": "NEUTRO",
       "sedute": 12,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ALC.SW",
@@ -510,7 +531,8 @@
       "segnale_dal": "2026-10-30",
       "segnale_prec": "NEUTRO",
       "sedute": 31,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SHOP",
@@ -533,7 +555,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "XSPS.L",
@@ -556,7 +579,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "INW.MI",
@@ -579,7 +603,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "MCD",
@@ -602,7 +627,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AMP.MI",
@@ -625,7 +651,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PG",
@@ -648,7 +675,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "HOLN.SW",
@@ -671,7 +699,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^BSESN",
@@ -694,7 +723,8 @@
       "segnale_dal": "2026-11-19",
       "segnale_prec": "NEUTRO",
       "sedute": 16,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AMGN",
@@ -717,7 +747,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "NDIA.L",
@@ -740,7 +771,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AD.AS",
@@ -763,7 +795,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TUI1.DE",
@@ -786,7 +819,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BZU.MI",
@@ -809,7 +843,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "IP.MI",
@@ -832,7 +867,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "HLT.PA",
@@ -855,7 +891,8 @@
       "segnale_dal": "2026-11-24",
       "segnale_prec": "NEUTRO",
       "sedute": 14,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AMS.MC",
@@ -878,7 +915,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "META",
@@ -901,7 +939,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SIGN.SW",
@@ -924,7 +963,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "IHYU.L",
@@ -947,7 +987,8 @@
       "segnale_dal": "2026-12-01",
       "segnale_prec": "NEUTRO",
       "sedute": 9,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TRN.MI",
@@ -970,7 +1011,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SIE.DE",
@@ -993,7 +1035,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "A2A.MI",
@@ -1016,7 +1059,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "FBK.MI",
@@ -1039,7 +1083,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TTE.PA",
@@ -1062,7 +1107,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PST.MI",
@@ -1085,7 +1131,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TIT.MI",
@@ -1108,7 +1155,8 @@
       "segnale_dal": "2026-11-13",
       "segnale_prec": "NEUTRO",
       "sedute": 21,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "VOW3.DE",
@@ -1131,7 +1179,8 @@
       "segnale_dal": "2026-12-02",
       "segnale_prec": "NEUTRO",
       "sedute": 8,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TXN",
@@ -1154,7 +1203,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "EMSN.SW",
@@ -1177,7 +1227,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PIRC.MI",
@@ -1200,7 +1251,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "NFLX",
@@ -1223,7 +1275,8 @@
       "segnale_dal": "2026-10-16",
       "segnale_prec": "NEUTRO",
       "sedute": 40,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ABBN.SW",
@@ -1246,7 +1299,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BCVN.SW",
@@ -1269,7 +1323,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AMS.SW",
@@ -1292,7 +1347,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TEMN.SW",
@@ -1315,7 +1371,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "DIA.MI",
@@ -1338,7 +1395,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ENI.MI",
@@ -1361,7 +1419,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "CLN.SW",
@@ -1384,7 +1443,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "UBSG.SW",
@@ -1407,7 +1467,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BAS.DE",
@@ -1430,7 +1491,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BAMI.MI",
@@ -1453,7 +1515,8 @@
       "segnale_dal": "2026-12-08",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "CVX",
@@ -1476,7 +1539,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "IJPE.AS",
@@ -1499,7 +1563,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "IWDE.AS",
@@ -1522,7 +1587,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "FORN.SW",
@@ -1545,7 +1611,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PRX.AS",
@@ -1568,7 +1635,8 @@
       "segnale_dal": "2026-11-17",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "GLD",
@@ -1591,7 +1659,8 @@
       "segnale_dal": "2026-11-11",
       "segnale_prec": "NEUTRO",
       "sedute": 22,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "GOAI.PA",
@@ -1614,7 +1683,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "FSKY.L",
@@ -1637,7 +1707,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "QQQ",
@@ -1660,7 +1731,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "OERL.SW",
@@ -1683,7 +1755,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ADYEN.AS",
@@ -1706,7 +1779,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "IUSE.L",
@@ -1729,7 +1803,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PGHN.SW",
@@ -1752,7 +1827,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PRY.MI",
@@ -1775,7 +1851,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "XOM",
@@ -1798,7 +1875,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "MU",
@@ -1821,7 +1899,8 @@
       "segnale_dal": "2026-10-30",
       "segnale_prec": "NEUTRO",
       "sedute": 30,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TSLA",
@@ -1844,7 +1923,8 @@
       "segnale_dal": "2026-12-09",
       "segnale_prec": "NEUTRO",
       "sedute": 3,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SAN.MC",
@@ -1867,7 +1947,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SAP.DE",
@@ -1890,7 +1971,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BPE.MI",
@@ -1913,7 +1995,8 @@
       "segnale_dal": "2026-11-18",
       "segnale_prec": "NEUTRO",
       "sedute": 18,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "COMO.PA",
@@ -1936,7 +2019,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ETFMIB.MI",
@@ -1959,7 +2043,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "XMAS.L",
@@ -1982,7 +2067,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BNK.PA",
@@ -2005,7 +2091,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SU.PA",
@@ -2028,7 +2115,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "MBG.DE",
@@ -2051,7 +2139,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 20,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ISP.MI",
@@ -2074,7 +2163,8 @@
       "segnale_dal": "2026-11-19",
       "segnale_prec": "NEUTRO",
       "sedute": 17,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ROBO.AS",
@@ -2097,7 +2187,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "VONN.SW",
@@ -2120,7 +2211,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PAEM.L",
@@ -2143,7 +2235,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PWR",
@@ -2166,7 +2259,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "GC=F",
@@ -2189,7 +2283,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "NDXH.PA",
@@ -2212,7 +2307,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "INGA.AS",
@@ -2235,7 +2331,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BMED.MI",
@@ -2258,7 +2355,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "JPM",
@@ -2281,7 +2379,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "WFC",
@@ -2304,7 +2403,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ALAT.PA",
@@ -2327,7 +2427,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ECAR.AS",
@@ -2350,7 +2451,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^IXIC",
@@ -2373,7 +2475,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^NDX",
@@ -2396,7 +2499,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "NOKIA.HE",
@@ -2419,7 +2523,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "STM",
@@ -2442,7 +2547,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "QCOM",
@@ -2465,7 +2571,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "WNRG.L",
@@ -2488,7 +2595,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^JKSE",
@@ -2511,7 +2619,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "399001.SZ",
@@ -2534,7 +2643,8 @@
       "segnale_dal": "2026-09-28",
       "segnale_prec": "NEUTRO",
       "sedute": 50,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BA",
@@ -2557,7 +2667,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "XDWT.DE",
@@ -2580,7 +2691,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BRES.PA",
@@ -2603,7 +2715,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "INRG.MI",
@@ -2626,7 +2739,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "HTWO.L",
@@ -2649,7 +2763,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "XMBR.DE",
@@ -2672,7 +2787,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "XLES.L",
@@ -2695,7 +2811,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^BVSP",
@@ -2718,7 +2835,8 @@
       "segnale_dal": "2026-12-08",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^N225",
@@ -2741,7 +2859,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "UNH",
@@ -2764,7 +2883,8 @@
       "segnale_dal": "2026-11-18",
       "segnale_prec": "NEUTRO",
       "sedute": 17,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BRNT.L",
@@ -2787,7 +2907,8 @@
       "segnale_dal": "2026-12-11",
       "segnale_prec": "NEUTRO",
       "sedute": 1,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "EWY",
@@ -2810,7 +2931,8 @@
       "segnale_dal": "2026-12-10",
       "segnale_prec": "NEUTRO",
       "sedute": 2,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "GOOGL",
@@ -2833,7 +2955,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BAC",
@@ -2856,7 +2979,8 @@
       "segnale_dal": "2026-09-28",
       "segnale_prec": "NEUTRO",
       "sedute": 54,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "INRG.L",
@@ -2879,7 +3003,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "IBZL.L",
@@ -2902,7 +3027,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ZW=F",
@@ -2925,7 +3051,8 @@
       "segnale_dal": "2026-10-20",
       "segnale_prec": "NEUTRO",
       "sedute": 38,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ADBE",
@@ -2948,7 +3075,8 @@
       "segnale_dal": "2026-11-17",
       "segnale_prec": "NEUTRO",
       "sedute": 18,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "GS",
@@ -2971,7 +3099,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ELCR.PA",
@@ -2994,7 +3123,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^STI",
@@ -3017,7 +3147,8 @@
       "segnale_dal": "2026-12-09",
       "segnale_prec": "NEUTRO",
       "sedute": 3,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "NUCL.MI",
@@ -3040,7 +3171,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "MONC.MI",
@@ -3063,7 +3195,8 @@
       "segnale_dal": "2026-11-17",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BABA",
@@ -3086,7 +3219,8 @@
       "segnale_dal": "2026-11-09",
       "segnale_prec": "NEUTRO",
       "sedute": 24,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ASML",
@@ -3109,7 +3243,8 @@
       "segnale_dal": "2026-10-30",
       "segnale_prec": "NEUTRO",
       "sedute": 30,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "MSFT",
@@ -3132,7 +3267,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "STLAM.MI",
@@ -3155,7 +3291,8 @@
       "segnale_dal": "2026-11-05",
       "segnale_prec": "NEUTRO",
       "sedute": 27,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "C",
@@ -3178,7 +3315,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "MS",
@@ -3201,7 +3339,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "VACN.SW",
@@ -3224,7 +3363,8 @@
       "segnale_dal": "2026-10-30",
       "segnale_prec": "NEUTRO",
       "sedute": 31,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BAER.SW",
@@ -3247,7 +3387,8 @@
       "segnale_dal": "2026-11-19",
       "segnale_prec": "NEUTRO",
       "sedute": 17,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "XLKS.L",
@@ -3270,7 +3411,8 @@
       "segnale_dal": "2026-11-24",
       "segnale_prec": "NEUTRO",
       "sedute": 14,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "HG=F",
@@ -3293,7 +3435,8 @@
       "segnale_dal": "2026-11-17",
       "segnale_prec": "NEUTRO",
       "sedute": 18,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "KER.PA",
@@ -3316,7 +3459,8 @@
       "segnale_dal": "2026-09-01",
       "segnale_prec": "NEUTRO",
       "sedute": 74,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "OXY",
@@ -3339,7 +3483,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^KS11",
@@ -3362,7 +3507,8 @@
       "segnale_dal": "2026-11-03",
       "segnale_prec": "NEUTRO",
       "sedute": 29,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "RBOT.L",
@@ -3385,7 +3531,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 20,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AIAI.L",
@@ -3408,7 +3555,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "INTC",
@@ -3431,7 +3579,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "NUCL.L",
@@ -3454,7 +3603,8 @@
       "segnale_dal": "2026-10-12",
       "segnale_prec": "NEUTRO",
       "sedute": 45,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BATT.AS",
@@ -3477,19 +3627,20 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BTC-USD",
       "nome": "Bitcoin (USD)",
       "segnale": "SELL",
-      "prezzo": 47880.0781,
+      "prezzo": 47892.0117,
       "data_prezzo": "2026-12-13",
       "categoria": "VALUTA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#BTC-USD",
-      "var_1s": 3.17,
-      "var_1m": -21.72,
-      "var_3m": -42.78,
+      "var_1s": 3.2,
+      "var_1m": -21.7,
+      "var_3m": -42.77,
       "dist_mm200": -31.3,
       "trend": "↘ Pressione ribassista",
       "azione": "Riduci",
@@ -3500,7 +3651,8 @@
       "segnale_dal": "2026-11-10",
       "segnale_prec": "NEUTRO",
       "sedute": 34,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ETN",
@@ -3523,7 +3675,8 @@
       "segnale_dal": "2026-12-03",
       "segnale_prec": "NEUTRO",
       "sedute": 7,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "CL=F",
@@ -3546,7 +3699,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "TSM",
@@ -3569,7 +3723,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "COPX.MI",
@@ -3592,7 +3747,8 @@
       "segnale_dal": "2026-11-12",
       "segnale_prec": "NEUTRO",
       "sedute": 22,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "AMD",
@@ -3615,7 +3771,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PHAG.AS",
@@ -3638,7 +3795,8 @@
       "segnale_dal": "2026-10-22",
       "segnale_prec": "NEUTRO",
       "sedute": 37,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BANB.SW",
@@ -3661,7 +3819,8 @@
       "segnale_dal": "2026-11-24",
       "segnale_prec": "NEUTRO",
       "sedute": 14,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "ITWN.L",
@@ -3684,7 +3843,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BZ=F",
@@ -3707,7 +3867,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BCHN.L",
@@ -3730,7 +3891,8 @@
       "segnale_dal": "2026-10-30",
       "segnale_prec": "NEUTRO",
       "sedute": 31,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "SI=F",
@@ -3753,7 +3915,8 @@
       "segnale_dal": "2026-10-14",
       "segnale_prec": "NEUTRO",
       "sedute": 42,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "PL=F",
@@ -3776,7 +3939,8 @@
       "segnale_dal": "2026-10-22",
       "segnale_prec": "NEUTRO",
       "sedute": 36,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "URNU.L",
@@ -3799,7 +3963,8 @@
       "segnale_dal": "2026-10-07",
       "segnale_prec": "NEUTRO",
       "sedute": 48,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "CRM",
@@ -3822,7 +3987,8 @@
       "segnale_dal": "2026-11-16",
       "segnale_prec": "NEUTRO",
       "sedute": 19,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "^TWII",
@@ -3845,7 +4011,8 @@
       "segnale_dal": "2026-12-07",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "GEV",
@@ -3868,7 +4035,8 @@
       "segnale_dal": "2026-12-04",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "NVDA",
@@ -3891,7 +4059,8 @@
       "segnale_dal": "2026-10-30",
       "segnale_prec": "NEUTRO",
       "sedute": 30,
-      "nuovo": false
+      "nuovo": false,
+      "segnale_venerdi_prec": "NEUTRO"
     }
   ],
   "cambi_settimana": [
@@ -4519,5 +4688,1191 @@
       "data": "2026-12-07",
       "forza": "Medio"
     }
-  ]
+  ],
+  "cambi_venerdi": [
+    {
+      "simbolo": "NG=F",
+      "nome": "Gas Naturale",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "AF.PA",
+      "nome": "Air France-KLM",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "KUD.SW",
+      "nome": "Kudelski",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "UHRN.SW",
+      "nome": "Swatch Group",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SAN.PA",
+      "nome": "Sanofi",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "LDO.MI",
+      "nome": "Leonardo",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PDD",
+      "nome": "PDD Holdings",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "DIS",
+      "nome": "Walt Disney",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ISPY.AS",
+      "nome": "L&G Cyber Security",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "LHA.DE",
+      "nome": "Lufthansa",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SPM.MI",
+      "nome": "Saipem",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SOON.SW",
+      "nome": "Sonova",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BARN.SW",
+      "nome": "Barry Callebaut",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "CPR.MI",
+      "nome": "Campari",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "LONN.SW",
+      "nome": "Lonza",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "STMN.SW",
+      "nome": "Straumann",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "KNEBV.HE",
+      "nome": "KONE",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "CMCSA",
+      "nome": "Comcast",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BION.SW",
+      "nome": "BB Biotech",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "GIVN.SW",
+      "nome": "Givaudan",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "OR.PA",
+      "nome": "L'Oréal",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "ALC.SW",
+      "nome": "Alcon",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "SHOP",
+      "nome": "Shopify",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "XSPS.L",
+      "nome": "Xtrackers S&P500 Inv Short",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "INW.MI",
+      "nome": "INWIT",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "MCD",
+      "nome": "McDonald's",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "AMP.MI",
+      "nome": "Amplifon",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PG",
+      "nome": "Procter & Gamble",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "HOLN.SW",
+      "nome": "Holcim",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "^BSESN",
+      "nome": "BSE Sensex",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "AMGN",
+      "nome": "Amgen",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "NDIA.L",
+      "nome": "WisdomTree MSCI India",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "AD.AS",
+      "nome": "Ahold Delhaize",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "TUI1.DE",
+      "nome": "TUI",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "BZU.MI",
+      "nome": "Buzzi",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "IP.MI",
+      "nome": "Interpump Group",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "HLT.PA",
+      "nome": "AMU STOXX 600 Healthcare",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "AMS.MC",
+      "nome": "Amadeus IT",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "META",
+      "nome": "Meta Platforms",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "SIGN.SW",
+      "nome": "SIG Group",
+      "da": "NEUTRO",
+      "a": "BUY",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "IHYU.L",
+      "nome": "iSh. $ High Yield",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "TRN.MI",
+      "nome": "Terna",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SIE.DE",
+      "nome": "Siemens",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "A2A.MI",
+      "nome": "A2A",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "FBK.MI",
+      "nome": "FinecoBank",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "TTE.PA",
+      "nome": "TotalEnergies",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PST.MI",
+      "nome": "Poste Italiane",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "TIT.MI",
+      "nome": "Telecom Italia",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "VOW3.DE",
+      "nome": "Volkswagen",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "TXN",
+      "nome": "Texas Instruments",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "EMSN.SW",
+      "nome": "EMS-Chemie",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "PIRC.MI",
+      "nome": "Pirelli & C.",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "NFLX",
+      "nome": "Netflix",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "ABBN.SW",
+      "nome": "ABB",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BCVN.SW",
+      "nome": "BC Vaudoise",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "AMS.SW",
+      "nome": "AMS-Osram",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "TEMN.SW",
+      "nome": "Temenos",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "DIA.MI",
+      "nome": "DiaSorin",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "ENI.MI",
+      "nome": "Eni",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "CLN.SW",
+      "nome": "Clariant",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "UBSG.SW",
+      "nome": "UBS Group",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BAS.DE",
+      "nome": "BASF",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BAMI.MI",
+      "nome": "Banco BPM",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "CVX",
+      "nome": "Chevron",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "IJPE.AS",
+      "nome": "iSh. MSCI Japan EUR Hdg",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "IWDE.AS",
+      "nome": "iSh. MSCI World EUR Hdg",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "FORN.SW",
+      "nome": "Forbo Holding",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "PRX.AS",
+      "nome": "Prosus",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "GLD",
+      "nome": "SPDR Gold Shares",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "GOAI.PA",
+      "nome": "Amundi Stx Glob AI",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "FSKY.L",
+      "nome": "First Trust Cloud Computing",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "QQQ",
+      "nome": "Invesco QQQ Trust",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "OERL.SW",
+      "nome": "OC Oerlikon",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "ADYEN.AS",
+      "nome": "Adyen",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "IUSE.L",
+      "nome": "iSh. S&P500 EUR Hedged",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PGHN.SW",
+      "nome": "Partners Group",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PRY.MI",
+      "nome": "Prysmian",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "XOM",
+      "nome": "Exxon Mobil",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "MU",
+      "nome": "Micron Technology",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "TSLA",
+      "nome": "Tesla",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SAN.MC",
+      "nome": "Banco Santander",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SAP.DE",
+      "nome": "SAP",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "BPE.MI",
+      "nome": "BPER Banca",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "COMO.PA",
+      "nome": "Amundi Bloom. Cmd Ex Agr",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ETFMIB.MI",
+      "nome": "Amundi FTSE MIB",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "XMAS.L",
+      "nome": "Xtrackers MSCI EM Asia",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BNK.PA",
+      "nome": "AMU STOXX 600 Banks",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SU.PA",
+      "nome": "Schneider Electric",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "MBG.DE",
+      "nome": "Mercedes-Benz",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ISP.MI",
+      "nome": "Intesa Sanpaolo",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ROBO.AS",
+      "nome": "L&G Global Robo & Auto",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "VONN.SW",
+      "nome": "Vontobel",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "PAEM.L",
+      "nome": "VanEck Pan Africa",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PWR",
+      "nome": "Quanta Services",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "GC=F",
+      "nome": "Oro",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "NDXH.PA",
+      "nome": "Amundi Nasdaq-100 Hed.",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "INGA.AS",
+      "nome": "ING Groep",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BMED.MI",
+      "nome": "Banca Mediolanum",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "JPM",
+      "nome": "JP Morgan",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "WFC",
+      "nome": "Wells Fargo",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ALAT.PA",
+      "nome": "Amundi MSCI Latin America",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ECAR.AS",
+      "nome": "iSh. Electric Vehicles",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^IXIC",
+      "nome": "Nasdaq Composite",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^NDX",
+      "nome": "Nasdaq 100",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "NOKIA.HE",
+      "nome": "Nokia",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "STM",
+      "nome": "STMicroelectronics",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "QCOM",
+      "nome": "Qualcomm",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "WNRG.L",
+      "nome": "SPDR MSCI World Energy",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^JKSE",
+      "nome": "Jakarta Composite",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "399001.SZ",
+      "nome": "SZSE Component",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BA",
+      "nome": "Boeing",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "XDWT.DE",
+      "nome": "Xtrackers MSCI World IT",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BRES.PA",
+      "nome": "AMU STOXX 600 Basic Resources",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "INRG.MI",
+      "nome": "iSh. Global Clean Energy Trans.",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "HTWO.L",
+      "nome": "L&G Hydrogen Economy",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "XMBR.DE",
+      "nome": "Xtrackers MSCI Brazil",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "XLES.L",
+      "nome": "Invesco US Energy Sector",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^BVSP",
+      "nome": "BOVESPA",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^N225",
+      "nome": "Nikkei 225",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "UNH",
+      "nome": "UnitedHealth Group",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BRNT.L",
+      "nome": "WisdomTree Brent Crude",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "EWY",
+      "nome": "iSh. MSCI Korea",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "GOOGL",
+      "nome": "Alphabet",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BAC",
+      "nome": "Bank of America",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "INRG.L",
+      "nome": "iSh. Global Clean Energy",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "IBZL.L",
+      "nome": "iSh. MSCI Brazil",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ZW=F",
+      "nome": "Grano (Wheat)",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "ADBE",
+      "nome": "Adobe Systems",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "GS",
+      "nome": "Goldman Sachs",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ELCR.PA",
+      "nome": "Lyxor MSCI Future Mobility",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^STI",
+      "nome": "Straits Times (Singap.)",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "NUCL.MI",
+      "nome": "VanEck Uranium & Nuclear Tech.",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "MONC.MI",
+      "nome": "Moncler",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BABA",
+      "nome": "Alibaba Group",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "ASML",
+      "nome": "ASML Holding",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "MSFT",
+      "nome": "Microsoft",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "STLAM.MI",
+      "nome": "Stellantis",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "C",
+      "nome": "Citigroup",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "MS",
+      "nome": "Morgan Stanley",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "VACN.SW",
+      "nome": "VAT Group",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BAER.SW",
+      "nome": "Julius Baer",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "XLKS.L",
+      "nome": "Invesco US Technology Sector",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "HG=F",
+      "nome": "Rame (Copper)",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "KER.PA",
+      "nome": "Kering",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "OXY",
+      "nome": "Occidental",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^KS11",
+      "nome": "KOSPI (Corea)",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "RBOT.L",
+      "nome": "iSh. Automation & Robotics",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "AIAI.L",
+      "nome": "L&G Artificial Intelligence",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "INTC",
+      "nome": "Intel",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "NUCL.L",
+      "nome": "VanEck Uranium & Nuclear",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BATT.AS",
+      "nome": "L&G Battery Value Chain",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BTC-USD",
+      "nome": "Bitcoin (USD)",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
+    },
+    {
+      "simbolo": "ETN",
+      "nome": "Eaton Corporation",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "CL=F",
+      "nome": "Petrolio WTI",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "TSM",
+      "nome": "Taiwan Semiconductor",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "COPX.MI",
+      "nome": "Gl.X Copper Miners UCITS",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "AMD",
+      "nome": "AMD",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PHAG.AS",
+      "nome": "WisdomTree Phys. Silver",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BANB.SW",
+      "nome": "Bachem",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "ITWN.L",
+      "nome": "iSh. MSCI Taiwan",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BZ=F",
+      "nome": "Petrolio Brent",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "BCHN.L",
+      "nome": "Invesco Global Blockchain",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "SI=F",
+      "nome": "Argento (Silver)",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "PL=F",
+      "nome": "Platino",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "URNU.L",
+      "nome": "Global X Uranium",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "CRM",
+      "nome": "Salesforce",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "^TWII",
+      "nome": "Taiwan Weighted",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "GEV",
+      "nome": "GE Vernova",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    },
+    {
+      "simbolo": "NVDA",
+      "nome": "Nvidia",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Medio"
+    }
+  ],
+  "venerdi_prec_data": "2026-12-04"
 }
