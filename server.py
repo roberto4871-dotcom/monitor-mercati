@@ -4355,34 +4355,53 @@ def _handle_serie_nomi_api():
 
 
 # ── /api/mercato ─────────────────────────────────────────────────────────────
+# Exact categories matching dashboard filter buttons — do NOT add SVIZZERA to Europa
 _MERCATO_AREA_CATS = {
     'USA':    frozenset({'TITOLI USA'}),
-    'Europa': frozenset({'TITOLI EUROPA', 'SVIZZERA'}),
+    'Europa': frozenset({'TITOLI EUROPA'}),
     'Italia': frozenset({'TITOLI IT BIG CAP'}),
 }
+# Total = union of equity-only categories (matches dashboard stock universe)
+_MERCATO_TOTAL_CATS = frozenset({'TITOLI USA', 'TITOLI EUROPA', 'TITOLI IT BIG CAP'})
 
 _mercato_cache     = {'data': None, 'ts': 0}
 _mercato_cache_lock = threading.Lock()
 MERCATO_TTL = 3600  # 1 hour
 
 def _mercato_breadth(metrics_list):
-    """Aggregate breadth stats from a list of per-symbol metric dicts."""
-    valid  = [m for m in metrics_list if m.get('above200') is not None]
-    valid50 = [m for m in metrics_list if m.get('above50') is not None]
-    n200 = len(valid); n50 = len(valid50); n = len(metrics_list)
+    """Aggregate breadth stats from a list of per-symbol metric dicts.
+    Mirrors the Market Breadth panel (all visible rows with MA loaded).
+    """
+    # Only count symbols where MA data is available (not None)
+    v200 = [m for m in metrics_list if m.get('above200') is not None]
+    v50  = [m for m in metrics_list if m.get('above50')  is not None]
+    vboth= [m for m in metrics_list if m.get('above200') is not None and m.get('above50') is not None]
+    n    = len(metrics_list)
     if not n: return None
-    ab200  = sum(1 for m in valid   if m['above200'])
-    ab50   = sum(1 for m in valid50 if m['above50'])
+    ab200  = sum(1 for m in v200  if m['above200'])
+    ab50   = sum(1 for m in v50   if m['above50'])
+    abBoth = sum(1 for m in vboth if m['above200'] and m['above50'])
     rise   = sum(1 for m in metrics_list if m.get('in_rialzo_week') is True)
-    n52    = sum(1 for m in metrics_list if m.get('in_rialzo_week') is not None)
+    n_wk   = sum(1 for m in metrics_list if m.get('in_rialzo_week') is not None)
     nm     = sum(1 for m in metrics_list if m.get('new_52w_high') is True)
     nm_min = sum(1 for m in metrics_list if m.get('new_52w_low')  is True)
+    pct200  = round(ab200  / len(v200)  * 100, 1) if v200  else None
+    pct50   = round(ab50   / len(v50)   * 100, 1) if v50   else None
+    pctBoth = round(abBoth / len(vboth) * 100, 1) if vboth else None
+    # giudizio mirrors dashboard sentiment (based on pctBoth, same thresholds)
+    if pctBoth is not None:
+        giudizio = 'trend rialzista' if pctBoth >= 65 else ('fase neutro/mista' if pctBoth >= 45 else 'pressione ribassista')
+    else:
+        giudizio = None
     return {
-        'titoli_sopra_mm200_pct': round(ab200 / n200 * 100, 1) if n200 else None,
-        'titoli_sopra_mm50_pct':  round(ab50  / n50  * 100, 1) if n50  else None,
-        'in_rialzo_settimana_pct': round(rise / n52 * 100, 1) if n52 else None,
-        'nuovi_massimi_52s': nm,
-        'nuovi_minimi_52s':  nm_min,
+        'n':                       n,
+        'titoli_sopra_mm200_pct':  pct200,
+        'titoli_sopra_mm50_pct':   pct50,
+        'sopra_mm50_e_mm200_pct':  pctBoth,
+        'in_rialzo_settimana_pct': round(rise / n_wk * 100, 1) if n_wk else None,
+        'nuovi_massimi_52s':       nm,
+        'nuovi_minimi_52s':        nm_min,
+        'giudizio':                giudizio,
     }
 
 def _handle_mercato_api():
@@ -4463,8 +4482,8 @@ def _handle_mercato_api():
             sym_metrics_map[sym] = {'above50': None, 'above200': None,
                                     'in_rialzo_week': None, 'new_52w_high': None, 'new_52w_low': None}
 
-    # VIX
-    vix_level = None; vix_date = None; vix_var1s = None
+    # VIX (last 10 trading days for 1-week change)
+    vix_level = None; vix_date = None; vix_var1s_punti = None; vix_var1s_pct = None
     try:
         tk_vix = yf.Ticker('^VIX')
         vh = _yf_history(tk_vix, timeout=15, period='10d', interval='1d', auto_adjust=False)
@@ -4474,26 +4493,31 @@ def _handle_mercato_api():
             if vix_closes:
                 vix_level, vix_date = vix_closes[-1]
                 vix_prev = vix_closes[-6][0] if len(vix_closes) >= 6 else vix_closes[0][0]
-                vix_var1s = round(vix_level - vix_prev, 2) if vix_prev else None
+                if vix_prev:
+                    vix_var1s_punti = round(vix_level - vix_prev, 2)
+                    vix_var1s_pct   = round((vix_level - vix_prev) / vix_prev * 100, 2)
                 vix_level = round(vix_level, 2)
     except Exception as e:
         print(f'[mercato] VIX fetch error: {e}', flush=True)
 
-    # Aggregate metrics
-    all_metrics    = list(sym_metrics_map.values())
-    breadth_all    = _mercato_breadth(all_metrics)
+    # Aggregate: total = equity-only (union of USA+Europa+Italia), then per area
+    total_metrics  = [m for sym, m in sym_metrics_map.items() if sym_cat.get(sym) in _MERCATO_TOTAL_CATS]
+    breadth_total  = _mercato_breadth(total_metrics)
     area_breadth   = {}
     for area, cats in _MERCATO_AREA_CATS.items():
         area_syms = [m for sym, m in sym_metrics_map.items() if sym_cat.get(sym) in cats]
         area_breadth[area] = _mercato_breadth(area_syms)
-    if breadth_all:
-        breadth_all['per_area'] = area_breadth
+    if breadth_total:
+        breadth_total['per_area'] = area_breadth
 
     # Regime (mirrors computeRegimeScore in dashboard — raw score, no localStorage smoothing)
-    pct200 = breadth_all.get('titoli_sopra_mm200_pct') if breadth_all else None
+    # Uses all-instruments breadth (not equity-only) to match dashboard global bias
+    all_metrics   = list(sym_metrics_map.values())
+    breadth_all   = _mercato_breadth(all_metrics)
+    pct200_all    = breadth_all.get('titoli_sopra_mm200_pct') if breadth_all else None
     sp_m   = sym_metrics_map.get('^GSPC', {})
-    vixPt     = int(vix_level < 18)   if vix_level is not None else None
-    breadthPt = int(pct200 > 55)      if pct200 is not None else None
+    vixPt     = int(vix_level < 18)      if vix_level  is not None else None
+    breadthPt = int(pct200_all > 55)     if pct200_all is not None else None
     spPt      = int(sp_m.get('above200') is True) if sp_m.get('above200') is not None else None
     pts = [p for p in [vixPt, breadthPt, spPt] if p is not None]
     score = sum(pts) if pts else None
@@ -4509,11 +4533,12 @@ def _handle_mercato_api():
     result = {
         'data': today.isoformat(),
         'vix': {
-            'livello':  vix_level,
-            'data':     vix_date,
-            'var_1s':   vix_var1s,
+            'livello':       vix_level,
+            'data':          vix_date,
+            'var_1s_punti':  vix_var1s_punti,
+            'var_1s_pct':    vix_var1s_pct,
         },
-        'ampiezza': breadth_all or {},
+        'ampiezza': breadth_total or {},
         'regime':   regime_txt,
     }
     with _mercato_cache_lock:
