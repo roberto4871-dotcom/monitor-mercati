@@ -3039,6 +3039,7 @@ _AUTO_COMPUTING_LOCK = _threading.Lock()
 _AUTO_COMPUTE_EVENT  = _threading.Event()
 _AUTO_COMPUTE_EVENT.set()   # SET = nessun calcolo in corso
 _last_regime_score   = 0    # updated by _auto_compute_signals; used by /api/trend
+_last_breadthPt      = 0    # updated by _auto_compute_signals; used by /api/trend for fresh reg_score
 
 def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
     """Scarica 420gg di prezzi e calcola il segnale completo.
@@ -3279,13 +3280,15 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         return None
 
 
-def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist):
+def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
     """Compute trend/MA/crossover data for /api/trend.
-    Returns for ALL signals (BUY/SELL/HOLD), plus mm50, mm200, incrocio, max_12m, dist_max."""
+    Returns for ALL signals (5 levels), plus mm50, mm200, incrocio, max_12m, dist_max.
+    reg_score: fresh regime score (0-3) passed by _handle_trend_api."""
     try:
         import yfinance as yf
         today    = datetime.date.today()
-        start_dl = (today - datetime.timedelta(days=420)).isoformat()
+        # 3 years + 200 for MA200 → ~1300 calendar days; ensures real crossover found
+        start_dl = (today - datetime.timedelta(days=1300)).isoformat()
         end_dl   = (today + datetime.timedelta(days=1)).isoformat()
         hist = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
         if hist is None or hist.empty or len(hist) < 15:
@@ -3371,14 +3374,17 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist):
         price_date = dates[-1]
         final_score = _full_score_at(n - 1)
 
-        if final_score is None:
-            segnale = 'HOLD'
+        # 5-level signal key — mirrors computeAssetSignal() thresholds
+        if final_score is None or (42 <= final_score < 58):
+            key, azione_label = 'neutral', 'Neutro'
         elif final_score >= 70:
-            segnale = 'BUY'
-        elif final_score < 30:
-            segnale = 'SELL'
+            key, azione_label = 'buy',     'Accumula'
+        elif final_score >= 58:
+            key, azione_label = 'hold',    'Mantieni'
+        elif final_score >= 30:
+            key, azione_label = 'caution', 'Cautela'
         else:
-            segnale = 'HOLD'
+            key, azione_label = 'reduce',  'Riduci'
 
         # Period returns
         ws_now = _week_start_p(n - 1)
@@ -3441,10 +3447,13 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist):
                 break
         if crossover_date is None and ma50_now is not None and ma200_now is not None:
             crossover_type = '50 sopra 200' if ma50_now > ma200_now else '50 sotto 200'
+            # Crossover is older than available history — report earliest comparable date
+            first_both = None
             for j in range(n):
                 if ma50_arr[j] is not None and ma200_arr[j] is not None:
-                    crossover_date = dates[j]
+                    first_both = dates[j]
                     break
+            crossover_date = f'prima del {first_both}' if first_both else None
 
         # 12-month high (last 252 trading bars)
         lb12 = min(252, n)
@@ -3455,20 +3464,26 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist):
         data_max_12m = dt12[max_12m_idx]
         dist_max = round((price / max_12m - 1) * 100, 1) if max_12m > 0 else None
 
-        # forza (using last known _last_regime_score)
-        tc_label   = trend or ''
-        is_buy_sig = segnale == 'BUY'
-        trendOk    = (is_buy_sig and 'Rialzo' in tc_label) or (not is_buy_sig and 'Ribasso' in tc_label)
+        # forza — mirrors computeSignal3Conditions() with key-based bullSig/bearSig
+        tc_label = trend or ''
+        bullSig  = key in ('buy', 'hold')
+        bearSig  = key in ('reduce', 'caution')
+        trendOk  = (bullSig and 'Rialzo' in tc_label) or (bearSig and 'Ribasso' in tc_label)
         ma200_flag = (price > ma200_now) if ma200_now is not None else None
-        if is_buy_sig:  momentumOk_f = final_score is not None and final_score >= 65 and ma200_flag is not False
-        else:           momentumOk_f = final_score is not None and final_score <= 35 and ma200_flag is not True
-        if is_buy_sig:
-            macroOk = _last_regime_score >= 2 or (cur_vix is not None and cur_vix < 20)
+        if bullSig:
+            momentumOk_f = final_score is not None and final_score >= 65 and ma200_flag is not False
+        elif bearSig:
+            momentumOk_f = final_score is not None and final_score <= 35 and ma200_flag is not True
         else:
-            macroOk = _last_regime_score <= 1 or (cur_vix is not None and cur_vix > 25)
-        cond_count = sum([trendOk, momentumOk_f, macroOk]) if segnale in ('BUY', 'SELL') else 0
+            momentumOk_f = False   # neutral: no momentum signal
+        if bullSig:
+            macroOk = reg_score >= 2 or (cur_vix is not None and cur_vix < 20)
+        elif bearSig:
+            macroOk = reg_score <= 1 or (cur_vix is not None and cur_vix > 25)
+        else:
+            macroOk = 1 <= reg_score <= 2
+        cond_count = sum([trendOk, momentumOk_f, macroOk]) if key != 'neutral' else 0
         forza = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
-        azione = 'Accumula' if segnale == 'BUY' else ('Riduci' if segnale == 'SELL' else 'Osserva')
 
         return {
             'simbolo':     sym,
@@ -3484,7 +3499,7 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist):
             'data_max_12m': data_max_12m,
             'dist_max':    dist_max,
             'trend':       trend,
-            'azione':      azione,
+            'azione':      azione_label,
             'forza':       forza,
             'forza_punti': round(momentum),
             'avviso':      avviso,
@@ -3506,13 +3521,22 @@ def _handle_trend_api(syms_param):
     if not vix_hist or not sp500_hist:
         return {'errore': 'Dati storici non disponibili'}
 
+    # Compute reg_score fresh: vixPt + stored breadthPt + spPt
+    # mirrors computeRegimeScore(); breadthPt from last auto-compute
+    vx_sorted  = sorted(vix_hist.items())
+    vix_latest = vx_sorted[-1][1] if vx_sorted else None
+    vixPt_t    = 1 if (vix_latest is not None and vix_latest < 18) else 0
+    sp_cls_t   = [v for _, v in sorted(sp500_hist.items())]
+    spPt_t     = (1 if len(sp_cls_t) >= 200 and sp_cls_t[-1] > sum(sp_cls_t[-200:]) / 200 else 0)
+    reg_score_t = vixPt_t + _last_breadthPt + spPt_t  # 0-3
+
     syms_raw = [s.strip() for s in syms_param.split(',') if s.strip()] if syms_param else []
     syms = syms_raw if syms_raw else _TREND_DEFAULT_SYMS
 
     results = []
     for sym in syms:
         cat, name = _INSTRUMENTS_LOOKUP.get(sym, ('', sym))
-        r = _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist)
+        r = _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=reg_score_t)
         if r:
             results.append(r)
 
@@ -3575,8 +3599,9 @@ def _auto_compute_signals():
             sp_ma200_g = sum(sp_cls_g[-200:]) / 200
             spPt_g = 1 if sp_cls_g[-1] > sp_ma200_g else 0
         reg_score_g = vixPt_g + breadthPt_g + spPt_g  # 0-3
-        global _last_regime_score
+        global _last_regime_score, _last_breadthPt
         _last_regime_score = reg_score_g
+        _last_breadthPt    = breadthPt_g
         print(f'[auto] regScore={reg_score_g} (vix={vixPt_g} breadth={breadthPt_g} sp500={spPt_g})'
               f' vix={vix_latest_val:.1f} breadth={breadth:.1f}%' if vix_latest_val and breadth else '')
 
