@@ -3547,6 +3547,297 @@ def _handle_trend_api(syms_param):
     }
 
 
+# ===========================================================================
+# SNAPSHOT API  –  /api/snapshot
+# ===========================================================================
+
+_SNAPSHOT_DEFAULT_SYMS = [
+    '^GSPC', '^NDX', '^DJI', '^STOXX', '^STOXX50E', '^GDAXI', '^FCHI',
+    'FTSEMIB.MI', '^FTSE', '^SSMI', '^N225', 'EEM', 'GC=F', 'EURUSD=X',
+    'BZ=F', '^VIX',
+]
+
+_SNAPSHOT_META = {
+    '^GSPC':      ('S&P 500',                            'USD'),
+    '^NDX':       ('Nasdaq 100',                         'USD'),
+    '^DJI':       ('Dow Jones Industrial Average',       'USD'),
+    '^STOXX':     ('STOXX Europe 600',                   'EUR'),
+    '^STOXX50E':  ('Euro Stoxx 50',                      'EUR'),
+    '^GDAXI':     ('DAX',                                'EUR'),
+    '^FCHI':      ('CAC 40',                             'EUR'),
+    'FTSEMIB.MI': ('FTSE MIB',                           'EUR'),
+    '^FTSE':      ('FTSE 100',                           'GBP'),
+    '^SSMI':      ('SMI',                                'CHF'),
+    '^N225':      ('Nikkei 225',                         'JPY'),
+    'EEM':        ('iShares MSCI Emerging Markets ETF',  'USD'),
+    'GC=F':       ('Oro (futures)',                      'USD'),
+    'EURUSD=X':   ('Euro / Dollaro USA',                 'rate'),
+    'BZ=F':       ('Petrolio Brent (futures)',           'USD'),
+    '^VIX':       ('VIX – Volatilità implicita S&P 500', 'idx'),
+}
+
+_SNAP_NO_YTD_EUR     = {'EURUSD=X', '^VIX'}
+_snapshot_cache      = None
+_snapshot_cache_ts   = 0.0
+_snapshot_cache_lock = threading.Lock()
+_SNAPSHOT_TTL        = 3600
+
+
+def _snap_pct(a, b):
+    if a is None or b is None or b == 0:
+        return None
+    return round((a - b) / b * 100, 2)
+
+
+def _snap_find_close(dates_sorted, prices_sorted, ref_date):
+    """Last close on or before ref_date (binary search)."""
+    i = _bisect.bisect_right(dates_sorted, ref_date) - 1
+    return prices_sorted[i] if i >= 0 else None
+
+
+def _snap_last_correction(prices, dates, threshold=0.10):
+    """Most recent peak-to-trough drawdown >= threshold."""
+    n = len(prices)
+    if n < 20:
+        return None
+    running_max = prices[0]
+    running_max_i = 0
+    corrections = []
+    in_corr = False
+    pk_i = tr_i = None
+    for i in range(n):
+        if prices[i] > running_max:
+            running_max = prices[i]
+            running_max_i = i
+            if in_corr:
+                corrections.append((pk_i, tr_i))
+                in_corr = False
+        dd = (prices[i] - running_max) / running_max if running_max > 0 else 0
+        if not in_corr:
+            if dd <= -threshold:
+                in_corr = True
+                pk_i = running_max_i
+                tr_i = i
+        else:
+            if prices[i] < prices[tr_i]:
+                tr_i = i
+    if in_corr:
+        corrections.append((pk_i, tr_i))
+    if not corrections:
+        return None
+    pk, tr = corrections[-1]
+    calo   = (prices[tr] - prices[pk]) / prices[pk] * 100
+    da_min = (prices[-1] - prices[tr]) / prices[tr] * 100
+    return {
+        'max_data':      dates[pk].isoformat() if hasattr(dates[pk], 'isoformat') else str(dates[pk])[:10],
+        'max_livello':   round(prices[pk], 4),
+        'min_data':      dates[tr].isoformat() if hasattr(dates[tr], 'isoformat') else str(dates[tr])[:10],
+        'min_livello':   round(prices[tr], 4),
+        'calo':          round(calo, 2),
+        'da_min_a_oggi': round(da_min, 2),
+    }
+
+
+def _snap_ytd_drawdown(prices, dates):
+    """Largest peak-to-trough drawdown in the YTD window."""
+    n = len(prices)
+    if n < 2:
+        return None
+    cur_max = prices[0]
+    cur_max_i = 0
+    max_dd = 0.0
+    dd_pk_i = dd_tr_i = 0
+    for i in range(1, n):
+        if prices[i] > cur_max:
+            cur_max = prices[i]
+            cur_max_i = i
+        else:
+            dd = (prices[i] - cur_max) / cur_max if cur_max > 0 else 0
+            if dd < max_dd:
+                max_dd = dd
+                dd_pk_i = cur_max_i
+                dd_tr_i = i
+    return {
+        'calo': round(max_dd * 100, 2),
+        'dal':  dates[dd_pk_i].isoformat() if hasattr(dates[dd_pk_i], 'isoformat') else str(dates[dd_pk_i])[:10],
+        'al':   dates[dd_tr_i].isoformat() if hasattr(dates[dd_tr_i], 'isoformat') else str(dates[dd_tr_i])[:10],
+    }
+
+
+def _snap_download_hist(sym):
+    """Download max history for one symbol, auto_adjust=False. Returns (dates[], prices[])."""
+    import yfinance as yf
+    try:
+        hist = yf.Ticker(sym).history(period='max', auto_adjust=False)
+        if hist is None or hist.empty:
+            return [], []
+        closes = hist['Close'].tolist()
+        dates  = [d.date() if hasattr(d, 'date') else d for d in hist.index]
+        pairs  = [(d, c) for d, c in zip(dates, closes) if c is not None and c == c and c > 0]
+        pairs.sort(key=lambda x: x[0])
+        if not pairs:
+            return [], []
+        return [p[0] for p in pairs], [p[1] for p in pairs]
+    except Exception as e:
+        print(f'[snapshot] download error {sym}: {e}', flush=True)
+        return [], []
+
+
+def _compute_one_snapshot(sym, dates, prices, fx_hists):
+    """Compute snapshot dict for one symbol."""
+    meta   = _SNAPSHOT_META.get(sym, (sym, 'USD'))
+    nome, valuta = meta
+    if not dates:
+        return None
+
+    last_date  = dates[-1]
+    last_close = prices[-1]
+
+    # --- var_1s: previous Friday's close ---
+    wd      = last_date.weekday()   # Mon=0 … Fri=4
+    days_bk = (wd - 4) % 7 or 7    # 0→7 (Friday→prev Friday), else days since Fri
+    prev_fri = last_date - datetime.timedelta(days=days_bk)
+    var_1s   = _snap_pct(last_close, _snap_find_close(dates, prices, prev_fri))
+
+    # --- var_1m: last close of previous calendar month ---
+    import calendar as _cal
+    if last_date.month == 1:
+        pm_last = datetime.date(last_date.year - 1, 12, 31)
+    else:
+        pm_last = datetime.date(last_date.year, last_date.month - 1,
+                                _cal.monthrange(last_date.year, last_date.month - 1)[1])
+    var_1m = _snap_pct(last_close, _snap_find_close(dates, prices, pm_last))
+
+    # --- var_ytd: last close of previous year ---
+    py_last = datetime.date(last_date.year - 1, 12, 31)
+    ytd_ref = _snap_find_close(dates, prices, py_last)
+    var_ytd = _snap_pct(last_close, ytd_ref)
+
+    # --- var_12m ---
+    d_12m   = last_date - datetime.timedelta(days=365)
+    var_12m = _snap_pct(last_close, _snap_find_close(dates, prices, d_12m))
+
+    # --- var_ytd_eur ---
+    var_ytd_eur = None
+    if sym not in _SNAP_NO_YTD_EUR and valuta not in (None, 'rate', 'idx'):
+        if valuta == 'EUR':
+            var_ytd_eur = var_ytd
+        else:
+            fx_key = {'USD': 'EURUSD=X', 'GBP': 'GBPEUR=X',
+                      'CHF': 'CHFEUR=X', 'JPY': 'JPYEUR=X'}.get(valuta)
+            if fx_key and fx_key in fx_hists:
+                fx_d, fx_p = fx_hists[fx_key]
+                fx_now = _snap_find_close(fx_d, fx_p, last_date)
+                fx_ytd = _snap_find_close(fx_d, fx_p, py_last)
+                if fx_now and fx_ytd and ytd_ref and fx_now > 0 and fx_ytd > 0 and ytd_ref > 0:
+                    if valuta == 'USD':   # EURUSD: 1 EUR = X USD → 1 USD = 1/X EUR
+                        p_now = last_close / fx_now
+                        p_ref = ytd_ref    / fx_ytd
+                    else:                 # GBPEUR/CHFEUR/JPYEUR: 1 unit = X EUR
+                        p_now = last_close * fx_now
+                        p_ref = ytd_ref    * fx_ytd
+                    var_ytd_eur = _snap_pct(p_now, p_ref)
+
+    # --- record: all-time high close ---
+    max_close = max(prices)
+    max_i     = prices.index(max_close)
+    record    = {
+        'data':    dates[max_i].isoformat() if hasattr(dates[max_i], 'isoformat') else str(dates[max_i])[:10],
+        'livello': round(max_close, 4),
+    }
+    dist_record = _snap_pct(last_close, max_close)
+
+    # --- ultima_correzione: last -10%+ drawdown ---
+    ultima_correzione = _snap_last_correction(prices, dates)
+
+    # --- calo_anno: largest YTD drawdown ---
+    year_start = datetime.date(last_date.year, 1, 1)
+    i_ytd      = _bisect.bisect_left(dates, year_start)
+    yt_dates   = dates[i_ytd:]
+    yt_prices  = prices[i_ytd:]
+    calo_anno  = _snap_ytd_drawdown(yt_prices, yt_dates) if len(yt_prices) >= 2 else None
+
+    display_valuta = valuta if valuta not in (None, 'rate', 'idx') else None
+    return {
+        'simbolo':           sym,
+        'nome':              nome,
+        'valuta':            display_valuta,
+        'chiusura':          round(last_close, 4),
+        'data':              last_date.isoformat() if hasattr(last_date, 'isoformat') else str(last_date)[:10],
+        'var_1s':            var_1s,
+        'var_1m':            var_1m,
+        'var_ytd':           var_ytd,
+        'var_ytd_eur':       var_ytd_eur,
+        'var_12m':           var_12m,
+        'record':            record,
+        'dist_record':       dist_record,
+        'ultima_correzione': ultima_correzione,
+        'calo_anno':         calo_anno,
+    }
+
+
+def _build_snapshot(syms):
+    """Download histories in parallel and compute snapshot."""
+    needed_fx = set()
+    for sym in syms:
+        valuta = _SNAPSHOT_META.get(sym, (sym, 'USD'))[1]
+        if sym in _SNAP_NO_YTD_EUR or valuta in (None, 'rate', 'idx', 'EUR'):
+            continue
+        fx = {'USD': 'EURUSD=X', 'GBP': 'GBPEUR=X',
+              'CHF': 'CHFEUR=X', 'JPY': 'JPYEUR=X'}.get(valuta)
+        if fx and fx not in syms:
+            needed_fx.add(fx)
+
+    all_syms = list(syms) + list(needed_fx)
+    hists    = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(_snap_download_hist, s): s for s in all_syms}
+        for f in as_completed(futs):
+            s = futs[f]
+            try:
+                hists[s] = f.result()
+            except Exception as e:
+                hists[s] = ([], [])
+                print(f'[snapshot] {s}: {e}', flush=True)
+
+    fx_hists = {s: hists[s] for s in ['EURUSD=X', 'GBPEUR=X', 'CHFEUR=X', 'JPYEUR=X'] if s in hists}
+
+    result = []
+    for sym in syms:
+        if sym not in hists:
+            continue
+        d, p = hists[sym]
+        entry = _compute_one_snapshot(sym, d, p, fx_hists)
+        if entry:
+            result.append(entry)
+    return result
+
+
+def _handle_snapshot_api(syms_param):
+    global _snapshot_cache, _snapshot_cache_ts
+    syms = ([s.strip() for s in syms_param.split(',') if s.strip()]
+            if syms_param else list(_SNAPSHOT_DEFAULT_SYMS))
+    is_default = (syms == list(_SNAPSHOT_DEFAULT_SYMS))
+
+    if is_default:
+        with _snapshot_cache_lock:
+            if _snapshot_cache is not None and (time.time() - _snapshot_cache_ts) < _SNAPSHOT_TTL:
+                return json.dumps({'simboli': _snapshot_cache,
+                                   'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
+                                   'cached': True}, ensure_ascii=False)
+
+    data = _build_snapshot(syms)
+
+    if is_default:
+        with _snapshot_cache_lock:
+            _snapshot_cache    = data
+            _snapshot_cache_ts = time.time()
+
+    return json.dumps({'simboli': data,
+                       'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'},
+                      ensure_ascii=False)
+
+
 def _auto_compute_signals():
     """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
     global _AUTO_COMPUTING
@@ -3948,6 +4239,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             params   = urllib.parse.parse_qs(parsed.query)
             syms_p   = params.get('simboli', [''])[0]
             self._json(_handle_trend_api(syms_p))
+        elif self.path.startswith('/api/snapshot'):
+            parsed   = urllib.parse.urlparse(self.path)
+            params   = urllib.parse.parse_qs(parsed.query)
+            syms_p   = params.get('simboli', [''])[0]
+            self._json(_handle_snapshot_api(syms_p))
         elif self.path == '/api/signals' or self.path.startswith('/api/signals?'):
             self._json(_signals_json())
         elif self.path == '/api/signals.txt':

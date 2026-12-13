@@ -21,12 +21,14 @@ jobs:
           URL_JSON="$BASE/api/signals"
           URL_TXT="$BASE/api/signals.txt"
           URL_TREND="$BASE/api/trend"
+          URL_SNAP="$BASE/api/snapshot"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
             if curl -sf --max-time 240 "$URL_JSON"  -o /tmp/ultimo.json \
             && curl -sf --max-time 240 "$URL_TXT"   -o /tmp/ultimo.txt \
-            && curl -sf --max-time 240 "$URL_TREND" -o /tmp/trend.json; then
+            && curl -sf --max-time 240 "$URL_TREND" -o /tmp/trend.json \
+            && curl -sf --max-time 300 "$URL_SNAP"  -o /tmp/snapshot.json; then
               echo "Download completato"
               break
             fi
@@ -74,6 +76,22 @@ jobs:
                   print(f'ERRORE trend: dati incompleti per {s["simbolo"]}')
                   sys.exit(1)
           print(f'OK trend — {len(simboli_trend)} simboli, generato_il={td.get("generato_il","?")}')
+
+          # Valida snapshot
+          with open('/tmp/snapshot.json') as f:
+              sd = json.load(f)
+          simboli_snap = sd.get('simboli', [])
+          required_snap = {'^GSPC','FTSEMIB.MI','GC=F','^VIX','EURUSD=X'}
+          found_snap = {s['simbolo'] for s in simboli_snap}
+          missing_snap = required_snap - found_snap
+          if missing_snap:
+              print(f'ERRORE snapshot: simboli mancanti: {missing_snap}')
+              sys.exit(1)
+          for s in simboli_snap:
+              if s.get('chiusura') is None or s.get('var_ytd') is None:
+                  print(f'ERRORE snapshot: dati incompleti per {s["simbolo"]}')
+                  sys.exit(1)
+          print(f'OK snapshot — {len(simboli_snap)} simboli, generato_il={sd.get("generato_il","?")}')
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
@@ -100,9 +118,10 @@ jobs:
               print(json.load(f).get('aggiornato_al', ''))
           ")
 
-          cp /tmp/ultimo.json segnali/ultimo.json
-          cp /tmp/ultimo.txt  segnali/ultimo.txt
-          cp /tmp/trend.json  segnali/trend.json
+          cp /tmp/ultimo.json   segnali/ultimo.json
+          cp /tmp/ultimo.txt    segnali/ultimo.txt
+          cp /tmp/trend.json    segnali/trend.json
+          cp /tmp/snapshot.json segnali/snapshot.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
