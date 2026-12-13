@@ -4412,26 +4412,6 @@ def _handle_mercato_api():
     today = datetime.date.today()
     start = today - datetime.timedelta(days=420)  # ~200 trading days + buffer
 
-    # Deduplicate symbols; track category per symbol for area grouping
-    sym_cat = {}
-    for sym, cat, _name in _AUTO_SYMBOLS:
-        if sym not in sym_cat:
-            sym_cat[sym] = cat
-    syms = list(sym_cat.keys())
-
-    print(f'[mercato] downloading {len(syms)} symbols for breadth…', flush=True)
-    try:
-        import pandas as pd
-        raw = _yf_download(
-            syms, start=str(start),
-            end=str(today + datetime.timedelta(days=1)),
-            interval='1d', auto_adjust=False,
-            group_by='ticker', progress=False, threads=True,
-        )
-    except Exception as e:
-        print(f'[mercato] download failed: {e}', flush=True)
-        raw = None
-
     def _safe_float(v):
         try:
             f = float(v)
@@ -4439,48 +4419,67 @@ def _handle_mercato_api():
         except Exception:
             return None
 
-    def _sym_metrics(closes):
-        """Compute all breadth metrics for one symbol's close series."""
-        n = len(closes)
-        if n < 5:
-            return {'above50': None, 'above200': None,
-                    'in_rialzo_week': None, 'new_52w_high': None, 'new_52w_low': None}
-        cur   = closes[-1]
-        ma50  = sum(closes[-50:])  / 50  if n >= 50  else None
-        ma200 = sum(closes[-200:]) / 200 if n >= 200 else None
-        # Weekly return: compare to close 5 trading days ago
-        prev_week = closes[-6] if n >= 6 else closes[0]
-        # 52-week: last 252 trading days
-        yr = closes[-252:] if n >= 252 else closes
-        return {
-            'above200':       (cur > ma200) if ma200 is not None else None,
-            'above50':        (cur > ma50)  if ma50  is not None else None,
-            'in_rialzo_week': cur > prev_week,
-            'new_52w_high':   cur >= max(yr),
-            'new_52w_low':    cur <= min(yr),
-            'cur':            cur,
-            'ma200':          ma200,
-        }
+    # Deduplicate symbols; track category per symbol for area grouping
+    sym_cat = {}
+    for sym, cat, _name in _AUTO_SYMBOLS:
+        if sym not in sym_cat:
+            sym_cat[sym] = cat
+    all_syms    = list(sym_cat.keys())
+    equity_syms = [s for s, c in sym_cat.items() if c in _MERCATO_TOTAL_CATS]
 
-    sym_metrics_map = {}
-    is_multi = raw is not None and not raw.empty and isinstance(raw.columns, pd.MultiIndex) if raw is not None else False
-    if raw is not None and not raw.empty:
-        for sym in syms:
+    # Step 1: use existing fetch_ma_batch for above50/above200 (already cached, proven working)
+    print(f'[mercato] fetch_ma_batch for {len(all_syms)} symbols…', flush=True)
+    ma_data = fetch_ma_batch(all_syms)   # {sym: {above50, above200, cur, ma50, ma200}}
+
+    # Step 2: download only equity symbols (144) for 52w high/low + weekly change
+    print(f'[mercato] downloading {len(equity_syms)} equity symbols for 52w/weekly…', flush=True)
+    try:
+        import pandas as pd
+        raw_eq = _yf_download(
+            equity_syms, start=str(start),
+            end=str(today + datetime.timedelta(days=1)),
+            interval='1d', auto_adjust=False,
+            group_by='ticker', progress=False, threads=True,
+        )
+    except Exception as e:
+        print(f'[mercato] equity download failed: {e}', flush=True)
+        raw_eq = None
+
+    # 52w/weekly extra metrics per equity symbol
+    extra = {}
+    is_multi_eq = (raw_eq is not None and not raw_eq.empty and
+                   isinstance(raw_eq.columns, pd.MultiIndex)) if raw_eq is not None else False
+    if raw_eq is not None and not raw_eq.empty:
+        for sym in equity_syms:
             try:
-                if is_multi:
-                    hist = raw[sym].dropna(subset=['Close'])
-                else:
-                    hist = raw.dropna(subset=['Close'])
+                hist = (raw_eq[sym] if is_multi_eq else raw_eq).dropna(subset=['Close'])
                 closes = [_safe_float(v) for v in hist['Close'].tolist()]
                 closes = [c for c in closes if c is not None]
-                sym_metrics_map[sym] = _sym_metrics(closes)
+                if len(closes) < 5:
+                    extra[sym] = {}; continue
+                cur = closes[-1]
+                prev_wk = closes[-6] if len(closes) >= 6 else closes[0]
+                yr = closes[-252:] if len(closes) >= 252 else closes
+                extra[sym] = {
+                    'in_rialzo_week': cur > prev_wk,
+                    'new_52w_high':   cur >= max(yr),
+                    'new_52w_low':    cur <= min(yr),
+                }
             except Exception:
-                sym_metrics_map[sym] = {'above50': None, 'above200': None,
-                                        'in_rialzo_week': None, 'new_52w_high': None, 'new_52w_low': None}
-    else:
-        for sym in syms:
-            sym_metrics_map[sym] = {'above50': None, 'above200': None,
-                                    'in_rialzo_week': None, 'new_52w_high': None, 'new_52w_low': None}
+                extra[sym] = {}
+
+    # Merge MA data + extra into sym_metrics_map
+    sym_metrics_map = {}
+    for sym in all_syms:
+        ma  = ma_data.get(sym, {})
+        ext = extra.get(sym, {})
+        sym_metrics_map[sym] = {
+            'above200':       ma.get('above200'),
+            'above50':        ma.get('above50'),
+            'in_rialzo_week': ext.get('in_rialzo_week'),
+            'new_52w_high':   ext.get('new_52w_high'),
+            'new_52w_low':    ext.get('new_52w_low'),
+        }
 
     # VIX (last 10 trading days for 1-week change)
     vix_level = None; vix_date = None; vix_var1s_punti = None; vix_var1s_pct = None
