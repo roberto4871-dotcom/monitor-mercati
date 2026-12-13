@@ -4962,6 +4962,39 @@ MOVIMENTI_TTL = 600  # 10 min
 _prev_yields_cache      = {'btp10': None, 'bund10': None, 'data': None, 'ts': 0}
 _prev_yields_cache_lock = threading.Lock()
 
+_ecb_eurusd_cache      = {'data': None, 'ts': 0}
+_ecb_eurusd_cache_lock = threading.Lock()
+
+
+def _get_ecb_eurusd():
+    """Return sorted list of (date_str, usd_per_eur) from ECB reference rates API."""
+    with _ecb_eurusd_cache_lock:
+        if _ecb_eurusd_cache['data'] and time.time() - _ecb_eurusd_cache['ts'] < 3600:
+            return _ecb_eurusd_cache['data']
+    try:
+        import urllib.request
+        url = ('https://data-api.ecb.europa.eu/service/data/EXR/'
+               'D.USD.EUR.SP00.A?lastNObservations=5&format=jsondata')
+        with urllib.request.urlopen(url, timeout=15) as r:
+            d = json.loads(r.read())
+        obs_dims = d['structure']['dimensions']['observation']
+        dates    = [v['id'] for v in obs_dims[0]['values']]
+        series   = d['dataSets'][0]['series']
+        sk       = list(series.keys())[0]
+        rates = []
+        for idx_str, vals in series[sk]['observations'].items():
+            idx = int(idx_str)
+            if idx < len(dates) and vals[0] is not None:
+                rates.append((dates[idx], round(float(vals[0]), 4)))
+        rates.sort(key=lambda x: x[0])
+        with _ecb_eurusd_cache_lock:
+            _ecb_eurusd_cache.update({'data': rates, 'ts': time.time()})
+        print(f'[movimenti] ECB EUR/USD last={rates[-1] if rates else None}', flush=True)
+        return rates
+    except Exception as e:
+        print(f'[movimenti] ECB fetch error: {e}', flush=True)
+        return None
+
 
 def _get_prev_yields():
     """Return (btp10, bund10, data_str) from bond/storico_10a.json (GitHub dati-segnali)."""
@@ -5025,9 +5058,11 @@ def _movimenti_impl():
     eu_closed  = is_weekend or rome_hour >= 17.5
     us_closed  = is_weekend or rome_hour >= 21.5
 
-    # Collect symbols to download
+    # Collect symbols to download — EUR/USD handled via ECB, skip yfinance for it
     all_mkt_syms = []
     for _, pri, fb, *_ in _MOVIMENTI_CFG:
+        if pri == 'EURUSD=X':
+            continue
         for s in ([pri] + ([fb] if fb else [])):
             if s not in all_mkt_syms:
                 all_mkt_syms.append(s)
@@ -5036,12 +5071,16 @@ def _movimenti_impl():
     print(f'[movimenti] downloading {len(all_mkt_syms)} syms from {mkt_start}…', flush=True)
     import pandas as pd
 
-    # Fetch prev yields in background while downloading market data
+    # Fetch ECB EUR/USD, prev yields in background while downloading market data
     _yields_result = [None, None, None]
+    _ecb_result    = [None]
     def _fetch_yields_bg():
         _yields_result[0], _yields_result[1], _yields_result[2] = _get_prev_yields()
+    def _fetch_ecb_bg():
+        _ecb_result[0] = _get_ecb_eurusd()
     _yt = threading.Thread(target=_fetch_yields_bg, daemon=True)
-    _yt.start()
+    _et = threading.Thread(target=_fetch_ecb_bg,    daemon=True)
+    _yt.start(); _et.start()
 
     try:
         mkt_raw = _yf_download(
@@ -5058,8 +5097,9 @@ def _movimenti_impl():
         print(f'[movimenti] download error: {e}', flush=True)
         mkt_raw = None
 
-    _yt.join(timeout=12)
+    _yt.join(timeout=12); _et.join(timeout=15)
     btp10_prev, bund10_prev, btp_prev_data = _yields_result
+    ecb_rates = _ecb_result[0]   # list[(date_str, rate)] sorted asc, or None
     print(f'[movimenti] btp10_prev={btp10_prev} bund10_prev={bund10_prev}', flush=True)
 
     is_multi = (mkt_raw is not None and not mkt_raw.empty and
@@ -5085,6 +5125,30 @@ def _movimenti_impl():
     strumenti = []
 
     for nome, pri, fb, unita, soglia, exchange in _MOVIMENTI_CFG:
+
+        # EUR/USD: use ECB reference rate, not yfinance
+        if pri == 'EURUSD=X':
+            if ecb_rates and len(ecb_rates) >= 2:
+                dt, level    = ecb_rates[-1]
+                prev_dt, prev = ecb_rates[-2]
+                var  = round((level / prev - 1) * 100, 2)
+                strumenti.append({
+                    'nome':      nome,
+                    'simbolo':   'ECB_EURUSD',
+                    'fonte':     'BCE',
+                    'livello':   level,
+                    'prec':      prev,
+                    'data_prec': prev_dt,
+                    'var':       var,
+                    'unita':     unita,
+                    'ora_dato':  dt,
+                    'chiuso':    False,
+                    'soglia':    soglia,
+                    'superata':  abs(var) >= soglia,
+                })
+            continue
+
+        # All other instruments: yfinance series
         level, prev, dt, prev_dt = None, None, None, None
         used = None
         for sym in ([pri] + ([fb] if fb else [])):
