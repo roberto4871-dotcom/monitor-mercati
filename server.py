@@ -4545,6 +4545,177 @@ def _handle_mercato_api():
     return result
 
 
+# ── /api/portafogli/rendimenti ───────────────────────────────────────────────
+_PORTAFOGLI_SYMS = [
+    'IUSQ.DE','EUNH.DE','EUN5.DE','4GLD.DE','SXR8.DE','SXRV.DE',
+    'EXSA.DE','EUN2.DE','IS3N.DE','IITB.MI','SXRQ.DE','IBCI.DE',
+    'EUNW.DE','IUSM.DE','IS3C.DE','EUNA.DE','XEON.DE','EUNL.DE',
+    'IBCH.DE','XAD1.DE',
+]
+
+_portafogli_cache      = {'data': None, 'ts': 0}
+_portafogli_cache_lock = threading.Lock()
+PORTAFOGLI_TTL = 3600
+
+def _handle_portafogli_rendimenti():
+    with _portafogli_cache_lock:
+        if _portafogli_cache['data'] and (time.time() - _portafogli_cache['ts']) < PORTAFOGLI_TTL:
+            return _portafogli_cache['data']
+
+    today = datetime.date.today()
+    start = today - datetime.timedelta(days=800)  # 2+ years
+
+    print(f'[portafogli] downloading {len(_PORTAFOGLI_SYMS)} ETFs…', flush=True)
+    try:
+        import pandas as pd
+        raw = _yf_download(
+            _PORTAFOGLI_SYMS,
+            start=str(start),
+            end=str(today + datetime.timedelta(days=1)),
+            interval='1d', auto_adjust=False,
+            group_by='ticker', progress=False, threads=True,
+        )
+    except Exception as e:
+        print(f'[portafogli] download error: {e}', flush=True)
+        raw = None
+
+    def _safe(v):
+        try:
+            f = float(v)
+            return None if f != f else f
+        except Exception:
+            return None
+
+    def _ref_date(last_dt, days=None, ytd=False):
+        """Return reference date for period start."""
+        if ytd:
+            return datetime.date(last_dt.year, 1, 1) - datetime.timedelta(days=1)
+        return last_dt - datetime.timedelta(days=days)
+
+    def _last_on_or_before(dates_sorted, ref_date):
+        """Find last date string <= ref_date (binary-search style)."""
+        result = None
+        for d in dates_sorted:
+            if d <= ref_date.isoformat():
+                result = d
+            else:
+                break
+        return result
+
+    def _compute_etf(sym, hist):
+        """Return ETF row dict from history DataFrame."""
+        hist = hist.dropna(subset=['Close'])
+        if hist.empty:
+            return None, sym  # ritardo
+
+        # Build date-indexed dicts for Close and Adj Close
+        dates  = [str(d.date()) for d in hist.index]
+        closes = {d: _safe(v) for d, v in zip(dates, hist['Close'])}
+        # Adj Close column name varies
+        adj_col = 'Adj Close' if 'Adj Close' in hist.columns else 'Close'
+        adjs    = {d: _safe(v) for d, v in zip(dates, hist[adj_col])}
+
+        # Remove None values
+        dates  = [d for d in dates if closes.get(d) is not None]
+        dates_sorted = sorted(dates)
+        if not dates_sorted:
+            return None, sym
+
+        last_date = dates_sorted[-1]
+        last_dt   = datetime.date.fromisoformat(last_date)
+        px        = closes.get(last_date)
+        adj_last  = adjs.get(last_date)
+
+        # Fetch long name from yfinance if not in _SYM_NAME_OVERRIDE
+        nome = _SYM_NAME_OVERRIDE.get(sym) or _INSTRUMENTS_LOOKUP.get(sym, ('',''))[1] or sym
+
+        def _ret(ref_dt):
+            d_ref = _last_on_or_before(dates_sorted, ref_dt)
+            if d_ref is None or d_ref == last_date:
+                return None, None
+            adj_ref = adjs.get(d_ref)
+            if adj_ref and adj_last:
+                return round((adj_last / adj_ref - 1) * 100, 2), d_ref
+            return None, d_ref
+
+        w,  wd  = _ret(_ref_date(last_dt, days=7))
+        m,  md  = _ret(_ref_date(last_dt, days=31))
+        ytd_r, yd = _ret(_ref_date(last_dt, ytd=True))
+        a12, ad = _ret(_ref_date(last_dt, days=365))
+
+        return {
+            's':    sym,
+            'nome': nome,
+            'px':   round(px, 4) if px else None,
+            'd':    last_date,
+            'w':    w,   'wd': wd,
+            'm':    m,   'md': md,
+            'ytd':  ytd_r, 'yd': yd,
+            'a12':  a12, 'ad': ad,
+        }, None  # None = no ritardo
+
+    dati    = []
+    ritardi = []
+    is_multi = (raw is not None and not raw.empty and
+                isinstance(raw.columns, pd.MultiIndex)) if raw is not None else False
+
+    for sym in _PORTAFOGLI_SYMS:
+        try:
+            if raw is None or raw.empty:
+                ritardi.append(sym); continue
+            hist = (raw[sym] if is_multi else raw).copy()
+            row, ritardo = _compute_etf(sym, hist)
+            if ritardo:
+                # Try fetching name separately
+                try:
+                    tk = yf.Ticker(sym)
+                    info = tk.info
+                    nome = info.get('longName') or info.get('shortName') or sym
+                except Exception:
+                    nome = sym
+                dati.append({'s': sym, 'nome': nome, 'px': None, 'd': None,
+                             'w': None, 'wd': None, 'm': None, 'md': None,
+                             'ytd': None, 'yd': None, 'a12': None, 'ad': None})
+                ritardi.append(sym)
+            else:
+                dati.append(row)
+        except Exception as e:
+            print(f'[portafogli] {sym} error: {e}', flush=True)
+            dati.append({'s': sym, 'nome': sym, 'px': None, 'd': None,
+                         'w': None, 'wd': None, 'm': None, 'md': None,
+                         'ytd': None, 'yd': None, 'a12': None, 'ad': None})
+            ritardi.append(sym)
+
+    # Enrich names from yfinance for symbols without a good name
+    syms_no_name = [row['s'] for row in dati if not row.get('nome') or row['nome'] == row['s']]
+    if syms_no_name:
+        try:
+            tks = yf.Tickers(' '.join(syms_no_name))
+            for sym in syms_no_name:
+                try:
+                    info = tks.tickers[sym].info
+                    n = info.get('longName') or info.get('shortName')
+                    if n:
+                        for row in dati:
+                            if row['s'] == sym:
+                                row['nome'] = n
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
+    result = {
+        'aggiornato_al': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'dati':    dati,
+        'ritardi': ritardi,
+    }
+    with _portafogli_cache_lock:
+        _portafogli_cache['data'] = result
+        _portafogli_cache['ts']   = time.time()
+    print(f'[portafogli] ok — {len(dati)} ETF, ritardi={ritardi}', flush=True)
+    return result
+
+
 def _auto_compute_signals():
     """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
     global _AUTO_COMPUTING
@@ -4958,6 +5129,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_serie_nomi_api())
         elif self.path.startswith('/api/mercato'):
             self._json(_handle_mercato_api())
+        elif self.path.startswith('/api/portafogli/rendimenti'):
+            self._json(_handle_portafogli_rendimenti())
         elif self.path.startswith('/api/snapshot'):
             parsed   = urllib.parse.urlparse(self.path)
             params   = urllib.parse.parse_qs(parsed.query)

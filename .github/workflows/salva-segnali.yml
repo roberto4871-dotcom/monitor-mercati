@@ -26,17 +26,19 @@ jobs:
           URL_NOMI="$BASE/api/serie/nomi"
           URL_BOND="$BASE/api/b/titoli"
           URL_MERCATO="$BASE/api/mercato"
+          URL_PORTAFOGLI="$BASE/api/portafogli/rendimenti"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
-            if curl -sf --max-time 240 "$URL_JSON"     -o /tmp/ultimo.json \
-            && curl -sf --max-time 240 "$URL_TXT"      -o /tmp/ultimo.txt \
-            && curl -sf --max-time 240 "$URL_TREND"    -o /tmp/trend.json \
-            && curl -sf --max-time 300 "$URL_SNAP"     -o /tmp/snapshot.json \
-            && curl -sf --max-time 600 "$URL_SERIE6M"  -o /tmp/serie6mesi.json \
-            && curl -sf --max-time 60  "$URL_NOMI"     -o /tmp/serienomi.json \
-            && curl -sf --max-time 300 "$URL_BOND"     -o /tmp/bond.json \
-            && curl -sf --max-time 600 "$URL_MERCATO"  -o /tmp/mercato.json; then
+            if curl -sf --max-time 240 "$URL_JSON"        -o /tmp/ultimo.json \
+            && curl -sf --max-time 240 "$URL_TXT"         -o /tmp/ultimo.txt \
+            && curl -sf --max-time 240 "$URL_TREND"       -o /tmp/trend.json \
+            && curl -sf --max-time 300 "$URL_SNAP"        -o /tmp/snapshot.json \
+            && curl -sf --max-time 600 "$URL_SERIE6M"     -o /tmp/serie6mesi.json \
+            && curl -sf --max-time 60  "$URL_NOMI"        -o /tmp/serienomi.json \
+            && curl -sf --max-time 300 "$URL_BOND"        -o /tmp/bond.json \
+            && curl -sf --max-time 600 "$URL_MERCATO"     -o /tmp/mercato.json \
+            && curl -sf --max-time 120 "$URL_PORTAFOGLI"  -o /tmp/portafogli.json; then
               echo "Download completato"
               break
             fi
@@ -155,6 +157,19 @@ jobs:
               sys.exit(1)
           print(f'OK mercato — mm200={amp.get("titoli_sopra_mm200_pct")}%, '
                 f'vix={md.get("vix",{}).get("livello")}, regime={md.get("regime","?")}')
+
+          # Valida portafogli
+          with open('/tmp/portafogli.json') as f:
+              pd_data = json.load(f)
+          etf_list = pd_data.get('dati', [])
+          if len(etf_list) < 20:
+              print(f'ERRORE portafogli: solo {len(etf_list)} ETF (minimo 20)')
+              sys.exit(1)
+          missing_ret = [e['s'] for e in etf_list if e.get('ytd') is None and e['s'] not in pd_data.get('ritardi',[])]
+          if missing_ret:
+              print(f'ERRORE portafogli: rendimento ytd mancante per {missing_ret}')
+              sys.exit(1)
+          print(f'OK portafogli — {len(etf_list)} ETF, ritardi={pd_data.get("ritardi",[])}')
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
@@ -172,7 +187,7 @@ jobs:
             /tmp/repo-dati
 
           cd /tmp/repo-dati
-          mkdir -p segnali/archivio serie bond segnali
+          mkdir -p segnali/archivio serie bond portafogli
 
           # Leggi la data di aggiornamento dal JSON
           DATA=$(python3 -c "
@@ -189,11 +204,12 @@ jobs:
           cp /tmp/serienomi.json  serie/nomi.json
           cp /tmp/bond.json       bond/titoli.json
           cp /tmp/mercato.json    segnali/mercato.json
+          cp /tmp/portafogli.json portafogli/rendimenti.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
 
-          git add segnali/ serie/ bond/
+          git add segnali/ serie/ bond/ portafogli/
 
           if git diff --cached --quiet; then
             echo "Nessuna modifica rispetto al commit precedente, skip."
