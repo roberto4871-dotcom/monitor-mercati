@@ -5002,6 +5002,17 @@ def _rome_time():
 
 
 def _handle_movimenti_api():
+    try:
+        return _movimenti_impl()
+    except Exception as _e:
+        import traceback as _tb
+        print(f'[movimenti] CRASH: {_e}\n{_tb.format_exc()}', flush=True)
+        tz_r = datetime.timezone(datetime.timedelta(hours=1))
+        return {'aggiornato_al': datetime.datetime.now(tz_r).isoformat(),
+                'strumenti': [], 'superate': [], 'errore': str(_e)}
+
+
+def _movimenti_impl():
     with _movimenti_cache_lock:
         if _movimenti_cache['data'] and (time.time() - _movimenti_cache['ts']) < MOVIMENTI_TTL:
             return _movimenti_cache['data']
@@ -5156,6 +5167,7 @@ def _handle_movimenti_api():
     print(f'[movimenti] ok — {len(strumenti)} strumenti, superate={result["superate"]}',
           flush=True)
     return result
+    # end of _movimenti_impl
 
 
 def _auto_compute_signals():
