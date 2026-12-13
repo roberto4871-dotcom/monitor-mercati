@@ -6,6 +6,9 @@ on:
     - cron: '40 16 * * 1-5'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   salva:
     runs-on: ubuntu-latest
@@ -67,5 +70,5 @@ jobs:
             echo "Nessuna modifica"
           else
             git commit -m "aggiorna segnali/movimenti.json — $(date -u '+%Y-%m-%dT%H:%MZ')"
-            git push
+            git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" HEAD:dati-segnali
           fi
