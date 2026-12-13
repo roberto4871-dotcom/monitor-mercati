@@ -5579,19 +5579,23 @@ def _bond_yield_curve(bonds):
     today = datetime.date.today()
     targets = [2, 3, 5, 7, 10, 15, 20, 30]
 
-    def _curve(paese_kw, skip_mon_kw=None):
+    def _curve(paese_kw, only_cats=None):
         pts = []
         for b in bonds:
             if b.get('yield') is None or not b.get('scadenza'): continue
             mon = b.get('monitor', '')
-            if skip_mon_kw and any(k in mon for k in skip_mon_kw): continue
-            if paese_kw and paese_kw not in b.get('paese', ''): continue
             if any(k in mon for k in ('Bancari','Corporate','Green')): continue
+            if paese_kw and paese_kw not in b.get('paese', ''): continue
+            if only_cats:
+                cat = _bcat(mon, b.get('isin',''), b.get('descrizione',''))
+                if cat not in only_cats: continue
             try:
                 scad = datetime.date.fromisoformat(b['scadenza'])
                 yrs  = (scad - today).days / 365.25
-                if 0.3 < yrs < 36 and 0 <= b['yield'] <= 20:
-                    pts.append((yrs, b['yield']))
+                yld  = b['yield']
+                # Skip inflation-linked real yields (typically < 2%)
+                if 0.3 < yrs < 36 and 2.0 <= yld <= 20:
+                    pts.append((yrs, yld))
             except Exception:
                 pass
         result = []
@@ -5603,7 +5607,8 @@ def _bond_yield_curve(bonds):
         return result
 
     return {
-        'BTP':  _curve('Italia', skip_mon_kw=['BOT']),
+        # Only nominal BTP (excludes BTP€i, BTP Italia, BOT)
+        'BTP':  _curve('Italia', only_cats={'BTP', 'CCT', 'BTP USD'}),
         'Bund': _curve('Germania'),
     }
 
