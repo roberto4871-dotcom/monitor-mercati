@@ -5033,33 +5033,30 @@ def _movimenti_impl():
 
     mkt_start = str(today - datetime.timedelta(days=5))
     print(f'[movimenti] downloading {len(all_mkt_syms)} symbols…', flush=True)
-    import concurrent.futures, pandas as pd
+    import pandas as pd
 
-    def _dl_mkt():
-        try:
-            return _yf_download(
-                all_mkt_syms,
-                start=mkt_start,
-                end=str(today + datetime.timedelta(days=1)),
-                interval='1d', auto_adjust=False,
-                group_by='ticker', progress=False, threads=True,
-                timeout=25,
-            )
-        except Exception as e:
-            print(f'[movimenti] download error: {e}', flush=True)
-            return None
+    # Fetch prev yields in background while downloading market data
+    _yields_result = [None, None]
+    def _fetch_yields_bg():
+        _yields_result[0], _yields_result[1] = _get_prev_yields()
+    _yt = threading.Thread(target=_fetch_yields_bg, daemon=True)
+    _yt.start()
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as _ex:
-        _fut_mkt    = _ex.submit(_dl_mkt)
-        _fut_yields = _ex.submit(_get_prev_yields)
-        try:
-            mkt_raw = _fut_mkt.result(timeout=30)
-        except Exception:
-            mkt_raw = None
-        try:
-            btp10_prev, bund10_prev = _fut_yields.result(timeout=15)
-        except Exception:
-            btp10_prev, bund10_prev = None, None
+    try:
+        mkt_raw = _yf_download(
+            all_mkt_syms,
+            start=mkt_start,
+            end=str(today + datetime.timedelta(days=1)),
+            interval='1d', auto_adjust=False,
+            group_by='ticker', progress=False, threads=True,
+            timeout=25,
+        )
+    except Exception as e:
+        print(f'[movimenti] download error: {e}', flush=True)
+        mkt_raw = None
+
+    _yt.join(timeout=12)
+    btp10_prev, bund10_prev = _yields_result
 
     is_multi = (mkt_raw is not None and not mkt_raw.empty and
                 isinstance(mkt_raw.columns, pd.MultiIndex))
