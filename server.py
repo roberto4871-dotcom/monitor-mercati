@@ -2402,7 +2402,7 @@ def _compute_start_date(sg):
     sig   = sg.get('segnale', '')
     cat   = sg.get('categoria', '')
     today = datetime.date.today()
-    fallback = (sg.get('data_prezzo') or today.isoformat(), True)
+    fallback = (sg.get('data_prezzo') or today.isoformat(), 'NEUTRO', 1, True)
     try:
         import yfinance as yf
 
@@ -2519,19 +2519,24 @@ def _compute_start_date(sg):
             if score < 30:  return 'SELL'  # mirrors browser: score < 30 (not <= 29)
             return 'HOLD'
 
-        # Walk backwards from second-to-last bar to find start of current streak
-        start_date = dates[-1]
+        # Walk backwards: find start of streak, segnale_prec, and sedute count
+        start_date   = dates[-1]
+        start_i      = n - 1
+        segnale_prec = 'NEUTRO'
         for i in range(n - 2, max(-1, n - 181), -1):
             if _classify_full(i) != sig:
+                prv = _classify_full(i)
+                segnale_prec = prv if prv in ('BUY', 'SELL') else 'NEUTRO'
                 break
             start_date = dates[i]
-
-        nuovo = (today - datetime.date.fromisoformat(start_date)).days <= 7
-        return start_date, nuovo
+            start_i    = i
+        sedute = n - start_i
+        nuovo  = (today - datetime.date.fromisoformat(start_date)).days <= 7
+        return start_date, segnale_prec, sedute, nuovo
 
     except Exception as e:
         print(f'[signals] {sym}: {e}')
-        return fallback
+        return fallback[0], fallback[1], fallback[2], fallback[3]
 
 
 def _compute_all_start_dates(segnali):
@@ -2552,10 +2557,13 @@ def _compute_all_start_dates(segnali):
         for f in as_completed(futures):
             sym = futures[f]
             try:
-                start_date, nuovo = f.result()
+                start_date, segnale_prec, sedute, nuovo = f.result()
                 sg_sig = next((s.get('segnale') for s in to_compute if s.get('simbolo') == sym), '')
                 with _start_dates_lock:
-                    _start_dates[sym] = {'signal': sg_sig, 'data_segnale': start_date, 'nuovo': nuovo}
+                    _start_dates[sym] = {
+                        'signal': sg_sig, 'data_segnale': start_date,
+                        'segnale_prec': segnale_prec, 'sedute': sedute, 'nuovo': nuovo,
+                    }
             except Exception as e:
                 print(f'[signals] {sym} result error: {e}')
     print('[signals] calcolo completato')
@@ -3209,13 +3217,19 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
                 rs_v = ((1 + p30_v/100) / (1 + b_now/100) - 1) * 100
                 momentum = base * 0.70 + max(0.0, min(100.0, (rs_v/20)*50+50)) * 0.30
 
-        # data_segnale: walk back the streak
-        start_date = dates[-1]
+        # data_segnale + segnale_prec + sedute: walk back the streak
+        start_date   = dates[-1]
+        start_i      = n - 1
+        segnale_prec = 'NEUTRO'
         for i in range(n - 2, max(-1, n - 181), -1):
             if _action_at(i) != segnale:
+                prv = _action_at(i)
+                segnale_prec = prv if prv in ('BUY', 'SELL') else 'NEUTRO'
                 break
             start_date = dates[i]
-        nuovo = (today - datetime.date.fromisoformat(start_date)).days <= 7
+            start_i    = i
+        sedute = n - start_i
+        nuovo  = (today - datetime.date.fromisoformat(start_date)).days <= 7
 
         # MA200 distance (stocks only)
         ma200_now  = ma200_arr[-1]
@@ -3301,8 +3315,11 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
             'forza':       None,  # finalized in _auto_compute_signals after breadth
             'forza_punti': round(momentum),
             'avviso':      avviso,
-            'data_segnale':start_date,
-            'nuovo':       nuovo,
+            'data_segnale': start_date,
+            'segnale_dal':  start_date,
+            'segnale_prec': segnale_prec,
+            'sedute':       sedute,
+            'nuovo':        nuovo,
             # helper fields removed before final storage
             '_trendOk':    trendOk,
             '_momentumOk': momentumOk,
@@ -5344,6 +5361,8 @@ def _auto_compute_signals():
                 _start_dates[r['simbolo']] = {
                     'signal':       r['segnale'],
                     'data_segnale': r['data_segnale'],
+                    'segnale_prec': r.get('segnale_prec', 'NEUTRO'),
+                    'sedute':       r.get('sedute', 1),
                     'nuovo':        r['nuovo'],
                 }
 
@@ -5392,6 +5411,9 @@ def _enrich_segnale(sg):
         h = dict(_start_dates.get(sym, {}))
     return {**sg,
             'data_segnale': h.get('data_segnale', today),
+            'segnale_dal':  h.get('data_segnale', today),
+            'segnale_prec': h.get('segnale_prec', sg.get('segnale_prec', 'NEUTRO')),
+            'sedute':       h.get('sedute',       sg.get('sedute', 1)),
             'nuovo':        h.get('nuovo', True)}
 
 def _signals_json():

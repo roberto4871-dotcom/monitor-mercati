@@ -209,6 +209,73 @@ jobs:
           cd /tmp/repo-dati
           mkdir -p segnali/archivio serie bond portafogli
 
+          # Calcola cambi_settimana e aggiorna /tmp/ultimo.json
+          python3 - <<'PYEOF'
+          import json, os, datetime
+
+          def td_between(a, b):
+              da = datetime.date.fromisoformat(a[:10])
+              db = datetime.date.fromisoformat(b[:10])
+              if da > db: da, db = db, da
+              n, cur = 0, da
+              while cur <= db:
+                  if cur.weekday() < 5: n += 1
+                  cur += datetime.timedelta(days=1)
+              return n
+
+          with open('/tmp/ultimo.json') as f:
+              oggi = json.load(f)
+
+          today_str  = oggi.get('aggiornato_al', str(datetime.date.today()))[:10]
+          today_syms = {s['simbolo'] for s in oggi.get('segnali', [])}
+          cambi = []
+
+          for sig in oggi.get('segnali', []):
+              dal = (sig.get('segnale_dal') or sig.get('data_segnale') or '')[:10]
+              if not dal: continue
+              if 1 <= td_between(dal, today_str) <= 5:
+                  cambi.append({'simbolo': sig['simbolo'], 'nome': sig['nome'],
+                                'da': sig.get('segnale_prec', 'NEUTRO'), 'a': sig['segnale'],
+                                'data': dal, 'forza': sig.get('forza')})
+
+          archive_dir = '/tmp/repo-dati/segnali/archivio'
+          if os.path.exists(archive_dir):
+              today_dt  = datetime.date.fromisoformat(today_str)
+              arc_files = []
+              for fn in sorted(os.listdir(archive_dir)):
+                  if not fn.endswith('.json'): continue
+                  ds = fn[:-5]
+                  try:
+                      d   = datetime.date.fromisoformat(ds)
+                      gap = (today_dt - d).days
+                      if 1 <= gap <= 8:
+                          arc_files.append((d, ds, os.path.join(archive_dir, fn)))
+                  except: pass
+              arc_files.sort()
+              last_seen = {}
+              for _dt, ds, path in arc_files:
+                  with open(path) as f:
+                      arc = json.load(f)
+                  for s in arc.get('segnali', []):
+                      last_seen[s['simbolo']] = {'segnale': s['segnale'],
+                          'nome': s.get('nome', s['simbolo']), 'data': ds, 'forza': s.get('forza')}
+              for sym, info in last_seen.items():
+                  if sym in today_syms: continue
+                  if 1 <= td_between(info['data'], today_str) <= 5:
+                      if not any(c['simbolo'] == sym for c in cambi):
+                          cambi.append({'simbolo': sym, 'nome': info['nome'],
+                                        'da': info['segnale'], 'a': 'NEUTRO',
+                                        'data': info['data'], 'forza': None})
+
+          cambi.sort(key=lambda x: x.get('data', ''), reverse=True)
+          oggi['cambi_settimana'] = cambi
+          print(f'cambi_settimana: {len(cambi)} cambi', flush=True)
+          for c in cambi:
+              print(f'  {c["simbolo"]:20s} {c["da"]:6s} -> {c["a"]:6s}  {c["data"]}  forza={c.get("forza")}')
+          with open('/tmp/ultimo.json', 'w') as f:
+              json.dump(oggi, f, ensure_ascii=False, indent=2)
+          PYEOF
+
           # Leggi la data di aggiornamento dal JSON
           DATA=$(python3 -c "
           import json
