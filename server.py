@@ -5020,21 +5020,35 @@ def _handle_movimenti_api():
             if s not in all_mkt_syms:
                 all_mkt_syms.append(s)
 
-    mkt_start = str(today - datetime.timedelta(days=7))
+    mkt_start = str(today - datetime.timedelta(days=5))
     print(f'[movimenti] downloading {len(all_mkt_syms)} symbols…', flush=True)
-    try:
-        import pandas as pd
-        mkt_raw = _yf_download(
-            all_mkt_syms,
-            start=mkt_start,
-            end=str(today + datetime.timedelta(days=1)),
-            interval='1d', auto_adjust=False,
-            group_by='ticker', progress=False, threads=True,
-            timeout=60,
-        )
-    except Exception as e:
-        print(f'[movimenti] download error: {e}', flush=True)
-        mkt_raw = None
+    import concurrent.futures, pandas as pd
+
+    def _dl_mkt():
+        try:
+            return _yf_download(
+                all_mkt_syms,
+                start=mkt_start,
+                end=str(today + datetime.timedelta(days=1)),
+                interval='1d', auto_adjust=False,
+                group_by='ticker', progress=False, threads=True,
+                timeout=25,
+            )
+        except Exception as e:
+            print(f'[movimenti] download error: {e}', flush=True)
+            return None
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as _ex:
+        _fut_mkt    = _ex.submit(_dl_mkt)
+        _fut_yields = _ex.submit(_get_prev_yields)
+        try:
+            mkt_raw = _fut_mkt.result(timeout=30)
+        except Exception:
+            mkt_raw = None
+        try:
+            btp10_prev, bund10_prev = _fut_yields.result(timeout=15)
+        except Exception:
+            btp10_prev, bund10_prev = None, None
 
     is_multi = (mkt_raw is not None and not mkt_raw.empty and
                 isinstance(mkt_raw.columns, pd.MultiIndex))
@@ -5086,7 +5100,7 @@ def _handle_movimenti_api():
     # BTP/Bund yields from bond state (populated by background refresh thread)
     bonds_snap = list(_bond_state.get('bonds', {}).values())
     cur_curve  = _bond_yield_curve(bonds_snap) if bonds_snap else {}
-    btp10_prev, bund10_prev = _get_prev_yields()
+    # btp10_prev / bund10_prev already fetched concurrently above
 
     def _find_10yr(pts):
         if not pts:
