@@ -5032,7 +5032,7 @@ def _movimenti_impl():
                 all_mkt_syms.append(s)
 
     mkt_start = str(today - datetime.timedelta(days=5))
-    print(f'[movimenti] downloading {len(all_mkt_syms)} symbols…', flush=True)
+    print(f'[movimenti] downloading {len(all_mkt_syms)} syms from {mkt_start}…', flush=True)
     import pandas as pd
 
     # Fetch prev yields in background while downloading market data
@@ -5049,14 +5049,17 @@ def _movimenti_impl():
             end=str(today + datetime.timedelta(days=1)),
             interval='1d', auto_adjust=False,
             group_by='ticker', progress=False, threads=True,
-            timeout=25,
+            timeout=50,
         )
+        print(f'[movimenti] download ok shape={getattr(mkt_raw,"shape",None)} '
+              f'empty={getattr(mkt_raw,"empty",True)}', flush=True)
     except Exception as e:
         print(f'[movimenti] download error: {e}', flush=True)
         mkt_raw = None
 
     _yt.join(timeout=12)
     btp10_prev, bund10_prev = _yields_result
+    print(f'[movimenti] btp10_prev={btp10_prev} bund10_prev={bund10_prev}', flush=True)
 
     is_multi = (mkt_raw is not None and not mkt_raw.empty and
                 isinstance(mkt_raw.columns, pd.MultiIndex))
@@ -5158,13 +5161,13 @@ def _movimenti_impl():
         'strumenti':     strumenti,
         'superate':      [r['nome'] for r in strumenti if r.get('superata')],
     }
-    with _movimenti_cache_lock:
-        _movimenti_cache['data'] = result
-        _movimenti_cache['ts']   = time.time()
     print(f'[movimenti] ok — {len(strumenti)} strumenti, superate={result["superate"]}',
           flush=True)
+    if strumenti:  # don't cache empty results so next request retries
+        with _movimenti_cache_lock:
+            _movimenti_cache['data'] = result
+            _movimenti_cache['ts']   = time.time()
     return result
-    # end of _movimenti_impl
 
 
 def _auto_compute_signals():
