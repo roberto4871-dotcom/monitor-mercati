@@ -25,16 +25,18 @@ jobs:
           URL_SERIE6M="$BASE/api/serie/6mesi"
           URL_NOMI="$BASE/api/serie/nomi"
           URL_BOND="$BASE/api/b/titoli"
+          URL_MERCATO="$BASE/api/mercato"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
-            if curl -sf --max-time 240 "$URL_JSON"    -o /tmp/ultimo.json \
-            && curl -sf --max-time 240 "$URL_TXT"     -o /tmp/ultimo.txt \
-            && curl -sf --max-time 240 "$URL_TREND"   -o /tmp/trend.json \
-            && curl -sf --max-time 300 "$URL_SNAP"    -o /tmp/snapshot.json \
-            && curl -sf --max-time 600 "$URL_SERIE6M" -o /tmp/serie6mesi.json \
-            && curl -sf --max-time 60  "$URL_NOMI"    -o /tmp/serienomi.json \
-            && curl -sf --max-time 300 "$URL_BOND"    -o /tmp/bond.json; then
+            if curl -sf --max-time 240 "$URL_JSON"     -o /tmp/ultimo.json \
+            && curl -sf --max-time 240 "$URL_TXT"      -o /tmp/ultimo.txt \
+            && curl -sf --max-time 240 "$URL_TREND"    -o /tmp/trend.json \
+            && curl -sf --max-time 300 "$URL_SNAP"     -o /tmp/snapshot.json \
+            && curl -sf --max-time 600 "$URL_SERIE6M"  -o /tmp/serie6mesi.json \
+            && curl -sf --max-time 60  "$URL_NOMI"     -o /tmp/serienomi.json \
+            && curl -sf --max-time 300 "$URL_BOND"     -o /tmp/bond.json \
+            && curl -sf --max-time 600 "$URL_MERCATO"  -o /tmp/mercato.json; then
               echo "Download completato"
               break
             fi
@@ -140,6 +142,19 @@ jobs:
               sys.exit(1)
           print(f'OK bond — {len(titoli)} titoli inclusi, {bd.get("esclusi",0)} esclusi, '
                 f'aggiornato_al={bd.get("aggiornato_al","?")}')
+
+          # Valida mercato
+          with open('/tmp/mercato.json') as f:
+              md = json.load(f)
+          amp = md.get('ampiezza', {})
+          if amp.get('titoli_sopra_mm200_pct') is None:
+              print(f'ERRORE mercato: titoli_sopra_mm200_pct mancante')
+              sys.exit(1)
+          if md.get('vix', {}).get('livello') is None:
+              print(f'ERRORE mercato: VIX livello mancante')
+              sys.exit(1)
+          print(f'OK mercato — mm200={amp.get("titoli_sopra_mm200_pct")}%, '
+                f'vix={md.get("vix",{}).get("livello")}, regime={md.get("regime","?")}')
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
@@ -157,7 +172,7 @@ jobs:
             /tmp/repo-dati
 
           cd /tmp/repo-dati
-          mkdir -p segnali/archivio serie bond
+          mkdir -p segnali/archivio serie bond segnali
 
           # Leggi la data di aggiornamento dal JSON
           DATA=$(python3 -c "
@@ -173,6 +188,7 @@ jobs:
           cp /tmp/serie6mesi.json serie/6mesi.json
           cp /tmp/serienomi.json  serie/nomi.json
           cp /tmp/bond.json       bond/titoli.json
+          cp /tmp/mercato.json    segnali/mercato.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi

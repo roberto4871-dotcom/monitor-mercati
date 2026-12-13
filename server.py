@@ -4354,6 +4354,175 @@ def _handle_serie_nomi_api():
     }
 
 
+# ── /api/mercato ─────────────────────────────────────────────────────────────
+_MERCATO_AREA_CATS = {
+    'USA':    frozenset({'TITOLI USA'}),
+    'Europa': frozenset({'TITOLI EUROPA', 'SVIZZERA'}),
+    'Italia': frozenset({'TITOLI IT BIG CAP'}),
+}
+
+_mercato_cache     = {'data': None, 'ts': 0}
+_mercato_cache_lock = threading.Lock()
+MERCATO_TTL = 3600  # 1 hour
+
+def _mercato_breadth(metrics_list):
+    """Aggregate breadth stats from a list of per-symbol metric dicts."""
+    valid  = [m for m in metrics_list if m.get('above200') is not None]
+    valid50 = [m for m in metrics_list if m.get('above50') is not None]
+    n200 = len(valid); n50 = len(valid50); n = len(metrics_list)
+    if not n: return None
+    ab200  = sum(1 for m in valid   if m['above200'])
+    ab50   = sum(1 for m in valid50 if m['above50'])
+    rise   = sum(1 for m in metrics_list if m.get('in_rialzo_week') is True)
+    n52    = sum(1 for m in metrics_list if m.get('in_rialzo_week') is not None)
+    nm     = sum(1 for m in metrics_list if m.get('new_52w_high') is True)
+    nm_min = sum(1 for m in metrics_list if m.get('new_52w_low')  is True)
+    return {
+        'titoli_sopra_mm200_pct': round(ab200 / n200 * 100, 1) if n200 else None,
+        'titoli_sopra_mm50_pct':  round(ab50  / n50  * 100, 1) if n50  else None,
+        'in_rialzo_settimana_pct': round(rise / n52 * 100, 1) if n52 else None,
+        'nuovi_massimi_52s': nm,
+        'nuovi_minimi_52s':  nm_min,
+    }
+
+def _handle_mercato_api():
+    with _mercato_cache_lock:
+        if _mercato_cache['data'] and (time.time() - _mercato_cache['ts']) < MERCATO_TTL:
+            return _mercato_cache['data']
+
+    today = datetime.date.today()
+    start = today - datetime.timedelta(days=420)  # ~200 trading days + buffer
+
+    # Deduplicate symbols; track category per symbol for area grouping
+    sym_cat = {}
+    for sym, cat, _name in _AUTO_SYMBOLS:
+        if sym not in sym_cat:
+            sym_cat[sym] = cat
+    syms = list(sym_cat.keys())
+
+    print(f'[mercato] downloading {len(syms)} symbols for breadth…', flush=True)
+    try:
+        import pandas as pd
+        raw = _yf_download(
+            syms, start=str(start),
+            end=str(today + datetime.timedelta(days=1)),
+            interval='1d', auto_adjust=False,
+            group_by='ticker', progress=False, threads=True,
+        )
+    except Exception as e:
+        print(f'[mercato] download failed: {e}', flush=True)
+        raw = None
+
+    def _safe_float(v):
+        try:
+            f = float(v)
+            return None if f != f else f
+        except Exception:
+            return None
+
+    def _sym_metrics(closes):
+        """Compute all breadth metrics for one symbol's close series."""
+        n = len(closes)
+        if n < 5:
+            return {'above50': None, 'above200': None,
+                    'in_rialzo_week': None, 'new_52w_high': None, 'new_52w_low': None}
+        cur   = closes[-1]
+        ma50  = sum(closes[-50:])  / 50  if n >= 50  else None
+        ma200 = sum(closes[-200:]) / 200 if n >= 200 else None
+        # Weekly return: compare to close 5 trading days ago
+        prev_week = closes[-6] if n >= 6 else closes[0]
+        # 52-week: last 252 trading days
+        yr = closes[-252:] if n >= 252 else closes
+        return {
+            'above200':       (cur > ma200) if ma200 is not None else None,
+            'above50':        (cur > ma50)  if ma50  is not None else None,
+            'in_rialzo_week': cur > prev_week,
+            'new_52w_high':   cur >= max(yr),
+            'new_52w_low':    cur <= min(yr),
+            'cur':            cur,
+            'ma200':          ma200,
+        }
+
+    sym_metrics_map = {}
+    is_multi = raw is not None and not raw.empty and isinstance(raw.columns, pd.MultiIndex) if raw is not None else False
+    if raw is not None and not raw.empty:
+        for sym in syms:
+            try:
+                if is_multi:
+                    hist = raw[sym].dropna(subset=['Close'])
+                else:
+                    hist = raw.dropna(subset=['Close'])
+                closes = [_safe_float(v) for v in hist['Close'].tolist()]
+                closes = [c for c in closes if c is not None]
+                sym_metrics_map[sym] = _sym_metrics(closes)
+            except Exception:
+                sym_metrics_map[sym] = {'above50': None, 'above200': None,
+                                        'in_rialzo_week': None, 'new_52w_high': None, 'new_52w_low': None}
+    else:
+        for sym in syms:
+            sym_metrics_map[sym] = {'above50': None, 'above200': None,
+                                    'in_rialzo_week': None, 'new_52w_high': None, 'new_52w_low': None}
+
+    # VIX
+    vix_level = None; vix_date = None; vix_var1s = None
+    try:
+        tk_vix = yf.Ticker('^VIX')
+        vh = _yf_history(tk_vix, timeout=15, period='10d', interval='1d', auto_adjust=False)
+        if not vh.empty:
+            vh = vh.dropna(subset=['Close'])
+            vix_closes = [(_safe_float(v), str(d.date())) for d, v in zip(vh.index, vh['Close']) if _safe_float(v) is not None]
+            if vix_closes:
+                vix_level, vix_date = vix_closes[-1]
+                vix_prev = vix_closes[-6][0] if len(vix_closes) >= 6 else vix_closes[0][0]
+                vix_var1s = round(vix_level - vix_prev, 2) if vix_prev else None
+                vix_level = round(vix_level, 2)
+    except Exception as e:
+        print(f'[mercato] VIX fetch error: {e}', flush=True)
+
+    # Aggregate metrics
+    all_metrics    = list(sym_metrics_map.values())
+    breadth_all    = _mercato_breadth(all_metrics)
+    area_breadth   = {}
+    for area, cats in _MERCATO_AREA_CATS.items():
+        area_syms = [m for sym, m in sym_metrics_map.items() if sym_cat.get(sym) in cats]
+        area_breadth[area] = _mercato_breadth(area_syms)
+    if breadth_all:
+        breadth_all['per_area'] = area_breadth
+
+    # Regime (mirrors computeRegimeScore in dashboard — raw score, no localStorage smoothing)
+    pct200 = breadth_all.get('titoli_sopra_mm200_pct') if breadth_all else None
+    sp_m   = sym_metrics_map.get('^GSPC', {})
+    vixPt     = int(vix_level < 18)   if vix_level is not None else None
+    breadthPt = int(pct200 > 55)      if pct200 is not None else None
+    spPt      = int(sp_m.get('above200') is True) if sp_m.get('above200') is not None else None
+    pts = [p for p in [vixPt, breadthPt, spPt] if p is not None]
+    score = sum(pts) if pts else None
+    _REG_LABELS = ['Avverso', 'Cauto ▼', 'Cauto ▲', 'Favorevole']
+    if score is not None:
+        regime_txt = (f'{_REG_LABELS[score]} ({score}/3) '
+                      f'[VIX {"✓" if vixPt else "✗"} '
+                      f'Amp. {"✓" if breadthPt else "✗"} '
+                      f'SP500 {"✓" if spPt else "✗"}]')
+    else:
+        regime_txt = '—'
+
+    result = {
+        'data': today.isoformat(),
+        'vix': {
+            'livello':  vix_level,
+            'data':     vix_date,
+            'var_1s':   vix_var1s,
+        },
+        'ampiezza': breadth_all or {},
+        'regime':   regime_txt,
+    }
+    with _mercato_cache_lock:
+        _mercato_cache['data'] = result
+        _mercato_cache['ts']   = time.time()
+    print(f'[mercato] ok — regime={regime_txt}', flush=True)
+    return result
+
+
 def _auto_compute_signals():
     """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
     global _AUTO_COMPUTING
@@ -4765,6 +4934,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_serie_6mesi_api())
         elif self.path.startswith('/api/serie/nomi'):
             self._json(_handle_serie_nomi_api())
+        elif self.path.startswith('/api/mercato'):
+            self._json(_handle_mercato_api())
         elif self.path.startswith('/api/snapshot'):
             parsed   = urllib.parse.urlparse(self.path)
             params   = urllib.parse.parse_qs(parsed.query)
