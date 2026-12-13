@@ -5496,10 +5496,12 @@ def _signals_json():
             pass
     segnali = [_enrich_segnale(sg) for sg in s.get('segnali', [])]
     out = {
-        'aggiornato_al': aggiornato,
-        'generato_il':   s.get('generato_il', ''),
-        'conteggio':     s.get('conteggio', {}),
-        'segnali':       segnali,
+        'aggiornato_al':    aggiornato,
+        'generato_il':      s.get('generato_il', ''),
+        'conteggio':        s.get('conteggio', {}),
+        'cambi_venerdi':    s.get('cambi_venerdi', []),
+        'venerdi_prec_data': s.get('venerdi_prec_data', ''),
+        'segnali':          segnali,
     }
     if fermo:
         out['fermo'] = True
