@@ -3848,11 +3848,30 @@ _HISTORY_CATS = {
     'INDICE AZIONARIO', 'INDICE OBBLIGAZIONARIO',
 }
 
+# Extra symbols not in _HISTORY_CATS but useful for portfolio simulations
+_HISTORY_EXTRA_SYMS = [
+    'IWDA.AS', 'SWDA.MI', 'GC=F', 'SGLD.MI', 'IUSQ.DE', 'EUNH.DE',
+    'EUN5.DE', '4GLD.DE', 'XAD1.DE', 'IBCH.DE', 'EUNL.DE', 'CSSPX.MI',
+    'MEUD.PA', 'XEON.DE', 'IBGS.AS', 'VAGF.DE',
+]
+
+
 def _history_default_syms():
     seen = set()
     result = []
+    # ETF and index categories from the dashboard
     for sym, cat, name in _AUTO_SYMBOLS:
         if cat in _HISTORY_CATS and sym not in seen:
+            seen.add(sym)
+            result.append(sym)
+    # All remaining ETF symbols from /api/signals (any ETF* category)
+    for sym, cat, name in _AUTO_SYMBOLS:
+        if cat.startswith('ETF') and sym not in seen:
+            seen.add(sym)
+            result.append(sym)
+    # Explicit extras
+    for sym in _HISTORY_EXTRA_SYMS:
+        if sym not in seen:
             seen.add(sym)
             result.append(sym)
     return result
@@ -3864,6 +3883,16 @@ _HIST_FX = {
     'GBp': ('GBPEUR=X', 'pence'), # pence → GBP → EUR: rate/100
     'CHF': ('CHFEUR=X', 'dir'),
     'JPY': ('JPYEUR=X', 'dir'),
+    'CNY': ('EURCNY=X', 'inv'),   # 1 EUR = X CNY → cambio_eur = 1/rate
+    'CNH': ('EURCNH=X', 'inv'),
+    'KRW': ('EURKRW=X', 'inv'),
+    'HKD': ('EURHKD=X', 'inv'),
+    'SGD': ('EURSGD=X', 'inv'),
+    'SEK': ('EURSEK=X', 'inv'),
+    'NOK': ('EURNOK=X', 'inv'),
+    'DKK': ('EURDKK=X', 'inv'),
+    'CAD': ('EURCAD=X', 'inv'),
+    'AUD': ('EURAUD=X', 'inv'),
 }
 
 _history_cache      = {}           # key → (ts, data)
@@ -3873,34 +3902,60 @@ _HISTORY_TTL        = 3600
 
 def _hist_download(sym):
     """Download max history (Close + Adj Close), auto_adjust=False.
-    Returns (dates[], closes[], adj_closes[], currency_str)."""
+    Returns (dates[], closes[], adj_closes[], currency_str, long_name_str)."""
     import yfinance as yf
     try:
         tk   = yf.Ticker(sym)
         hist = tk.history(period='max', auto_adjust=False)
         if hist is None or hist.empty:
-            return [], [], [], 'USD'
+            return [], [], [], 'USD', sym
         close_col = 'Close'
         adj_col   = 'Adj Close' if 'Adj Close' in hist.columns else 'Close'
         dates     = [d.date() if hasattr(d, 'date') else d for d in hist.index]
         closes    = hist[close_col].tolist()
         adj_cls   = hist[adj_col].tolist()
+
+        # Robust currency + official name: use ticker.info (most reliable)
+        currency  = None
+        long_name = None
         try:
-            currency = tk.fast_info.get('currency', 'USD') or 'USD'
+            info      = tk.info
+            currency  = info.get('currency') or info.get('financialCurrency')
+            long_name = info.get('longName') or info.get('shortName')
         except Exception:
-            currency = 'USD'
+            pass
+        # Fallback: fast_info (attribute access, not dict .get())
+        if not currency:
+            try:
+                currency = getattr(tk.fast_info, 'currency', None)
+            except Exception:
+                pass
+        # Last resort: heuristics from symbol suffix
+        if not currency:
+            if sym.endswith('.L'):
+                currency = 'GBp'
+            elif sym.endswith(('.MI', '.PA', '.AS', '.DE', '.F', '.AT', '.BR', '.LS', '.MC', '.ST')):
+                currency = 'EUR'
+            elif sym.endswith('.SW'):
+                currency = 'CHF'
+            elif sym.endswith('.T'):
+                currency = 'JPY'
+            else:
+                currency = 'USD'
+        currency = (currency or 'USD').strip()
+
         # Remove NaN / zero rows
         rows = [(d, c, a) for d, c, a in zip(dates, closes, adj_cls)
                 if c == c and c is not None and c > 0
                 and a == a and a is not None and a > 0]
         rows.sort(key=lambda x: x[0])
         if not rows:
-            return [], [], [], currency
+            return [], [], [], currency, long_name or sym
         ds, cs, as_ = zip(*rows)
-        return list(ds), list(cs), list(as_), currency
+        return list(ds), list(cs), list(as_), currency, long_name or sym
     except Exception as e:
         print(f'[history] download error {sym}: {e}', flush=True)
-        return [], [], [], 'USD'
+        return [], [], [], 'USD', sym
 
 
 def _hist_fx_monthly(fx_ticker):
@@ -3925,14 +3980,12 @@ def _hist_fx_monthly(fx_ticker):
 
 def _compute_history_one(sym, anni, fx_monthly_cache):
     """Compute history entry for one symbol."""
-    dates, closes, adj_closes, currency = _hist_download(sym)
+    dates, closes, adj_closes, currency, long_name = _hist_download(sym)
     if not dates:
         return None
 
-    cat, name_meta = _INSTRUMENTS_LOOKUP.get(sym, ('', ''))
-    if not name_meta:
-        # Try SNAPSHOT_META
-        name_meta = _SNAPSHOT_META.get(sym, (sym, currency))[0]
+    # Official name: prefer yfinance longName; fallback to SNAPSHOT_META or symbol
+    name_meta = long_name or _SNAPSHOT_META.get(sym, (sym,))[0] or sym
 
     # Cutoff: last anni years
     cutoff = datetime.date(dates[-1].year - anni, dates[-1].month, 1)
@@ -4014,12 +4067,10 @@ def _compute_history_one(sym, anni, fx_monthly_cache):
         'cambio_eur':        cer_last,
     }
 
-    display_currency = None if currency == 'EUR' else currency
-
     return {
         'simbolo': sym,
         'nome':    name_meta if name_meta else sym,
-        'valuta':  display_currency,
+        'valuta':  currency,  # always set; cambio_eur is null for EUR instruments
         'inizio':  mesi[0]['mese'],
         'mesi':    mesi,
         'ultimo':  ultimo,
