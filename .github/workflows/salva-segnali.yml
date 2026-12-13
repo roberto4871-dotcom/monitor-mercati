@@ -17,13 +17,16 @@ jobs:
       - name: Scarica segnali con retry
         run: |
           set -e
-          URL_JSON="https://monitor-mercati-production.up.railway.app/api/signals"
-          URL_TXT="https://monitor-mercati-production.up.railway.app/api/signals.txt"
+          BASE="https://monitor-mercati-production.up.railway.app"
+          URL_JSON="$BASE/api/signals"
+          URL_TXT="$BASE/api/signals.txt"
+          URL_TREND="$BASE/api/trend"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
-            if curl -sf --max-time 240 "$URL_JSON" -o /tmp/ultimo.json \
-            && curl -sf --max-time 240 "$URL_TXT"  -o /tmp/ultimo.txt; then
+            if curl -sf --max-time 240 "$URL_JSON"  -o /tmp/ultimo.json \
+            && curl -sf --max-time 240 "$URL_TXT"   -o /tmp/ultimo.txt \
+            && curl -sf --max-time 240 "$URL_TREND" -o /tmp/trend.json; then
               echo "Download completato"
               break
             fi
@@ -41,22 +44,36 @@ jobs:
           python3 - <<'PYEOF'
           import json, sys, re
 
+          # Valida segnali
           with open('/tmp/ultimo.json') as f:
-              d = json.load(f)   # lancia eccezione se non è JSON valido
-
+              d = json.load(f)
           segnali = d.get('segnali', [])
           if len(segnali) < 150:
               print(f'ERRORE: solo {len(segnali)} segnali (minimo 150)')
               sys.exit(1)
-
           data = d.get('aggiornato_al', '')
           if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(data)):
               print(f'ERRORE: aggiornato_al non è una data valida: {data!r}')
               sys.exit(1)
-
           cnt = d.get('conteggio', {})
-          print(f'OK — {len(segnali)} segnali, aggiornato_al={data}, '
+          print(f'OK segnali — {len(segnali)} segnali, aggiornato_al={data}, '
                 f'BUY={cnt.get("BUY",0)} SELL={cnt.get("SELL",0)}')
+
+          # Valida trend
+          with open('/tmp/trend.json') as f:
+              td = json.load(f)
+          simboli_trend = td.get('simboli', [])
+          default_syms = {'^GSPC','^STOXX','FTSEMIB.MI','^NDX','^GDAXI','^N225','EEM'}
+          found = {s['simbolo'] for s in simboli_trend}
+          missing = default_syms - found
+          if missing:
+              print(f'ERRORE trend: simboli mancanti: {missing}')
+              sys.exit(1)
+          for s in simboli_trend:
+              if s.get('prezzo') is None or s.get('mm200') is None:
+                  print(f'ERRORE trend: dati incompleti per {s["simbolo"]}')
+                  sys.exit(1)
+          print(f'OK trend — {len(simboli_trend)} simboli, generato_il={td.get("generato_il","?")}')
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
@@ -85,6 +102,7 @@ jobs:
 
           cp /tmp/ultimo.json segnali/ultimo.json
           cp /tmp/ultimo.txt  segnali/ultimo.txt
+          cp /tmp/trend.json  segnali/trend.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi

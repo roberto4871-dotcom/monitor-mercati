@@ -2561,9 +2561,46 @@ def _compute_all_start_dates(segnali):
     print('[signals] calcolo completato')
 
 # ═══════════════════════════════════════════════════════
-#  AUTO-COMPUTE: lista simboli (da INSTRUMENTS nel HTML, VALUTA/VOLATILITA escluse)
+#  AUTO-COMPUTE: simboli letti dinamicamente da monitor-mercati.html
+#  Così ogni titolo aggiunto alla dashboard viene automaticamente incluso.
 # ═══════════════════════════════════════════════════════
-_AUTO_SYMBOLS = [
+def _load_instruments_from_html():
+    """Parse the INSTRUMENTS array from monitor-mercati.html.
+    Returns list of (sym, cat, name) in dashboard order."""
+    import re as _re_inst
+    html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'monitor-mercati.html')
+    try:
+        with open(html_path, encoding='utf-8') as f:
+            html = f.read()
+    except Exception as e:
+        print(f'[auto] WARNING: could not read HTML for symbols: {e}')
+        return []
+    m = _re_inst.search(r'const INSTRUMENTS\s*=\s*\[(.*?)\n\];', html, _re_inst.DOTALL)
+    if not m:
+        print('[auto] WARNING: INSTRUMENTS array not found in HTML')
+        return []
+    block = m.group(1)
+    # Match: {s:'SYM', ..., a:'CAT', ..., i:'NAME' or "NAME", ...}
+    # i field can use single or double quotes (e.g. i:"L'Oréal")
+    pat = _re_inst.compile(
+        r"\{s:'([^']+)'[^}]*a:'([^']+)'[^}]*i:(?:'([^']*)'|\"([^\"]*)\")",
+    )
+    result, seen = [], set()
+    for mo in pat.finditer(block):
+        sym  = mo.group(1)
+        cat  = mo.group(2)
+        name = mo.group(3) if mo.group(3) is not None else mo.group(4)
+        if sym not in seen:
+            seen.add(sym)
+            result.append((sym, cat, name))
+    print(f'[auto] Caricati {len(result)} simboli da INSTRUMENTS (monitor-mercati.html)')
+    return result
+
+# _INSTRUMENTS_LOOKUP: sym -> (cat, name) for /api/trend and other endpoints
+def _build_instruments_lookup(syms_list):
+    return {sym: (cat, name) for sym, cat, name in syms_list}
+
+_AUTO_SYMBOLS_PLACEHOLDER = [
     ('IWRD.AS','INDICE AZIONARIO','MSCI World (ETF)'),
     ('FTSEMIB.MI','INDICE AZIONARIO','FTSE MIB'),
     ('^STOXX50E','INDICE AZIONARIO','Euro Stoxx 50'),
@@ -2991,11 +3028,17 @@ _AUTO_SYMBOLS = [
     ('BTC-USD','VALUTA','Bitcoin (USD)'),
 ]
 
+# Try to load dynamically; fall back to the placeholder list above if HTML is unavailable
+_AUTO_SYMBOLS_DYN = _load_instruments_from_html()
+_AUTO_SYMBOLS     = _AUTO_SYMBOLS_DYN if _AUTO_SYMBOLS_DYN else _AUTO_SYMBOLS_PLACEHOLDER
+_INSTRUMENTS_LOOKUP = _build_instruments_lookup(_AUTO_SYMBOLS)
+
 _AUTO_SYM_ORDER = {sym: i for i, (sym, _, _) in enumerate(_AUTO_SYMBOLS)}
 _AUTO_COMPUTING      = False
 _AUTO_COMPUTING_LOCK = _threading.Lock()
 _AUTO_COMPUTE_EVENT  = _threading.Event()
 _AUTO_COMPUTE_EVENT.set()   # SET = nessun calcolo in corso
+_last_regime_score   = 0    # updated by _auto_compute_signals; used by /api/trend
 
 def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
     """Scarica 420gg di prezzi e calcola il segnale completo.
@@ -3236,6 +3279,249 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist):
         return None
 
 
+def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist):
+    """Compute trend/MA/crossover data for /api/trend.
+    Returns for ALL signals (BUY/SELL/HOLD), plus mm50, mm200, incrocio, max_12m, dist_max."""
+    try:
+        import yfinance as yf
+        today    = datetime.date.today()
+        start_dl = (today - datetime.timedelta(days=420)).isoformat()
+        end_dl   = (today + datetime.timedelta(days=1)).isoformat()
+        hist = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
+        if hist is None or hist.empty or len(hist) < 15:
+            return None
+        closes = hist['Close'].tolist()
+        dates  = [d.date().isoformat() for d in hist.index]
+        n      = len(closes)
+        if n < 65:
+            return None
+
+        is_stock  = cat in _STOCK_CATS
+        is_equity = is_stock or cat in _EQUITY_CATS
+        is_bond   = cat in _BOND_CATS
+        is_comm   = cat in _COMM_CATS
+
+        # MA50 and MA200 for all symbols (trend uses both)
+        ma50_arr  = [None] * n
+        ma200_arr = [None] * n
+        for i in range(199, n):
+            ma200_arr[i] = sum(closes[i-199:i+1]) / 200
+        for i in range(49, n):
+            ma50_arr[i] = sum(closes[i-49:i+1]) / 50
+
+        sp_items = sorted(sp500_hist.items())
+        sp_dates = [d for d, _ in sp_items]
+        sp_cls   = [v for _, v in sp_items]
+        vx_items = sorted(vix_hist.items())
+        vx_dates = [d for d, _ in vx_items]
+        vx_cls   = [v for _, v in vx_items]
+
+        def _sp500_p21(ds):
+            idx = _bisect.bisect_right(sp_dates, ds) - 1
+            if idx < 21: return None
+            j21 = idx - 21
+            return (sp_cls[idx] / sp_cls[j21] - 1) * 100 if sp_cls[j21] > 0 else None
+
+        def _vix_latest(ds):
+            idx = _bisect.bisect_right(vx_dates, ds) - 1
+            return vx_cls[idx] if idx >= 0 else None
+
+        def _week_start_p(i):
+            d = datetime.date.fromisoformat(dates[i])
+            monday_str = (d - datetime.timedelta(days=d.weekday())).isoformat()
+            j = _bisect.bisect_left(dates, monday_str) - 1
+            return closes[j] if j >= 0 else None
+
+        def _full_score_at(i):
+            if i < 65: return None
+            c = closes[i]
+            if c <= 0: return None
+            ws = _week_start_p(i)
+            p7_ = (c / ws - 1) * 100 if ws and ws > 0 else None
+            def pn(d): return (c / closes[i-d] - 1) * 100 if i >= d and closes[i-d] > 0 else None
+            p30_ = pn(21); p60_ = pn(42); p90_ = pn(63)
+            s = _momentum_score_py(p7_, p30_, p60_, p90_)
+            if s is None: return None
+            if is_stock and p30_ is not None:
+                b = _sp500_p21(dates[i])
+                if b is not None:
+                    rs_ = ((1 + p30_/100) / (1 + b/100) - 1) * 100
+                    s = s * 0.70 + max(0.0, min(100.0, (rs_/20)*50+50)) * 0.30
+            if is_equity:
+                vix_i = _vix_latest(dates[i])
+                if vix_i is not None:
+                    if   vix_i >= 35: s = max(0.0, s - 15)
+                    elif vix_i >= 25: s = max(0.0, s - 10)
+                    elif vix_i >= 20: s = max(0.0, s -  5)
+                    elif vix_i <  15: s = min(100.0, s + 5)
+            if is_stock and ma50_arr[i] is not None and ma200_arr[i] is not None:
+                above50, above200 = c > ma50_arr[i], c > ma200_arr[i]
+                if   not above50 and not above200: s = max(0.0, s - 10)
+                elif above50     and above200:     s = min(100.0, s + 5)
+                elif not above50 and above200:     s = max(0.0, s -  5)
+            if is_bond: s = max(0.0, min(100.0, s + _BOND_ADJ))
+            if is_comm and sym in _COMMODITY_SEASONAL:
+                try:
+                    m_ = datetime.date.fromisoformat(dates[i]).month - 1
+                    s = max(0.0, min(100.0, s + _COMMODITY_SEASONAL[sym][m_]))
+                except Exception: pass
+            return s
+
+        price      = closes[-1]
+        price_date = dates[-1]
+        final_score = _full_score_at(n - 1)
+
+        if final_score is None:
+            segnale = 'HOLD'
+        elif final_score >= 70:
+            segnale = 'BUY'
+        elif final_score < 30:
+            segnale = 'SELL'
+        else:
+            segnale = 'HOLD'
+
+        # Period returns
+        ws_now = _week_start_p(n - 1)
+        p7_v   = (price / ws_now - 1) * 100 if ws_now and ws_now > 0 else None
+        def pct(d):
+            idx = n - 1 - d
+            return (price / closes[idx] - 1) * 100 if idx >= 0 and closes[idx] > 0 else None
+        p30_v = pct(21); p60_v = pct(42); p90_v = pct(63)
+
+        # forza_punti: base + RS only
+        base = _momentum_score_py(p7_v, p30_v, p60_v, p90_v)
+        momentum = base or 50.0
+        if is_stock and p30_v is not None:
+            b_now = _sp500_p21(price_date)
+            if b_now is not None:
+                rs_v = ((1 + p30_v/100) / (1 + b_now/100) - 1) * 100
+                momentum = momentum * 0.70 + max(0.0, min(100.0, (rs_v/20)*50+50)) * 0.30
+
+        # Trend consistency
+        def _trend_consistency():
+            vals = [v for v in [p7_v, p30_v, p60_v, p90_v] if v is not None]
+            if len(vals) < 3: return None
+            pos = sum(1 for v in vals if v > 0)
+            neg = sum(1 for v in vals if v < 0)
+            if pos == len(vals):
+                accel = (p7_v * 4 > p30_v) if (p7_v is not None and p30_v is not None) else True
+                return 'Rialzo su tutti i periodi' if accel else 'Rialzo in rallentamento'
+            if neg == len(vals):
+                accel = (p7_v * 4 < p30_v) if (p7_v is not None and p30_v is not None) else True
+                return 'Ribasso su tutti i periodi' if accel else 'Ribasso in rallentamento'
+            if pos > neg: return '↗ Recupero in corso'
+            if neg > pos: return '↘ Pressione ribassista'
+            return '→ Laterale'
+        trend = _trend_consistency()
+
+        # VIX and avviso
+        cur_vix = _vix_latest(price_date)
+        avviso  = ''
+        if cur_vix is not None and is_equity:
+            if   cur_vix >= 35: avviso = 'VIX Crisis'
+            elif cur_vix >= 25: avviso = 'VIX Alto'
+            elif cur_vix >= 20: avviso = 'VIX Elevato'
+            elif cur_vix <  15: avviso = 'VIX Basso'
+
+        # MAs
+        ma50_now  = ma50_arr[-1]
+        ma200_now = ma200_arr[-1]
+        dist_mm200 = round((price / ma200_now - 1) * 100, 1) if ma200_now and ma200_now > 0 else None
+
+        # Last MA50/MA200 crossover
+        crossover_date, crossover_type = None, None
+        for i in range(n - 1, 0, -1):
+            if ma50_arr[i] is None or ma200_arr[i] is None: continue
+            if ma50_arr[i-1] is None or ma200_arr[i-1] is None: continue
+            above_now  = ma50_arr[i]   > ma200_arr[i]
+            above_prev = ma50_arr[i-1] > ma200_arr[i-1]
+            if above_now != above_prev:
+                crossover_date = dates[i]
+                crossover_type = '50 sopra 200' if above_now else '50 sotto 200'
+                break
+        if crossover_date is None and ma50_now is not None and ma200_now is not None:
+            crossover_type = '50 sopra 200' if ma50_now > ma200_now else '50 sotto 200'
+            for j in range(n):
+                if ma50_arr[j] is not None and ma200_arr[j] is not None:
+                    crossover_date = dates[j]
+                    break
+
+        # 12-month high (last 252 trading bars)
+        lb12 = min(252, n)
+        cls12 = closes[n - lb12:]
+        dt12  = dates[n - lb12:]
+        max_12m     = max(cls12)
+        max_12m_idx = cls12.index(max_12m)
+        data_max_12m = dt12[max_12m_idx]
+        dist_max = round((price / max_12m - 1) * 100, 1) if max_12m > 0 else None
+
+        # forza (using last known _last_regime_score)
+        tc_label   = trend or ''
+        is_buy_sig = segnale == 'BUY'
+        trendOk    = (is_buy_sig and 'Rialzo' in tc_label) or (not is_buy_sig and 'Ribasso' in tc_label)
+        ma200_flag = (price > ma200_now) if ma200_now is not None else None
+        if is_buy_sig:  momentumOk_f = final_score is not None and final_score >= 65 and ma200_flag is not False
+        else:           momentumOk_f = final_score is not None and final_score <= 35 and ma200_flag is not True
+        if is_buy_sig:
+            macroOk = _last_regime_score >= 2 or (cur_vix is not None and cur_vix < 20)
+        else:
+            macroOk = _last_regime_score <= 1 or (cur_vix is not None and cur_vix > 25)
+        cond_count = sum([trendOk, momentumOk_f, macroOk]) if segnale in ('BUY', 'SELL') else 0
+        forza = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
+        azione = 'Accumula' if segnale == 'BUY' else ('Riduci' if segnale == 'SELL' else 'Osserva')
+
+        return {
+            'simbolo':     sym,
+            'nome':        name,
+            'prezzo':      round(price, 4),
+            'data_prezzo': price_date,
+            'mm50':        round(ma50_now, 4) if ma50_now is not None else None,
+            'mm200':       round(ma200_now, 4) if ma200_now is not None else None,
+            'dist_mm200':  dist_mm200,
+            'incrocio':    {'tipo': crossover_type, 'dal': crossover_date} if crossover_type else None,
+            'var_3m':      round(p90_v, 2) if p90_v is not None else None,
+            'max_12m':     round(max_12m, 4),
+            'data_max_12m': data_max_12m,
+            'dist_max':    dist_max,
+            'trend':       trend,
+            'azione':      azione,
+            'forza':       forza,
+            'forza_punti': round(momentum),
+            'avviso':      avviso,
+        }
+    except Exception as e:
+        print(f'[trend] {sym}: {e}')
+        return None
+
+
+_TREND_DEFAULT_SYMS = ['^GSPC','^STOXX','FTSEMIB.MI','^NDX','^GDAXI','^N225','EEM']
+
+
+def _handle_trend_api(syms_param):
+    """Compute /api/trend for the requested symbols."""
+    _ensure_market_history()
+    with _mkt_hist_lock:
+        vix_hist   = dict(_mkt_hist.get('vix',   {}))
+        sp500_hist = dict(_mkt_hist.get('sp500', {}))
+    if not vix_hist or not sp500_hist:
+        return {'errore': 'Dati storici non disponibili'}
+
+    syms_raw = [s.strip() for s in syms_param.split(',') if s.strip()] if syms_param else []
+    syms = syms_raw if syms_raw else _TREND_DEFAULT_SYMS
+
+    results = []
+    for sym in syms:
+        cat, name = _INSTRUMENTS_LOOKUP.get(sym, ('', sym))
+        r = _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist)
+        if r:
+            results.append(r)
+
+    return {
+        'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
+        'simboli':     results,
+    }
+
+
 def _auto_compute_signals():
     """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
     global _AUTO_COMPUTING
@@ -3289,6 +3575,8 @@ def _auto_compute_signals():
             sp_ma200_g = sum(sp_cls_g[-200:]) / 200
             spPt_g = 1 if sp_cls_g[-1] > sp_ma200_g else 0
         reg_score_g = vixPt_g + breadthPt_g + spPt_g  # 0-3
+        global _last_regime_score
+        _last_regime_score = reg_score_g
         print(f'[auto] regScore={reg_score_g} (vix={vixPt_g} breadth={breadthPt_g} sp500={spPt_g})'
               f' vix={vix_latest_val:.1f} breadth={breadth:.1f}%' if vix_latest_val and breadth else '')
 
@@ -3626,6 +3914,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self._json([])
             else:
                 self._json(_etf_fetch_batch(syms))
+        elif self.path.startswith('/api/trend'):
+            parsed   = urllib.parse.urlparse(self.path)
+            params   = urllib.parse.parse_qs(parsed.query)
+            syms_p   = params.get('simboli', [''])[0]
+            self._json(_handle_trend_api(syms_p))
         elif self.path == '/api/signals' or self.path.startswith('/api/signals?'):
             self._json(_signals_json())
         elif self.path == '/api/signals.txt':
