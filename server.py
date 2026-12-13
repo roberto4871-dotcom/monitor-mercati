@@ -3033,6 +3033,42 @@ _AUTO_SYMBOLS_DYN = _load_instruments_from_html()
 _AUTO_SYMBOLS     = _AUTO_SYMBOLS_DYN if _AUTO_SYMBOLS_DYN else _AUTO_SYMBOLS_PLACEHOLDER
 _INSTRUMENTS_LOOKUP = _build_instruments_lookup(_AUTO_SYMBOLS)
 
+# Currency from HTML INSTRUMENTS (c: field) — same source as dashboard
+def _load_instruments_currency_from_html():
+    import re as _re_cur
+    html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'monitor-mercati.html')
+    try:
+        with open(html_path, encoding='utf-8') as f:
+            html = f.read()
+    except Exception:
+        return {}
+    m = _re_cur.search(r'const INSTRUMENTS\s*=\s*\[(.*?)\n\];', html, _re_cur.DOTALL)
+    if not m:
+        return {}
+    result = {}
+    for mo in _re_cur.finditer(r"\{s:'([^']+)'[^}]*c:'([A-Z][A-Za-z]+)'", m.group(1)):
+        sym, cur = mo.group(1), mo.group(2)
+        if sym not in result:
+            result[sym] = cur
+    return result
+
+_INSTRUMENTS_CURRENCY = _load_instruments_currency_from_html()
+
+# Canonical names overriding yfinance (which uses contract months for futures)
+_SYM_NAME_OVERRIDE = {
+    'GC=F': 'Oro',
+    'SI=F': 'Argento',
+    'CL=F': 'Petrolio WTI',
+    'BZ=F': 'Petrolio Brent',
+    'NG=F': 'Gas Naturale',
+    'HG=F': 'Rame',
+    'PL=F': 'Platino',
+    'PA=F': 'Palladio',
+    'ZC=F': 'Mais',
+    'ZW=F': 'Frumento',
+    'ZS=F': 'Soia',
+}
+
 _AUTO_SYM_ORDER = {sym: i for i, (sym, _, _) in enumerate(_AUTO_SYMBOLS)}
 _AUTO_COMPUTING      = False
 _AUTO_COMPUTING_LOCK = _threading.Lock()
@@ -3570,7 +3606,7 @@ _SNAPSHOT_META = {
     '^SSMI':      ('SMI',                                'CHF'),
     '^N225':      ('Nikkei 225',                         'JPY'),
     'EEM':        ('iShares MSCI Emerging Markets ETF',  'USD'),
-    'GC=F':       ('Oro (futures)',                      'USD'),
+    'GC=F':       ('Oro',                                'USD'),
     'EURUSD=X':   ('Euro / Dollaro USA',                 'rate'),
     'BZ=F':       ('Petrolio Brent (futures)',           'USD'),
     '^VIX':       ('VIX – Volatilità implicita S&P 500', 'idx'),
@@ -3883,7 +3919,7 @@ _HIST_FX = {
     'GBp': ('GBPEUR=X', 'pence'), # pence → GBP → EUR: rate/100
     'CHF': ('CHFEUR=X', 'dir'),
     'JPY': ('JPYEUR=X', 'dir'),
-    'CNY': ('EURCNY=X', 'inv'),   # 1 EUR = X CNY → cambio_eur = 1/rate
+    'CNY': ('EURCNY=X', 'inv'),
     'CNH': ('EURCNH=X', 'inv'),
     'KRW': ('EURKRW=X', 'inv'),
     'HKD': ('EURHKD=X', 'inv'),
@@ -3893,6 +3929,14 @@ _HIST_FX = {
     'DKK': ('EURDKK=X', 'inv'),
     'CAD': ('EURCAD=X', 'inv'),
     'AUD': ('EURAUD=X', 'inv'),
+    'BRL': ('EURBRL=X', 'inv'),
+    'MXN': ('EURMXN=X', 'inv'),
+    'INR': ('EURINR=X', 'inv'),
+    'TWD': ('EURTWD=X', 'inv'),
+    'PHP': ('EURPHP=X', 'inv'),
+    'IDR': ('EURIDR=X', 'inv'),
+    'ZAR': ('EURZAR=X', 'inv'),
+    'THB': ('EURTHB=X', 'inv'),
 }
 
 _history_cache      = {}           # key → (ts, data)
@@ -3984,8 +4028,11 @@ def _compute_history_one(sym, anni, fx_monthly_cache):
     if not dates:
         return None
 
-    # Official name: prefer yfinance longName; fallback to SNAPSHOT_META or symbol
-    name_meta = long_name or _SNAPSHOT_META.get(sym, (sym,))[0] or sym
+    # Official name: override > INSTRUMENTS > yfinance longName
+    name_meta = (_SYM_NAME_OVERRIDE.get(sym)
+                 or _INSTRUMENTS_LOOKUP.get(sym, ('', ''))[1]
+                 or long_name
+                 or sym)
 
     # Cutoff: last anni years
     cutoff = datetime.date(dates[-1].year - anni, dates[-1].month, 1)
@@ -4115,6 +4162,196 @@ def _handle_history_api(syms_param, anni=10):
 
     return {'simboli': results,
             'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
+
+
+# ---------------------------------------------------------------------------
+# /api/serie/6mesi  — chiusure giornaliere 6 mesi per tutti i simboli della dashboard
+# /api/serie/nomi   — mappa simbolo → nome + alias giornalistici
+# ---------------------------------------------------------------------------
+
+_serie_6mesi_cache = {'ts': 0, 'data': None}
+
+def _serie_6m_name(sym, instruments_name):
+    return (_SYM_NAME_OVERRIDE.get(sym)
+            or (instruments_name if instruments_name else None)
+            or sym)
+
+def _serie_6m_currency(sym):
+    return _INSTRUMENTS_CURRENCY.get(sym) or 'EUR'
+
+def _handle_serie_6mesi_api():
+    import time as _time
+    now = _time.time()
+    if _serie_6mesi_cache['data'] and now - _serie_6mesi_cache['ts'] < 3600:
+        return _serie_6mesi_cache['data']
+
+    import concurrent.futures
+    import yfinance as yf
+
+    # Deduplicate preserving dashboard order
+    seen = set()
+    unique_syms = []
+    for sym, cat, name in _AUTO_SYMBOLS:
+        if sym not in seen:
+            seen.add(sym)
+            unique_syms.append((sym, cat, name))
+
+    def _dl(sym_cat_name):
+        sym, cat, iname = sym_cat_name
+        try:
+            tk = yf.Ticker(sym)
+            hist = tk.history(period='6mo', auto_adjust=False)
+            if hist is None or hist.empty:
+                return None
+            close_col = 'Close'
+            if close_col not in hist.columns:
+                return None
+            punti = []
+            for d, row in hist.iterrows():
+                date_s = d.date().isoformat() if hasattr(d, 'date') else str(d)[:10]
+                c = row[close_col]
+                if c == c and c is not None and c > 0:
+                    punti.append([date_s, round(float(c), 4)])
+            if len(punti) < 5:
+                return None
+            var_6m = round((punti[-1][1] / punti[0][1] - 1) * 100, 2) if punti[0][1] > 0 else None
+            var_1m = round((punti[-1][1] / punti[-22][1] - 1) * 100, 2) if len(punti) >= 22 else var_6m
+            return {
+                'simbolo': sym,
+                'nome':    _serie_6m_name(sym, iname),
+                'valuta':  _serie_6m_currency(sym),
+                'punti':   punti,
+                'var_6m':  var_6m,
+                'var_1m':  var_1m,
+            }
+        except Exception as e:
+            print(f'[serie/6mesi] {sym}: {e}', flush=True)
+            return None
+
+    results_map = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
+        futs = {ex.submit(_dl, t): t[0] for t in unique_syms}
+        for f in concurrent.futures.as_completed(futs):
+            r = f.result()
+            if r:
+                results_map[r['simbolo']] = r
+
+    # Restore dashboard order
+    ordered = [results_map[s] for s, _, _ in unique_syms if s in results_map]
+
+    out = {
+        'generato_il': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'simboli':     ordered,
+    }
+    _serie_6mesi_cache['ts']   = now
+    _serie_6mesi_cache['data'] = out
+    return out
+
+
+_SERIE_NOMI_ALIASES = {
+    'FTSEMIB.MI': ['Piazza Affari', 'Ftse Mib', 'borsa italiana', 'MIB', 'borsa di Milano', 'mercato italiano'],
+    '^STOXX50E':  ['Euro Stoxx 50', 'Eurostoxx 50', 'eurozona', 'borsa europea', 'azionario europeo'],
+    '^STOXX':     ['STOXX 600', 'STOXX Europe 600', 'mercato europeo', 'pan-europeo'],
+    '^GDAXI':     ['DAX', 'borsa di Francoforte', 'mercato tedesco', 'Germania'],
+    '^FCHI':      ['CAC 40', 'CAC', 'borsa di Parigi', 'mercato francese', 'Francia'],
+    '^SSMI':      ['SMI', 'Swiss Market Index', 'borsa svizzera', 'Zurigo'],
+    '^FTSE':      ['FTSE 100', 'FTSE', 'borsa di Londra', 'City', 'mercato britannico', 'Gran Bretagna'],
+    '^IBEX':      ['IBEX 35', 'IBEX', 'borsa di Madrid', 'mercato spagnolo', 'Spagna'],
+    '^BFX':       ['BEL 20', 'borsa di Bruxelles'],
+    '^AEX':       ['AEX', 'borsa di Amsterdam', 'Olanda'],
+    '^ATX':       ['ATX', 'borsa di Vienna', 'Austria'],
+    '^PSI20':     ['PSI 20', 'borsa di Lisbona', 'Portogallo'],
+    '^OMXS30':    ['OMX Stockholm', 'borsa svedese', 'Svezia'],
+    '^OBX':       ['OBX', 'borsa norvegese', 'Oslo'],
+    '^OMXC25':    ['OMX Copenhagen', 'borsa danese'],
+    '^GSPC':      ['Wall Street', 'S&P', 'S&P 500', 'Standard & Poor', 'SP500', 'SPX', 'borsa americana', 'mercato americano', 'mercato USA'],
+    '^NDX':       ['Nasdaq 100', 'Nasdaq', 'tech americano', 'tecnologici', 'Silicon Valley'],
+    '^IXIC':      ['Nasdaq Composite', 'Nasdaq', 'tech americano', 'mercato tecnologico'],
+    '^DJI':       ['Dow Jones', 'DJIA', 'Dow Jones Industrial Average', 'trentini', 'Dow'],
+    '^RUT':       ['Russell 2000', 'small cap americane', 'piccole capitalizzazioni USA'],
+    '^N225':      ['Nikkei', 'Nikkei 225', 'borsa di Tokyo', 'borsa giapponese', 'mercato giapponese', 'Giappone', 'TSE'],
+    '^HSI':       ['Hang Seng', 'borsa di Hong Kong', 'Hong Kong'],
+    '000001.SS':  ['Shanghai Composite', 'Shanghai', 'borsa di Shanghai', 'mercato cinese', 'Cina'],
+    '399001.SZ':  ['Shenzhen', 'borsa di Shenzhen', 'mercato cinese'],
+    '^BSESN':     ['Sensex', 'BSE Sensex', 'borsa di Mumbai', 'mercato indiano', 'India'],
+    '^NSEI':      ['Nifty 50', 'borsa indiana', 'NSE'],
+    '^AXJO':      ['ASX 200', 'borsa australiana', 'Australia'],
+    '^TWII':      ['TAIEX', 'borsa di Taiwan', 'Taiwan'],
+    'PSEI.PS':    ['PSEi', 'borsa delle Filippine'],
+    '^JKSE':      ['IDX Composite', 'borsa di Jakarta', 'Indonesia'],
+    '^BVSP':      ['Ibovespa', 'borsa del Brasile', 'mercato brasiliano', 'Brasile'],
+    '^MXX':       ['IPC', 'borsa del Messico', 'mercato messicano', 'Messico'],
+    'EEM':        ['mercati emergenti', 'EM', 'emerging markets'],
+    '^VIX':       ['VIX', 'paura', 'volatilità', 'indice di paura', 'fear index', 'nervosismo dei mercati'],
+    'GC=F':       ['oro', 'gold', 'metallo giallo', 'XAU'],
+    'PHAU.AS':    ['oro fisico', 'gold ETC', 'WisdomTree Gold'],
+    'SGLD.MI':    ['oro fisico', 'iShares Physical Gold', 'gold ETC'],
+    '4GLD.DE':    ['oro fisico', 'Xetra Gold', 'gold ETC'],
+    'SI=F':       ['argento', 'silver', 'XAG'],
+    'CL=F':       ['petrolio', 'WTI', 'West Texas Intermediate', 'greggio'],
+    'BZ=F':       ['petrolio', 'Brent', 'petrolio Brent', 'greggio Brent'],
+    'NG=F':       ['gas naturale', 'gas', 'metano', 'gas americano'],
+    'HG=F':       ['rame', 'copper', 'metallo rosso'],
+    'PL=F':       ['platino', 'platinum'],
+    'EURUSD=X':   ['EUR/USD', 'euro dollaro', 'cambio euro', 'euro', 'dollaro'],
+    'GBPUSD=X':   ['GBP/USD', 'sterlina dollaro', 'sterlina'],
+    'USDJPY=X':   ['USD/JPY', 'dollaro yen', 'yen'],
+    'USDCHF=X':   ['USD/CHF', 'dollaro franco', 'franco svizzero'],
+    'EURGBP=X':   ['EUR/GBP', 'euro sterlina'],
+    'EURCHF=X':   ['EUR/CHF', 'euro franco'],
+    '^TNX':       ['Treasury 10 anni', 'T-Note 10', 'rendimento americano', 'tasso USA 10 anni'],
+    '^IRX':       ['Treasury 3 mesi', 'tasso a breve USA', 'T-Bill'],
+    '^TYX':       ['Treasury 30 anni', 'T-Bond 30', 'tasso lungo USA'],
+    '^FVX':       ['Treasury 5 anni', 'T-Note 5'],
+    'ENI.MI':     ['Eni', 'ENI', 'Ente Nazionale Idrocarburi', 'cane a sei zampe'],
+    'ENEL.MI':    ['Enel', 'ENEL'],
+    'ISP.MI':     ['Intesa Sanpaolo', 'Intesa', 'Sanpaolo', 'Ca de Sass'],
+    'UCG.MI':     ['UniCredit', 'Unicredit', 'Piazza Cordusio'],
+    'STM.MI':     ['STMicroelectronics', 'STM', 'ST Micro', 'STMicro'],
+    'RACE.MI':    ['Ferrari', 'RACE', 'Maranello'],
+    'TIT.MI':     ['Telecom Italia', 'TIM', 'Tim'],
+    'TRN.MI':     ['Terna', 'rete elettrica'],
+    'SRG.MI':     ['Snam', 'rete gas'],
+    'MB.MI':      ['Mediobanca'],
+    'G.MI':       ['Generali', 'Assicurazioni Generali', 'Leone di Trieste'],
+    'AMP.MI':     ['Amplifon'],
+    'REC.MI':     ['Recordati'],
+    'PRY.MI':     ['Prysmian'],
+    'STLAM.MI':   ['Stellantis', 'Fiat', 'FCA'],
+    'IWDA.AS':    ['MSCI World', 'azionario globale', 'mercato mondiale', 'iShares World'],
+    'SWDA.MI':    ['MSCI World', 'azionario globale', 'iShares World'],
+    'EUNL.DE':    ['MSCI World', 'azionario globale', 'iShares World'],
+    'CSSPX.MI':   ['S&P 500 ETF', 'iShares S&P 500', 'ETF S&P 500'],
+    'IUSQ.DE':    ['MSCI ACWI', 'azionario globale'],
+    'MEUD.PA':    ['Euro Stoxx 50 ETF', 'Lyxor Euro Stoxx 50'],
+    'XEON.DE':    ['EONIA', 'monetario euro'],
+    'IBGS.AS':    ['Eurozone Govies', 'obbligazioni governative eurozona'],
+    'VAGF.DE':    ['Global Bonds', 'obbligazioni globali Vanguard'],
+    'EUNH.DE':    ['Euro Govies', 'obbligazioni europee iShares'],
+    'EUN5.DE':    ['EM Bonds', 'obbligazioni mercati emergenti'],
+    'IBCH.DE':    ['China Bonds', 'obbligazioni cinesi'],
+    'IBTS.AS':    ['Treasury 1-3 anni', 'obbligazioni USA breve'],
+    'AGGH.MI':    ['Global Bonds hedged', 'obbligazioni globali hedgiate'],
+}
+
+def _handle_serie_nomi_api():
+    out = []
+    seen = set()
+    for sym, cat, iname in _AUTO_SYMBOLS:
+        if sym in seen:
+            continue
+        seen.add(sym)
+        nome = _SYM_NAME_OVERRIDE.get(sym) or iname or sym
+        aliases = _SERIE_NOMI_ALIASES.get(sym, [])
+        out.append({
+            'simbolo': sym,
+            'nome':    nome,
+            'alias':   aliases,
+        })
+    return {
+        'generato_il': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'simboli':     out,
+    }
 
 
 def _auto_compute_signals():
@@ -4524,6 +4761,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             syms_p   = params.get('simboli', [''])[0]
             anni_p   = int(params.get('anni', ['10'])[0])
             self._json(_handle_history_api(syms_p, anni_p))
+        elif self.path.startswith('/api/serie/6mesi'):
+            self._json(_handle_serie_6mesi_api())
+        elif self.path.startswith('/api/serie/nomi'):
+            self._json(_handle_serie_nomi_api())
         elif self.path.startswith('/api/snapshot'):
             parsed   = urllib.parse.urlparse(self.path)
             params   = urllib.parse.parse_qs(parsed.query)

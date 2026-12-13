@@ -22,13 +22,17 @@ jobs:
           URL_TXT="$BASE/api/signals.txt"
           URL_TREND="$BASE/api/trend"
           URL_SNAP="$BASE/api/snapshot"
+          URL_SERIE6M="$BASE/api/serie/6mesi"
+          URL_NOMI="$BASE/api/serie/nomi"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
-            if curl -sf --max-time 240 "$URL_JSON"  -o /tmp/ultimo.json \
-            && curl -sf --max-time 240 "$URL_TXT"   -o /tmp/ultimo.txt \
-            && curl -sf --max-time 240 "$URL_TREND" -o /tmp/trend.json \
-            && curl -sf --max-time 300 "$URL_SNAP"  -o /tmp/snapshot.json; then
+            if curl -sf --max-time 240 "$URL_JSON"    -o /tmp/ultimo.json \
+            && curl -sf --max-time 240 "$URL_TXT"     -o /tmp/ultimo.txt \
+            && curl -sf --max-time 240 "$URL_TREND"   -o /tmp/trend.json \
+            && curl -sf --max-time 300 "$URL_SNAP"    -o /tmp/snapshot.json \
+            && curl -sf --max-time 600 "$URL_SERIE6M" -o /tmp/serie6mesi.json \
+            && curl -sf --max-time 60  "$URL_NOMI"    -o /tmp/serienomi.json; then
               echo "Download completato"
               break
             fi
@@ -92,6 +96,28 @@ jobs:
                   print(f'ERRORE snapshot: dati incompleti per {s["simbolo"]}')
                   sys.exit(1)
           print(f'OK snapshot — {len(simboli_snap)} simboli, generato_il={sd.get("generato_il","?")}')
+
+          # Valida serie/6mesi
+          with open('/tmp/serie6mesi.json') as f:
+              s6 = json.load(f)
+          simboli_6m = s6.get('simboli', [])
+          if len(simboli_6m) < 400:
+              print(f'ERRORE serie/6mesi: solo {len(simboli_6m)} simboli (minimo 400)')
+              sys.exit(1)
+          for s in simboli_6m:
+              if not s.get('punti'):
+                  print(f'ERRORE serie/6mesi: serie vuota per {s["simbolo"]}')
+                  sys.exit(1)
+          print(f'OK serie/6mesi — {len(simboli_6m)} simboli, generato_il={s6.get("generato_il","?")}')
+
+          # Valida serie/nomi
+          with open('/tmp/serienomi.json') as f:
+              sn = json.load(f)
+          simboli_nomi = sn.get('simboli', [])
+          if len(simboli_nomi) < 400:
+              print(f'ERRORE serie/nomi: solo {len(simboli_nomi)} simboli (minimo 400)')
+              sys.exit(1)
+          print(f'OK serie/nomi — {len(simboli_nomi)} simboli, generato_il={sn.get("generato_il","?")}')
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
@@ -109,7 +135,7 @@ jobs:
             /tmp/repo-dati
 
           cd /tmp/repo-dati
-          mkdir -p segnali/archivio
+          mkdir -p segnali/archivio serie
 
           # Leggi la data di aggiornamento dal JSON
           DATA=$(python3 -c "
@@ -118,15 +144,17 @@ jobs:
               print(json.load(f).get('aggiornato_al', ''))
           ")
 
-          cp /tmp/ultimo.json   segnali/ultimo.json
-          cp /tmp/ultimo.txt    segnali/ultimo.txt
-          cp /tmp/trend.json    segnali/trend.json
-          cp /tmp/snapshot.json segnali/snapshot.json
+          cp /tmp/ultimo.json     segnali/ultimo.json
+          cp /tmp/ultimo.txt      segnali/ultimo.txt
+          cp /tmp/trend.json      segnali/trend.json
+          cp /tmp/snapshot.json   segnali/snapshot.json
+          cp /tmp/serie6mesi.json serie/6mesi.json
+          cp /tmp/serienomi.json  serie/nomi.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
 
-          git add segnali/
+          git add segnali/ serie/
 
           if git diff --cached --quiet; then
             echo "Nessuna modifica rispetto al commit precedente, skip."
