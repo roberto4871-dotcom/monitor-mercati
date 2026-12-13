@@ -5564,18 +5564,26 @@ def _bcat(monitor_name, isin, descrizione):
     return 'Governativo'
 
 def _bcedola(descrizione):
-    desc = (descrizione or '').upper()
+    # Strip annotations before parsing
+    desc = _re.sub(r'\(no cacs?\)', '', (descrizione or '').upper()).strip()
     if _re.search(r'\bBOT\b|\bCTZ\b|\bZERO COUPON\b', desc):
         return 0.0, None
+    # Semi-annual check for description type
+    is_semi = bool(_re.search(r'\b(BTP|CCT|TREASURY|T-BOND|T-NOTE|BTPI|BTP€I)\b', desc))
+    # Decimal coupon: "4,25%" or "4.25%"
     m = _re.search(r'(\d+)[,.](\d+)\s*%', desc)
     if m:
         pct = float(m.group(1) + '.' + m.group(2))
-        # Frequency: annual for most European govvies, semi-annual for BTP/US
-        freq = 2 if _re.search(r'\b(BTP|CCT|TREASURY|T-BOND|T-NOTE)\b', desc) else 1
-        return round(pct, 4), freq
-    m2 = _re.search(r'(\d+)\s+(\d+)/(\d+)\s*%', desc)
-    if m2:
-        pct = int(m2.group(1)) + int(m2.group(2)) / int(m2.group(3))
+        return round(pct, 4), 2 if is_semi else 1
+    # Integer coupon: "4%" or "4 %"
+    m = _re.search(r'(?<![,.\d])(\d+)\s*%', desc)
+    if m:
+        pct = float(m.group(1))
+        return round(pct, 4), 2 if is_semi else 1
+    # Fractional coupon: "1 3/4%"
+    m = _re.search(r'(\d+)\s+(\d+)/(\d+)\s*%', desc)
+    if m:
+        pct = int(m.group(1)) + int(m.group(2)) / int(m.group(3))
         return round(pct, 4), 2
     return None, None
 
@@ -5636,6 +5644,29 @@ def _bond_stimato(yld_reale, cat, today_str):
         'data':             today_str,
     }
 
+_CAT_EMITTENTE = {
+    # Italian
+    'BTP': 'Repubblica Italiana', 'BOT': 'Repubblica Italiana',
+    'CCT': 'Repubblica Italiana', 'BTP Italia': 'Repubblica Italiana',
+    'BTP€i': 'Repubblica Italiana', 'BTP Valore': 'Repubblica Italiana',
+    'BTP Futura': 'Repubblica Italiana', 'BTP Più': 'Repubblica Italiana',
+    'BTP USD': 'Repubblica Italiana',
+    # German
+    'Bund': 'Repubblica Federale di Germania',
+    # French
+    'OAT': 'Repubblica Francese',
+    # US
+    'US Treasury': 'Tesoro degli Stati Uniti',
+}
+
+def _last_trading_day():
+    """Return most recent weekday before or on today (skips Sat/Sun)."""
+    d = datetime.date.today()
+    # If today is Sunday(6) go to Friday, Saturday(5) go to Friday
+    if d.weekday() == 6: d -= datetime.timedelta(days=2)
+    elif d.weekday() == 5: d -= datetime.timedelta(days=1)
+    return d.isoformat()
+
 def _handle_bond_titoli_api():
     with _bond_state_lock:
         bonds      = list(_bond_state['bonds'])
@@ -5647,7 +5678,8 @@ def _handle_bond_titoli_api():
             bonds    = list(_bond_state['bonds'])
             last_upd = _bond_state['last_update']
 
-    today_str = datetime.date.today().isoformat()
+    today_str    = datetime.date.today().isoformat()
+    data_prezzo  = _last_trading_day()
     out = []; esclusi = 0
     for b in bonds:
         p = b.get('prezzo'); y = b.get('yield'); d = b.get('duration')
@@ -5658,10 +5690,11 @@ def _handle_bond_titoli_api():
         tax  = _btax(isin, cat)
         ced, freq = _bcedola(desc)
         indexed = cat in _BOND_INDEXED_CATS
+        emittente = _CAT_EMITTENTE.get(cat) or b.get('emittente','')
         titolo = {
             'isin':               isin,
             'descrizione':        desc,
-            'emittente':          b.get('emittente',''),
+            'emittente':          emittente,
             'paese':              b.get('paese',''),
             'categoria':          cat,
             'indicizzato':        indexed,
@@ -5670,7 +5703,7 @@ def _handle_bond_titoli_api():
             'frequenza_cedola':   freq,
             'scadenza':           b.get('scadenza'),
             'prezzo':             round(p, 4),
-            'data_prezzo':        last_upd[:10] if last_upd else None,
+            'data_prezzo':        data_prezzo,
             'rendimento_lordo':   round(y, 4),
             'rendimento_netto':   round(y * (1 - tax), 4),
             'duration_modificata': round(d, 4),
