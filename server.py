@@ -5511,6 +5511,151 @@ def _bond_load_calendar():
     return sorted(ecb + custom, key=lambda e: e['date'])[:30]
 
 
+# ---------------------------------------------------------------------------
+# /api/b/titoli  — tutti i titoli del Bond Monitor in formato GitHub
+# ---------------------------------------------------------------------------
+
+_BOND_WHITELIST_PREFIXES = {
+    'IT','DE','FR','ES','PT','GR','NL','BE','AT','FI','IE','LU','MT','CY',
+    'SI','SK','HR','CZ','PL','HU','BG','RO','EE','LV','LT','SE','DK',
+    'NO','IS','LI','US','GB','CH','JP','CA','AU','NZ','IL','KR','EU',
+}
+
+def _btax(isin, cat):
+    if cat in ('Bancario','Corporate','Green Bond'):
+        return 0.26
+    prefix = (isin or '')[:2].upper()
+    if prefix in _BOND_WHITELIST_PREFIXES:
+        return 0.125
+    if prefix in ('XS','XF'):
+        return 0.125 if cat in ('Sovranazionale','BEI/EIB','ESM/EFSF','EU Bond') else 0.26
+    return 0.26
+
+def _bcat(monitor_name, isin, descrizione):
+    desc = (descrizione or '').upper()
+    mon  = (monitor_name or '').upper()
+    prefix = (isin or '')[:2].upper()
+    if 'BOT' in mon or _re.match(r'^BOT\b', desc):
+        return 'BOT'
+    if 'BTP' in mon or (prefix == 'IT' and 'BTP' in desc):
+        if 'BTP€I' in desc or '€I' in desc:        return 'BTP€i'
+        if 'BTP ITALIA' in desc:                    return 'BTP Italia'
+        if 'BTP FUTURA' in desc:                    return 'BTP Futura'
+        if 'BTP VALORE' in desc or 'BTPV' in desc: return 'BTP Valore'
+        if 'BTP PIÙ' in desc or 'BTP PIU' in desc: return 'BTP Più'
+        if 'CCT' in desc:                           return 'CCT'
+        if 'BTP USD' in desc or 'BTP IN USD' in mon: return 'BTP USD'
+        return 'BTP'
+    if 'GERMANIA' in mon or prefix == 'DE':  return 'Bund'
+    if 'FRANCIA' in mon   or prefix == 'FR': return 'OAT'
+    if 'STATI UNITI' in mon or prefix == 'US': return 'US Treasury'
+    if 'SOVRANAZ' in mon:
+        if 'BEI' in desc or 'EIB' in desc: return 'BEI/EIB'
+        return 'Sovranazionale'
+    if 'UNIONE EUROPEA' in mon: return 'EU Bond'
+    if 'BEI' in mon or 'EIB' in mon: return 'BEI/EIB'
+    if 'BANCARI' in mon: return 'Bancario'
+    if 'CORPORATE' in mon: return 'Corporate'
+    if 'GREEN' in mon: return 'Green Bond'
+    return 'Governativo'
+
+def _bcedola(descrizione):
+    desc = (descrizione or '').upper()
+    if _re.search(r'\bBOT\b|\bCTZ\b|\bZERO COUPON\b', desc):
+        return 0.0, None
+    m = _re.search(r'(\d+)[,.](\d+)\s*%', desc)
+    if m:
+        pct = float(m.group(1) + '.' + m.group(2))
+        # Frequency: annual for most European govvies, semi-annual for BTP/US
+        freq = 2 if _re.search(r'\b(BTP|CCT|TREASURY|T-BOND|T-NOTE)\b', desc) else 1
+        return round(pct, 4), freq
+    m2 = _re.search(r'(\d+)\s+(\d+)/(\d+)\s*%', desc)
+    if m2:
+        pct = int(m2.group(1)) + int(m2.group(2)) / int(m2.group(3))
+        return round(pct, 4), 2
+    return None, None
+
+def _bond_yield_curve(bonds):
+    today = datetime.date.today()
+    targets = [2, 3, 5, 7, 10, 15, 20, 30]
+
+    def _curve(paese_kw, skip_mon_kw=None):
+        pts = []
+        for b in bonds:
+            if b.get('yield') is None or not b.get('scadenza'): continue
+            mon = b.get('monitor', '')
+            if skip_mon_kw and any(k in mon for k in skip_mon_kw): continue
+            if paese_kw and paese_kw not in b.get('paese', ''): continue
+            if any(k in mon for k in ('Bancari','Corporate','Green')): continue
+            try:
+                scad = datetime.date.fromisoformat(b['scadenza'])
+                yrs  = (scad - today).days / 365.25
+                if 0.3 < yrs < 36 and 0 <= b['yield'] <= 20:
+                    pts.append((yrs, b['yield']))
+            except Exception:
+                pass
+        result = []
+        for t in targets:
+            if not pts: break
+            nearest = min(pts, key=lambda x: abs(x[0] - t))
+            if abs(nearest[0] - t) <= t * 0.7:
+                result.append([round(nearest[0], 2), round(nearest[1], 3)])
+        return result
+
+    return {
+        'BTP':  _curve('Italia', skip_mon_kw=['BOT']),
+        'Bund': _curve('Germania'),
+    }
+
+def _handle_bond_titoli_api():
+    with _bond_state_lock:
+        bonds      = list(_bond_state['bonds'])
+        last_upd   = _bond_state['last_update']
+    if not bonds:
+        print('[bond/titoli] cold start — scraping…', flush=True)
+        _bond_refresh_data()
+        with _bond_state_lock:
+            bonds    = list(_bond_state['bonds'])
+            last_upd = _bond_state['last_update']
+
+    out = []; esclusi = 0
+    for b in bonds:
+        p = b.get('prezzo'); y = b.get('yield'); d = b.get('duration')
+        if p is None or y is None or d is None:
+            esclusi += 1; continue
+        isin = b.get('isin',''); desc = b.get('descrizione','')
+        cat  = _bcat(b.get('monitor',''), isin, desc)
+        tax  = _btax(isin, cat)
+        ced, freq = _bcedola(desc)
+        out.append({
+            'isin':               isin,
+            'descrizione':        desc,
+            'emittente':          b.get('emittente',''),
+            'paese':              b.get('paese',''),
+            'categoria':          cat,
+            'valuta':             b.get('divisa','EUR'),
+            'cedola':             ced,
+            'frequenza_cedola':   freq,
+            'scadenza':           b.get('scadenza'),
+            'prezzo':             round(p, 4),
+            'data_prezzo':        last_upd[:10] if last_upd else None,
+            'rendimento_lordo':   round(y, 4),
+            'rendimento_netto':   round(y * (1 - tax), 4),
+            'duration_modificata': round(d, 4),
+            'z_spread':           b.get('zSpread'),
+            'rating':             None,
+            'mercato':            b.get('mercato','MOT'),
+        })
+
+    print(f'[bond/titoli] {len(out)} inclusi, {esclusi} esclusi per dati mancanti', flush=True)
+    return {
+        'aggiornato_al': last_upd or datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'titoli':        out,
+        'esclusi':       esclusi,
+        'curva':         _bond_yield_curve(bonds),
+    }
+
+
 def _bond_handle(handler, method, path, body=None):
     p = path[len('/api/b'):]  # /bonds, /chart/ISIN, /templates, ...
 
@@ -5558,6 +5703,9 @@ def _bond_handle(handler, method, path, body=None):
             _bond_chart_cache[isin] = {'data': data, 'ts': time.time()}
             j(_bond_filter_range(data, rng))
 
+        elif p == '/titoli':
+            try: j(_handle_bond_titoli_api())
+            except Exception as e: j({'error': str(e)}, 500)
         elif p == '/version':     j({'build': _bond_server_build})
         elif p == '/templates':   j(_bond_load('custom-templates.json', []))
         elif p == '/clients':     j(_bond_load('clients.json', []))

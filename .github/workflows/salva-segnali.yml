@@ -24,6 +24,7 @@ jobs:
           URL_SNAP="$BASE/api/snapshot"
           URL_SERIE6M="$BASE/api/serie/6mesi"
           URL_NOMI="$BASE/api/serie/nomi"
+          URL_BOND="$BASE/api/b/titoli"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
@@ -32,7 +33,8 @@ jobs:
             && curl -sf --max-time 240 "$URL_TREND"   -o /tmp/trend.json \
             && curl -sf --max-time 300 "$URL_SNAP"    -o /tmp/snapshot.json \
             && curl -sf --max-time 600 "$URL_SERIE6M" -o /tmp/serie6mesi.json \
-            && curl -sf --max-time 60  "$URL_NOMI"    -o /tmp/serienomi.json; then
+            && curl -sf --max-time 60  "$URL_NOMI"    -o /tmp/serienomi.json \
+            && curl -sf --max-time 300 "$URL_BOND"    -o /tmp/bond.json; then
               echo "Download completato"
               break
             fi
@@ -118,6 +120,26 @@ jobs:
               print(f'ERRORE serie/nomi: solo {len(simboli_nomi)} simboli (minimo 400)')
               sys.exit(1)
           print(f'OK serie/nomi — {len(simboli_nomi)} simboli, generato_il={sn.get("generato_il","?")}')
+
+          # Valida bond/titoli
+          with open('/tmp/bond.json') as f:
+              bd = json.load(f)
+          titoli = bd.get('titoli', [])
+          if len(titoli) < 100:
+              print(f'ERRORE bond: solo {len(titoli)} titoli (minimo 100)')
+              sys.exit(1)
+          required_cats = {'BTP','Bund','OAT','Sovranazionale'}
+          found_cats = {t.get('categoria') for t in titoli}
+          missing_cats = required_cats - found_cats
+          if missing_cats:
+              print(f'ERRORE bond: categorie mancanti: {missing_cats}')
+              sys.exit(1)
+          curva = bd.get('curva', {})
+          if not curva.get('BTP') or not curva.get('Bund'):
+              print(f'ERRORE bond: curva BTP/Bund mancante')
+              sys.exit(1)
+          print(f'OK bond — {len(titoli)} titoli inclusi, {bd.get("esclusi",0)} esclusi, '
+                f'aggiornato_al={bd.get("aggiornato_al","?")}')
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
@@ -135,7 +157,7 @@ jobs:
             /tmp/repo-dati
 
           cd /tmp/repo-dati
-          mkdir -p segnali/archivio serie
+          mkdir -p segnali/archivio serie bond
 
           # Leggi la data di aggiornamento dal JSON
           DATA=$(python3 -c "
@@ -150,11 +172,12 @@ jobs:
           cp /tmp/snapshot.json   segnali/snapshot.json
           cp /tmp/serie6mesi.json serie/6mesi.json
           cp /tmp/serienomi.json  serie/nomi.json
+          cp /tmp/bond.json       bond/titoli.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
 
-          git add segnali/ serie/
+          git add segnali/ serie/ bond/
 
           if git diff --cached --quiet; then
             echo "Nessuna modifica rispetto al commit precedente, skip."
