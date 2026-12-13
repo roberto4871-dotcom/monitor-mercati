@@ -306,7 +306,69 @@ jobs:
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
 
-          git add segnali/ serie/ bond/ portafogli/
+          # Genera stato.json
+          python3 - <<'PYEOF'
+          import json, datetime, os
+
+          REPO = '/tmp/repo-dati'
+
+          def _righe(d):
+              for k in ('segnali', 'simboli', 'titoli', 'dati'):
+                  if k in d and isinstance(d[k], list):
+                      return len(d[k])
+              return 1
+
+          def file_info(relpath):
+              path = os.path.join(REPO, relpath)
+              if not os.path.exists(path):
+                  return {'aggiornato_il': None, 'dati_al': None, 'righe': 0, 'ok': False, 'errore': 'mancante'}
+              try:
+                  with open(path) as f:
+                      d = json.load(f)
+                  agi = d.get('generato_il') or d.get('aggiornato_al', '')
+                  dti = d.get('dati_al') or d.get('aggiornato_al', '') or (d.get('generato_il', '')[:10])
+                  return {'aggiornato_il': agi, 'dati_al': dti, 'righe': _righe(d), 'ok': True, 'errore': None}
+              except Exception as e:
+                  return {'aggiornato_il': None, 'dati_al': None, 'righe': 0, 'ok': False, 'errore': str(e)[:120]}
+
+          FILES = [
+              'segnali/ultimo.json', 'segnali/snapshot.json', 'segnali/trend.json',
+              'segnali/mercato.json', 'segnali/settori.json', 'segnali/movimenti.json',
+              'portafogli/rendimenti.json', 'storico/etf.json',
+              'serie/6mesi.json', 'serie/nomi.json',
+              'bond/titoli.json', 'bond/storico_10a.json',
+          ]
+          files_out = {f: file_info(f) for f in FILES}
+
+          mancanti_ultimo = []
+          try:
+              with open(os.path.join(REPO, 'segnali/ultimo.json')) as f:
+                  mancanti_ultimo = json.load(f).get('simboli_neutro', [])
+          except Exception:
+              pass
+
+          # timezone CET/CEST
+          now = datetime.datetime.utcnow()
+          off_h = 2 if 3 < now.month < 10 else 1
+          now_local = now + datetime.timedelta(hours=off_h)
+          off_str = f'+0{off_h}:00'
+          generato_il = now_local.strftime('%Y-%m-%dT%H:%M:%S') + off_str
+
+          stato = {
+              'generato_il': generato_il,
+              'files': files_out,
+              'mancanti': {
+                  'segnali/ultimo.json': mancanti_ultimo,
+                  'storico/etf.json':    [],
+              },
+          }
+          with open(os.path.join(REPO, 'stato.json'), 'w') as f:
+              json.dump(stato, f, ensure_ascii=False, indent=2)
+          u = files_out['segnali/ultimo.json']
+          print(f'stato.json: ultimo dati_al={u["dati_al"]}, righe={u["righe"]}, mancanti={mancanti_ultimo}')
+          PYEOF
+
+          git add segnali/ serie/ bond/ portafogli/ stato.json
 
           if git diff --cached --quiet; then
             echo "Nessuna modifica rispetto al commit precedente, skip."

@@ -3105,11 +3105,22 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
         hist = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
         if hist is None or hist.empty or len(hist) < 15:
             return None
-        closes = hist['Close'].tolist()
-        dates  = [d.date().isoformat() for d in hist.index]
-        n      = len(closes)
+        closes  = hist['Close'].tolist()
+        volumes = hist['Volume'].tolist()
+        dates   = [d.date().isoformat() for d in hist.index]
+        n       = len(closes)
         if n < 65:  # need 63 bars for p90
             return None
+
+        # Rollover detection: per i future continui (es. ZC=F, CL=F, GC=F), uno spike di
+        # volume >15x sulla ULTIMA barra indica cambio di contratto. Il momentum calcolato
+        # su prezzi di contratti diversi è inaffidabile → segnale NEUTRO.
+        if sym.endswith('=F') and n >= 6:
+            vol_prev = [v for v in volumes[-6:-1] if v > 0]
+            if vol_prev:
+                vol_avg = sum(vol_prev) / len(vol_prev)
+                if vol_avg > 0 and volumes[-1] > 15 * vol_avg:
+                    return None  # rollover sull'ultima barra: attendi dati del nuovo contratto
 
         is_stock  = cat in _STOCK_CATS
         is_equity = is_stock or cat in _EQUITY_CATS
@@ -5404,13 +5415,26 @@ def _auto_compute_signals():
         cambi_venerdi.sort(key=lambda x: x.get('a', ''))
 
         today   = datetime.date.today().isoformat()
+
+        # dati_al: data dell'ultima chiusura nel set (moda dei data_prezzo tra i segnali)
+        from collections import Counter as _Counter
+        price_dates = [sg.get('data_prezzo') for sg in all_signals if sg.get('data_prezzo')]
+        dati_al = _Counter(price_dates).most_common(1)[0][0] if price_dates else today
+
+        # simboli_neutro: strumenti nella lista ma senza segnale BUY/SELL oggi
+        all_active  = {sym for sym, cat, _ in _AUTO_SYMBOLS if cat != 'VOLATILITA'}
+        found_syms  = {r['simbolo'] for r in deduped} | {u['simbolo'] for u in usciti}
+        simboli_neutro = sorted(all_active - found_syms)
+
         payload = {
-            'aggiornato_al':    today,
-            'generato_il':      datetime.datetime.utcnow().isoformat() + '+00:00',
-            'conteggio':        {'BUY': len(buy), 'SELL': len(sell)},
-            'cambi_venerdi':    cambi_venerdi,
+            'aggiornato_al':     today,
+            'dati_al':           dati_al,
+            'generato_il':       datetime.datetime.utcnow().isoformat() + '+00:00',
+            'conteggio':         {'BUY': len(buy), 'SELL': len(sell)},
+            'cambi_venerdi':     cambi_venerdi,
             'venerdi_prec_data': prev_friday,
-            'segnali':          all_signals,
+            'simboli_neutro':    simboli_neutro,
+            'segnali':           all_signals,
         }
 
         with _signals_lock:
@@ -5496,12 +5520,14 @@ def _signals_json():
             pass
     segnali = [_enrich_segnale(sg) for sg in s.get('segnali', [])]
     out = {
-        'aggiornato_al':    aggiornato,
-        'generato_il':      s.get('generato_il', ''),
-        'conteggio':        s.get('conteggio', {}),
-        'cambi_venerdi':    s.get('cambi_venerdi', []),
+        'aggiornato_al':     aggiornato,
+        'dati_al':           s.get('dati_al', ''),
+        'generato_il':       s.get('generato_il', ''),
+        'conteggio':         s.get('conteggio', {}),
+        'cambi_venerdi':     s.get('cambi_venerdi', []),
         'venerdi_prec_data': s.get('venerdi_prec_data', ''),
-        'segnali':          segnali,
+        'simboli_neutro':    s.get('simboli_neutro', []),
+        'segnali':           segnali,
     }
     if fermo:
         out['fermo'] = True
