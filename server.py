@@ -5531,6 +5531,8 @@ def _btax(isin, cat):
         return 0.125 if cat in ('Sovranazionale','BEI/EIB','ESM/EFSF','EU Bond') else 0.26
     return 0.26
 
+_BOND_INDEXED_CATS = frozenset({'BTP€i', 'BTP Italia', 'BTP Futura'})
+
 def _bcat(monitor_name, isin, descrizione):
     desc = (descrizione or '').upper()
     mon  = (monitor_name or '').upper()
@@ -5538,8 +5540,10 @@ def _bcat(monitor_name, isin, descrizione):
     if 'BOT' in mon or _re.match(r'^BOT\b', desc):
         return 'BOT'
     if 'BTP' in mon or (prefix == 'IT' and 'BTP' in desc):
-        if 'BTP€I' in desc or '€I' in desc:        return 'BTP€i'
-        if 'BTP ITALIA' in desc:                    return 'BTP Italia'
+        # BTP€i / BTPi / BTPei: indexed to Eurozone HICP
+        if (_re.search(r'\bBTPI\b|\bBTPEI\b|BTP€I|€I\b', desc) or
+                _re.match(r'^BTPI\b', desc)):             return 'BTP€i'
+        if 'BTP ITALIA' in desc:                          return 'BTP Italia'
         if 'BTP FUTURA' in desc:                    return 'BTP Futura'
         if 'BTP VALORE' in desc or 'BTPV' in desc: return 'BTP Valore'
         if 'BTP PIÙ' in desc or 'BTP PIU' in desc: return 'BTP Più'
@@ -5612,6 +5616,26 @@ def _bond_yield_curve(bonds):
         'Bund': _curve('Germania'),
     }
 
+# Expected inflation by index type (ECB Survey of Professional Forecasters, Dec 2026)
+_BOND_INFL = {
+    'BTP€i':     (2.0,  'Eurozone HICP — ECB Survey of Professional Forecasters'),
+    'BTP Italia': (2.1, 'Italian FOI — Banca d\'Italia / Consensus Economics'),
+    'BTP Futura': (2.1, 'Italian FOI — Banca d\'Italia / Consensus Economics'),
+}
+
+def _bond_stimato(yld_reale, cat, today_str):
+    """Return rendimento_stimato_con_inflazione dict for indexed bonds."""
+    info = _BOND_INFL.get(cat)
+    if info is None or yld_reale is None:
+        return None
+    infl_pct, source = info
+    stimato = round(((1 + yld_reale/100) * (1 + infl_pct/100) - 1) * 100, 4)
+    return {
+        'valore':          stimato,
+        'inflazione_usata': f'{infl_pct}% — {source}',
+        'data':             today_str,
+    }
+
 def _handle_bond_titoli_api():
     with _bond_state_lock:
         bonds      = list(_bond_state['bonds'])
@@ -5623,6 +5647,7 @@ def _handle_bond_titoli_api():
             bonds    = list(_bond_state['bonds'])
             last_upd = _bond_state['last_update']
 
+    today_str = datetime.date.today().isoformat()
     out = []; esclusi = 0
     for b in bonds:
         p = b.get('prezzo'); y = b.get('yield'); d = b.get('duration')
@@ -5632,12 +5657,14 @@ def _handle_bond_titoli_api():
         cat  = _bcat(b.get('monitor',''), isin, desc)
         tax  = _btax(isin, cat)
         ced, freq = _bcedola(desc)
-        out.append({
+        indexed = cat in _BOND_INDEXED_CATS
+        titolo = {
             'isin':               isin,
             'descrizione':        desc,
             'emittente':          b.get('emittente',''),
             'paese':              b.get('paese',''),
             'categoria':          cat,
+            'indicizzato':        indexed,
             'valuta':             b.get('divisa','EUR'),
             'cedola':             ced,
             'frequenza_cedola':   freq,
@@ -5650,7 +5677,12 @@ def _handle_bond_titoli_api():
             'z_spread':           b.get('zSpread'),
             'rating':             None,
             'mercato':            b.get('mercato','MOT'),
-        })
+        }
+        if indexed:
+            # rendimento_lordo/netto = base real yield (senza indicizzazione)
+            titolo['rendimento_reale']                   = round(y, 4)
+            titolo['rendimento_stimato_con_inflazione']  = _bond_stimato(y, cat, today_str)
+        out.append(titolo)
 
     print(f'[bond/titoli] {len(out)} inclusi, {esclusi} esclusi per dati mancanti', flush=True)
     return {
