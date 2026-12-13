@@ -5083,9 +5083,9 @@ def _handle_movimenti_api():
             'superata': abs(var) >= soglia,
         })
 
-    # BTP/Bund yields from bond state
-    _ensure_bonds()
-    cur_curve  = _bond_yield_curve(list(_bond_state['bonds'].values()))
+    # BTP/Bund yields from bond state (populated by background refresh thread)
+    bonds_snap = list(_bond_state.get('bonds', {}).values())
+    cur_curve  = _bond_yield_curve(bonds_snap) if bonds_snap else {}
     btp10_prev, bund10_prev = _get_prev_yields()
 
     def _find_10yr(pts):
