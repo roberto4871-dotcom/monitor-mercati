@@ -4368,31 +4368,28 @@ _mercato_cache     = {'data': None, 'ts': 0}
 _mercato_cache_lock = threading.Lock()
 MERCATO_TTL = 3600  # 1 hour
 
-def _mercato_breadth(metrics_list):
-    """Aggregate breadth stats from a list of per-symbol metric dicts.
-    Mirrors the Market Breadth panel (all visible rows with MA loaded).
+def _mercato_breadth(sym_metrics_pairs):
+    """Aggregate breadth stats from list of (sym, metrics_dict) pairs.
+    Denominator is always n (total symbols in group), matching dashboard panel
+    which counts symbols without enough history as 'not above', not excluded.
     """
-    # Only count symbols where MA data is available (not None)
-    v200 = [m for m in metrics_list if m.get('above200') is not None]
-    v50  = [m for m in metrics_list if m.get('above50')  is not None]
-    vboth= [m for m in metrics_list if m.get('above200') is not None and m.get('above50') is not None]
-    n    = len(metrics_list)
+    n = len(sym_metrics_pairs)
     if not n: return None
-    ab200  = sum(1 for m in v200  if m['above200'])
-    ab50   = sum(1 for m in v50   if m['above50'])
-    abBoth = sum(1 for m in vboth if m['above200'] and m['above50'])
-    rise   = sum(1 for m in metrics_list if m.get('in_rialzo_week') is True)
-    n_wk   = sum(1 for m in metrics_list if m.get('in_rialzo_week') is not None)
-    nm     = sum(1 for m in metrics_list if m.get('new_52w_high') is True)
-    nm_min = sum(1 for m in metrics_list if m.get('new_52w_low')  is True)
-    pct200  = round(ab200  / len(v200)  * 100, 1) if v200  else None
-    pct50   = round(ab50   / len(v50)   * 100, 1) if v50   else None
-    pctBoth = round(abBoth / len(vboth) * 100, 1) if vboth else None
+    # above200/above50: None → treat as False (not above), same as dashboard
+    ab200  = sum(1 for _, m in sym_metrics_pairs if m.get('above200') is True)
+    ab50   = sum(1 for _, m in sym_metrics_pairs if m.get('above50')  is True)
+    abBoth = sum(1 for _, m in sym_metrics_pairs if m.get('above200') is True and m.get('above50') is True)
+    rise   = sum(1 for _, m in sym_metrics_pairs if m.get('in_rialzo_week') is True)
+    n_wk   = sum(1 for _, m in sym_metrics_pairs if m.get('in_rialzo_week') is not None)
+    nm     = sum(1 for _, m in sym_metrics_pairs if m.get('new_52w_high') is True)
+    nm_min = sum(1 for _, m in sym_metrics_pairs if m.get('new_52w_low')  is True)
+    pct200  = round(ab200  / n * 100, 1)
+    pct50   = round(ab50   / n * 100, 1)
+    pctBoth = round(abBoth / n * 100, 1)
     # giudizio mirrors dashboard sentiment (based on pctBoth, same thresholds)
-    if pctBoth is not None:
-        giudizio = 'trend rialzista' if pctBoth >= 65 else ('fase neutro/mista' if pctBoth >= 45 else 'pressione ribassista')
-    else:
-        giudizio = None
+    giudizio = 'trend rialzista' if pctBoth >= 65 else ('fase neutro/mista' if pctBoth >= 45 else 'pressione ribassista')
+    # esclusi_per_storia: symbols with no MA history (above200 is None)
+    esclusi = [s for s, m in sym_metrics_pairs if m.get('above200') is None or m.get('above50') is None]
     return {
         'n':                       n,
         'titoli_sopra_mm200_pct':  pct200,
@@ -4402,6 +4399,7 @@ def _mercato_breadth(metrics_list):
         'nuovi_massimi_52s':       nm,
         'nuovi_minimi_52s':        nm_min,
         'giudizio':                giudizio,
+        'esclusi_per_storia':      esclusi,
     }
 
 def _handle_mercato_api():
@@ -4500,19 +4498,19 @@ def _handle_mercato_api():
         print(f'[mercato] VIX fetch error: {e}', flush=True)
 
     # Aggregate: total = equity-only (union of USA+Europa+Italia), then per area
-    total_metrics  = [m for sym, m in sym_metrics_map.items() if sym_cat.get(sym) in _MERCATO_TOTAL_CATS]
-    breadth_total  = _mercato_breadth(total_metrics)
-    area_breadth   = {}
+    total_pairs = [(s, m) for s, m in sym_metrics_map.items() if sym_cat.get(s) in _MERCATO_TOTAL_CATS]
+    breadth_total = _mercato_breadth(total_pairs)
+    area_breadth  = {}
     for area, cats in _MERCATO_AREA_CATS.items():
-        area_syms = [m for sym, m in sym_metrics_map.items() if sym_cat.get(sym) in cats]
-        area_breadth[area] = _mercato_breadth(area_syms)
+        area_pairs = [(s, m) for s, m in sym_metrics_map.items() if sym_cat.get(s) in cats]
+        area_breadth[area] = _mercato_breadth(area_pairs)
     if breadth_total:
         breadth_total['per_area'] = area_breadth
 
     # Regime (mirrors computeRegimeScore in dashboard — raw score, no localStorage smoothing)
     # Uses all-instruments breadth (not equity-only) to match dashboard global bias
-    all_metrics   = list(sym_metrics_map.values())
-    breadth_all   = _mercato_breadth(all_metrics)
+    all_pairs   = list(sym_metrics_map.items())
+    breadth_all   = _mercato_breadth(all_pairs)
     pct200_all    = breadth_all.get('titoli_sopra_mm200_pct') if breadth_all else None
     sp_m   = sym_metrics_map.get('^GSPC', {})
     vixPt     = int(vix_level < 18)      if vix_level  is not None else None
