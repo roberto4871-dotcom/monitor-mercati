@@ -95,7 +95,7 @@ ROBO.AS | L&G Global Robo & Auto | SELL | 2026-12-07 | SI | 25.1600 | 2026-12-11
 VONN.SW | Vontobel | SELL | 2026-12-07 | SI | 83.3000 | 2026-12-11 | SVIZZERA | -5.56 | -11.95 | -9.16 | 3.7 | Ribasso su tutti i periodi | Riduci | Debole | 29 | VIX Elevato
 PAEM.L | VanEck Pan Africa | SELL | 2026-12-10 | SI | 5.4170 | 2026-12-11 | ETF INDICI | -2.88 | -5.62 | -11.16 | -8.5 | Ribasso su tutti i periodi | Riduci | Medio | 29 | 
 PWR | Quanta Services | SELL | 2026-12-11 | SI | 596.0700 | 2026-12-11 | INFRASTRUTTURA ENERGETICA AI | -8.98 | -1.95 | -4.17 | -7.0 | Ribasso su tutti i periodi | Riduci | Medio | 29 | 
-GC=F | Oro (Gold) | SELL | 2026-12-07 | SI | 3743.7000 | 2026-12-11 | MATERIA PRIMA | -1.05 | -6.42 | -13.98 | -13.9 | Ribasso in rallentamento | Riduci | Medio | 28 | 
+GC=F | Oro | SELL | 2026-12-07 | SI | 3743.7000 | 2026-12-11 | MATERIA PRIMA | -1.05 | -6.42 | -13.98 | -13.9 | Ribasso in rallentamento | Riduci | Medio | 28 | 
 NDXH.PA | Amundi Nasdaq-100 Hed. | SELL | 2026-12-07 | SI | 593.7000 | 2026-12-11 | ETF AZ. MASTER | -2.13 | -7.02 | -9.00 | -7.1 | Ribasso su tutti i periodi | Riduci | Medio | 28 | VIX Elevato
 INGA.AS | ING Groep | SELL | 2026-12-04 | NO | 26.7750 | 2026-12-11 | TITOLI EUROPA | -2.64 | -10.78 | -15.51 | -3.3 | Ribasso in rallentamento | Riduci | Medio | 27 | VIX Elevato
 BMED.MI | Banca Mediolanum | SELL | 2026-12-03 | NO | 20.5200 | 2026-12-11 | TITOLI IT BIG CAP | -3.66 | -12.04 | -10.98 | -3.8 | Ribasso su tutti i periodi | Riduci | Medio | 27 | VIX Elevato
@@ -152,7 +152,7 @@ AIAI.L | L&G Artificial Intelligence | SELL | 2026-12-04 | NO | 33.5600 | 2026-1
 INTC | Intel | SELL | 2026-12-04 | NO | 54.6500 | 2026-12-11 | TITOLI USA | -6.60 | -12.56 | -43.77 | -38.1 | Ribasso su tutti i periodi | Riduci | Medio | 14 | VIX Elevato
 NUCL.L | VanEck Uranium & Nuclear | SELL | 2026-10-12 | NO | 37.8150 | 2026-12-11 | ETF MEGATREND | -3.14 | -8.63 | -25.13 | -28.1 | Ribasso su tutti i periodi | Riduci | Medio | 14 | VIX Elevato
 BATT.AS | L&G Battery Value Chain | SELL | 2026-12-04 | NO | 20.0415 | 2026-12-11 | ETF MEGATREND | -5.49 | -8.69 | -22.33 | -27.3 | Ribasso su tutti i periodi | Riduci | Medio | 11 | VIX Elevato
-BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 48215.4688 | 2026-12-13 | VALUTA | 3.89 | -21.17 | -42.38 | -30.8 | ↘ Pressione ribassista | Riduci | Debole | 10 | 
+BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 48234.7617 | 2026-12-13 | VALUTA | 3.93 | -21.14 | -42.36 | -30.8 | ↘ Pressione ribassista | Riduci | Debole | 10 | 
 ETN | Eaton Corporation | SELL | 2026-12-03 | NO | 320.3700 | 2026-12-11 | INFRASTRUTTURA ENERGETICA AI | -6.54 | -11.16 | -18.51 | -18.7 | Ribasso su tutti i periodi | Riduci | Medio | 10 | 
 CL=F | Petrolio WTI | SELL | 2026-12-07 | SI | 77.2000 | 2026-12-11 | MATERIA PRIMA | -7.16 | -10.78 | -23.86 | -13.8 | Ribasso su tutti i periodi | Riduci | Medio | 8 | 
 TSM | Taiwan Semiconductor | SELL | 2026-11-16 | NO | 330.9700 | 2026-12-11 | TITOLI USA | -7.66 | -19.93 | -20.82 | -17.8 | Ribasso su tutti i periodi | Riduci | Medio | 8 | VIX Elevato
