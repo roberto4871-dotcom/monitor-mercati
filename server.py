@@ -4959,37 +4959,38 @@ _movimenti_cache      = {'data': None, 'ts': 0}
 _movimenti_cache_lock = threading.Lock()
 MOVIMENTI_TTL = 600  # 10 min
 
-_prev_yields_cache      = {'btp10': None, 'bund10': None, 'ts': 0}
+_prev_yields_cache      = {'btp10': None, 'bund10': None, 'data': None, 'ts': 0}
 _prev_yields_cache_lock = threading.Lock()
 
 
 def _get_prev_yields():
-    """Fetch BTP/Bund 10yr yields from previous evening's saved bond.json (GitHub)."""
+    """Return (btp10, bund10, data_str) from bond/storico_10a.json (GitHub dati-segnali)."""
     with _prev_yields_cache_lock:
         if (_prev_yields_cache['ts'] and
                 time.time() - _prev_yields_cache['ts'] < 23 * 3600):
-            return _prev_yields_cache['btp10'], _prev_yields_cache['bund10']
+            return (_prev_yields_cache['btp10'], _prev_yields_cache['bund10'],
+                    _prev_yields_cache.get('data'))
     try:
         import urllib.request
         url = ('https://raw.githubusercontent.com/roberto4871-dotcom/'
-               'monitor-mercati/dati-segnali/bond/titoli.json')
+               'monitor-mercati/dati-segnali/bond/storico_10a.json')
         with urllib.request.urlopen(url, timeout=10) as r:
-            prev_bond = json.loads(r.read())
-        def _find_10yr(curve_pts):
-            if not curve_pts:
-                return None
-            best = min(curve_pts, key=lambda x: abs(x[0] - 10))
-            return best[1] if abs(best[0] - 10) <= 4 else None
-        curva   = prev_bond.get('curva', {})
-        btp10   = _find_10yr(curva.get('BTP',  []))
-        bund10  = _find_10yr(curva.get('Bund', []))
+            storico = json.loads(r.read())
+        today_str = str(datetime.date.today())
+        prev_entries = [e for e in storico if str(e.get('data', '')) < today_str]
+        if not prev_entries:
+            return None, None, None
+        last = max(prev_entries, key=lambda e: str(e['data']))
+        btp10 = last.get('btp10')
+        bund10 = last.get('bund10')
+        data  = last.get('data')
         with _prev_yields_cache_lock:
             _prev_yields_cache.update({'btp10': btp10, 'bund10': bund10,
-                                       'ts': time.time()})
-        return btp10, bund10
+                                       'data': data, 'ts': time.time()})
+        return btp10, bund10, data
     except Exception as e:
         print(f'[movimenti] prev yields fetch error: {e}', flush=True)
-        return None, None
+        return None, None, None
 
 
 def _rome_time():
@@ -5036,9 +5037,9 @@ def _movimenti_impl():
     import pandas as pd
 
     # Fetch prev yields in background while downloading market data
-    _yields_result = [None, None]
+    _yields_result = [None, None, None]
     def _fetch_yields_bg():
-        _yields_result[0], _yields_result[1] = _get_prev_yields()
+        _yields_result[0], _yields_result[1], _yields_result[2] = _get_prev_yields()
     _yt = threading.Thread(target=_fetch_yields_bg, daemon=True)
     _yt.start()
 
@@ -5058,36 +5059,36 @@ def _movimenti_impl():
         mkt_raw = None
 
     _yt.join(timeout=12)
-    btp10_prev, bund10_prev = _yields_result
+    btp10_prev, bund10_prev, btp_prev_data = _yields_result
     print(f'[movimenti] btp10_prev={btp10_prev} bund10_prev={bund10_prev}', flush=True)
 
     is_multi = (mkt_raw is not None and not mkt_raw.empty and
                 isinstance(mkt_raw.columns, pd.MultiIndex))
 
     def _two_rows(sym):
-        """Return (current, prev_close, last_date) or (None, None, None)."""
+        """Return (current, prev_close, last_date, prev_date) or (None,)*4."""
         try:
             df = (mkt_raw[sym] if is_multi else mkt_raw) if mkt_raw is not None and not mkt_raw.empty else None
             if df is None or df.empty:
-                return None, None, None
+                return None, None, None, None
             df = df.dropna(subset=['Close'])
             rows = sorted((str(r.name.date()), float(r['Close']))
                           for _, r in df.iterrows()
                           if float(r['Close']) == float(r['Close']) and float(r['Close']) > 0)
             if len(rows) < 2:
-                return None, None, None
-            return rows[-1][1], rows[-2][1], rows[-1][0]
+                return None, None, None, None
+            return rows[-1][1], rows[-2][1], rows[-1][0], rows[-2][0]
         except Exception:
-            return None, None, None
+            return None, None, None, None
 
     # Build strumenti list
     strumenti = []
 
     for nome, pri, fb, unita, soglia, exchange in _MOVIMENTI_CFG:
-        level, prev, dt = None, None, None
+        level, prev, dt, prev_dt = None, None, None, None
         used = None
         for sym in ([pri] + ([fb] if fb else [])):
-            level, prev, dt = _two_rows(sym)
+            level, prev, dt, prev_dt = _two_rows(sym)
             if level is not None:
                 used = sym
                 break
@@ -5097,15 +5098,17 @@ def _movimenti_impl():
         var = round((level / prev - 1) * 100, 2)
         chiuso = eu_closed if exchange == 'eu' else (us_closed if exchange == 'us' else False)
         strumenti.append({
-            'nome':     nome,
-            'simbolo':  used,
-            'livello':  round(level, 4),
-            'var':      var,
-            'unita':    unita,
-            'ora_dato': dt,
-            'chiuso':   chiuso,
-            'soglia':   soglia,
-            'superata': abs(var) >= soglia,
+            'nome':      nome,
+            'simbolo':   used,
+            'livello':   round(level, 4),
+            'prec':      round(prev, 4),
+            'data_prec': prev_dt,
+            'var':       var,
+            'unita':     unita,
+            'ora_dato':  dt,
+            'chiuso':    chiuso,
+            'soglia':    soglia,
+            'superata':  abs(var) >= soglia,
         })
 
     # BTP/Bund yields from bond state (bonds is a list, populated by background thread)
@@ -5123,35 +5126,39 @@ def _movimenti_impl():
     bund10_cur = _find_10yr(cur_curve.get('Bund', []))
 
     if btp10_cur is not None:
-        var_btp = round((btp10_cur - btp10_prev) * 100, 1) if btp10_prev else None
+        var_btp = round((btp10_cur - btp10_prev) * 100, 1) if btp10_prev is not None else None
         strumenti.append({
-            'nome':     'BTP 10 anni',
-            'simbolo':  'BTP_10Y',
-            'livello':  btp10_cur,
-            'var':      var_btp,
-            'unita':    'pb',
-            'ora_dato': str(today),
-            'chiuso':   eu_closed,
-            'soglia':   15,
-            'superata': abs(var_btp) >= 15 if var_btp is not None else False,
+            'nome':      'BTP 10 anni',
+            'simbolo':   'BTP_10Y',
+            'livello':   btp10_cur,
+            'prec':      btp10_prev,
+            'data_prec': btp_prev_data,
+            'var':       var_btp,
+            'unita':     '%',
+            'ora_dato':  str(today),
+            'chiuso':    eu_closed,
+            'soglia':    15,
+            'superata':  abs(var_btp) >= 15 if var_btp is not None else False,
         })
 
     if btp10_cur is not None and bund10_cur is not None:
-        spread_cur  = round(btp10_cur - bund10_cur, 3)
-        spread_prev = (round(btp10_prev - bund10_prev, 3)
-                       if btp10_prev and bund10_prev else None)
-        var_spread  = round((spread_cur - spread_prev) * 100, 1) if spread_prev else None
+        spread_cur_pb  = round((btp10_cur  - bund10_cur)  * 100, 1)
+        spread_prev_pb = (round((btp10_prev - bund10_prev) * 100, 1)
+                          if btp10_prev is not None and bund10_prev is not None else None)
+        var_spread = round(spread_cur_pb - spread_prev_pb, 1) if spread_prev_pb is not None else None
         strumenti.append({
-            'nome':     'Spread BTP-Bund 10 anni',
-            'simbolo':  'BTP_BUND_SPREAD',
-            'fonte':    'curva',
-            'livello':  spread_cur,
-            'var':      var_spread,
-            'unita':    'pb',
-            'ora_dato': str(today),
-            'chiuso':   eu_closed,
-            'soglia':   15,
-            'superata': abs(var_spread) >= 15 if var_spread is not None else False,
+            'nome':      'Spread BTP-Bund 10 anni',
+            'simbolo':   'BTP_BUND_SPREAD',
+            'fonte':     'curva',
+            'livello':   spread_cur_pb,   # punti base (es. 93, non 0.93)
+            'prec':      spread_prev_pb,
+            'data_prec': btp_prev_data,
+            'var':       var_spread,
+            'unita':     'pb',
+            'ora_dato':  str(today),
+            'chiuso':    eu_closed,
+            'soglia':    15,
+            'superata':  abs(var_spread) >= 15 if var_spread is not None else False,
         })
 
     # aggiornato_al in Rome time

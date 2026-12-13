@@ -59,16 +59,50 @@ jobs:
                     f'chiuso={s.get("chiuso")} soglia={s.get("soglia")}')
           PYEOF
 
-      - name: Commit e push segnali/movimenti.json
+      - name: Commit e push segnali/movimenti.json + bond/storico_10a.json
         run: |
-          mkdir -p segnali
+          mkdir -p segnali bond
           cp /tmp/movimenti.json segnali/movimenti.json
+
+          # Aggiorna bond/storico_10a.json con l'entry di oggi (BTP10, Bund10, spread_pb)
+          python3 - <<'PYEOF'
+          import json, os, datetime
+
+          with open('/tmp/movimenti.json') as f:
+              mv = json.load(f)
+
+          btp10, bund10, spread_pb, ora_dato = None, None, None, None
+          for s in mv.get('strumenti', []):
+              if s['nome'] == 'BTP 10 anni':
+                  btp10    = s.get('livello')
+                  ora_dato = s.get('ora_dato')
+              elif s['nome'] == 'Spread BTP-Bund 10 anni':
+                  spread_pb = s.get('livello')   # già in punti base
+
+          if btp10 is None:
+              print('BTP10 assente, storico non aggiornato'); exit(0)
+
+          bund10 = round(btp10 - spread_pb / 100, 4) if spread_pb is not None else None
+          today  = ora_dato or str(datetime.date.today())
+
+          path = 'bond/storico_10a.json'
+          storico = json.load(open(path)) if os.path.exists(path) else []
+          storico = [e for e in storico if e.get('data') != today]
+          storico.append({'data': today, 'btp10': btp10, 'bund10': bund10, 'spread_pb': spread_pb})
+          storico.sort(key=lambda e: e['data'])
+          storico = storico[-90:]
+
+          with open(path, 'w') as f:
+              json.dump(storico, f)
+          print(f'storico_10a: {today} btp10={btp10} bund10={bund10} spread_pb={spread_pb}')
+          PYEOF
+
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add segnali/movimenti.json
+          git add segnali/movimenti.json bond/storico_10a.json
           if git diff --cached --quiet; then
             echo "Nessuna modifica"
           else
-            git commit -m "aggiorna segnali/movimenti.json — $(date -u '+%Y-%m-%dT%H:%MZ')"
+            git commit -m "aggiorna movimenti + storico_10a — $(date -u '+%Y-%m-%dT%H:%MZ')"
             git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" HEAD:dati-segnali
           fi
