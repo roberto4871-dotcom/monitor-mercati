@@ -5566,7 +5566,7 @@ def _bcat(monitor_name, isin, descrizione):
 def _bcedola(descrizione):
     # Strip annotations before parsing
     desc = _re.sub(r'\(no cacs?\)', '', (descrizione or '').upper()).strip()
-    if _re.search(r'\bBOT\b|\bCTZ\b|\bZERO COUPON\b', desc):
+    if _re.search(r'\bBOT\b|\bCTZ\b|\bZERO COUPON\b|\bZC\b', desc):
         return 0.0, None
     # Semi-annual check for description type
     is_semi = bool(_re.search(r'\b(BTP|CCT|TREASURY|T-BOND|T-NOTE|BTPI|BTP€I)\b', desc))
