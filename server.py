@@ -3822,9 +3822,9 @@ def _handle_snapshot_api(syms_param):
     if is_default:
         with _snapshot_cache_lock:
             if _snapshot_cache is not None and (time.time() - _snapshot_cache_ts) < _SNAPSHOT_TTL:
-                return json.dumps({'simboli': _snapshot_cache,
-                                   'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
-                                   'cached': True}, ensure_ascii=False)
+                return {'simboli': _snapshot_cache,
+                        'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
+                        'cached': True}
 
     data = _build_snapshot(syms)
 
@@ -3833,9 +3833,8 @@ def _handle_snapshot_api(syms_param):
             _snapshot_cache    = data
             _snapshot_cache_ts = time.time()
 
-    return json.dumps({'simboli': data,
-                       'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'},
-                      ensure_ascii=False)
+    return {'simboli': data,
+            'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
 
 
 def _auto_compute_signals():
