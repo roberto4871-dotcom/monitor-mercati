@@ -1,0 +1,108 @@
+name: Salva Storico ETF
+
+on:
+  schedule:
+    - cron: '0 8 * * 6'   # ogni sabato alle 8:00 UTC (filtro primo sabato nello script)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  salva:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Controlla se è il primo sabato del mese
+        id: check
+        run: |
+          DAY=$(date +%d)
+          if [ "$DAY" -gt 7 ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Non è il primo sabato del mese (giorno $DAY), skip."
+            echo "skip=true" >> $GITHUB_OUTPUT
+          else
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Scarica storico ETF con retry
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          set -e
+          BASE="https://monitor-mercati-production.up.railway.app"
+          URL="$BASE/api/history"
+
+          for attempt in 1 2 3; do
+            echo "=== Tentativo $attempt ==="
+            if curl -sf --max-time 600 "$URL" -o /tmp/storico_etf.json; then
+              echo "Download completato"
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Fallito, attendo 120s prima del prossimo tentativo..."
+              sleep 120
+            else
+              echo "Tutti e 3 i tentativi falliti, interruzione."
+              exit 1
+            fi
+          done
+
+      - name: Valida storico
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          python3 - <<'PYEOF'
+          import json, sys
+
+          with open('/tmp/storico_etf.json') as f:
+              d = json.load(f)
+          simboli = d.get('simboli', [])
+
+          if len(simboli) < 50:
+              print(f'ERRORE: solo {len(simboli)} simboli (minimo 50)')
+              sys.exit(1)
+
+          required = {'IWRD.AS', 'AGGH.MI', 'SXR8.DE', 'EXSA.DE'}
+          found    = {s['simbolo'] for s in simboli}
+          missing  = required - found
+          if missing:
+              print(f'ERRORE: simboli mancanti: {missing}')
+              sys.exit(1)
+
+          for s in simboli:
+              if not s.get('mesi') or s['mesi'][0].get('chiusura') is None:
+                  print(f'ERRORE: dati incompleti per {s["simbolo"]}')
+                  sys.exit(1)
+              if s.get('ultimo') is None or s['ultimo'].get('chiusura') is None:
+                  print(f'ERRORE: ultimo mancante per {s["simbolo"]}')
+                  sys.exit(1)
+
+          print(f'OK storico — {len(simboli)} simboli, generato_il={d.get("generato_il","?")}')
+          PYEOF
+
+      - name: Pubblica su ramo dati-segnali
+        if: steps.check.outputs.skip != 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+
+          git config --global user.email "action@github.com"
+          git config --global user.name "GitHub Action"
+
+          git clone --branch dati-segnali --single-branch \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" \
+            /tmp/repo-dati
+
+          cd /tmp/repo-dati
+          mkdir -p storico
+
+          cp /tmp/storico_etf.json storico/etf.json
+
+          git add storico/
+
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica rispetto al commit precedente, skip."
+          else
+            git commit -m "Storico ETF $(date -u '+%Y-%m-%d')"
+            git push
+            echo "Commit e push completati."
+          fi

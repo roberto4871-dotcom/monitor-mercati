@@ -3837,6 +3837,235 @@ def _handle_snapshot_api(syms_param):
             'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
 
 
+# ===========================================================================
+# HISTORY API  –  /api/history
+# ===========================================================================
+
+# Default: all ETFs + indices from the dashboard (excludes stocks/bonds/volatility)
+_HISTORY_CATS = {
+    'ETF AZ. MASTER', 'ETF OBB. MASTER', 'ETF COMM. MASTER', 'ETF INDICI',
+    'ETF SETTORIALE', 'ETF OBB. MIL', 'ETF MEGATREND', 'ETF SINGLE COUNTRY',
+    'INDICE AZIONARIO', 'INDICE OBBLIGAZIONARIO',
+}
+
+def _history_default_syms():
+    seen = set()
+    result = []
+    for sym, cat, name in _AUTO_SYMBOLS:
+        if cat in _HISTORY_CATS and sym not in seen:
+            seen.add(sym)
+            result.append(sym)
+    return result
+
+# FX ticker and conversion direction for each currency
+_HIST_FX = {
+    'USD': ('EURUSD=X', 'inv'),   # 1 EUR = X USD → cambio_eur = 1/rate
+    'GBP': ('GBPEUR=X', 'dir'),   # 1 GBP = X EUR → cambio_eur = rate
+    'GBp': ('GBPEUR=X', 'pence'), # pence → GBP → EUR: rate/100
+    'CHF': ('CHFEUR=X', 'dir'),
+    'JPY': ('JPYEUR=X', 'dir'),
+}
+
+_history_cache      = {}           # key → (ts, data)
+_history_cache_lock = threading.Lock()
+_HISTORY_TTL        = 3600
+
+
+def _hist_download(sym):
+    """Download max history (Close + Adj Close), auto_adjust=False.
+    Returns (dates[], closes[], adj_closes[], currency_str)."""
+    import yfinance as yf
+    try:
+        tk   = yf.Ticker(sym)
+        hist = tk.history(period='max', auto_adjust=False)
+        if hist is None or hist.empty:
+            return [], [], [], 'USD'
+        close_col = 'Close'
+        adj_col   = 'Adj Close' if 'Adj Close' in hist.columns else 'Close'
+        dates     = [d.date() if hasattr(d, 'date') else d for d in hist.index]
+        closes    = hist[close_col].tolist()
+        adj_cls   = hist[adj_col].tolist()
+        try:
+            currency = tk.fast_info.get('currency', 'USD') or 'USD'
+        except Exception:
+            currency = 'USD'
+        # Remove NaN / zero rows
+        rows = [(d, c, a) for d, c, a in zip(dates, closes, adj_cls)
+                if c == c and c is not None and c > 0
+                and a == a and a is not None and a > 0]
+        rows.sort(key=lambda x: x[0])
+        if not rows:
+            return [], [], [], currency
+        ds, cs, as_ = zip(*rows)
+        return list(ds), list(cs), list(as_), currency
+    except Exception as e:
+        print(f'[history] download error {sym}: {e}', flush=True)
+        return [], [], [], 'USD'
+
+
+def _hist_fx_monthly(fx_ticker):
+    """Download FX history and return a dict: (year, month) → rate."""
+    import yfinance as yf
+    try:
+        hist = yf.Ticker(fx_ticker).history(period='max', auto_adjust=False)
+        if hist is None or hist.empty:
+            return {}
+        dates  = [d.date() if hasattr(d, 'date') else d for d in hist.index]
+        closes = hist['Close'].tolist()
+        monthly = {}
+        for d, c in zip(dates, closes):
+            if c == c and c is not None and c > 0:
+                ym = (d.year, d.month)
+                monthly[ym] = c   # keep last in month
+        return monthly
+    except Exception as e:
+        print(f'[history] FX download error {fx_ticker}: {e}', flush=True)
+        return {}
+
+
+def _compute_history_one(sym, anni, fx_monthly_cache):
+    """Compute history entry for one symbol."""
+    dates, closes, adj_closes, currency = _hist_download(sym)
+    if not dates:
+        return None
+
+    cat, name_meta = _INSTRUMENTS_LOOKUP.get(sym, ('', ''))
+    if not name_meta:
+        # Try SNAPSHOT_META
+        name_meta = _SNAPSHOT_META.get(sym, (sym, currency))[0]
+
+    # Cutoff: last anni years
+    cutoff = datetime.date(dates[-1].year - anni, dates[-1].month, 1)
+    # Keep everything from cutoff onwards (don't slice too early; keep last daily too)
+    idx0 = _bisect.bisect_left(dates, cutoff)
+    if idx0 >= len(dates):
+        idx0 = 0
+    dates   = dates[idx0:]
+    closes  = closes[idx0:]
+    adj_closes = adj_closes[idx0:]
+
+    if not dates:
+        return None
+
+    # Determine FX pair
+    fx_key   = None
+    fx_dir   = None
+    if currency not in ('EUR',):
+        fx_info = _HIST_FX.get(currency)
+        if fx_info:
+            fx_key, fx_dir = fx_info
+
+    # Get or download FX monthly data
+    fx_monthly = {}
+    if fx_key:
+        if fx_key not in fx_monthly_cache:
+            fx_monthly_cache[fx_key] = _hist_fx_monthly(fx_key)
+        fx_monthly = fx_monthly_cache[fx_key]
+
+    def _fx_rate(ym):
+        if not fx_key or not fx_monthly:
+            return None
+        rate = fx_monthly.get(ym)
+        if rate is None:
+            # Fallback: nearest prior month
+            for m in range(ym[1]-1, 0, -1):
+                rate = fx_monthly.get((ym[0], m))
+                if rate: break
+            if rate is None:
+                for y in range(ym[0]-1, ym[0]-3, -1):
+                    for m in range(12, 0, -1):
+                        rate = fx_monthly.get((y, m))
+                        if rate: break
+                    if rate: break
+        if rate is None or rate <= 0:
+            return None
+        if fx_dir == 'inv':     return round(1.0 / rate, 6)
+        if fx_dir == 'pence':   return round(rate / 100.0, 6)
+        return round(rate, 6)
+
+    # Build monthly last-close dict
+    monthly = {}
+    for d, c, a in zip(dates, closes, adj_closes):
+        ym = (d.year, d.month)
+        monthly[ym] = (d, c, a)
+
+    mesi = []
+    for (y, m), (_, c, a) in sorted(monthly.items()):
+        ym   = (y, m)
+        cer  = _fx_rate(ym) if currency != 'EUR' else None
+        mesi.append({
+            'mese':              f'{y:04d}-{m:02d}',
+            'chiusura':          round(c, 4),
+            'rendimento_totale': round(a, 4),
+            'cambio_eur':        cer,
+        })
+
+    if not mesi:
+        return None
+
+    # Last daily value
+    last_d, last_c, last_a = dates[-1], closes[-1], adj_closes[-1]
+    ym_last  = (last_d.year, last_d.month)
+    cer_last = _fx_rate(ym_last) if currency != 'EUR' else None
+    ultimo   = {
+        'data':              last_d.isoformat(),
+        'chiusura':          round(last_c, 4),
+        'rendimento_totale': round(last_a, 4),
+        'cambio_eur':        cer_last,
+    }
+
+    display_currency = None if currency == 'EUR' else currency
+
+    return {
+        'simbolo': sym,
+        'nome':    name_meta if name_meta else sym,
+        'valuta':  display_currency,
+        'inizio':  mesi[0]['mese'],
+        'mesi':    mesi,
+        'ultimo':  ultimo,
+    }
+
+
+def _handle_history_api(syms_param, anni=10):
+    anni = max(1, min(10, anni))
+    syms = ([s.strip() for s in syms_param.split(',') if s.strip()]
+            if syms_param else _history_default_syms())
+
+    cache_key = (tuple(syms), anni)
+    with _history_cache_lock:
+        if cache_key in _history_cache:
+            ts, cached = _history_cache[cache_key]
+            if time.time() - ts < _HISTORY_TTL:
+                return {'simboli': cached,
+                        'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
+                        'cached': True}
+
+    fx_monthly_cache = {}   # shared across symbols to avoid re-downloading FX
+
+    def _work(sym):
+        return _compute_history_one(sym, anni, fx_monthly_cache)
+
+    # Download in parallel; FX downloads are serialised via shared dict (lock not needed
+    # since dict key assignment is GIL-atomic and worst case re-downloads once)
+    results = []
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(_work, s): s for s in syms}
+        for f in as_completed(futs):
+            r = f.result()
+            if r:
+                results.append(r)
+
+    # Restore original order
+    order = {s: i for i, s in enumerate(syms)}
+    results.sort(key=lambda r: order.get(r['simbolo'], 9999))
+
+    with _history_cache_lock:
+        _history_cache[cache_key] = (time.time(), results)
+
+    return {'simboli': results,
+            'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
+
+
 def _auto_compute_signals():
     """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
     global _AUTO_COMPUTING
@@ -4238,6 +4467,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             params   = urllib.parse.parse_qs(parsed.query)
             syms_p   = params.get('simboli', [''])[0]
             self._json(_handle_trend_api(syms_p))
+        elif self.path.startswith('/api/history'):
+            parsed   = urllib.parse.urlparse(self.path)
+            params   = urllib.parse.parse_qs(parsed.query)
+            syms_p   = params.get('simboli', [''])[0]
+            anni_p   = int(params.get('anni', ['10'])[0])
+            self._json(_handle_history_api(syms_p, anni_p))
         elif self.path.startswith('/api/snapshot'):
             parsed   = urllib.parse.urlparse(self.path)
             params   = urllib.parse.parse_qs(parsed.query)
