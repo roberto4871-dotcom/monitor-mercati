@@ -5232,9 +5232,11 @@ def _movimenti_impl():
         'strumenti':     strumenti,
         'superate':      [r['nome'] for r in strumenti if r.get('superata')],
     }
-    print(f'[movimenti] ok — {len(strumenti)} strumenti, superate={result["superate"]}',
-          flush=True)
-    if strumenti:  # don't cache empty results so next request retries
+    mkt_count = sum(1 for s in strumenti if s.get('simbolo','') not in
+                    ('BTP_10Y', 'BTP_BUND_SPREAD', 'ECB_EURUSD'))
+    print(f'[movimenti] ok — {len(strumenti)} strumenti (mkt={mkt_count}), '
+          f'superate={result["superate"]}', flush=True)
+    if mkt_count >= 3:  # cache only when at least 3 market instruments succeeded
         with _movimenti_cache_lock:
             _movimenti_cache['data'] = result
             _movimenti_cache['ts']   = time.time()
