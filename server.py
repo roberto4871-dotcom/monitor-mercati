@@ -3476,12 +3476,13 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
             momentumOk_f = final_score is not None and final_score <= 35 and ma200_flag is not True
         else:
             momentumOk_f = False   # neutral: no momentum signal
+        # macroOk: _cachedRegimeScore always null in browser → only VIX matters
         if bullSig:
-            macroOk = reg_score >= 2 or (cur_vix is not None and cur_vix < 20)
+            macroOk = cur_vix is not None and cur_vix < 20
         elif bearSig:
-            macroOk = reg_score <= 1 or (cur_vix is not None and cur_vix > 25)
+            macroOk = cur_vix is not None and cur_vix > 25
         else:
-            macroOk = 1 <= reg_score <= 2
+            macroOk = False
         cond_count = sum([trendOk, momentumOk_f, macroOk]) if key != 'neutral' else 0
         forza = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
 
@@ -3612,11 +3613,13 @@ def _auto_compute_signals():
             cur_vix_r  = r.get('_cur_vix')
             is_buy_r   = r.get('_is_buy_sig', r['segnale'] == 'BUY')
             is_eq_r    = r.get('_is_equity', False)
-            # macroOk: mirrors computeSignal3Conditions — depends on signal direction, not category
+            # macroOk: mirrors computeSignal3Conditions exactly.
+            # _cachedRegimeScore is always null in the browser (badge element absent from DOM),
+            # so only VIX determines macroOk — regScore branch is always False.
             if is_buy_r:
-                macroOk = reg_score_g >= 2 or (cur_vix_r is not None and cur_vix_r < 20)
+                macroOk = cur_vix_r is not None and cur_vix_r < 20
             else:
-                macroOk = reg_score_g <= 1 or (cur_vix_r is not None and cur_vix_r > 25)
+                macroOk = cur_vix_r is not None and cur_vix_r > 25
             cond_count = sum([trendOk, momentumOk, macroOk])
             r['forza'] = 'Forte' if cond_count >= 3 else ('Medio' if cond_count >= 2 else 'Debole')
             # remove helper fields before storage
