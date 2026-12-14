@@ -176,8 +176,13 @@ canvas.chart{position:absolute;inset:0;width:100%!important;height:100%!importan
 <script>
 // ── Formatter italiano ────────────────────────────────────────────────────
 const fmtN = (v, dec=2) => {
-  if (v == null || isNaN(v)) return '–';
-  return v.toLocaleString('it-IT', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  if (v == null) return '–';
+  const n = Number(v);
+  if (isNaN(n)) return '–';
+  const fixed = n.toFixed(dec);
+  const [int, frac] = fixed.split('.');
+  const intFmt = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return frac !== undefined ? intFmt + ',' + frac : intFmt;
 };
 const fmtPct = (v, dec=2) => {
   if (v == null || isNaN(v)) return '<span class="na">–</span>';
