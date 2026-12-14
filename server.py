@@ -6072,140 +6072,184 @@ def _handle_specchio_api():
         except Exception as e:
             print(f'[specchio] ytd_eur: {e}')
 
-    # 3. Bond yields europei: Bund giornaliero da ECB YC; BTP/OAT mensile da FRED/IRS
+    # 3. Bond yields europei dalla curva dei titoli (bond monitor) + ECB YC per storico
     tassi_blocco = []
     _bond_yields = {}
 
     _today_obj = datetime.date.today()
 
-    # ── 3a. Bund da ECB Yield Curve (AAA, giornaliero, 1 gg di ritardo) ──────────
-    # ECB dataset YC: curva AAA = Germania, Paesi Bassi, Finlandia, Austria, Lussemburgo
-    # Spot rates accurati al giorno lavorativo precedente.
-    _ECB_YC_BUND = [
-        ('DE', 'Bund', '2Y',  'SR_2Y'),
-        ('DE', 'Bund', '10Y', 'SR_10Y'),
-    ]
+    # ── 3a. Curva titoli (BTP/Bund/OAT) dal bond monitor ────────────────────────
+    # Prezzi di mercato MOT/Euronext, stessa fonte usata dal Termometro.
+    # Dati aggiornati dal thread di refresh bond (prezzo chiusura del giorno).
+    with _bond_state_lock:
+        _bonds_snap = list(_bond_state.get('bonds') or [])
+        _bond_last_upd = _bond_state.get('last_update')
 
+    _bond_curve = _bond_yield_curve(_bonds_snap) if _bonds_snap else {}
+
+    def _interp_yield(pts, target_yrs):
+        """Interpolazione lineare della curva a una scadenza precisa."""
+        if not pts:
+            return None
+        pts_s = sorted(pts, key=lambda x: x[0])
+        below = [(y, v) for y, v in pts_s if y <= target_yrs]
+        above = [(y, v) for y, v in pts_s if y > target_yrs]
+        if not below: return above[0][1] if above else None
+        if not above: return below[-1][1]
+        y1, v1 = below[-1]; y2, v2 = above[0]
+        if y2 == y1: return v1
+        t = (target_yrs - y1) / (y2 - y1)
+        return round(v1 + t * (v2 - v1), 3)
+
+    # Ora del dato bond: da last_update o data corrente
+    def _bond_ora_label(last_upd):
+        if last_upd:
+            try:
+                dt = datetime.datetime.fromisoformat(last_upd)
+                return f'chius. {dt.hour:02d}:{dt.minute:02d}'
+            except Exception:
+                pass
+        return 'chius.'
+
+    _bond_ora = _bond_ora_label(_bond_last_upd)
+    _bond_data_dato = _today_obj.isoformat()
+
+    def _bond_row(simbolo, nome, tenor_yrs, curve_key):
+        """Voce tassi da bond monitor (prezzi reali di mercato, stessa ora)."""
+        pts = _bond_curve.get(curve_key, [])
+        y = _interp_yield(pts, tenor_yrs)
+        if y is None:
+            return None
+        paese = simbolo[:2]
+        return {
+            'simbolo':        simbolo,
+            'nome':           nome,
+            'valuta':         'pct',
+            'prezzo':         y,
+            'data_dato':      _bond_data_dato,
+            'ora_dato':       _bond_ora,
+            'mercato_aperto': False,
+            'ritardo_min':    None,
+            'dato_fermo':     False,
+            'dato_fermo_ore': None,
+            'var_oggi':       None,  # senza storico dal bond state
+            'var_oggi_tipo':  'pb',
+            'var_sett':       None,
+            'var_mese':       None,
+            'var_ytd':        None,
+            'var_ytd_eur':    None,
+            'fonte':          'Bond Monitor',
+        }
+
+    # Bund storico da ECB YC (giornaliero, per calcolare var_oggi/sett/mese/ytd)
     def _ecb_yc_history(mat_key, n_days=400):
-        """Scarica serie storica ECB YC AAA spot rate come lista [(date_str, yield_pct)]."""
         try:
-            today = datetime.date.today()
-            start = (today - datetime.timedelta(days=n_days)).strftime('%Y-%m-%d')
+            today2 = datetime.date.today()
+            start  = (today2 - datetime.timedelta(days=n_days)).strftime('%Y-%m-%d')
             series = f'B.U2.EUR.4F.G_N_A.SV_C_YM.{mat_key}'
-            url = (f'https://data-api.ecb.europa.eu/service/data/YC/{series}'
-                   f'?startPeriod={start}&format=csvdata')
-            req2 = urllib.request.Request(url, headers={
-                'Accept': 'text/csv',
-                'User-Agent': 'Mozilla/5.0',
-            })
+            url    = (f'https://data-api.ecb.europa.eu/service/data/YC/{series}'
+                      f'?startPeriod={start}&format=csvdata')
+            req2 = urllib.request.Request(url, headers={'Accept': 'text/csv', 'User-Agent': 'Mozilla/5.0'})
             with urllib.request.urlopen(req2, timeout=15) as resp:
                 content = resp.read().decode('utf-8', errors='replace')
             rows = []
             for line in content.strip().split('\n'):
                 parts = line.split(',')
-                if len(parts) < 10 or parts[0].startswith('KEY'):
-                    continue
+                if len(parts) < 10 or parts[0].startswith('KEY'): continue
                 try:
-                    dt = parts[8].strip()
-                    val = float(parts[9].strip())
-                    rows.append((dt, val))
+                    rows.append((parts[8].strip(), float(parts[9].strip())))
                 except (ValueError, IndexError):
-                    continue
+                    pass
             return rows if len(rows) >= 5 else None
         except Exception as e:
-            print(f'  [specchio bond ECB YC] {mat_key}: {e}')
+            print(f'  [specchio ECB YC] {mat_key}: {e}')
             return None
 
-    def _ecb_yc_row(paese, pnome, tenor, mat_key):
-        """Voce tassi da ECB YC — dati giornalieri, 1 giorno di ritardo."""
+    def _enrich_bund_history(entry, mat_key):
+        """Aggiunge var_oggi/sett/mese/ytd al Bund dalla serie storica ECB YC."""
         rows = _ecb_yc_history(mat_key)
         if not rows or len(rows) < 2:
-            return None
-        last_date, last_y  = rows[-1]
-        prev_date, prev_y  = rows[-2]
+            return entry
+        last_date, last_y = rows[-1]
+        _, prev_y         = rows[-2]
         wd = _today_obj.weekday()
-        last_friday    = _today_obj - datetime.timedelta(days=(wd + 3) % 7 or 7)
-        prev_month_end = _today_obj.replace(day=1) - datetime.timedelta(days=1)
-        yr_start       = datetime.date(_today_obj.year - 1, 12, 31)
+        last_fri   = _today_obj - datetime.timedelta(days=(wd + 3) % 7 or 7)
+        prev_m_end = _today_obj.replace(day=1) - datetime.timedelta(days=1)
+        yr_start   = datetime.date(_today_obj.year - 1, 12, 31)
         ds = [r[0] for r in rows]; ys = [r[1] for r in rows]
-        fri_y  = _spx_bisect(ds, ys, last_friday.isoformat())
-        mese_y = _spx_bisect(ds, ys, prev_month_end.isoformat())
+        fri_y  = _spx_bisect(ds, ys, last_fri.isoformat())
+        mese_y = _spx_bisect(ds, ys, prev_m_end.isoformat())
         ytd_y  = _spx_bisect(ds, ys, yr_start.isoformat())
-        try:
-            dt_obj = datetime.date.fromisoformat(last_date)
-            label_ora = f'chius. {dt_obj.day:02d}/{dt_obj.month:02d}'
-        except Exception:
-            label_ora = last_date
-        return {
-            'simbolo':        f'{paese}{tenor}',
-            'nome':           f'{pnome} {tenor}',
-            'valuta':         'pct',
-            'prezzo':         round(last_y, 3),
-            'data_dato':      last_date,
-            'ora_dato':       label_ora,
-            'mercato_aperto': False,
-            'ritardo_min':    None,
-            'dato_fermo':     False,
-            'dato_fermo_ore': None,
-            'var_oggi':       round((last_y - prev_y) * 100, 1),
-            'var_oggi_tipo':  'pb',
-            'var_sett':       round((last_y - fri_y)  * 100, 1) if fri_y  else None,
-            'var_mese':       round((last_y - mese_y) * 100, 1) if mese_y else None,
-            'var_ytd':        round((last_y - ytd_y)  * 100, 1) if ytd_y  else None,
-            'var_ytd_eur':    None,
-            'fonte':          'ECB',
-        }
+        # ECB YC aggiornato a ieri; var_oggi dal bond monitor (stessa seduta)
+        # Confronto: Bund bond monitor vs ECB YC ieri per var_oggi
+        bund_now = entry['prezzo']
+        entry['var_oggi'] = round((bund_now - last_y) * 100, 1)
+        entry['var_sett'] = round((bund_now - fri_y)  * 100, 1) if fri_y  else None
+        entry['var_mese'] = round((bund_now - mese_y) * 100, 1) if mese_y else None
+        entry['var_ytd']  = round((bund_now - ytd_y)  * 100, 1) if ytd_y  else None
+        return entry
 
-    for paese, pnome, tenor, mat_key in _ECB_YC_BUND:
-        try:
-            entry = _ecb_yc_row(paese, pnome, tenor, mat_key)
-            if entry:
-                _bond_yields[f'{paese}_{tenor}'] = entry['prezzo']
-                tassi_blocco.append(entry)
-            else:
-                print(f'[specchio tassi] ECB YC {mat_key}: nessun dato')
-        except Exception as e:
-            print(f'[specchio tassi] ECB YC {mat_key}: {e}')
-
-    # ── 3b. BTP e OAT mensili da FRED/IRS (BCE armonizzati, solo 10Y) ────────────
-    # Dati mensili armonizzati BCE: accurati ma con ~1-2 mesi di ritardo.
-    # Non calcoliamo spread con il Bund giornaliero (periodicità diversa).
-    _FRED_IRS_BONDS = [
-        ('IT', 'BTP',  '10Y', 'IRLTLT01ITM156N'),
-        ('FR', 'OAT',  '10Y', 'IRLTLT01FRM156N'),
+    # Costruisce le voci tassi EU
+    _BOND_TARGETS = [
+        ('IT2Y',  'BTP 2 anni',  2.0,  'BTP'),
+        ('IT5Y',  'BTP 5 anni',  5.0,  'BTP'),
+        ('IT10Y', 'BTP 10 anni', 10.0, 'BTP'),
+        ('IT30Y', 'BTP 30 anni', 30.0, 'BTP'),
+        ('DE2Y',  'Bund 2 anni', 2.0,  'Bund'),
+        ('DE10Y', 'Bund 10 anni',10.0, 'Bund'),
+        ('FR10Y', 'OAT 10 anni', 10.0, 'OAT'),
     ]
+    _ECB_YC_MAP = {'DE2Y': 'SR_2Y', 'DE10Y': 'SR_10Y'}  # Bund storico da ECB YC
 
-    def _fred_bond_row(paese, pnome, tenor, series_id):
-        """Voce tassi da FRED monthly IRS: var_oggi/sett assenti, mese/ytd in pb."""
-        try:
-            import requests as _req
-            url = f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}'
-            r = _req.get(url, timeout=14, headers={'User-Agent': 'Mozilla/5.0'})
-            if r.status_code != 200:
-                return None
-            rows = _fred_parse_csv(r.text)
-        except Exception as e:
-            print(f'  [specchio bond FRED] {series_id}: {e}')
-            return None
-        if not rows or len(rows) < 2:
-            return None
-        last_date, last_y  = rows[-1]
-        _,         prev_y  = rows[-2]
-        yr_start = datetime.date(_today_obj.year - 1, 12, 31)
-        ds = [r[0] for r in rows]; ys = [r[1] for r in rows]
-        ytd_y = _spx_bisect(ds, ys, yr_start.isoformat())
-        try:
-            dt_obj = datetime.date.fromisoformat(last_date)
-            label_ora = f'mensile {dt_obj.month:02d}/{dt_obj.year}'
-        except Exception:
-            label_ora = f'mensile {last_date}'
-        return {
-            'simbolo':        f'{paese}{tenor}',
-            'nome':           f'{pnome} {tenor}',
-            'valuta':         'pct',
-            'prezzo':         round(last_y, 2),
-            'data_dato':      last_date,
-            'ora_dato':       label_ora,
+    # Recupera storico ECB YC in parallelo per i Bund
+    _ecb_rows = {}
+    with ThreadPoolExecutor(max_workers=2) as _p2:
+        _ecb_futs = {_p2.submit(_ecb_yc_history, mk): sym
+                     for sym, mk in _ECB_YC_MAP.items()}
+        for _fut, _sym in _ecb_futs.items():
+            try:
+                _ecb_rows[_sym] = _fut.result(timeout=20)
+            except Exception:
+                _ecb_rows[_sym] = None
+
+    for sim, nome, yrs, ckey in _BOND_TARGETS:
+        entry = _bond_row(sim, nome, yrs, ckey)
+        if not entry:
+            print(f'[specchio tassi] {sim}: nessun dato dalla curva bond')
+            continue
+        # Arricchisci Bund con storico ECB YC
+        if sim in _ECB_YC_MAP:
+            rows_h = _ecb_rows.get(sim)
+            if rows_h and len(rows_h) >= 2:
+                last_date, last_y = rows_h[-1]
+                _, prev_y         = rows_h[-2]
+                wd = _today_obj.weekday()
+                last_fri   = _today_obj - datetime.timedelta(days=(wd + 3) % 7 or 7)
+                prev_m_end = _today_obj.replace(day=1) - datetime.timedelta(days=1)
+                yr_start   = datetime.date(_today_obj.year - 1, 12, 31)
+                ds = [r[0] for r in rows_h]; ys = [r[1] for r in rows_h]
+                fri_y  = _spx_bisect(ds, ys, last_fri.isoformat())
+                mese_y = _spx_bisect(ds, ys, prev_m_end.isoformat())
+                ytd_y  = _spx_bisect(ds, ys, yr_start.isoformat())
+                bund_now = entry['prezzo']
+                entry['var_oggi'] = round((bund_now - last_y) * 100, 1)
+                entry['var_sett'] = round((bund_now - fri_y)  * 100, 1) if fri_y  else None
+                entry['var_mese'] = round((bund_now - mese_y) * 100, 1) if mese_y else None
+                entry['var_ytd']  = round((bund_now - ytd_y)  * 100, 1) if ytd_y  else None
+        _bond_yields[sim] = entry['prezzo']
+        tassi_blocco.append(entry)
+
+    # Spread BTP-Bund 10Y (stessa fonte, stesso momento)
+    btp10_v  = _bond_yields.get('IT10Y')
+    bund10_v = _bond_yields.get('DE10Y')
+    if btp10_v is not None and bund10_v is not None:
+        tassi_blocco.insert(0, {
+            'simbolo':        'SPREAD_IT_DE',
+            'nome':           'Spread BTP-Bund',
+            'valuta':         'bp',
+            'prezzo':         round((btp10_v - bund10_v) * 100, 1),
+            'data_dato':      _bond_data_dato,
+            'ora_dato':       _bond_ora,
             'mercato_aperto': False,
             'ritardo_min':    None,
             'dato_fermo':     False,
@@ -6213,22 +6257,11 @@ def _handle_specchio_api():
             'var_oggi':       None,
             'var_oggi_tipo':  'pb',
             'var_sett':       None,
-            'var_mese':       round((last_y - prev_y) * 100, 1),
-            'var_ytd':        round((last_y - ytd_y)  * 100, 1) if ytd_y else None,
+            'var_mese':       None,
+            'var_ytd':        None,
             'var_ytd_eur':    None,
-            'fonte':          'FRED/BCE',
-        }
-
-    for paese, pnome, tenor, series_id in _FRED_IRS_BONDS:
-        try:
-            entry = _fred_bond_row(paese, pnome, tenor, series_id)
-            if entry:
-                _bond_yields[f'{paese}_{tenor}'] = entry['prezzo']
-                tassi_blocco.append(entry)
-            else:
-                print(f'[specchio tassi] FRED {series_id}: nessun dato')
-        except Exception as e:
-            print(f'[specchio tassi] FRED {series_id}: {e}')
+            'fonte':          'Bond Monitor',
+        })
 
     # 4. Rendimenti US bond dal results_map (già scaricati come Yahoo tickers)
     for sym in ('2YY=F', '^TNX'):
@@ -7275,6 +7308,7 @@ def _bond_yield_curve(bonds):
         # Only nominal BTP (excludes BTP€i, BTP Italia, BOT)
         'BTP':  _curve('Italia', only_cats={'BTP', 'CCT', 'BTP USD'}),
         'Bund': _curve('Germania'),
+        'OAT':  _curve('Francia', only_cats={'OAT'}),
     }
 
 # Expected inflation by index type (ECB Survey of Professional Forecasters, Dec 2026)
