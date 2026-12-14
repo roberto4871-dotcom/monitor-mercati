@@ -3185,56 +3185,75 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
                     if _pk:
                         _cands[_pk].append((_rb, closes[_rb] - closes[_rb - 1]))
 
-                # 3. Per ciascuna finestra (piu' recente prima): max gap, verifica contratti
-                _exch     = _fcfg.get('exch')
-                _base     = sym.replace('=F', '')
-                _dlvs     = sorted(_fcfg['dlv'])
-                _mbp      = _fcfg.get('max_basis_pct')
-                _mba      = _fcfg.get('max_basis_abs')
+                # 3. Per ciascuna finestra (piu' recente prima): trova il giorno di cambio
+                # Regola: prima barra in cui il continuo corrisponde al contratto nuovo
+                # (|prezzo_nuovo - continuo| / continuo < 0.5%).
+                # Scarica i due contratti una volta sola e scansiona in ordine cronologico.
+                # Fallback: max-gap nella finestra con tetto (cap) per evitare movimenti reali.
+                _exch = _fcfg.get('exch')
+                _base = sym.replace('=F', '')
+                _dlvs = sorted(_fcfg['dlv'])
+                _mbp  = _fcfg.get('max_basis_pct')
+                _mba  = _fcfg.get('max_basis_abs')
                 for _pk in sorted(_cands.keys(), reverse=True):
-                    _best_i, _best_g = max(_cands[_pk], key=lambda x: abs(x[1]))
-                    _rd   = dates[_best_i]
-                    _basis = None
+                    _dlv_yr, _dlv_m = _pk // 100, _pk % 100
+                    _idx = _dlvs.index(_dlv_m) if _dlv_m in _dlvs else -1
+                    _basis  = None
+                    _best_i = None
 
-                    if _exch:
-                        # Coppia contratti dal calendario:
-                        # old = mese di consegna del periodo _pk
-                        # new = mese di consegna successivo nella lista dlv
-                        _dlv_yr, _dlv_m = _pk // 100, _pk % 100
-                        _mc  = _FUTURES_MTH_CODE
-                        _idx = _dlvs.index(_dlv_m) if _dlv_m in _dlvs else -1
-                        if _idx >= 0:
-                            _new_m  = _dlvs[_idx + 1] if _idx < len(_dlvs) - 1 else _dlvs[0]
-                            _new_yr = _dlv_yr if _idx < len(_dlvs) - 1 else _dlv_yr + 1
-                            _os  = f'{_base}{_mc[_dlv_m]}{str(_dlv_yr)[-2:]}.{_exch}'
-                            _ns  = f'{_base}{_mc[_new_m]}{str(_new_yr)[-2:]}.{_exch}'
-                            _rdt = datetime.date.fromisoformat(_rd)
-                            _rds = (_rdt - datetime.timedelta(days=3)).isoformat()
-                            _rde = (_rdt + datetime.timedelta(days=2)).isoformat()
-                            try:
-                                _ho = yf.Ticker(_os).history(start=_rds, end=_rde, auto_adjust=False)
-                                _hn = yf.Ticker(_ns).history(start=_rds, end=_rde, auto_adjust=False)
-                                if not _ho.empty and not _hn.empty:
-                                    _op = next((r['Close'] for d2, r in _ho.iterrows()
-                                                if d2.date().isoformat() == _rd), None)
-                                    _np = next((r['Close'] for d2, r in _hn.iterrows()
-                                                if d2.date().isoformat() == _rd), None)
-                                    if _op is not None and _np is not None:
-                                        if abs(_np - closes[_best_i]) / closes[_best_i] < 0.005:
-                                            _basis = _np - _op
-                            except: pass
+                    if _exch and _idx >= 0:
+                        _new_m  = _dlvs[_idx + 1] if _idx < len(_dlvs) - 1 else _dlvs[0]
+                        _new_yr = _dlv_yr if _idx < len(_dlvs) - 1 else _dlv_yr + 1
+                        _mc     = _FUTURES_MTH_CODE
+                        _os     = f'{_base}{_mc[_dlv_m]}{str(_dlv_yr)[-2:]}.{_exch}'
+                        _ns     = f'{_base}{_mc[_new_m]}{str(_new_yr)[-2:]}.{_exch}'
+                        _rds2   = (today - datetime.timedelta(days=65)).isoformat()
+                        _rde2   = (today + datetime.timedelta(days=1)).isoformat()
+                        try:
+                            _ho = yf.Ticker(_os).history(start=_rds2, end=_rde2, auto_adjust=False)
+                            _hn = yf.Ticker(_ns).history(start=_rds2, end=_rde2, auto_adjust=False)
+                            if not _ho.empty and not _hn.empty:
+                                _op_m = {_d2.date().isoformat(): _r['Close']
+                                         for _d2, _r in _ho.iterrows()}
+                                _np_m = {_d2.date().isoformat(): _r['Close']
+                                         for _d2, _r in _hn.iterrows()}
+                                # Prima barra (cronologica) nella finestra _pk dove continuo ≈ nuovo
+                                for _ri in range(n):
+                                    if dates[_ri] not in _win: continue
+                                    _dtr3 = datetime.date.fromisoformat(dates[_ri])
+                                    _in_p = False
+                                    for _mo3, _ds3, _de3 in _fcfg['roll']:
+                                        _wm3, _wy3 = _dlv_m + _mo3, _dlv_yr
+                                        if _wm3 <= 0:   _wm3 += 12; _wy3 -= 1
+                                        elif _wm3 > 12: _wm3 -= 12; _wy3 += 1
+                                        try:
+                                            _ld3 = _cal.monthrange(_wy3, _wm3)[1]
+                                            if (datetime.date(_wy3, _wm3, max(_ds3, 1))
+                                                    <= _dtr3 <=
+                                                    datetime.date(_wy3, _wm3, min(_de3, _ld3))):
+                                                _in_p = True; break
+                                        except: pass
+                                    if not _in_p: continue
+                                    _op  = _op_m.get(dates[_ri])
+                                    _np2 = _np_m.get(dates[_ri])
+                                    if _op is None or _np2 is None: continue
+                                    if abs(_np2 - closes[_ri]) / closes[_ri] < 0.005:
+                                        _basis  = _np2 - _op
+                                        _best_i = _ri
+                                        break
+                        except: pass
 
                     if _basis is None:
-                        # Fallback gap-in-window con cap (evita catturare movimenti reali)
+                        # Fallback: max-gap nella finestra con tetto
+                        _bi, _bg = max(_cands[_pk], key=lambda x: abs(x[1]))
                         _ok = True
-                        if _mbp is not None and abs(_best_g) > abs(closes[_best_i]) * _mbp:
-                            _ok = False
-                        if _mba is not None and abs(_best_g) > _mba:
-                            _ok = False
+                        if _mbp is not None and abs(_bg) > abs(closes[_bi]) * _mbp: _ok = False
+                        if _mba is not None and abs(_bg) > _mba:                    _ok = False
                         if _ok:
-                            _basis = _best_g
+                            _basis  = _bg
+                            _best_i = _bi
 
-                    if _basis is not None and _basis != 0:
+                    if _basis is not None and _best_i is not None and _basis != 0:
                         for _j in range(_best_i):
                             closes[_j] += _basis
                     break  # solo il rollover piu' recente (finestra piu' recente)
