@@ -3523,6 +3523,10 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
             return None
         closes = hist['Close'].tolist()
         dates  = [d.date().isoformat() for d in hist.index]
+        # Rimuovi bar finali con Close NaN (mercato non ancora aperto nella sessione corrente)
+        import math as _math
+        while closes and (closes[-1] is None or (isinstance(closes[-1], float) and _math.isnan(closes[-1]))):
+            closes.pop(); dates.pop()
         n      = len(closes)
         if n < 65:
             return None
