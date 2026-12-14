@@ -3112,6 +3112,79 @@ _FUTURES_ROLL_CFG = {
 }
 _FUTURES_MTH_CODE = {1:'F',2:'G',3:'H',4:'J',5:'K',6:'M',7:'N',8:'Q',9:'U',10:'V',11:'X',12:'Z'}
 
+def _apply_specchio_roll(sym, dates, closes):
+    """Riallineamento futures per lo Specchio: max-gap nella finestra nota.
+    Modifica closes[] in-place. Stesso algoritmo di _compute_full_signal_py
+    (branch fallback, senza download contratti specifici)."""
+    import calendar as _cal
+    _fcfg = _FUTURES_ROLL_CFG.get(sym)
+    if not _fcfg:
+        return
+    today2 = datetime.date.today()
+    n = len(closes)
+    _mba = _fcfg.get('max_basis_abs')
+    _mbp = _fcfg.get('max_basis_pct')
+
+    _win = set()
+    for _yr in range(today2.year - 1, today2.year + 2):
+        for _dm in _fcfg['dlv']:
+            for _mo, _ds, _de in _fcfg['roll']:
+                _wm, _wy = _dm + _mo, _yr
+                if _wm <= 0:   _wm += 12; _wy -= 1
+                elif _wm > 12: _wm -= 12; _wy += 1
+                try:
+                    _ld = _cal.monthrange(_wy, _wm)[1]
+                    for _d in range(_ds, min(_de, _ld) + 1):
+                        _win.add(datetime.date(_wy, _wm, _d).isoformat())
+                except Exception:
+                    pass
+
+    from collections import defaultdict as _dd2
+    _cands = _dd2(list)
+    for _rb in range(n - 1, max(n - 92, 1), -1):
+        if dates[_rb] not in _win:
+            continue
+        if closes[_rb - 1] <= 0:
+            continue
+        if abs(closes[_rb] - closes[_rb - 1]) / closes[_rb - 1] < 0.003:
+            continue
+        _dtr = datetime.date.fromisoformat(dates[_rb])
+        _pk = None
+        for _yr2 in range(_dtr.year - 1, _dtr.year + 2):
+            for _dm2 in _fcfg['dlv']:
+                for _mo2, _ds2, _de2 in _fcfg['roll']:
+                    _wm2, _wy2 = _dm2 + _mo2, _yr2
+                    if _wm2 <= 0:   _wm2 += 12; _wy2 -= 1
+                    elif _wm2 > 12: _wm2 -= 12; _wy2 += 1
+                    try:
+                        _ld2 = _cal.monthrange(_wy2, _wm2)[1]
+                        if (datetime.date(_wy2, _wm2, max(_ds2, 1))
+                                <= _dtr <=
+                                datetime.date(_wy2, _wm2, min(_de2, _ld2))):
+                            _pk = _yr2 * 100 + _dm2
+                            break
+                    except Exception:
+                        pass
+                if _pk:
+                    break
+        if _pk:
+            _cands[_pk].append((_rb, closes[_rb] - closes[_rb - 1]))
+
+    if not _cands:
+        return
+    for _pk in sorted(_cands.keys(), reverse=True):
+        _bi, _bg = max(_cands[_pk], key=lambda x: abs(x[1]))
+        _ok = True
+        if _mbp is not None and abs(_bg) > abs(closes[_bi]) * _mbp:
+            _ok = False
+        if _mba is not None and abs(_bg) > _mba:
+            _ok = False
+        if _ok and _bg != 0:
+            for _j in range(_bi):
+                closes[_j] += _bg
+        break  # solo il rollover più recente
+
+
 _AUTO_COMPUTING      = False
 _AUTO_COMPUTING_LOCK = _threading.Lock()
 _AUTO_COMPUTE_EVENT  = _threading.Event()
@@ -5963,6 +6036,10 @@ def _fetch_specchio_one(args):
             return None
         dates_all  = [d.date().isoformat() for d in h.index]
         closes_all = list(h['Close'])
+
+        # Riallineamento futures (modifica closes_all in-place)
+        if sym.endswith('=F') and sym in _FUTURES_ROLL_CFG:
+            _apply_specchio_roll(sym, dates_all, closes_all)
 
         # prev_close = ultima chiusura ufficiale PRIMA di oggi (evita fast_info.previous_close
         # che per future e cambi usa la sessione serale, non il close ufficiale)
