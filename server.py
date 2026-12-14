@@ -3104,7 +3104,8 @@ _FUTURES_ROLL_CFG = {
     'HG=F': dict(exch='CMX', dlv=[3,5,7,9,12],      roll=[(-1,20,31)],           max_basis_pct=0.05),
     'CL=F': dict(exch='NYM', dlv=list(range(1,13)), roll=[(-1,12,25)],            max_basis_abs=1.5),
     'NG=F': dict(exch='NYM', dlv=list(range(1,13)), roll=[(-1,12,25)],            max_basis_pct=0.10),
-    'BZ=F': dict(exch=None,  dlv=list(range(1,13)), roll=[(-1,20,31)],            max_basis_abs=1.5),
+    # ICE Brent: LTD = ultimo gg lavorativo del mese M-2; il passaggio avviene il 1° gg lavorativo di M-1
+    'BZ=F': dict(exch=None,  dlv=list(range(1,13)), roll=[(-1,1,10)],             max_basis_abs=1.5),
     'PL=F': dict(exch=None,  dlv=[1,4,7,10],        roll=[(-1,20,31)],            max_basis_pct=0.05),
     'PA=F': dict(exch=None,  dlv=[3,6,9,12],        roll=[(-1,20,31)],            max_basis_pct=0.05),
     'ZN=F': dict(exch=None,  dlv=[3,6,9,12],        roll=[(-1,15,31)],            max_basis_pct=0.01),
