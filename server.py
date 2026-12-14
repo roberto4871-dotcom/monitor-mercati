@@ -3086,6 +3086,28 @@ _SYM_NAME_OVERRIDE = {
 }
 
 _AUTO_SYM_ORDER = {sym: i for i, (sym, _, _) in enumerate(_AUTO_SYMBOLS)}
+
+# Configurazione back-adjustment future continui (calendar-based).
+# exch: suffisso Yahoo per contratti specifici (None = non disponibile, solo gap-in-window).
+# dlv:  mesi di consegna (1=gen, ..., 12=dic).
+# roll: lista di (mth_offset, day_start, day_end) che definiscono la finestra di rollover.
+#       mth_offset=-1 → mese PRIMA della consegna; 0 → mese di consegna stesso.
+_FUTURES_ROLL_CFG = {
+    'ZC=F': dict(exch='CBT', dlv=[3,5,7,9,12],      roll=[(-1,20,31),(0,1,15)]),
+    'ZW=F': dict(exch='CBT', dlv=[3,5,7,9,12],      roll=[(-1,20,31),(0,1,15)]),
+    'ZS=F': dict(exch='CBT', dlv=[1,3,5,7,8,9,11],  roll=[(-1,20,31),(0,1,10)]),
+    'GC=F': dict(exch='CMX', dlv=[2,4,6,8,10,12],   roll=[(-1,20,31)]),
+    'SI=F': dict(exch='CMX', dlv=[3,5,7,9,12],      roll=[(-1,20,31)]),
+    'HG=F': dict(exch='CMX', dlv=[3,5,7,9,12],      roll=[(-1,20,31)]),
+    'CL=F': dict(exch='NYM', dlv=list(range(1,13)), roll=[(-1,12,25)]),
+    'NG=F': dict(exch='NYM', dlv=list(range(1,13)), roll=[(-1,12,25)]),
+    'BZ=F': dict(exch=None,  dlv=list(range(1,13)), roll=[(-1,20,31)]),
+    'PL=F': dict(exch=None,  dlv=[1,4,7,10],        roll=[(-1,20,31)]),
+    'PA=F': dict(exch=None,  dlv=[3,6,9,12],        roll=[(-1,20,31)]),
+    'ZN=F': dict(exch=None,  dlv=[3,6,9,12],        roll=[(-1,15,31)]),
+}
+_FUTURES_MTH_CODE = {1:'F',2:'G',3:'H',4:'J',5:'K',6:'M',7:'N',8:'Q',9:'U',10:'V',11:'X',12:'Z'}
+
 _AUTO_COMPUTING      = False
 _AUTO_COMPUTING_LOCK = _threading.Lock()
 _AUTO_COMPUTE_EVENT  = _threading.Event()
@@ -3111,19 +3133,98 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
         if n < 65:  # need 63 bars for p90
             return None
 
-        # Back-adjustment per future continui (ZC=F, CL=F, BZ=F, GC=F…):
-        # cerca il rollover piu' recente nei last 65 bar come salto di prezzo >2%
-        # e riallinea additivamente tutti i prezzi precedenti con la differenza del giorno.
-        # Effetto: le variazioni % (p7/p30/p60/p90) e le MA sono coerenti su un'unica scala.
+        # Back-adjustment per future continui (calendar-based):
+        # solo nei giorni di effettivo cambio contratto (finestra di rollover nota),
+        # mai sulla sola ampiezza del movimento di mercato.
+        # Verifica con contratti specifici (ZCZ26.CBT / ZCH27.CBT ecc.) dove disponibili.
         if sym.endswith('=F'):
-            for _rb in range(n - 1, max(n - 65, 1), -1):
-                if closes[_rb - 1] > 0:
-                    _gap_pct = abs(closes[_rb] / closes[_rb - 1] - 1)
-                    if _gap_pct > 0.02:  # >2%: soglia pratica per intercettare rollover
-                        _gap = closes[_rb] - closes[_rb - 1]
-                        for _j in range(_rb):
-                            closes[_j] += _gap
-                        break  # solo il rollover piu' recente
+            import calendar as _cal
+            _fcfg = _FUTURES_ROLL_CFG.get(sym)
+            if _fcfg:
+                # 1. Costruisci set di date nella finestra di rollover (ultimi 90 giorni)
+                _win = set()
+                for _yr in range(today.year - 1, today.year + 2):
+                    for _dm in _fcfg['dlv']:
+                        for _mo, _ds, _de in _fcfg['roll']:
+                            _wm, _wy = _dm + _mo, _yr
+                            if _wm <= 0:   _wm += 12; _wy -= 1
+                            elif _wm > 12: _wm -= 12; _wy += 1
+                            try:
+                                _ld = _cal.monthrange(_wy, _wm)[1]
+                                for _d in range(_ds, min(_de, _ld) + 1):
+                                    _win.add(datetime.date(_wy, _wm, _d).isoformat())
+                            except: pass
+
+                # 2. Raggruppa candidati (ultimi 65 bar) per finestra di consegna
+                from collections import defaultdict as _dd
+                _cands = _dd(list)   # {dlv_period_key: [(i, gap), ...]}
+                for _rb in range(n - 1, max(n - 66, 1), -1):
+                    if dates[_rb] not in _win: continue
+                    if closes[_rb - 1] <= 0: continue
+                    _gp = abs(closes[_rb] - closes[_rb - 1]) / closes[_rb - 1]
+                    if _gp < 0.003: continue
+                    _dtr = datetime.date.fromisoformat(dates[_rb])
+                    _pk  = None
+                    for _yr2 in range(_dtr.year - 1, _dtr.year + 2):
+                        for _dm2 in _fcfg['dlv']:
+                            for _mo2, _ds2, _de2 in _fcfg['roll']:
+                                _wm2, _wy2 = _dm2 + _mo2, _yr2
+                                if _wm2 <= 0:   _wm2 += 12; _wy2 -= 1
+                                elif _wm2 > 12: _wm2 -= 12; _wy2 += 1
+                                try:
+                                    _ld2 = _cal.monthrange(_wy2, _wm2)[1]
+                                    if (datetime.date(_wy2, _wm2, max(_ds2, 1))
+                                            <= _dtr <=
+                                            datetime.date(_wy2, _wm2, min(_de2, _ld2))):
+                                        _pk = _yr2 * 100 + _dm2; break
+                                except: pass
+                            if _pk: break
+                    if _pk:
+                        _cands[_pk].append((_rb, closes[_rb] - closes[_rb - 1]))
+
+                # 3. Per ciascuna finestra (piu' recente prima): max gap, verifica contratti
+                _exch = _fcfg.get('exch')
+                _base = sym.replace('=F', '')
+                for _pk in sorted(_cands.keys(), reverse=True):
+                    _best_i, _best_g = max(_cands[_pk], key=lambda x: abs(x[1]))
+                    _rd  = dates[_best_i]
+                    _basis = None
+
+                    if _exch:
+                        _rdt = datetime.date.fromisoformat(_rd)
+                        _upcoming = []
+                        for _yr3 in range(_rdt.year - 1, _rdt.year + 3):
+                            for _m3 in _fcfg['dlv']:
+                                if datetime.date(_yr3, _m3, 1) >= _rdt - datetime.timedelta(days=90):
+                                    _upcoming.append((_yr3, _m3))
+                        _upcoming.sort()
+                        _rds = (_rdt - datetime.timedelta(days=3)).isoformat()
+                        _rde = (_rdt + datetime.timedelta(days=2)).isoformat()
+                        for _ji in range(min(len(_upcoming) - 1, 3)):
+                            _yo, _mo3 = _upcoming[_ji]; _yn, _mn = _upcoming[_ji + 1]
+                            _os = f'{_base}{_FUTURES_MTH_CODE[_mo3]}{str(_yo)[-2:]}.{_exch}'
+                            _ns = f'{_base}{_FUTURES_MTH_CODE[_mn]}{str(_yn)[-2:]}.{_exch}'
+                            try:
+                                _ho = yf.Ticker(_os).history(start=_rds, end=_rde, auto_adjust=False)
+                                _hn = yf.Ticker(_ns).history(start=_rds, end=_rde, auto_adjust=False)
+                                if _ho.empty or _hn.empty: continue
+                                _op = next((r['Close'] for d2, r in _ho.iterrows()
+                                            if d2.date().isoformat() == _rd), None)
+                                _np = next((r['Close'] for d2, r in _hn.iterrows()
+                                            if d2.date().isoformat() == _rd), None)
+                                if _op is None or _np is None: continue
+                                # Verifica: il nuovo contratto corrisponde al prezzo continuo
+                                if abs(_np - closes[_best_i]) / closes[_best_i] < 0.005:
+                                    _basis = _np - _op; break
+                            except: continue
+
+                    if _basis is None:
+                        _basis = _best_g   # fallback: gap continuo gia' nella finestra
+
+                    if _basis != 0:
+                        for _j in range(_best_i):
+                            closes[_j] += _basis
+                    break  # solo il rollover piu' recente (finestra piu' recente)
 
         is_stock  = cat in _STOCK_CATS
         is_equity = is_stock or cat in _EQUITY_CATS
