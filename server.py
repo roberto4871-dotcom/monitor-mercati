@@ -5921,13 +5921,10 @@ def _fetch_specchio_one(args):
         today = _dt.date.today()
         tk    = yf.Ticker(sym)
 
-        # 1. Prezzo attuale e chiusura precedente (fast_info = 1 chiamata veloce)
+        # 1. Prezzo attuale (fast_info = 1 chiamata veloce)
         fi = tk.fast_info
         last_price = getattr(fi, 'last_price', None)
-        prev_close = getattr(fi, 'previous_close', None)
         if last_price is None or (isinstance(last_price, float) and _m.isnan(last_price)):
-            return None
-        if prev_close is None or prev_close == 0 or (isinstance(prev_close, float) and _m.isnan(prev_close)):
             return None
 
         # 2. Timestamp ultimo prezzo → ora italiana
@@ -5942,14 +5939,19 @@ def _fetch_specchio_one(args):
                     import pytz as _tz
                     dt_local = dt_utc.astimezone(_tz.timezone('Europe/Rome'))
                 except ImportError:
-                    # stima CET = UTC+1 (conservativo)
                     dt_local = dt_utc + _dt.timedelta(hours=1)
-                ora_dato   = dt_local.strftime('%H:%M')
                 trade_date = dt_local.date().isoformat()
+                if trade_date < today.isoformat():
+                    # dato di ieri o precedente: "ieri 11/12" o "GG/MM"
+                    _d = _dt.date.fromisoformat(trade_date)
+                    _diff = (today - _d).days
+                    ora_dato = f'ieri {_d.day:02d}/{_d.month:02d}' if _diff == 1 else f'{_d.day:02d}/{_d.month:02d}'
+                else:
+                    ora_dato = dt_local.strftime('%H:%M')
         except Exception:
             pass
 
-        # 3. Serie storica per settimana/mese/YTD
+        # 3. Serie storica per OGGI/settimana/mese/YTD
         start = _dt.date(today.year - 1, 12, 15).isoformat()
         end   = (today + _dt.timedelta(days=1)).isoformat()
         h = tk.history(start=start, end=end, auto_adjust=False)
@@ -5960,6 +5962,14 @@ def _fetch_specchio_one(args):
             return None
         dates_all  = [d.date().isoformat() for d in h.index]
         closes_all = list(h['Close'])
+
+        # prev_close = ultima chiusura ufficiale PRIMA di oggi (evita fast_info.previous_close
+        # che per future e cambi usa la sessione serale, non il close ufficiale)
+        today_str = today.isoformat()
+        _prev_bars = [(d, c) for d, c in zip(dates_all, closes_all) if d < today_str]
+        if not _prev_bars:
+            return None  # nessuna barra precedente
+        prev_close = _prev_bars[-1][1]
 
         # 4. Date di riferimento
         yr_start      = _dt.date(today.year - 1, 12, 31)   # 31 dic anno precedente
@@ -6101,17 +6111,8 @@ def _handle_specchio_api():
         t = (target_yrs - y1) / (y2 - y1)
         return round(v1 + t * (v2 - v1), 3)
 
-    # Ora del dato bond: da last_update o data corrente
-    def _bond_ora_label(last_upd):
-        if last_upd:
-            try:
-                dt = datetime.datetime.fromisoformat(last_upd)
-                return f'chius. {dt.hour:02d}:{dt.minute:02d}'
-            except Exception:
-                pass
-        return 'chius.'
-
-    _bond_ora = _bond_ora_label(_bond_last_upd)
+    # Ora del dato bond: MOT/Euronext chiude alle 17:30
+    _bond_ora = 'chius. 17:30'
     _bond_data_dato = _today_obj.isoformat()
 
     def _bond_row(simbolo, nome, tenor_yrs, curve_key):
@@ -6141,55 +6142,8 @@ def _handle_specchio_api():
             'fonte':          'Bond Monitor',
         }
 
-    # Bund storico da ECB YC (giornaliero, per calcolare var_oggi/sett/mese/ytd)
-    def _ecb_yc_history(mat_key, n_days=400):
-        try:
-            today2 = datetime.date.today()
-            start  = (today2 - datetime.timedelta(days=n_days)).strftime('%Y-%m-%d')
-            series = f'B.U2.EUR.4F.G_N_A.SV_C_YM.{mat_key}'
-            url    = (f'https://data-api.ecb.europa.eu/service/data/YC/{series}'
-                      f'?startPeriod={start}&format=csvdata')
-            req2 = urllib.request.Request(url, headers={'Accept': 'text/csv', 'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req2, timeout=15) as resp:
-                content = resp.read().decode('utf-8', errors='replace')
-            rows = []
-            for line in content.strip().split('\n'):
-                parts = line.split(',')
-                if len(parts) < 10 or parts[0].startswith('KEY'): continue
-                try:
-                    rows.append((parts[8].strip(), float(parts[9].strip())))
-                except (ValueError, IndexError):
-                    pass
-            return rows if len(rows) >= 5 else None
-        except Exception as e:
-            print(f'  [specchio ECB YC] {mat_key}: {e}')
-            return None
-
-    def _enrich_bund_history(entry, mat_key):
-        """Aggiunge var_oggi/sett/mese/ytd al Bund dalla serie storica ECB YC."""
-        rows = _ecb_yc_history(mat_key)
-        if not rows or len(rows) < 2:
-            return entry
-        last_date, last_y = rows[-1]
-        _, prev_y         = rows[-2]
-        wd = _today_obj.weekday()
-        last_fri   = _today_obj - datetime.timedelta(days=(wd + 3) % 7 or 7)
-        prev_m_end = _today_obj.replace(day=1) - datetime.timedelta(days=1)
-        yr_start   = datetime.date(_today_obj.year - 1, 12, 31)
-        ds = [r[0] for r in rows]; ys = [r[1] for r in rows]
-        fri_y  = _spx_bisect(ds, ys, last_fri.isoformat())
-        mese_y = _spx_bisect(ds, ys, prev_m_end.isoformat())
-        ytd_y  = _spx_bisect(ds, ys, yr_start.isoformat())
-        # ECB YC aggiornato a ieri; var_oggi dal bond monitor (stessa seduta)
-        # Confronto: Bund bond monitor vs ECB YC ieri per var_oggi
-        bund_now = entry['prezzo']
-        entry['var_oggi'] = round((bund_now - last_y) * 100, 1)
-        entry['var_sett'] = round((bund_now - fri_y)  * 100, 1) if fri_y  else None
-        entry['var_mese'] = round((bund_now - mese_y) * 100, 1) if mese_y else None
-        entry['var_ytd']  = round((bund_now - ytd_y)  * 100, 1) if ytd_y  else None
-        return entry
-
-    # Costruisce le voci tassi EU
+    # Costruisce le voci tassi EU dalla curva bond
+    # Variazioni storiche (oggi/sett/mese/ytd) = "–" perché non abbiamo storico curva
     _BOND_TARGETS = [
         ('IT2Y',  'BTP 2 anni',  2.0,  'BTP'),
         ('IT5Y',  'BTP 5 anni',  5.0,  'BTP'),
@@ -6199,43 +6153,12 @@ def _handle_specchio_api():
         ('DE10Y', 'Bund 10 anni',10.0, 'Bund'),
         ('FR10Y', 'OAT 10 anni', 10.0, 'OAT'),
     ]
-    _ECB_YC_MAP = {'DE2Y': 'SR_2Y', 'DE10Y': 'SR_10Y'}  # Bund storico da ECB YC
-
-    # Recupera storico ECB YC in parallelo per i Bund
-    _ecb_rows = {}
-    with ThreadPoolExecutor(max_workers=2) as _p2:
-        _ecb_futs = {_p2.submit(_ecb_yc_history, mk): sym
-                     for sym, mk in _ECB_YC_MAP.items()}
-        for _fut, _sym in _ecb_futs.items():
-            try:
-                _ecb_rows[_sym] = _fut.result(timeout=20)
-            except Exception:
-                _ecb_rows[_sym] = None
 
     for sim, nome, yrs, ckey in _BOND_TARGETS:
         entry = _bond_row(sim, nome, yrs, ckey)
         if not entry:
             print(f'[specchio tassi] {sim}: nessun dato dalla curva bond')
             continue
-        # Arricchisci Bund con storico ECB YC
-        if sim in _ECB_YC_MAP:
-            rows_h = _ecb_rows.get(sim)
-            if rows_h and len(rows_h) >= 2:
-                last_date, last_y = rows_h[-1]
-                _, prev_y         = rows_h[-2]
-                wd = _today_obj.weekday()
-                last_fri   = _today_obj - datetime.timedelta(days=(wd + 3) % 7 or 7)
-                prev_m_end = _today_obj.replace(day=1) - datetime.timedelta(days=1)
-                yr_start   = datetime.date(_today_obj.year - 1, 12, 31)
-                ds = [r[0] for r in rows_h]; ys = [r[1] for r in rows_h]
-                fri_y  = _spx_bisect(ds, ys, last_fri.isoformat())
-                mese_y = _spx_bisect(ds, ys, prev_m_end.isoformat())
-                ytd_y  = _spx_bisect(ds, ys, yr_start.isoformat())
-                bund_now = entry['prezzo']
-                entry['var_oggi'] = round((bund_now - last_y) * 100, 1)
-                entry['var_sett'] = round((bund_now - fri_y)  * 100, 1) if fri_y  else None
-                entry['var_mese'] = round((bund_now - mese_y) * 100, 1) if mese_y else None
-                entry['var_ytd']  = round((bund_now - ytd_y)  * 100, 1) if ytd_y  else None
         _bond_yields[sim] = entry['prezzo']
         tassi_blocco.append(entry)
 
