@@ -5879,114 +5879,138 @@ def _spx_bisect(dates_sorted, closes_sorted, target_date):
     return closes_sorted[idx] if idx >= 0 else None
 
 
+def _fetch_stooq_bond(ticker, n_days=365):
+    """Scarica dati EOD rendimenti obbligazionari da Stooq.com.
+    Ritorna lista di (date_str, yield_pct) ordinata cronologicamente, o None.
+    """
+    today = datetime.date.today()
+    start = (today - datetime.timedelta(days=n_days)).strftime('%Y%m%d')
+    end   = today.strftime('%Y%m%d')
+    url   = (f'https://stooq.com/q/d/l/?s={ticker.lower()}'
+             f'&d1={start}&d2={end}&i=d')
+    try:
+        req = urllib.request.Request(url, headers={
+            'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
+                          '(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Accept': 'text/csv,text/plain,*/*',
+        })
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            content = resp.read().decode('utf-8', errors='replace')
+        lines = content.strip().split('\n')
+        if len(lines) < 2 or 'No data' in content or 'Date' not in lines[0]:
+            return None
+        rows = []
+        for line in lines[1:]:
+            parts = line.strip().split(',')
+            if len(parts) >= 5:
+                try:
+                    rows.append((parts[0], float(parts[4])))
+                except (ValueError, IndexError):
+                    pass
+        return rows if len(rows) >= 5 else None
+    except Exception as e:
+        print(f'[stooq] {ticker}: {e}')
+        return None
+
+
 def _fetch_specchio_one(args):
-    """Scarica dati per un simbolo. Ritorna dict o None."""
+    """Scarica dati per un simbolo. Usa fast_info per prezzo real-time e info per timestamp."""
     sym, nome, valuta, exchange = args
     try:
-        import math as _m
-        today = datetime.date.today()
-        # Scarica da inizio anno precedente per coprire YTD + storico settimana/mese
-        start = datetime.date(today.year - 1, 12, 20).isoformat()
-        end   = (today + datetime.timedelta(days=1)).isoformat()
-        h = yf.Ticker(sym).history(start=start, end=end, auto_adjust=False)
-        if h is None or h.empty:
+        import math as _m, datetime as _dt
+        today = _dt.date.today()
+        tk    = yf.Ticker(sym)
+
+        # 1. Prezzo attuale e chiusura precedente (fast_info = 1 chiamata veloce)
+        fi = tk.fast_info
+        last_price = getattr(fi, 'last_price', None)
+        prev_close = getattr(fi, 'previous_close', None)
+        if last_price is None or (isinstance(last_price, float) and _m.isnan(last_price)):
             return None
-        # Rimuovi righe NaN alla fine
-        h = h.dropna(subset=['Close'])
-        if h.empty or len(h) < 2:
+        if prev_close is None or prev_close == 0 or (isinstance(prev_close, float) and _m.isnan(prev_close)):
             return None
 
+        # 2. Timestamp ultimo prezzo → ora italiana
+        ora_dato   = '--:--'
+        trade_date = today.isoformat()
+        try:
+            info_d  = tk.info or {}
+            rmt     = info_d.get('regularMarketTime')
+            if rmt:
+                dt_utc = _dt.datetime.fromtimestamp(rmt, tz=_dt.timezone.utc)
+                try:
+                    import pytz as _tz
+                    dt_local = dt_utc.astimezone(_tz.timezone('Europe/Rome'))
+                except ImportError:
+                    # stima CET = UTC+1 (conservativo)
+                    dt_local = dt_utc + _dt.timedelta(hours=1)
+                ora_dato   = dt_local.strftime('%H:%M')
+                trade_date = dt_local.date().isoformat()
+        except Exception:
+            pass
+
+        # 3. Serie storica per settimana/mese/YTD
+        start = _dt.date(today.year - 1, 12, 15).isoformat()
+        end   = (today + _dt.timedelta(days=1)).isoformat()
+        h = tk.history(start=start, end=end, auto_adjust=False)
+        if h is None or h.empty:
+            return None
+        h = h.dropna(subset=['Close'])
+        if h.empty:
+            return None
         dates_all  = [d.date().isoformat() for d in h.index]
         closes_all = list(h['Close'])
 
-        # Prezzo corrente e data
-        last_price = closes_all[-1]
-        last_date  = dates_all[-1]
+        # 4. Date di riferimento
+        yr_start      = _dt.date(today.year - 1, 12, 31)   # 31 dic anno precedente
+        wd            = today.weekday()                      # 0=lun
+        days_to_fri   = (wd + 3) % 7 or 7                  # lun=3 … ven=7
+        last_friday   = today - _dt.timedelta(days=days_to_fri)
+        prev_month_end = today.replace(day=1) - _dt.timedelta(days=1)
 
-        # Prev close: bar precedente
-        prev_close = closes_all[-2]
+        yr_p    = _spx_bisect(dates_all, closes_all, yr_start.isoformat())
+        week_p  = _spx_bisect(dates_all, closes_all, last_friday.isoformat())
+        month_p = _spx_bisect(dates_all, closes_all, prev_month_end.isoformat())
 
-        # Reference dates
-        today_str  = today.isoformat()
-        yr_start   = datetime.date(today.year, 1, 1) - datetime.timedelta(days=1)  # Dec 31 anno prec
-        # week start = lunedì scorso (o precedente se oggi è lunedì → settimana scorsa)
-        wd = today.weekday()  # 0=mon
-        last_mon = today - datetime.timedelta(days=wd if wd > 0 else 7)
-        # month start = ultimo giorno del mese scorso
-        first_of_month = today.replace(day=1)
-        prev_month_end = first_of_month - datetime.timedelta(days=1)
-
-        yr_start_p  = _spx_bisect(dates_all, closes_all, yr_start.isoformat())
-        week_start_p = _spx_bisect(dates_all, closes_all, (last_mon - datetime.timedelta(days=1)).isoformat())
-        month_start_p = _spx_bisect(dates_all, closes_all, prev_month_end.isoformat())
-
+        # 5. Calcolo variazioni
         def pct(a, b):
             if a is None or b is None or b == 0: return None
             return round((a / b - 1) * 100, 2)
 
-        # For rate symbols (^TNX, 2YY=F), change is in bp, not %
         is_rate = (valuta == 'pct')
         if is_rate:
-            var_oggi  = round((last_price - prev_close) * 100, 1)  # bp
-            var_sett  = round((last_price - week_start_p) * 100, 1)  if week_start_p else None
-            var_mese  = round((last_price - month_start_p) * 100, 1) if month_start_p else None
-            var_ytd   = round((last_price - yr_start_p) * 100, 1)   if yr_start_p else None
+            var_oggi = round((last_price - prev_close) * 100, 1)
+            var_sett = round((last_price - week_p)  * 100, 1) if week_p  else None
+            var_mese = round((last_price - month_p) * 100, 1) if month_p else None
+            var_ytd  = round((last_price - yr_p)    * 100, 1) if yr_p    else None
         else:
             var_oggi = pct(last_price, prev_close)
-            var_sett = pct(last_price, week_start_p)
-            var_mese = pct(last_price, month_start_p)
-            var_ytd  = pct(last_price, yr_start_p)
+            var_sett = pct(last_price, week_p)
+            var_mese = pct(last_price, month_p)
+            var_ytd  = pct(last_price, yr_p)
 
-        # Ora del dato (HH:MM)
-        try:
-            last_dt = h.index[-1]
-            # yfinance timestamps are timezone-aware; convert to CET/CEST
-            if hasattr(last_dt, 'tzinfo') and last_dt.tzinfo:
-                import pytz as _tz
-                cet = _tz.timezone('Europe/Rome')
-                last_dt_local = last_dt.astimezone(cet)
-            else:
-                last_dt_local = last_dt
-            ora_dato = last_dt_local.strftime('%H:%M')
-        except Exception:
-            ora_dato = '--:--'
-
-        # Dato fermo: stesso prezzo da >=2 bar durante orario di mercato
+        # 6. Mercato aperto / dato ritardato
         now_utc = datetime.datetime.utcnow()
         aperto  = _specchio_market_open(exchange, now_utc)
-        dato_fermo = False
-        dato_fermo_ore = None
-        if aperto and len(closes_all) >= 3:
-            # Se l'ultimo bar è del giorno di oggi e il prezzo è fermo
-            if last_date == today_str:
-                n_ferm = sum(1 for c in reversed(closes_all) if c == last_price)
-                if n_ferm >= 3:
-                    dato_fermo = True
-                    dato_fermo_ore = ora_dato
-
-        # Ritardo (heuristica: se last_date < oggi e mercato dovrebbe essere aperto)
-        ritardo_min = None
-        if aperto and last_date < today_str:
-            # Dati di ieri: ritardo stimato
-            ritardo_min = -1   # codice "giorno precedente"
+        ritardo_min = -1 if (aperto and trade_date < today.isoformat()) else None
 
         return {
-            'simbolo':       sym,
-            'nome':          nome,
-            'valuta':        valuta,
-            'prezzo':        round(last_price, 4),
-            'data_dato':     last_date,
-            'ora_dato':      ora_dato,
+            'simbolo':        sym,
+            'nome':           nome,
+            'valuta':         valuta,
+            'prezzo':         round(last_price, 4),
+            'data_dato':      trade_date,
+            'ora_dato':       ora_dato,
             'mercato_aperto': aperto,
-            'ritardo_min':   ritardo_min,
-            'dato_fermo':    dato_fermo,
-            'dato_fermo_ore': dato_fermo_ore,
-            'var_oggi':      var_oggi,
-            'var_oggi_tipo': 'pb' if is_rate else 'pct',
-            'var_sett':      var_sett,
-            'var_mese':      var_mese,
-            'var_ytd':       var_ytd,
-            'var_ytd_eur':   None,  # calcolato dopo per strumenti USD
+            'ritardo_min':    ritardo_min,
+            'dato_fermo':     False,
+            'dato_fermo_ore': None,
+            'var_oggi':       var_oggi,
+            'var_oggi_tipo':  'pb' if is_rate else 'pct',
+            'var_sett':       var_sett,
+            'var_mese':       var_mese,
+            'var_ytd':        var_ytd,
+            'var_ytd_eur':    None,
         }
     except Exception as e:
         print(f'[specchio] {sym}: {e}')
@@ -6048,78 +6072,121 @@ def _handle_specchio_api():
         except Exception as e:
             print(f'[specchio] ytd_eur: {e}')
 
-    # 3. Bond yields da global-yields (ECB + Yahoo)
+    # 3. Bond yields europei da Stooq (prezzi di mercato reali, EOD)
     tassi_blocco = []
-    try:
-        gy = fetch_global_yields()
-        countries_data = gy.get('countries', gy) if 'countries' in gy else gy
-        for paese, pnome, tenors in [
-            ('IT', 'BTP', ['2Y','5Y','10Y','30Y']),
-            ('DE', 'Bund', ['2Y','10Y']),
-            ('FR', 'OAT', ['10Y']),
-        ]:
-            pdata = countries_data.get(paese, {})
-            yields_p = pdata.get('yields', {})
-            for tenor in tenors:
-                y = yields_p.get(tenor)
-                if y is not None:
-                    tassi_blocco.append({
-                        'simbolo':    f'{paese}{tenor}',
-                        'nome':       f'{pnome} {tenor}',
-                        'valuta':     'pct',
-                        'prezzo':     round(y, 3),
-                        'var_oggi':   None,  # ECB dati giornalieri, non intraday
-                        'var_oggi_tipo': 'pb',
-                        'var_sett':   None,
-                        'var_mese':   None,
-                        'var_ytd':    None,
-                        'var_ytd_eur': None,
-                        'ora_dato':   '--:--',
-                        'data_dato':  datetime.date.today().isoformat(),
-                        'mercato_aperto': False,
-                        'ritardo_min': None,
-                        'dato_fermo': False,
-                        'dato_fermo_ore': None,
-                        'fonte':      pdata.get('source', 'ECB'),
-                    })
-        # Spread BTP-Bund 10Y
-        btp10 = countries_data.get('IT', {}).get('yields', {}).get('10Y')
-        bund10 = countries_data.get('DE', {}).get('yields', {}).get('10Y')
-        if btp10 and bund10:
-            spread_bp = round((btp10 - bund10) * 100, 1)
-            tassi_blocco.insert(0, {
-                'simbolo':    'SPREAD_IT_DE',
-                'nome':       'Spread BTP-Bund',
-                'valuta':     'bp',
-                'prezzo':     spread_bp,
-                'var_oggi':   None,
-                'var_oggi_tipo': 'pb',
-                'var_sett':   None,
-                'var_mese':   None,
-                'var_ytd':    None,
-                'var_ytd_eur': None,
-                'ora_dato':   '--:--',
-                'data_dato':  datetime.date.today().isoformat(),
-                'mercato_aperto': False,
-                'ritardo_min': None,
-                'dato_fermo': False,
-                'dato_fermo_ore': None,
-                'fonte':      'ECB',
-            })
-    except Exception as e:
-        print(f'[specchio] global-yields: {e}')
+    _bond_yields = {}  # {simbolo: yield_pct} per calcolo spread
 
-    # 4. Aggiungi rendimenti US bond dal results_map
+    _STOOQ_BONDS = [
+        # (paese, nome_breve, tenor, stooq_ticker)
+        ('IT', 'BTP',  '2Y',  '2ity.b'),
+        ('IT', 'BTP',  '5Y',  '5ity.b'),
+        ('IT', 'BTP',  '10Y', '10ity.b'),
+        ('IT', 'BTP',  '30Y', '30ity.b'),
+        ('DE', 'Bund', '2Y',  '2dey.b'),
+        ('DE', 'Bund', '10Y', '10dey.b'),
+        ('FR', 'OAT',  '10Y', '10fry.b'),
+    ]
+    _today_obj = datetime.date.today()
+
+    def _stooq_row(paese, pnome, tenor, rows):
+        """Costruisce una voce tassi da dati Stooq."""
+        if not rows or len(rows) < 2:
+            return None
+        last_date, last_y  = rows[-1]
+        prev_date, prev_y  = rows[-2]
+        wd = _today_obj.weekday()
+        last_friday   = _today_obj - datetime.timedelta(days=(wd + 3) % 7 or 7)
+        prev_month_end = _today_obj.replace(day=1) - datetime.timedelta(days=1)
+        yr_start      = datetime.date(_today_obj.year - 1, 12, 31)
+        ds = [r[0] for r in rows]; ys = [r[1] for r in rows]
+        fri_y  = _spx_bisect(ds, ys, last_friday.isoformat())
+        mese_y = _spx_bisect(ds, ys, prev_month_end.isoformat())
+        ytd_y  = _spx_bisect(ds, ys, yr_start.isoformat())
+        # Se il dato è di ieri (non di oggi) mostra "chius. DD/MM"
+        is_today = (last_date == _today_obj.isoformat())
+        ora = 'chius.' if not is_today else 'chius.'
+        return {
+            'simbolo':        f'{paese}{tenor}',
+            'nome':           f'{pnome} {tenor}',
+            'valuta':         'pct',
+            'prezzo':         round(last_y, 2),
+            'data_dato':      last_date,
+            'ora_dato':       ora,
+            'mercato_aperto': False,
+            'ritardo_min':    None,
+            'dato_fermo':     False,
+            'dato_fermo_ore': None,
+            'var_oggi':       round((last_y - prev_y) * 100, 1),
+            'var_oggi_tipo':  'pb',
+            'var_sett':       round((last_y - fri_y)  * 100, 1) if fri_y  else None,
+            'var_mese':       round((last_y - mese_y) * 100, 1) if mese_y else None,
+            'var_ytd':        round((last_y - ytd_y)  * 100, 1) if ytd_y  else None,
+            'var_ytd_eur':    None,
+            'fonte':          'Stooq',
+        }
+
+    for paese, pnome, tenor, sticker in _STOOQ_BONDS:
+        try:
+            rows = _fetch_stooq_bond(sticker)
+            entry = _stooq_row(paese, pnome, tenor, rows)
+            if entry:
+                _bond_yields[f'{paese}_{tenor}'] = entry['prezzo']
+                tassi_blocco.append(entry)
+            else:
+                print(f'[specchio tassi] Stooq {sticker}: nessun dato')
+        except Exception as e:
+            print(f'[specchio tassi] {sticker}: {e}')
+
+    # Spread BTP-Bund 10Y (inserisci in cima)
+    btp10_v  = _bond_yields.get('IT_10Y')
+    bund10_v = _bond_yields.get('DE_10Y')
+    if btp10_v and bund10_v:
+        # Cerca variazioni dallo spread calcolato
+        btp10_entry  = next((t for t in tassi_blocco if t['simbolo'] == 'IT10Y'),  None)
+        bund10_entry = next((t for t in tassi_blocco if t['simbolo'] == 'DE10Y'),  None)
+        def _safe_bp(a, b):
+            if a is None or b is None: return None
+            return round((a - b) * 100, 1)  # entrambi già in %
+        tassi_blocco.insert(0, {
+            'simbolo':        'SPREAD_IT_DE',
+            'nome':           'Spread BTP-Bund',
+            'valuta':         'bp',
+            'prezzo':         round((btp10_v - bund10_v) * 100, 1),
+            'data_dato':      _today_obj.isoformat(),
+            'ora_dato':       'chius.',
+            'mercato_aperto': False,
+            'ritardo_min':    None,
+            'dato_fermo':     False,
+            'dato_fermo_ore': None,
+            'var_oggi':       _safe_bp(
+                                  btp10_entry['var_oggi']  if btp10_entry else None,
+                                  bund10_entry['var_oggi'] if bund10_entry else None
+                              ),
+            'var_oggi_tipo':  'pb',
+            'var_sett':       _safe_bp(
+                                  btp10_entry['var_sett']  if btp10_entry else None,
+                                  bund10_entry['var_sett'] if bund10_entry else None
+                              ),
+            'var_mese':       _safe_bp(
+                                  btp10_entry['var_mese']  if btp10_entry else None,
+                                  bund10_entry['var_mese'] if bund10_entry else None
+                              ),
+            'var_ytd':        _safe_bp(
+                                  btp10_entry['var_ytd']   if btp10_entry else None,
+                                  bund10_entry['var_ytd']  if bund10_entry else None
+                              ),
+            'var_ytd_eur':    None,
+            'fonte':          'Stooq',
+        })
+
+    # 4. Rendimenti US bond dal results_map (già scaricati come Yahoo tickers)
     for sym in ('2YY=F', '^TNX'):
         if sym in results_map:
-            r = results_map[sym].copy()
-            tassi_blocco.append(r)
+            tassi_blocco.append(results_map[sym].copy())
 
-    # 5. Dati BTP 10Y dalla block italia (anche come conferma spread)
-    btp10_italia = next((t for t in tassi_blocco if t['simbolo'] == 'IT10Y'), None)
-    if btp10_italia:
-        # Aggiunge anche BTP 10 anni al blocco Italia
-        pass   # già nei tassi
+    # 5. BTP 10Y e spread inseriti nel blocco italia
+    _btp10_entry = next((t for t in tassi_blocco if t['simbolo'] == 'IT10Y'), None)
+    _spread_entry = next((t for t in tassi_blocco if t['simbolo'] == 'SPREAD_IT_DE'), None)
 
     # 6. Costruisci blocchi ordinati
     blocco_map = {sym: r for sym, r in results_map.items()}
@@ -6129,6 +6196,13 @@ def _handle_specchio_api():
             if blk == nome_blocco and sym in blocco_map:
                 out.append(blocco_map[sym])
         return out
+
+    # Blocco Italia: aggiunge Spread BTP-Bund e BTP 10Y (da Stooq) in coda
+    _italia = blocco('italia')
+    if _spread_entry:
+        _italia.append(_spread_entry)
+    if _btp10_entry:
+        _italia.append(_btp10_entry)
 
     # 7. Clima (breadth + settori) — usa dati cached
     clima = {}
@@ -6152,7 +6226,7 @@ def _handle_specchio_api():
 
     out = {
         'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
-        'italia':       blocco('italia'),
+        'italia':       _italia,
         'europa':       blocco('europa'),
         'usa':          blocco('usa'),
         'asia':         blocco('asia'),
@@ -6162,13 +6236,6 @@ def _handle_specchio_api():
         'vol_cripto':   blocco('vol_cripto'),
         'clima':        clima,
     }
-    # Aggiungi spread BTP-Bund e BTP10Y al blocco italia
-    btp10_entry = next((t for t in tassi_blocco if t['simbolo'] == 'IT10Y'), None)
-    spr_entry   = next((t for t in tassi_blocco if t['simbolo'] == 'SPREAD_IT_DE'), None)
-    if btp10_entry:
-        out['italia'].append(btp10_entry)
-    if spr_entry:
-        out['italia'].append(spr_entry)
 
     with _specchio_cache_lock:
         _specchio_cache_data = out
