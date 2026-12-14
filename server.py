@@ -3105,7 +3105,8 @@ _FUTURES_ROLL_CFG = {
     'CL=F': dict(exch='NYM', dlv=list(range(1,13)), roll=[(-1,12,25)],            max_basis_abs=1.5),
     'NG=F': dict(exch='NYM', dlv=list(range(1,13)), roll=[(-1,12,25)],            max_basis_pct=0.10),
     # ICE Brent: LTD = ultimo gg lavorativo del mese M-2; il passaggio avviene il 1° gg lavorativo di M-1
-    'BZ=F': dict(exch=None,  dlv=list(range(1,13)), roll=[(-1,1,10)],             max_basis_abs=1.5),
+    # roll_pick='first': si prende la prima candela nella finestra (non la più grande)
+    'BZ=F': dict(exch=None,  dlv=list(range(1,13)), roll=[(-1,1,10)],             max_basis_abs=1.5, roll_pick='first'),
     'PL=F': dict(exch=None,  dlv=[1,4,7,10],        roll=[(-1,20,31)],            max_basis_pct=0.05),
     'PA=F': dict(exch=None,  dlv=[3,6,9,12],        roll=[(-1,20,31)],            max_basis_pct=0.05),
     'ZN=F': dict(exch=None,  dlv=[3,6,9,12],        roll=[(-1,15,31)],            max_basis_pct=0.01),
@@ -3172,8 +3173,13 @@ def _apply_specchio_roll(sym, dates, closes):
 
     if not _cands:
         return
+    _pick = _fcfg.get('roll_pick', 'max')
     for _pk in sorted(_cands.keys(), reverse=True):
-        _bi, _bg = max(_cands[_pk], key=lambda x: abs(x[1]))
+        if _pick == 'first':
+            # Prima barra nella finestra (il rollover avviene sempre il 1° gg lavorativo)
+            _bi, _bg = min(_cands[_pk], key=lambda x: x[0])
+        else:
+            _bi, _bg = max(_cands[_pk], key=lambda x: abs(x[1]))
         _ok = True
         if _mbp is not None and abs(_bg) > abs(closes[_bi]) * _mbp:
             _ok = False
