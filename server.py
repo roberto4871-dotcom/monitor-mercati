@@ -3105,22 +3105,25 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
         hist = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
         if hist is None or hist.empty or len(hist) < 15:
             return None
-        closes  = hist['Close'].tolist()
-        volumes = hist['Volume'].tolist()
-        dates   = [d.date().isoformat() for d in hist.index]
-        n       = len(closes)
+        closes = hist['Close'].tolist()
+        dates  = [d.date().isoformat() for d in hist.index]
+        n      = len(closes)
         if n < 65:  # need 63 bars for p90
             return None
 
-        # Rollover detection: per i future continui (es. ZC=F, CL=F, GC=F), uno spike di
-        # volume >15x sulla ULTIMA barra indica cambio di contratto. Il momentum calcolato
-        # su prezzi di contratti diversi è inaffidabile → segnale NEUTRO.
-        if sym.endswith('=F') and n >= 6:
-            vol_prev = [v for v in volumes[-6:-1] if v > 0]
-            if vol_prev:
-                vol_avg = sum(vol_prev) / len(vol_prev)
-                if vol_avg > 0 and volumes[-1] > 15 * vol_avg:
-                    return None  # rollover sull'ultima barra: attendi dati del nuovo contratto
+        # Back-adjustment per future continui (ZC=F, CL=F, BZ=F, GC=F…):
+        # cerca il rollover piu' recente nei last 65 bar come salto di prezzo >2%
+        # e riallinea additivamente tutti i prezzi precedenti con la differenza del giorno.
+        # Effetto: le variazioni % (p7/p30/p60/p90) e le MA sono coerenti su un'unica scala.
+        if sym.endswith('=F'):
+            for _rb in range(n - 1, max(n - 65, 1), -1):
+                if closes[_rb - 1] > 0:
+                    _gap_pct = abs(closes[_rb] / closes[_rb - 1] - 1)
+                    if _gap_pct > 0.02:  # >2%: soglia pratica per intercettare rollover
+                        _gap = closes[_rb] - closes[_rb - 1]
+                        for _j in range(_rb):
+                            closes[_j] += _gap
+                        break  # solo il rollover piu' recente
 
         is_stock  = cat in _STOCK_CATS
         is_equity = is_stock or cat in _EQUITY_CATS
@@ -3224,11 +3227,12 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
                 segnale_ven_prec = prec if prec in ('BUY', 'SELL') else 'NEUTRO'
 
         if segnale not in ('BUY', 'SELL'):
-            # Strumento NEUTRO oggi ma BUY/SELL venerdi' scorso: restituiamo record minimale
             if segnale_ven_prec != 'NEUTRO':
                 return {'simbolo': sym, 'nome': name, 'segnale': 'NEUTRO',
                         'segnale_venerdi_prec': segnale_ven_prec, '_uscito': True}
-            return None
+            # NEUTRO oggi (e anche venerdi'): restituisce record leggero per tracciare
+            # i calcolati vs i falliti nel download — NON compare nei segnali
+            return {'simbolo': sym, 'nome': name, 'segnale': 'NEUTRO', '_neutro': True}
 
         price      = closes[-1]
         price_date = dates[-1]
@@ -5315,8 +5319,11 @@ def _auto_compute_signals():
 
         prev_friday = _prev_friday_str()
 
-        results = []
-        usciti  = []  # erano BUY/SELL venerdi' scorso, oggi NEUTRO
+        all_active  = {sym for sym, cat, _ in _AUTO_SYMBOLS if cat != 'VOLATILITA'}
+
+        results     = []
+        usciti      = []   # erano BUY/SELL venerdi' scorso, oggi NEUTRO
+        neutri_syms = []   # calcolati come NEUTRO oggi (segnale valido, non errore)
         with ThreadPoolExecutor(max_workers=10) as ex:
             futures = {
                 ex.submit(_compute_full_signal_py, sym, cat, name, sp500_hist, vix_hist, prev_friday): sym
@@ -5325,11 +5332,14 @@ def _auto_compute_signals():
             }
             for f in as_completed(futures):
                 r = f.result()
-                if r:
-                    if r.pop('_uscito', False):
-                        usciti.append(r)
-                    else:
-                        results.append(r)
+                if r is None:
+                    pass  # download/calcolo fallito: finira' in mancanti
+                elif r.pop('_uscito', False):
+                    usciti.append(r)
+                elif r.pop('_neutro', False):
+                    neutri_syms.append(r['simbolo'])
+                else:
+                    results.append(r)
 
         # Deduplica mantenendo l'ordine di _AUTO_SYMBOLS (come pushSignalsToServer)
         results.sort(key=lambda r: _AUTO_SYM_ORDER.get(r['simbolo'], 9999))
@@ -5421,10 +5431,11 @@ def _auto_compute_signals():
         price_dates = [sg.get('data_prezzo') for sg in all_signals if sg.get('data_prezzo')]
         dati_al = _Counter(price_dates).most_common(1)[0][0] if price_dates else today
 
-        # simboli_neutro: strumenti nella lista ma senza segnale BUY/SELL oggi
-        all_active  = {sym for sym, cat, _ in _AUTO_SYMBOLS if cat != 'VOLATILITA'}
-        found_syms  = {r['simbolo'] for r in deduped} | {u['simbolo'] for u in usciti}
-        simboli_neutro = sorted(all_active - found_syms)
+        # mancanti: strumenti per cui il download/calcolo e' fallito completamente
+        # (esclusi i NEUTRO calcolati, che hanno dati validi)
+        found_syms = ({r['simbolo'] for r in deduped} | {u['simbolo'] for u in usciti}
+                      | set(neutri_syms))
+        mancanti   = sorted(all_active - found_syms)
 
         payload = {
             'aggiornato_al':     today,
@@ -5433,7 +5444,8 @@ def _auto_compute_signals():
             'conteggio':         {'BUY': len(buy), 'SELL': len(sell)},
             'cambi_venerdi':     cambi_venerdi,
             'venerdi_prec_data': prev_friday,
-            'simboli_neutro':    simboli_neutro,
+            'simboli_neutro':    sorted(neutri_syms),  # informativo: calcolati NEUTRO oggi
+            'mancanti':          mancanti,              # download/calcolo falliti
             'segnali':           all_signals,
         }
 
@@ -5527,6 +5539,7 @@ def _signals_json():
         'cambi_venerdi':     s.get('cambi_venerdi', []),
         'venerdi_prec_data': s.get('venerdi_prec_data', ''),
         'simboli_neutro':    s.get('simboli_neutro', []),
+        'mancanti':          s.get('mancanti', []),
         'segnali':           segnali,
     }
     if fermo:

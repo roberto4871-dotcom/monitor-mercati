@@ -343,7 +343,7 @@ jobs:
           mancanti_ultimo = []
           try:
               with open(os.path.join(REPO, 'segnali/ultimo.json')) as f:
-                  mancanti_ultimo = json.load(f).get('simboli_neutro', [])
+                  mancanti_ultimo = json.load(f).get('mancanti', [])
           except Exception:
               pass
 
