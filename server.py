@@ -5799,6 +5799,383 @@ def _fetch_series(path):
         return {'error': str(e)}
 
 
+# ===========================================================================
+# SPECCHIO DEI MERCATI  –  /api/specchio
+# ===========================================================================
+
+_SPECCHIO_SYMS = [
+    # (blocco, sym, nome, valuta, exchange)
+    # exchange: eu=Europa, us=USA, jp=Giappone, cn=Cina/HK, kr=Corea,
+    #           fx=cambio, comm_eu=commodity EU hours, comm_us=commodity US, crypto, rate_us
+    ('italia',       'FTSEMIB.MI',  'FTSE MIB',              'EUR', 'eu'),
+    ('europa',       '^STOXX',      'Stoxx 600',              'EUR', 'eu'),
+    ('europa',       '^STOXX50E',   'Euro Stoxx 50',          'EUR', 'eu'),
+    ('europa',       '^GDAXI',      'DAX',                    'EUR', 'eu'),
+    ('europa',       '^FCHI',       'CAC 40',                 'EUR', 'eu'),
+    ('europa',       '^FTSE',       'FTSE 100',               'GBP', 'eu'),
+    ('europa',       '^SSMI',       'SMI',                    'CHF', 'eu'),
+    ('europa',       '^IBEX',       'IBEX 35',                'EUR', 'eu'),
+    ('usa',          '^GSPC',       'S&P 500',                'USD', 'us'),
+    ('usa',          '^NDX',        'Nasdaq 100',             'USD', 'us'),
+    ('usa',          '^DJI',        'Dow Jones',              'USD', 'us'),
+    ('usa',          '^RUT',        'Russell 2000',           'USD', 'us'),
+    ('asia',         '^N225',       'Nikkei 225',             'JPY', 'jp'),
+    ('asia',         '^HSI',        'Hang Seng',              'HKD', 'cn'),
+    ('asia',         '000001.SS',   'Shanghai Composite',     'CNY', 'cn'),
+    ('asia',         '^KS11',       'KOSPI',                  'KRW', 'kr'),
+    ('cambi',        'EURUSD=X',    'Euro / Dollaro',         'rate','fx'),
+    ('cambi',        'EURCHF=X',    'Euro / Franco svizzero', 'rate','fx'),
+    ('cambi',        'EURGBP=X',    'Euro / Sterlina',        'rate','fx'),
+    ('cambi',        'EURJPY=X',    'Euro / Yen',             'rate','fx'),
+    ('cambi',        'USDJPY=X',    'Dollaro / Yen',          'rate','fx'),
+    ('materie_prime','GC=F',        'Oro',                    'USD', 'comm_us'),
+    ('materie_prime','SI=F',        'Argento',                'USD', 'comm_us'),
+    ('materie_prime','BZ=F',        'Petrolio Brent',         'USD', 'comm_eu'),
+    ('materie_prime','CL=F',        'Petrolio WTI',           'USD', 'comm_us'),
+    ('materie_prime','TTF=F',       'Gas TTF (€/MWh)',        'EUR', 'comm_eu'),
+    ('materie_prime','HG=F',        'Rame',                   'USD', 'comm_us'),
+    ('vol_cripto',   '^VIX',        'VIX',                    'idx', 'us'),
+    ('vol_cripto',   'BTC-USD',     'Bitcoin',                'USD', 'crypto'),
+    ('vol_cripto',   'ETH-USD',     'Ether',                  'USD', 'crypto'),
+    # US Bond yield tickers (Yahoo Finance)
+    ('tassi',        '2YY=F',       'Treasury 2 anni',        'pct', 'rate_us'),
+    ('tassi',        '^TNX',        'Treasury 10 anni',       'pct', 'rate_us'),
+]
+
+_specchio_cache_lock = threading.Lock()
+_specchio_cache_data = None
+_specchio_cache_ts   = 0.0
+_SPECCHIO_TTL_OPEN   = 60    # 1 minuto con mercati aperti
+_SPECCHIO_TTL_CLOSED = 300   # 5 minuti con mercati chiusi
+
+
+def _specchio_market_open(exchange, now_utc):
+    """True se il mercato/segmento è aperto in questo momento."""
+    if now_utc.weekday() >= 5:   # sabato/domenica
+        return False
+    h = now_utc.hour + now_utc.minute / 60.0
+    if exchange in ('eu', 'comm_eu'):
+        return 7.0 <= h < 16.5
+    if exchange == 'us':
+        return 14.5 <= h < 21.0
+    if exchange == 'comm_us':
+        return 1.0 <= h < 21.0   # CME quasi 24h, slot principale
+    if exchange == 'jp':
+        return 0.0 <= h < 6.5
+    if exchange in ('cn', 'kr'):
+        return 1.5 <= h < 8.0
+    if exchange == 'fx':
+        return 7.0 <= h < 21.0
+    if exchange == 'crypto':
+        return True
+    if exchange == 'rate_us':
+        return 14.5 <= h < 21.0
+    return False
+
+
+def _spx_bisect(dates_sorted, closes_sorted, target_date):
+    """Ultima chiusura <= target_date (ricerca binaria)."""
+    idx = _bisect.bisect_right(dates_sorted, target_date) - 1
+    return closes_sorted[idx] if idx >= 0 else None
+
+
+def _fetch_specchio_one(args):
+    """Scarica dati per un simbolo. Ritorna dict o None."""
+    sym, nome, valuta, exchange = args
+    try:
+        import math as _m
+        today = datetime.date.today()
+        # Scarica da inizio anno precedente per coprire YTD + storico settimana/mese
+        start = datetime.date(today.year - 1, 12, 20).isoformat()
+        end   = (today + datetime.timedelta(days=1)).isoformat()
+        h = yf.Ticker(sym).history(start=start, end=end, auto_adjust=False)
+        if h is None or h.empty:
+            return None
+        # Rimuovi righe NaN alla fine
+        h = h.dropna(subset=['Close'])
+        if h.empty or len(h) < 2:
+            return None
+
+        dates_all  = [d.date().isoformat() for d in h.index]
+        closes_all = list(h['Close'])
+
+        # Prezzo corrente e data
+        last_price = closes_all[-1]
+        last_date  = dates_all[-1]
+
+        # Prev close: bar precedente
+        prev_close = closes_all[-2]
+
+        # Reference dates
+        today_str  = today.isoformat()
+        yr_start   = datetime.date(today.year, 1, 1) - datetime.timedelta(days=1)  # Dec 31 anno prec
+        # week start = lunedì scorso (o precedente se oggi è lunedì → settimana scorsa)
+        wd = today.weekday()  # 0=mon
+        last_mon = today - datetime.timedelta(days=wd if wd > 0 else 7)
+        # month start = ultimo giorno del mese scorso
+        first_of_month = today.replace(day=1)
+        prev_month_end = first_of_month - datetime.timedelta(days=1)
+
+        yr_start_p  = _spx_bisect(dates_all, closes_all, yr_start.isoformat())
+        week_start_p = _spx_bisect(dates_all, closes_all, (last_mon - datetime.timedelta(days=1)).isoformat())
+        month_start_p = _spx_bisect(dates_all, closes_all, prev_month_end.isoformat())
+
+        def pct(a, b):
+            if a is None or b is None or b == 0: return None
+            return round((a / b - 1) * 100, 2)
+
+        # For rate symbols (^TNX, 2YY=F), change is in bp, not %
+        is_rate = (valuta == 'pct')
+        if is_rate:
+            var_oggi  = round((last_price - prev_close) * 100, 1)  # bp
+            var_sett  = round((last_price - week_start_p) * 100, 1)  if week_start_p else None
+            var_mese  = round((last_price - month_start_p) * 100, 1) if month_start_p else None
+            var_ytd   = round((last_price - yr_start_p) * 100, 1)   if yr_start_p else None
+        else:
+            var_oggi = pct(last_price, prev_close)
+            var_sett = pct(last_price, week_start_p)
+            var_mese = pct(last_price, month_start_p)
+            var_ytd  = pct(last_price, yr_start_p)
+
+        # Ora del dato (HH:MM)
+        try:
+            last_dt = h.index[-1]
+            # yfinance timestamps are timezone-aware; convert to CET/CEST
+            if hasattr(last_dt, 'tzinfo') and last_dt.tzinfo:
+                import pytz as _tz
+                cet = _tz.timezone('Europe/Rome')
+                last_dt_local = last_dt.astimezone(cet)
+            else:
+                last_dt_local = last_dt
+            ora_dato = last_dt_local.strftime('%H:%M')
+        except Exception:
+            ora_dato = '--:--'
+
+        # Dato fermo: stesso prezzo da >=2 bar durante orario di mercato
+        now_utc = datetime.datetime.utcnow()
+        aperto  = _specchio_market_open(exchange, now_utc)
+        dato_fermo = False
+        dato_fermo_ore = None
+        if aperto and len(closes_all) >= 3:
+            # Se l'ultimo bar è del giorno di oggi e il prezzo è fermo
+            if last_date == today_str:
+                n_ferm = sum(1 for c in reversed(closes_all) if c == last_price)
+                if n_ferm >= 3:
+                    dato_fermo = True
+                    dato_fermo_ore = ora_dato
+
+        # Ritardo (heuristica: se last_date < oggi e mercato dovrebbe essere aperto)
+        ritardo_min = None
+        if aperto and last_date < today_str:
+            # Dati di ieri: ritardo stimato
+            ritardo_min = -1   # codice "giorno precedente"
+
+        return {
+            'simbolo':       sym,
+            'nome':          nome,
+            'valuta':        valuta,
+            'prezzo':        round(last_price, 4),
+            'data_dato':     last_date,
+            'ora_dato':      ora_dato,
+            'mercato_aperto': aperto,
+            'ritardo_min':   ritardo_min,
+            'dato_fermo':    dato_fermo,
+            'dato_fermo_ore': dato_fermo_ore,
+            'var_oggi':      var_oggi,
+            'var_oggi_tipo': 'pb' if is_rate else 'pct',
+            'var_sett':      var_sett,
+            'var_mese':      var_mese,
+            'var_ytd':       var_ytd,
+            'var_ytd_eur':   None,  # calcolato dopo per strumenti USD
+        }
+    except Exception as e:
+        print(f'[specchio] {sym}: {e}')
+        return None
+
+
+def _handle_specchio_api():
+    global _specchio_cache_data, _specchio_cache_ts
+    now = time.time()
+    now_utc = datetime.datetime.utcnow()
+    ttl = _SPECCHIO_TTL_OPEN if _is_market_hours() else _SPECCHIO_TTL_CLOSED
+    with _specchio_cache_lock:
+        if _specchio_cache_data and now - _specchio_cache_ts < ttl:
+            return _specchio_cache_data
+
+    # 1. Scarica tutti i simboli in parallelo
+    from concurrent.futures import ThreadPoolExecutor as _TPE
+    args_list = [(sym, nome, valuta, exch)
+                 for _, sym, nome, valuta, exch in _SPECCHIO_SYMS]
+
+    results_map = {}
+    with _TPE(max_workers=12) as pool:
+        futs = {pool.submit(_fetch_specchio_one, a): a[0] for a in args_list}
+        for fut, sym in futs.items():
+            try:
+                r = fut.result(timeout=30)
+                if r:
+                    results_map[sym] = r
+            except Exception as e:
+                print(f'[specchio] timeout/error {sym}: {e}')
+
+    # 2. Calcola var_ytd_eur per strumenti USD (usa EURUSD history già scaricata)
+    eurusd = results_map.get('EURUSD=X')
+    if eurusd:
+        # Scarica EURUSD history per calcolo YTD in EUR
+        try:
+            today = datetime.date.today()
+            start_yr = datetime.date(today.year - 1, 12, 20).isoformat()
+            h_eu = yf.Ticker('EURUSD=X').history(
+                start=start_yr, end=(today + datetime.timedelta(days=1)).isoformat(),
+                auto_adjust=False).dropna(subset=['Close'])
+            if not h_eu.empty:
+                eu_dates  = [d.date().isoformat() for d in h_eu.index]
+                eu_closes = list(h_eu['Close'])
+                yr_start  = (datetime.date(today.year, 1, 1) - datetime.timedelta(days=1)).isoformat()
+                eu_ytd0   = _spx_bisect(eu_dates, eu_closes, yr_start)
+                eu_now    = eu_closes[-1]
+                for sym, r in results_map.items():
+                    if r['valuta'] == 'USD' and eu_ytd0 and eu_now:
+                        # YTD asset in EUR = YTD asset in USD adjusted for EUR/USD change
+                        p_ytd0 = _spx_bisect(eu_dates, eu_closes, yr_start)  # already computed
+                        # We need sym's ytd0 price — not stored in results_map directly
+                        # Use: ytd_eur = (1 + ytd_usd/100) * (eu_ytd0 / eu_now) - 1
+                        if r.get('var_ytd') is not None:
+                            ytd_usd = r['var_ytd'] / 100
+                            fx_chg  = (eu_ytd0 / eu_now) - 1  # EUR strengthened = negative for USD
+                            ytd_eur = ((1 + ytd_usd) * (1 + fx_chg) - 1) * 100
+                            r['var_ytd_eur'] = round(ytd_eur, 2)
+        except Exception as e:
+            print(f'[specchio] ytd_eur: {e}')
+
+    # 3. Bond yields da global-yields (ECB + Yahoo)
+    tassi_blocco = []
+    try:
+        gy = fetch_global_yields()
+        countries_data = gy.get('countries', gy) if 'countries' in gy else gy
+        for paese, pnome, tenors in [
+            ('IT', 'BTP', ['2Y','5Y','10Y','30Y']),
+            ('DE', 'Bund', ['2Y','10Y']),
+            ('FR', 'OAT', ['10Y']),
+        ]:
+            pdata = countries_data.get(paese, {})
+            yields_p = pdata.get('yields', {})
+            for tenor in tenors:
+                y = yields_p.get(tenor)
+                if y is not None:
+                    tassi_blocco.append({
+                        'simbolo':    f'{paese}{tenor}',
+                        'nome':       f'{pnome} {tenor}',
+                        'valuta':     'pct',
+                        'prezzo':     round(y, 3),
+                        'var_oggi':   None,  # ECB dati giornalieri, non intraday
+                        'var_oggi_tipo': 'pb',
+                        'var_sett':   None,
+                        'var_mese':   None,
+                        'var_ytd':    None,
+                        'var_ytd_eur': None,
+                        'ora_dato':   '--:--',
+                        'data_dato':  datetime.date.today().isoformat(),
+                        'mercato_aperto': False,
+                        'ritardo_min': None,
+                        'dato_fermo': False,
+                        'dato_fermo_ore': None,
+                        'fonte':      pdata.get('source', 'ECB'),
+                    })
+        # Spread BTP-Bund 10Y
+        btp10 = countries_data.get('IT', {}).get('yields', {}).get('10Y')
+        bund10 = countries_data.get('DE', {}).get('yields', {}).get('10Y')
+        if btp10 and bund10:
+            spread_bp = round((btp10 - bund10) * 100, 1)
+            tassi_blocco.insert(0, {
+                'simbolo':    'SPREAD_IT_DE',
+                'nome':       'Spread BTP-Bund',
+                'valuta':     'bp',
+                'prezzo':     spread_bp,
+                'var_oggi':   None,
+                'var_oggi_tipo': 'pb',
+                'var_sett':   None,
+                'var_mese':   None,
+                'var_ytd':    None,
+                'var_ytd_eur': None,
+                'ora_dato':   '--:--',
+                'data_dato':  datetime.date.today().isoformat(),
+                'mercato_aperto': False,
+                'ritardo_min': None,
+                'dato_fermo': False,
+                'dato_fermo_ore': None,
+                'fonte':      'ECB',
+            })
+    except Exception as e:
+        print(f'[specchio] global-yields: {e}')
+
+    # 4. Aggiungi rendimenti US bond dal results_map
+    for sym in ('2YY=F', '^TNX'):
+        if sym in results_map:
+            r = results_map[sym].copy()
+            tassi_blocco.append(r)
+
+    # 5. Dati BTP 10Y dalla block italia (anche come conferma spread)
+    btp10_italia = next((t for t in tassi_blocco if t['simbolo'] == 'IT10Y'), None)
+    if btp10_italia:
+        # Aggiunge anche BTP 10 anni al blocco Italia
+        pass   # già nei tassi
+
+    # 6. Costruisci blocchi ordinati
+    blocco_map = {sym: r for sym, r in results_map.items()}
+    def blocco(nome_blocco):
+        out = []
+        for blk, sym, _, _, _ in _SPECCHIO_SYMS:
+            if blk == nome_blocco and sym in blocco_map:
+                out.append(blocco_map[sym])
+        return out
+
+    # 7. Clima (breadth + settori) — usa dati cached
+    clima = {}
+    try:
+        md = _handle_mercato_api()
+        clima['breadth'] = md.get('ampiezza', {})
+    except Exception:
+        pass
+    try:
+        sd = _handle_settori_api()
+        usa_s = sorted(sd.get('usa', []), key=lambda x: x.get('var_sett') or 0)
+        eur_s = sorted(sd.get('europa', []), key=lambda x: x.get('var_sett') or 0)
+        clima['settori'] = {
+            'usa_top3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in usa_s[-3:][::-1]],
+            'usa_bot3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in usa_s[:3]],
+            'eur_top3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in eur_s[-3:][::-1]],
+            'eur_bot3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in eur_s[:3]],
+        }
+    except Exception:
+        pass
+
+    out = {
+        'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
+        'italia':       blocco('italia'),
+        'europa':       blocco('europa'),
+        'usa':          blocco('usa'),
+        'asia':         blocco('asia'),
+        'tassi':        tassi_blocco,
+        'cambi':        blocco('cambi'),
+        'materie_prime': blocco('materie_prime'),
+        'vol_cripto':   blocco('vol_cripto'),
+        'clima':        clima,
+    }
+    # Aggiungi spread BTP-Bund e BTP10Y al blocco italia
+    btp10_entry = next((t for t in tassi_blocco if t['simbolo'] == 'IT10Y'), None)
+    spr_entry   = next((t for t in tassi_blocco if t['simbolo'] == 'SPREAD_IT_DE'), None)
+    if btp10_entry:
+        out['italia'].append(btp10_entry)
+    if spr_entry:
+        out['italia'].append(spr_entry)
+
+    with _specchio_cache_lock:
+        _specchio_cache_data = out
+        _specchio_cache_ts   = time.time()
+    return out
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         path = self.path[4:] if self.path.startswith('/yf/') else self.path
@@ -5916,6 +6293,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_serie_6mesi_api())
         elif self.path.startswith('/api/serie/nomi'):
             self._json(_handle_serie_nomi_api())
+        elif self.path.startswith('/api/specchio'):
+            self._json(_handle_specchio_api())
         elif self.path.startswith('/api/mercato'):
             self._json(_handle_mercato_api())
         elif self.path.startswith('/api/portafogli/rendimenti'):

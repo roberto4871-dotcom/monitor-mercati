@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Specchio dei Mercati</title>
+<style>
+:root{
+  --bg:#0f1117;--bg2:#181c25;--bg3:#1e2232;--border:#2a2f42;
+  --txt:#e8eaf0;--txt2:#8892a4;--txt3:#5a6478;
+  --green:#2ecc71;--red:#e74c3c;--yellow:#f39c12;
+  --blue:#3498db;--accent:#4f6ef7;
+  --radius:6px;--font:'SF Pro Text','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:14px}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:100vh;padding-bottom:40px}
+
+/* HEADER */
+.header{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:12px 16px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;gap:12px;flex-wrap:wrap;
+}
+.header-left{display:flex;align-items:center;gap:12px}
+.header-title{font-size:1rem;font-weight:600;letter-spacing:.02em}
+.header-time{font-size:.8rem;color:var(--txt2)}
+.header-time span{color:var(--txt);font-variant-numeric:tabular-nums}
+.countdown{font-size:.75rem;color:var(--txt3);min-width:90px;text-align:right}
+.dashboard-btn{
+  background:var(--accent);color:#fff;border:none;padding:6px 14px;
+  border-radius:var(--radius);font-size:.8rem;cursor:pointer;white-space:nowrap;text-decoration:none;
+}
+.spinner{
+  width:12px;height:12px;border:2px solid var(--border);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite;display:inline-block;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MAIN */
+.container{max-width:1400px;margin:0 auto;padding:12px 10px}
+.section{margin-bottom:20px}
+.section-title{
+  font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--txt3);padding:0 4px 6px;border-bottom:1px solid var(--border);margin-bottom:2px;
+}
+
+/* TABLE */
+.price-table{width:100%;border-collapse:collapse}
+.price-table thead th{
+  font-size:.65rem;font-weight:600;color:var(--txt3);text-align:right;
+  padding:4px 6px;letter-spacing:.05em;text-transform:uppercase;
+}
+.price-table thead th:first-child{text-align:left;padding-left:8px}
+.price-table tbody tr{
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;
+}
+.price-table tbody tr:hover{background:var(--bg3)}
+.price-table tbody tr.frozen{opacity:.5}
+.price-table tbody td{
+  padding:7px 6px;font-size:.82rem;text-align:right;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.price-table tbody td:first-child{text-align:left;padding-left:8px}
+.td-nome{color:var(--txt);font-weight:500}
+.td-prezzo{color:var(--txt);font-weight:600}
+.up{color:var(--green)}
+.dn{color:var(--red)}
+.neu{color:var(--txt2)}
+.na{color:var(--txt3)}
+
+/* STATUS */
+.td-status{display:flex;align-items:center;gap:5px;justify-content:flex-end}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-open{background:var(--green)}
+.dot-closed{background:var(--txt3)}
+.td-ora{font-size:.7rem;color:var(--txt3)}
+.frozen-label{font-size:.65rem;color:var(--yellow)}
+
+/* CLIMA */
+.clima-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.clima-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.clima-box h4{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--txt3);margin-bottom:8px}
+.clima-breadth{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.breadth-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.breadth-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
+.clima-num{font-size:1.1rem;font-weight:700}
+.clima-sub{font-size:.7rem;color:var(--txt3)}
+.settori-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.75rem;border-bottom:1px solid var(--border)}
+.settori-row:last-child{border:none}
+
+/* MODAL */
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
+  z-index:200;overflow-y:auto;padding:20px 10px;
+}
+.modal.open{display:flex;flex-direction:column;align-items:center}
+.modal-box{
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  width:100%;max-width:900px;overflow:hidden;
+}
+.modal-header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;border-bottom:1px solid var(--border);
+}
+.modal-title{font-size:.95rem;font-weight:600}
+.modal-close{
+  background:none;border:1px solid var(--border);color:var(--txt2);
+  padding:4px 10px;border-radius:var(--radius);cursor:pointer;font-size:.8rem;
+}
+.modal-body{padding:12px}
+.chart-tabs{display:flex;gap:8px;margin-bottom:12px}
+.chart-tab{
+  padding:5px 14px;border-radius:var(--radius);font-size:.8rem;cursor:pointer;
+  background:var(--bg);border:1px solid var(--border);color:var(--txt2);
+}
+.chart-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chart-wrap{position:relative;height:280px;width:100%}
+canvas.chart{position:absolute;inset:0;width:100%!important;height:100%!important}
+.chart-loading{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:var(--txt3);font-size:.8rem;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  html{font-size:12.5px}
+  .col-sett,.col-mese,.col-ytdeur{display:none}
+  .clima-grid{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+  .col-sett{display:none}
+  .price-table tbody td{padding:6px 4px}
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-left">
+    <span class="header-title">Specchio dei Mercati</span>
+    <span class="header-time">Aggiornato: <span id="ts-display">--:--:--</span></span>
+    <span id="spin" class="spinner" style="display:none"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="countdown" id="countdown">–</span>
+    <a href="/monitor-mercati.html" class="dashboard-btn">Dashboard completa</a>
+  </div>
+</div>
+
+<div class="container" id="main">
+  <div style="color:var(--txt3);padding:40px;text-align:center">Caricamento in corso…</div>
+</div>
+
+<!-- Modal grafico -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">–</span>
+      <button class="modal-close" onclick="closeModal()">Chiudi</button>
+    </div>
+    <div class="modal-body">
+      <div class="chart-tabs">
+        <button class="chart-tab active" onclick="switchTab('6m',this)">6 mesi</button>
+        <button class="chart-tab" onclick="switchTab('1y',this)">1 anno</button>
+        <button class="chart-tab" onclick="switchTab('3m',this)">3 mesi</button>
+      </div>
+      <div class="chart-wrap" id="chart-wrap">
+        <canvas id="chart-canvas" class="chart"></canvas>
+        <div class="chart-loading" id="chart-loading">Caricamento…</div>
+      </div>
+      <div id="chart-info" style="font-size:.7rem;color:var(--txt3);margin-top:6px;text-align:center"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Formatter italiano ────────────────────────────────────────────────────
+const fmtN = (v, dec=2) => {
+  if (v == null || isNaN(v)) return '–';
+  return v.toLocaleString('it-IT', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+};
+const fmtPct = (v, dec=2) => {
+  if (v == null || isNaN(v)) return '<span class="na">–</span>';
+  const cls = v > 0.05 ? 'up' : v < -0.05 ? 'dn' : 'neu';
+  const sign = v > 0 ? '+' : '';
+  return `<span class="${cls}">${sign}${fmtN(v,dec)}%</span>`;
+};
+const fmtPb = (v) => {
+  if (v == null || isNaN(v)) return '<span class="na">–</span>';
+  const cls = v > 0.5 ? 'up' : v < -0.5 ? 'dn' : 'neu';
+  const sign = v > 0 ? '+' : '';
+  return `<span class="${cls}">${sign}${fmtN(v,1)} pb</span>`;
+};
+const fmtPrezzo = (v, valuta) => {
+  if (v == null || isNaN(v)) return '–';
+  if (valuta === 'pct') return `${fmtN(v,3)}%`;
+  if (valuta === 'bp')  return `${fmtN(v,0)} pb`;
+  if (valuta === 'rate') return fmtN(v,4);
+  if (valuta === 'idx') return fmtN(v,2);
+  if (v >= 100000) return fmtN(v,0);
+  if (v >= 1000)   return fmtN(v,2);
+  if (v >= 10)     return fmtN(v,3);
+  return fmtN(v,4);
+};
+
+// ── Countdown + refresh ───────────────────────────────────────────────────
+let nextRefresh = 0;
+let refreshTimer = null;
+let isOpen = false; // any major market open?
+
+function marketOpen() {
+  const now = new Date();
+  const utcH = now.getUTCHours() + now.getUTCMinutes()/60;
+  const wd = now.getUTCDay();
+  if (wd === 0 || wd === 6) return false;
+  return utcH >= 7 && utcH < 21;
+}
+
+function scheduleNext() {
+  const ms = marketOpen() ? 30000 : 300000;
+  nextRefresh = Date.now() + ms;
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(fetchAll, ms);
+}
+
+function updateCountdown() {
+  const rem = Math.max(0, Math.round((nextRefresh - Date.now()) / 1000));
+  const m = Math.floor(rem/60), s = rem%60;
+  document.getElementById('countdown').textContent =
+    `Prossimo: ${m}:${String(s).padStart(2,'0')}`;
+}
+setInterval(updateCountdown, 1000);
+
+// ── Fetch ─────────────────────────────────────────────────────────────────
+let currentData = null;
+
+async function fetchAll() {
+  document.getElementById('spin').style.display = 'inline-block';
+  try {
+    const res = await fetch('/api/specchio?_=' + Date.now());
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    currentData = data;
+    render(data);
+    const now = new Date();
+    document.getElementById('ts-display').textContent =
+      now.toLocaleTimeString('it-IT');
+  } catch(e) {
+    console.error('specchio fetch error', e);
+  } finally {
+    document.getElementById('spin').style.display = 'none';
+    scheduleNext();
+  }
+}
+
+// ── Render ────────────────────────────────────────────────────────────────
+const BLOCCHI = [
+  { key:'italia',       titolo:'Italia' },
+  { key:'europa',       titolo:'Europa' },
+  { key:'usa',          titolo:'Stati Uniti' },
+  { key:'asia',         titolo:'Asia' },
+  { key:'tassi',        titolo:'Tassi e rendimenti' },
+  { key:'cambi',        titolo:'Cambi' },
+  { key:'materie_prime',titolo:'Materie prime' },
+  { key:'vol_cripto',   titolo:'Volatilità e criptovalute' },
+];
+
+function statusDot(r) {
+  const dot = r.mercato_aperto ?
+    '<span class="dot dot-open" title="Aperto"></span>' :
+    '<span class="dot dot-closed" title="Chiuso"></span>';
+  let label = r.ora_dato || '';
+  if (r.ritardo_min === -1) label = `ieri ${r.data_dato?.slice(5)||''}`;
+  if (r.dato_fermo) return dot + `<span class="frozen-label">fermo ${r.dato_fermo_ore}</span>`;
+  return dot + `<span class="td-ora">${label}</span>`;
+}
+
+function isTasso(r) {
+  return r.valuta === 'pct' || r.valuta === 'bp';
+}
+
+function rowHtml(r, showYtdEur) {
+  const frozen = r.dato_fermo ? ' frozen' : '';
+  const sym = r.simbolo;
+  const varOggi = isTasso(r) ? fmtPb(r.var_oggi) : fmtPct(r.var_oggi);
+  const varSett = isTasso(r) ? fmtPb(r.var_sett) : fmtPct(r.var_sett);
+  const varMese = isTasso(r) ? fmtPb(r.var_mese) : fmtPct(r.var_mese);
+  const varYtd  = isTasso(r) ? fmtPb(r.var_ytd)  : fmtPct(r.var_ytd);
+  const ytdEur  = showYtdEur ? `<td class="col-ytdeur">${fmtPct(r.var_ytd_eur)}</td>` : '';
+  return `<tr class="${frozen}" onclick="openModal('${sym}','${r.nome?.replace(/'/g,"\\'")||sym}')" data-sym="${sym}">
+    <td class="td-nome">${r.nome||sym}</td>
+    <td class="td-prezzo">${fmtPrezzo(r.prezzo, r.valuta)}</td>
+    <td>${varOggi}</td>
+    <td class="col-sett">${varSett}</td>
+    <td class="col-mese">${varMese}</td>
+    <td>${varYtd}</td>
+    ${ytdEur}
+    <td class="td-status">${statusDot(r)}</td>
+  </tr>`;
+}
+
+function tableHtml(rows, showYtdEur) {
+  if (!rows || rows.length === 0) return '<p style="color:var(--txt3);padding:8px;font-size:.8rem">Dati non disponibili</p>';
+  const ytdEurTh = showYtdEur ? '<th class="col-ytdeur">YTD (€)</th>' : '';
+  const head = `<thead><tr>
+    <th style="text-align:left">Strumento</th>
+    <th>Ultimo</th>
+    <th>Oggi</th>
+    <th class="col-sett">Settimana</th>
+    <th class="col-mese">Mese</th>
+    <th>YTD</th>
+    ${ytdEurTh}
+    <th>Ora</th>
+  </tr></thead>`;
+  const body = `<tbody>${rows.map(r => rowHtml(r, showYtdEur)).join('')}</tbody>`;
+  return `<table class="price-table">${head}${body}</table>`;
+}
+
+function climaHtml(c) {
+  if (!c) return '';
+  const b = c.breadth || {};
+  const pct_su = b.in_rialzo_settimana_pct ?? 0;
+  const n = b.n || 144;
+  const nSu = Math.round(pct_su * n / 100);
+  const nGiu = n - nSu;
+  const s = c.settori || {};
+  const settRow = (arr) => (arr||[]).map(x =>
+    `<div class="settori-row"><span>${x.nome}</span><span>${fmtPct(x.var)}</span></div>`
+  ).join('');
+  return `<div class="clima-grid">
+    <div class="clima-box">
+      <h4>Ampiezza (${n} azioni, questa settimana)</h4>
+      <div class="clima-breadth">
+        <div class="breadth-bar"><div class="breadth-fill" style="width:${pct_su}%"></div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:4px">
+        <span><span class="clima-num up">${nSu}</span> <span class="clima-sub">in rialzo</span></span>
+        <span><span class="clima-sub">${b.titoli_sopra_mm200_pct}% sopra MM200</span></span>
+        <span><span class="clima-num dn">${nGiu}</span> <span class="clima-sub">in calo</span></span>
+      </div>
+    </div>
+    <div class="clima-box">
+      <h4>Settori USA — settimana</h4>
+      <div style="margin-bottom:8px">
+        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">MIGLIORI</div>
+        ${settRow(s.usa_top3)}
+      </div>
+      <div>
+        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">PEGGIORI</div>
+        ${settRow(s.usa_bot3)}
+      </div>
+    </div>
+    <div class="clima-box">
+      <h4>Settori Europa — settimana</h4>
+      <div style="margin-bottom:8px">
+        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">MIGLIORI</div>
+        ${settRow(s.eur_top3)}
+      </div>
+      <div>
+        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">PEGGIORI</div>
+        ${settRow(s.eur_bot3)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function render(data) {
+  let html = '';
+  for (const {key, titolo} of BLOCCHI) {
+    const rows = data[key] || [];
+    // Show YTD in EUR for US-denominated blocks
+    const showEur = ['usa','materie_prime','vol_cripto'].includes(key);
+    html += `<div class="section">
+      <div class="section-title">${titolo}</div>
+      ${tableHtml(rows, showEur)}
+    </div>`;
+  }
+  // Block 9 — Clima
+  html += `<div class="section">
+    <div class="section-title">Il clima di oggi</div>
+    ${climaHtml(data.clima)}
+  </div>`;
+  document.getElementById('main').innerHTML = html;
+}
+
+// ── Chart Modal ──────────────────────────────────────────────────────────
+let currentModalSym = null;
+let currentRange = '6m';
+let chartObj = null;
+
+function openModal(sym, nome) {
+  currentModalSym = sym;
+  document.getElementById('modal-title').textContent = nome;
+  document.getElementById('modal').classList.add('open');
+  loadChart(sym, currentRange);
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  if (chartObj) { chartObj.destroy?.(); chartObj = null; }
+}
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+function switchTab(range, btn) {
+  currentRange = range;
+  document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  if (currentModalSym) loadChart(currentModalSym, range);
+}
+
+async function loadChart(sym, range) {
+  const loading = document.getElementById('chart-loading');
+  const info = document.getElementById('chart-info');
+  loading.style.display = 'flex';
+  info.textContent = '';
+  if (chartObj) { chartObj.destroy?.(); chartObj = null; }
+
+  try {
+    const res = await fetch(`/api/series/${encodeURIComponent(sym)}?range=${range}`);
+    const d = await res.json();
+    if (d.error || !d.series?.length) {
+      loading.textContent = 'Dati non disponibili';
+      return;
+    }
+    loading.style.display = 'none';
+    drawChart(d);
+    info.textContent = `${d.name || sym} · ${d.interval} · ${d.series.length} barre`;
+  } catch(e) {
+    loading.textContent = 'Errore caricamento grafico';
+  }
+}
+
+function drawChart(d) {
+  const canvas = document.getElementById('chart-canvas');
+  const ctx = canvas.getContext('2d');
+  const series = d.series;
+  const labels = series.map(p => p.date);
+  const closes = series.map(p => p.close);
+  const ma50   = series.map(p => p.ma50);
+  const ma200  = series.map(p => p.ma200);
+
+  // Clear
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const wrap = document.getElementById('chart-wrap');
+  canvas.width  = wrap.clientWidth  * window.devicePixelRatio;
+  canvas.height = wrap.clientHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+
+  const pad = {t:16, r:12, b:28, l:60};
+  const cW = W - pad.l - pad.r;
+  const cH = H - pad.t - pad.b;
+
+  const allVals = [...closes, ...ma50.filter(Boolean), ...ma200.filter(Boolean)];
+  const minV = Math.min(...allVals), maxV = Math.max(...allVals);
+  const range = maxV - minV || 1;
+
+  const xS = i => pad.l + (i / (closes.length - 1 || 1)) * cW;
+  const yS = v => pad.t + (1 - (v - minV) / range) * cH;
+
+  // Grid
+  ctx.strokeStyle = '#2a2f42';
+  ctx.lineWidth = .5;
+  for (let g = 0; g <= 4; g++) {
+    const y = pad.t + (g/4)*cH;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    const v = maxV - (g/4)*range;
+    ctx.fillStyle = '#5a6478';
+    ctx.font = `${10 * window.devicePixelRatio / window.devicePixelRatio}px sans-serif`;
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtN(v, v > 100 ? 0 : 3), pad.l - 4, y + 4);
+  }
+
+  // X axis labels (every ~20% of bars)
+  ctx.fillStyle = '#5a6478'; ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(labels.length / 5));
+  for (let i = 0; i < labels.length; i += step) {
+    ctx.fillText(labels[i].slice(5), xS(i), H - 6);
+  }
+
+  function drawLine(vals, color, lw) {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = lw;
+    let first = true;
+    for (let i = 0; i < vals.length; i++) {
+      if (vals[i] == null) { first = true; continue; }
+      if (first) { ctx.moveTo(xS(i), yS(vals[i])); first = false; }
+      else ctx.lineTo(xS(i), yS(vals[i]));
+    }
+    ctx.stroke();
+  }
+
+  drawLine(closes, '#4f6ef7', 1.5);
+  drawLine(ma50,   '#f39c12', 1);
+  drawLine(ma200,  '#e74c3c', 1);
+
+  // Legend
+  ctx.font = `10px sans-serif`;
+  [[closes, '#4f6ef7', 'Prezzo'],
+   [ma50,   '#f39c12', 'MM50'],
+   [ma200,  '#e74c3c', 'MM200']].forEach(([,c,l], i) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(pad.l + i*70, pad.t - 12, 12, 2);
+    ctx.fillText(l, pad.l + i*70 + 16, pad.t - 8);
+  });
+}
+
+// ── Start ─────────────────────────────────────────────────────────────────
+fetchAll();
+</script>
+</body>
+</html>
