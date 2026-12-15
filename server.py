@@ -6052,6 +6052,12 @@ def _fetch_specchio_one(args):
         last_price = getattr(fi, 'last_price', None)
         if last_price is None or (isinstance(last_price, float) and _m.isnan(last_price)):
             return None
+        # Settlement ufficiale della seduta precedente (congelato al momento del settlement,
+        # non aggiornato in real-time come la barra daily durante la sessione in corso).
+        # Usato come base di OGGI per evitare OGGI=0% all'apertura di sessione.
+        _rm_prev = getattr(fi, 'regular_market_previous_close', None)
+        if isinstance(_rm_prev, float) and _m.isnan(_rm_prev):
+            _rm_prev = None
 
         # 2. Timestamp ultimo prezzo → ora italiana
         ora_dato   = '--:--'
@@ -6110,6 +6116,10 @@ def _fetch_specchio_one(args):
             while len(_prev_bars) >= 2 and _dt.date.fromisoformat(_prev_bars[-1][0]).weekday() >= 5:
                 _prev_bars = _prev_bars[:-1]
         prev_close = _prev_bars[-1][1]
+        # Base OGGI: preferisci il settlement ufficiale di fast_info (non aggiornato in real-time);
+        # se non disponibile, cade sulla barra daily (che può essere live durante la sessione).
+        base_data  = _prev_bars[-1][0]                       # data della sessione precedente (ISO)
+        base_prev  = _rm_prev if _rm_prev is not None else prev_close
 
         # 4. Date di riferimento
         yr_start      = _dt.date(today.year - 1, 12, 31)   # 31 dic anno precedente
@@ -6129,12 +6139,12 @@ def _fetch_specchio_one(args):
 
         is_rate = (valuta == 'pct')
         if is_rate:
-            var_oggi = round((last_price - prev_close) * 100, 1)
+            var_oggi = round((last_price - base_prev)  * 100, 1)
             var_sett = round((last_price - week_p)  * 100, 1) if week_p  else None
             var_mese = round((last_price - month_p) * 100, 1) if month_p else None
             var_ytd  = round((last_price - yr_p)    * 100, 1) if yr_p    else None
         else:
-            var_oggi = pct(last_price, prev_close)
+            var_oggi = pct(last_price, base_prev)
             var_sett = pct(last_price, week_p)
             var_mese = pct(last_price, month_p)
             var_ytd  = pct(last_price, yr_p)
@@ -6157,6 +6167,8 @@ def _fetch_specchio_one(args):
             'dato_fermo_ore': None,
             'var_oggi':       var_oggi,
             'var_oggi_tipo':  'pb' if is_rate else 'pct',
+            'base_prev':      round(base_prev, 4),
+            'base_data':      base_data,
             'var_sett':       var_sett,
             'var_mese':       var_mese,
             'var_ytd':        var_ytd,

@@ -76,6 +76,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:10
 .dot-closed{background:var(--txt3)}
 .td-ora{font-size:.7rem;color:var(--txt3)}
 .frozen-label{font-size:.65rem;color:var(--yellow)}
+.base-hint{font-size:.6rem;color:var(--txt3);margin-top:1px;white-space:nowrap}
 
 /* CLIMA */
 .clima-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
@@ -287,7 +288,13 @@ function isTasso(r) {
   return r.valuta === 'pct' || r.valuta === 'bp';
 }
 
-function rowHtml(r, showYtdEur) {
+function fmtBaseDate(iso) {
+  if (!iso) return '';
+  const p = iso.split('-');
+  return p.length === 3 ? `${p[2]}/${p[1]}` : iso;
+}
+
+function rowHtml(r, showYtdEur, showBase) {
   const frozen = r.dato_fermo ? ' frozen' : '';
   const sym = r.simbolo;
   const varOggi = isTasso(r) ? fmtPb(r.var_oggi) : fmtPct(r.var_oggi);
@@ -295,10 +302,15 @@ function rowHtml(r, showYtdEur) {
   const varMese = isTasso(r) ? fmtPb(r.var_mese) : fmtPct(r.var_mese);
   const varYtd  = isTasso(r) ? fmtPb(r.var_ytd)  : fmtPct(r.var_ytd);
   const ytdEur  = showYtdEur ? `<td class="col-ytdeur">${fmtPct(r.var_ytd_eur)}</td>` : '';
+  let oggiCell = varOggi;
+  if (showBase && r.base_prev != null && r.base_data) {
+    const bp = Number(r.base_prev).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+    oggiCell += `<div class="base-hint">base ${fmtBaseDate(r.base_data)}: ${bp}</div>`;
+  }
   return `<tr class="${frozen}" onclick="openModal('${sym}','${r.nome?.replace(/'/g,"\\'")||sym}')" data-sym="${sym}">
     <td class="td-nome">${r.nome||sym}</td>
     <td class="td-prezzo">${fmtPrezzo(r.prezzo, r.valuta, r.simbolo)}</td>
-    <td>${varOggi}</td>
+    <td>${oggiCell}</td>
     <td class="col-sett">${varSett}</td>
     <td class="col-mese">${varMese}</td>
     <td>${varYtd}</td>
@@ -307,7 +319,7 @@ function rowHtml(r, showYtdEur) {
   </tr>`;
 }
 
-function tableHtml(rows, showYtdEur, oggiLabel) {
+function tableHtml(rows, showYtdEur, oggiLabel, showBase) {
   if (!rows || rows.length === 0) return '<p style="color:var(--txt3);padding:8px;font-size:.8rem">Dati non disponibili</p>';
   const ytdEurTh = showYtdEur ? '<th class="col-ytdeur">YTD (€)</th>' : '';
   const oggiSub = oggiLabel || 'da chius. ieri';
@@ -321,7 +333,7 @@ function tableHtml(rows, showYtdEur, oggiLabel) {
     ${ytdEurTh}
     <th>Ora</th>
   </tr></thead>`;
-  const body = `<tbody>${rows.map(r => rowHtml(r, showYtdEur)).join('')}</tbody>`;
+  const body = `<tbody>${rows.map(r => rowHtml(r, showYtdEur, showBase)).join('')}</tbody>`;
   return `<table class="price-table">${head}${body}</table>`;
 }
 
@@ -383,11 +395,12 @@ function render(data) {
   for (const {key, titolo} of BLOCCHI) {
     const rows = data[key] || [];
     // Show YTD in EUR for US-denominated blocks
-    const showEur = ['usa','materie_prime','vol_cripto'].includes(key);
+    const showEur   = ['usa','materie_prime','vol_cripto'].includes(key);
     const oggiLabel = key === 'vol_cripto' ? 'da mezzanotte' : undefined;
+    const showBase  = key === 'materie_prime';
     html += `<div class="section">
       <div class="section-title">${titolo}</div>
-      ${tableHtml(rows, showEur, oggiLabel)}
+      ${tableHtml(rows, showEur, oggiLabel, showBase)}
     </div>`;
   }
   // Block 9 — Clima (dati settimanali)
