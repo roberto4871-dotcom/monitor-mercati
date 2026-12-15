@@ -307,13 +307,14 @@ function rowHtml(r, showYtdEur) {
   </tr>`;
 }
 
-function tableHtml(rows, showYtdEur) {
+function tableHtml(rows, showYtdEur, oggiLabel) {
   if (!rows || rows.length === 0) return '<p style="color:var(--txt3);padding:8px;font-size:.8rem">Dati non disponibili</p>';
   const ytdEurTh = showYtdEur ? '<th class="col-ytdeur">YTD (€)</th>' : '';
+  const oggiSub = oggiLabel || 'da chius. ieri';
   const head = `<thead><tr>
     <th style="text-align:left">Strumento</th>
     <th>Ultimo</th>
-    <th>Oggi<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da chius. ieri</span></th>
+    <th>Oggi<br><span style="font-weight:400;text-transform:none;letter-spacing:0">${oggiSub}</span></th>
     <th class="col-sett">Settimana<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da ven. scorso</span></th>
     <th class="col-mese">Mese<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da fine mese prec.</span></th>
     <th>YTD<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da 31/12/2025</span></th>
@@ -383,9 +384,10 @@ function render(data) {
     const rows = data[key] || [];
     // Show YTD in EUR for US-denominated blocks
     const showEur = ['usa','materie_prime','vol_cripto'].includes(key);
+    const oggiLabel = key === 'vol_cripto' ? 'da mezzanotte' : undefined;
     html += `<div class="section">
       <div class="section-title">${titolo}</div>
-      ${tableHtml(rows, showEur)}
+      ${tableHtml(rows, showEur, oggiLabel)}
     </div>`;
   }
   // Block 9 — Clima (dati settimanali)

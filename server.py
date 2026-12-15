@@ -6098,14 +6098,17 @@ def _fetch_specchio_one(args):
                         closes_all[_j] += _bas
 
         # prev_close = ultima chiusura ufficiale PRIMA di oggi.
-        # Salta eventuali barre sab/dom (sessioni overnight yfinance etichettate
-        # con la data di apertura domenicale invece della data di regolamento lunedì).
+        # Per i futures (non cripto), salta eventuali barre sab/dom:
+        # le sessioni overnight COMEX/ICE vengono a volte etichettate
+        # con la data di apertura domenicale invece del settlement lunedì.
+        # Le cripto hanno barre genuine sabato/domenica: non saltare.
         today_str = today.isoformat()
         _prev_bars = [(d, c) for d, c in zip(dates_all, closes_all) if d < today_str]
         if not _prev_bars:
             return None  # nessuna barra precedente
-        while len(_prev_bars) >= 2 and _dt.date.fromisoformat(_prev_bars[-1][0]).weekday() >= 5:
-            _prev_bars = _prev_bars[:-1]
+        if exchange != 'crypto':
+            while len(_prev_bars) >= 2 and _dt.date.fromisoformat(_prev_bars[-1][0]).weekday() >= 5:
+                _prev_bars = _prev_bars[:-1]
         prev_close = _prev_bars[-1][1]
 
         # 4. Date di riferimento
