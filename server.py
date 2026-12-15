@@ -6249,6 +6249,20 @@ def _handle_specchio_api():
 
     _bond_curve = _bond_yield_curve(_bonds_snap) if _bonds_snap else {}
 
+    # Titoli di riferimento on-the-run per BTP 10Y e Bund 10Y
+    # (stessi usati da MTS, Bloomberg, ANSA per spread BTP-Bund)
+    # Da aggiornare quando il MEF/Bundesbank emette un nuovo decennale.
+    _REF_BTP10  = {'isin': 'IT0005729931', 'nome': 'BTP 1/10/2036 4%'}
+    _REF_BUND10 = {'isin': 'DE000BU2Z072', 'nome': 'Bund 15/8/2036 3%'}
+
+    # Cerca i titoli di riferimento nel bond state
+    _ref_btp10_yld = None; _ref_bund10_yld = None
+    for _b in _bonds_snap:
+        if _b.get('isin') == _REF_BTP10['isin']  and _b.get('yield') is not None:
+            _ref_btp10_yld = _b['yield']
+        if _b.get('isin') == _REF_BUND10['isin'] and _b.get('yield') is not None:
+            _ref_bund10_yld = _b['yield']
+
     def _interp_yield(pts, target_yrs):
         """Interpolazione lineare della curva a una scadenza precisa."""
         if not pts:
@@ -6267,14 +6281,16 @@ def _handle_specchio_api():
     _bond_ora = 'chius. 17:30'
     _bond_data_dato = _today_obj.isoformat()
 
-    def _bond_row(simbolo, nome, tenor_yrs, curve_key):
+    def _bond_row(simbolo, nome, tenor_yrs, curve_key, direct_yield=None, nota=None):
         """Voce tassi da bond monitor (prezzi reali di mercato, stessa ora)."""
-        pts = _bond_curve.get(curve_key, [])
-        y = _interp_yield(pts, tenor_yrs)
+        if direct_yield is not None:
+            y = direct_yield
+        else:
+            pts = _bond_curve.get(curve_key, [])
+            y = _interp_yield(pts, tenor_yrs)
         if y is None:
             return None
-        paese = simbolo[:2]
-        return {
+        row = {
             'simbolo':        simbolo,
             'nome':           nome,
             'valuta':         'pct',
@@ -6285,7 +6301,7 @@ def _handle_specchio_api():
             'ritardo_min':    None,
             'dato_fermo':     False,
             'dato_fermo_ore': None,
-            'var_oggi':       None,  # senza storico dal bond state
+            'var_oggi':       None,
             'var_oggi_tipo':  'pb',
             'var_sett':       None,
             'var_mese':       None,
@@ -6293,31 +6309,38 @@ def _handle_specchio_api():
             'var_ytd_eur':    None,
             'fonte':          'Bond Monitor',
         }
+        if nota:
+            row['nota'] = nota
+        return row
 
     # Costruisce le voci tassi EU dalla curva bond
-    # Variazioni storiche (oggi/sett/mese/ytd) = "–" perché non abbiamo storico curva
+    # BTP 10Y e Bund 10Y: titolo di riferimento on-the-run (non curva)
+    # 2Y, 5Y, 30Y: curva interpolata con label "dalla curva"
     _BOND_TARGETS = [
-        ('IT2Y',  'BTP 2 anni',  2.0,  'BTP'),
-        ('IT5Y',  'BTP 5 anni',  5.0,  'BTP'),
-        ('IT10Y', 'BTP 10 anni', 10.0, 'BTP'),
-        ('IT30Y', 'BTP 30 anni', 30.0, 'BTP'),
-        ('DE2Y',  'Bund 2 anni', 2.0,  'Bund'),
-        ('DE10Y', 'Bund 10 anni',10.0, 'Bund'),
-        ('FR10Y', 'OAT 10 anni', 10.0, 'OAT'),
+        ('IT2Y',  'BTP 2 anni',   2.0,  'BTP',  None,            'dalla curva'),
+        ('IT5Y',  'BTP 5 anni',   5.0,  'BTP',  None,            'dalla curva'),
+        ('IT10Y', 'BTP 10 anni',  10.0, 'BTP',  _ref_btp10_yld,  _REF_BTP10['nome']  if _ref_btp10_yld  else 'dalla curva'),
+        ('IT30Y', 'BTP 30 anni',  30.0, 'BTP',  None,            'dalla curva'),
+        ('DE2Y',  'Bund 2 anni',  2.0,  'Bund', None,            'dalla curva'),
+        ('DE10Y', 'Bund 10 anni', 10.0, 'Bund', _ref_bund10_yld, _REF_BUND10['nome'] if _ref_bund10_yld else 'dalla curva'),
+        ('FR10Y', 'OAT 10 anni',  10.0, 'OAT',  None,            'dalla curva'),
     ]
 
-    for sim, nome, yrs, ckey in _BOND_TARGETS:
-        entry = _bond_row(sim, nome, yrs, ckey)
+    for sim, nome, yrs, ckey, direct_yld, nota in _BOND_TARGETS:
+        entry = _bond_row(sim, nome, yrs, ckey, direct_yield=direct_yld, nota=nota)
         if not entry:
             print(f'[specchio tassi] {sim}: nessun dato dalla curva bond')
             continue
         _bond_yields[sim] = entry['prezzo']
         tassi_blocco.append(entry)
 
-    # Spread BTP-Bund 10Y (stessa fonte, stesso momento)
+    # Spread BTP-Bund 10Y: usa i titoli di riferimento on-the-run
     btp10_v  = _bond_yields.get('IT10Y')
     bund10_v = _bond_yields.get('DE10Y')
     if btp10_v is not None and bund10_v is not None:
+        _spread_nota = (f"{_REF_BTP10['nome']} · {_REF_BUND10['nome']}"
+                        if (_ref_btp10_yld is not None and _ref_bund10_yld is not None)
+                        else 'dalla curva')
         tassi_blocco.insert(0, {
             'simbolo':        'SPREAD_IT_DE',
             'nome':           'Spread BTP-Bund',
@@ -6336,6 +6359,7 @@ def _handle_specchio_api():
             'var_ytd':        None,
             'var_ytd_eur':    None,
             'fonte':          'Bond Monitor',
+            'nota':           _spread_nota,
         })
 
     # 4. Rendimenti US bond dal results_map (già scaricati come Yahoo tickers)

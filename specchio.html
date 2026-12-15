@@ -307,8 +307,11 @@ function rowHtml(r, showYtdEur, showBase) {
     const bp = Number(r.base_prev).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
     oggiCell += `<div class="base-hint">base ${fmtBaseDate(r.base_data)}: ${bp}</div>`;
   }
+  const nomeCell = r.nota
+    ? `${r.nome||sym}<div class="base-hint">${r.nota}</div>`
+    : (r.nome||sym);
   return `<tr class="${frozen}" onclick="openModal('${sym}','${r.nome?.replace(/'/g,"\\'")||sym}')" data-sym="${sym}">
-    <td class="td-nome">${r.nome||sym}</td>
+    <td class="td-nome">${nomeCell}</td>
     <td class="td-prezzo">${fmtPrezzo(r.prezzo, r.valuta, r.simbolo)}</td>
     <td>${oggiCell}</td>
     <td class="col-sett">${varSett}</td>
