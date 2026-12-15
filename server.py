@@ -3113,6 +3113,24 @@ _FUTURES_ROLL_CFG = {
 }
 _FUTURES_MTH_CODE = {1:'F',2:'G',3:'H',4:'J',5:'K',6:'M',7:'N',8:'Q',9:'U',10:'V',11:'X',12:'Z'}
 
+# Tabella fissa riallineamenti futures per lo Specchio.
+# basis = prezzo_nuovo − prezzo_vecchio misurati nella STESSA seduta (inter-contract spread).
+# switch_date = prima seduta in cui la serie continua Yahoo mostra il nuovo contratto.
+# Aggiungere una riga per ogni rollover via via che avviene.
+_ROLL_BASIS_TABLE = {
+    # sym: [(switch_date, basis), ...]  (ordinare dalla più vecchia alla più recente)
+    'BZ=F': [
+        ('2026-12-01', -5.22),    # 30/11: BZF27=95,66, BZG27=90,44 → diff −5,22
+    ],
+    'GC=F': [
+        ('2026-12-01', 28.10),    # 30/11: vecchio−nuovo spread +28,10
+    ],
+    'ZC=F': [
+        ('2026-12-15', 20.25),    # 14/12: ZCZ26→ZCH27 spread +20,25
+    ],
+}
+
+
 def _apply_specchio_roll(sym, dates, closes):
     """Riallineamento futures per lo Specchio: max-gap nella finestra nota.
     Modifica closes[] in-place. Stesso algoritmo di _compute_full_signal_py
@@ -6043,9 +6061,12 @@ def _fetch_specchio_one(args):
         dates_all  = [d.date().isoformat() for d in h.index]
         closes_all = list(h['Close'])
 
-        # Riallineamento futures (modifica closes_all in-place)
-        if sym.endswith('=F') and sym in _FUTURES_ROLL_CFG:
-            _apply_specchio_roll(sym, dates_all, closes_all)
+        # Riallineamento futures dalla tabella fissa (inter-contract spread stesso giorno)
+        if sym in _ROLL_BASIS_TABLE:
+            for _sw, _bas in sorted(_ROLL_BASIS_TABLE[sym]):
+                for _j, _d in enumerate(dates_all):
+                    if _d < _sw:
+                        closes_all[_j] += _bas
 
         # prev_close = ultima chiusura ufficiale PRIMA di oggi (evita fast_info.previous_close
         # che per future e cambi usa la sessione serale, non il close ufficiale)
