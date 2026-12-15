@@ -6132,33 +6132,56 @@ def _fetch_specchio_one(args):
         week_p  = _spx_bisect(dates_all, closes_all, last_friday.isoformat())
         month_p = _spx_bisect(dates_all, closes_all, prev_month_end.isoformat())
 
-        # 5. Calcolo variazioni
+        # 5+6. Mercato aperto e variazioni
         def pct(a, b):
             if a is None or b is None or b == 0: return None
             return round((a / b - 1) * 100, 2)
 
-        is_rate = (valuta == 'pct')
-        if is_rate:
-            var_oggi = round((last_price - base_prev)  * 100, 1)
-            var_sett = round((last_price - week_p)  * 100, 1) if week_p  else None
-            var_mese = round((last_price - month_p) * 100, 1) if month_p else None
-            var_ytd  = round((last_price - yr_p)    * 100, 1) if yr_p    else None
-        else:
-            var_oggi = pct(last_price, base_prev)
-            var_sett = pct(last_price, week_p)
-            var_mese = pct(last_price, month_p)
-            var_ytd  = pct(last_price, yr_p)
-
-        # 6. Mercato aperto / dato ritardato
-        now_utc = datetime.datetime.utcnow()
-        aperto  = _specchio_market_open(exchange, now_utc)
+        is_rate     = (valuta == 'pct')
+        now_utc     = datetime.datetime.utcnow()
+        aperto      = _specchio_market_open(exchange, now_utc)
         ritardo_min = -1 if (aperto and trade_date < today.isoformat()) else None
+
+        # Mercato chiuso (non cripto, non tasso):
+        # ULTIMO = settlement ufficiale (non prezzo after-hours/pre-open di last_price).
+        # OGGI   = variazione del settlement vs il settlement della sessione precedente
+        #          (non last_price vs settlement = confronto incoerente a mercato chiuso).
+        # SETT/MESE/YTD usano il settlement per coerenza con ULTIMO.
+        if not aperto and not is_rate:
+            prezzo_out = round(base_prev, 4)
+            if len(_prev_bars) >= 2:
+                _pp           = _prev_bars[-2][1]   # settlement sessione precedente
+                _ppd          = _prev_bars[-2][0]
+                var_oggi      = pct(base_prev, _pp)
+                base_out      = round(_pp, 4)
+                base_data_out = _ppd
+            else:
+                var_oggi      = None
+                base_out      = round(base_prev, 4)
+                base_data_out = base_data
+            var_sett = pct(base_prev, week_p)
+            var_mese = pct(base_prev, month_p)
+            var_ytd  = pct(base_prev, yr_p)
+        else:
+            prezzo_out    = round(last_price, 4)
+            base_out      = round(base_prev, 4)
+            base_data_out = base_data
+            if is_rate:
+                var_oggi = round((last_price - base_prev)  * 100, 1)
+                var_sett = round((last_price - week_p)  * 100, 1) if week_p  else None
+                var_mese = round((last_price - month_p) * 100, 1) if month_p else None
+                var_ytd  = round((last_price - yr_p)    * 100, 1) if yr_p    else None
+            else:
+                var_oggi = pct(last_price, base_prev)
+                var_sett = pct(last_price, week_p)
+                var_mese = pct(last_price, month_p)
+                var_ytd  = pct(last_price, yr_p)
 
         return {
             'simbolo':        sym,
             'nome':           nome,
             'valuta':         valuta,
-            'prezzo':         round(last_price, 4),
+            'prezzo':         prezzo_out,
             'data_dato':      trade_date,
             'ora_dato':       ora_dato,
             'mercato_aperto': aperto,
@@ -6167,8 +6190,8 @@ def _fetch_specchio_one(args):
             'dato_fermo_ore': None,
             'var_oggi':       var_oggi,
             'var_oggi_tipo':  'pb' if is_rate else 'pct',
-            'base_prev':      round(base_prev, 4),
-            'base_data':      base_data,
+            'base_prev':      base_out,
+            'base_data':      base_data_out,
             'var_sett':       var_sett,
             'var_mese':       var_mese,
             'var_ytd':        var_ytd,
@@ -6255,13 +6278,17 @@ def _handle_specchio_api():
     _REF_BTP10  = {'isin': 'IT0005729931', 'nome': 'BTP 1/10/2036 4%'}
     _REF_BUND10 = {'isin': 'DE000BU2Z072', 'nome': 'Bund 15/8/2036 3%'}
 
-    # Cerca i titoli di riferimento nel bond state
-    _ref_btp10_yld = None; _ref_bund10_yld = None
-    for _b in _bonds_snap:
-        if _b.get('isin') == _REF_BTP10['isin']  and _b.get('yield') is not None:
-            _ref_btp10_yld = _b['yield']
-        if _b.get('isin') == _REF_BUND10['isin'] and _b.get('yield') is not None:
-            _ref_bund10_yld = _b['yield']
+    # Cerca i titoli di riferimento: preferisce Stooq EOD (fonte omogenea, stessa data di
+    # aggiornamento per entrambi i titoli), cade sul bond monitor ISIN come fallback.
+    with _bond_state_lock:
+        _ref_btp10_yld  = _bond_state.get('stooq_it10')
+        _ref_bund10_yld = _bond_state.get('stooq_de10')
+    if _ref_btp10_yld is None or _ref_bund10_yld is None:
+        for _b in _bonds_snap:
+            if _b.get('isin') == _REF_BTP10['isin']  and _b.get('yield') is not None and _ref_btp10_yld is None:
+                _ref_btp10_yld = _b['yield']
+            if _b.get('isin') == _REF_BUND10['isin'] and _b.get('yield') is not None and _ref_bund10_yld is None:
+                _ref_bund10_yld = _b['yield']
 
     def _interp_yield(pts, target_yrs):
         """Interpolazione lineare della curva a una scadenza precisa."""
@@ -7120,6 +7147,18 @@ def _bond_refresh_data():
             _bond_state['last_update'] = datetime.datetime.now().isoformat()
             _bond_state['next_update'] = nxt
         print(f'[bonds] Completato: {len(all_bonds)} titoli totali')
+        # Rendimenti di riferimento 10Y da Stooq (EOD ufficiali, fonte omogenea per BTP e Bund).
+        # Sostituiscono il bond monitor per i due titoli di riferimento spread BTP-Bund.
+        for _st_sym, _st_key in [('10it.b', 'stooq_it10'), ('10de.b', 'stooq_de10')]:
+            try:
+                _st_rows = _fetch_stooq_bond(_st_sym)
+                if _st_rows:
+                    _st_yld = round(_st_rows[-1][1], 3)
+                    with _bond_state_lock:
+                        _bond_state[_st_key] = _st_yld
+                    print(f'  [stooq OK] {_st_sym}: {_st_yld}%')
+            except Exception as _se:
+                print(f'  [stooq ERR] {_st_sym}: {_se}')
     else:
         print('[bonds] Nessun dato scraped, mantengo precedenti')
     with _bond_state_lock:
