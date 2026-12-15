@@ -3118,17 +3118,45 @@ _FUTURES_MTH_CODE = {1:'F',2:'G',3:'H',4:'J',5:'K',6:'M',7:'N',8:'Q',9:'U',10:'V
 # switch_date = prima seduta in cui la serie continua Yahoo mostra il nuovo contratto.
 # Aggiungere una riga per ogni rollover via via che avviene.
 _ROLL_BASIS_TABLE = {
-    # sym: [(switch_date, basis), ...]  (ordinare dalla più vecchia alla più recente)
+    # sym: [(switch_date, basis), ...]  ordinare dalla più vecchia alla più recente
+    # switch_date = prima seduta in cui Yahoo mostra il contratto nuovo
+    # basis = prezzo_nuovo − prezzo_vecchio misurati nella STESSA seduta (il giorno prima)
     'BZ=F': [
         ('2026-12-01', -5.22),    # 30/11: BZF27=95,66, BZG27=90,44 → diff −5,22
     ],
     'GC=F': [
-        ('2026-12-01', 28.10),    # 30/11: vecchio−nuovo spread +28,10
+        ('2026-11-30', 28.10),    # 29/11: Yahoo GC=F già su GCG27 dal 30/11; spread +28,10
     ],
     'ZC=F': [
-        ('2026-12-15', 20.25),    # 14/12: ZCZ26→ZCH27 spread +20,25
+        ('2026-12-14', 20.25),    # 13/12: Yahoo ZC=F già su ZCH27 dal 14/12 (445,75); spread +20,25
     ],
 }
+
+# Calendario prossime scadenze futures (aggiornare man mano che si aggiungono righe a _ROLL_BASIS_TABLE)
+# switch_date = prima seduta Yahoo con il contratto nuovo; label = LTD nel formato «SYM GG/MM/AAAA»
+_ROLL_EXPIRY_CAL = {
+    'BZ=F': [('2027-01-02', 'BZ=F 31/12/2026')],   # Brent Feb→Mar, LTD=31/12/2026
+    'CL=F': [('2026-12-22', 'CL=F 21/12/2026')],   # WTI Jan→Feb, LTD≈21/12/2026
+    'GC=F': [('2027-01-27', 'GC=F 29/01/2027')],   # Gold Feb→Apr, LTD≈29/01/2027
+    'ZC=F': [('2027-03-14', 'ZC=F 14/03/2027')],   # Corn Mar→May, LTD≈14/03/2027
+    'SI=F': [('2027-02-25', 'SI=F 25/02/2027')],   # Silver Mar, LTD≈25/02/2027
+    'HG=F': [('2027-02-25', 'HG=F 25/02/2027')],   # Copper Mar, LTD≈25/02/2027
+    'NG=F': [('2026-12-30', 'NG=F 29/12/2026')],   # Nat Gas Jan→Feb, LTD≈29/12/2026
+}
+
+
+def _roll_warnings():
+    """Ritorna lista label dei rollover in scadenza entro 5 gg senza riga in _ROLL_BASIS_TABLE."""
+    today = datetime.date.today()
+    missing = []
+    for sym, entries in _ROLL_EXPIRY_CAL.items():
+        for switch_date_str, label in entries:
+            switch_date = datetime.date.fromisoformat(switch_date_str)
+            if abs((switch_date - today).days) <= 5:
+                in_table = any(d == switch_date_str for d, _ in _ROLL_BASIS_TABLE.get(sym, []))
+                if not in_table:
+                    missing.append(label)
+    return missing
 
 
 def _apply_specchio_roll(sym, dates, closes):
@@ -6469,6 +6497,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_serie_6mesi_api())
         elif self.path.startswith('/api/serie/nomi'):
             self._json(_handle_serie_nomi_api())
+        elif self.path.startswith('/api/roll_status'):
+            _miss = _roll_warnings()
+            self._json({'ok': len(_miss) == 0, 'rollover_mancante': _miss})
         elif self.path.startswith('/api/specchio'):
             self._json(_handle_specchio_api())
         elif self.path.startswith('/api/mercato'):

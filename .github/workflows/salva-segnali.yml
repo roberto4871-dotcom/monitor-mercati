@@ -28,6 +28,7 @@ jobs:
           URL_MERCATO="$BASE/api/mercato"
           URL_PORTAFOGLI="$BASE/api/portafogli/rendimenti"
           URL_SETTORI="$BASE/api/settori"
+          URL_ROLL="$BASE/api/roll_status"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
@@ -40,7 +41,8 @@ jobs:
             && curl -sf --max-time 300 "$URL_BOND"        -o /tmp/bond.json \
             && curl -sf --max-time 600 "$URL_MERCATO"     -o /tmp/mercato.json \
             && curl -sf --max-time 120 "$URL_PORTAFOGLI"  -o /tmp/portafogli.json \
-            && curl -sf --max-time 300 "$URL_SETTORI"     -o /tmp/settori.json; then
+            && curl -sf --max-time 300 "$URL_SETTORI"     -o /tmp/settori.json \
+            && curl -sf --max-time 30  "$URL_ROLL"        -o /tmp/roll_status.json; then
               echo "Download completato"
               break
             fi
@@ -347,6 +349,14 @@ jobs:
           except Exception:
               pass
 
+          roll_mancanti = []
+          try:
+              with open('/tmp/roll_status.json') as f:
+                  rs = json.load(f)
+              roll_mancanti = rs.get('rollover_mancante', [])
+          except Exception:
+              pass
+
           # timezone CET/CEST
           now = datetime.datetime.utcnow()
           off_h = 2 if 3 < now.month < 10 else 1
@@ -356,6 +366,8 @@ jobs:
 
           stato = {
               'generato_il': generato_il,
+              'ok': len(roll_mancanti) == 0,
+              'rollover_mancante': roll_mancanti,
               'files': files_out,
               'mancanti': {
                   'segnali/ultimo.json': mancanti_ultimo,
@@ -365,6 +377,8 @@ jobs:
           with open(os.path.join(REPO, 'stato.json'), 'w') as f:
               json.dump(stato, f, ensure_ascii=False, indent=2)
           u = files_out['segnali/ultimo.json']
+          if roll_mancanti:
+              print(f'ATTENZIONE rollover_mancante: {roll_mancanti}')
           print(f'stato.json: ultimo dati_al={u["dati_al"]}, righe={u["righe"]}, mancanti={mancanti_ultimo}')
           PYEOF
 
