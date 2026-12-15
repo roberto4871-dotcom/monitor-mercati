@@ -6394,7 +6394,8 @@ def _handle_specchio_api():
 
     with _specchio_cache_lock:
         _specchio_cache_data = out
-        _specchio_cache_ts   = time.time()
+        # Se bond mancanti (cold-start post-deploy), forza ricalcolo alla prossima richiesta
+        _specchio_cache_ts = time.time() if len(out.get('tassi', [])) >= 5 else 0
     return out
 
 
