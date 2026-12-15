@@ -6186,26 +6186,29 @@ def _fetch_specchio_one(args):
         aperto      = _specchio_market_open(exchange, now_utc)
         ritardo_min = -1 if (aperto and trade_date < today.isoformat()) else None
 
-        # Mercato chiuso (non cripto, non tasso):
-        # ULTIMO = settlement ufficiale (non prezzo after-hours/pre-open di last_price).
-        # OGGI   = variazione del settlement vs il settlement della sessione precedente
-        #          (non last_price vs settlement = confronto incoerente a mercato chiuso).
-        # SETT/MESE/YTD usano il settlement per coerenza con ULTIMO.
-        if not aperto and not is_rate:
-            prezzo_out = round(base_prev, 4)
+        # Mercato chiuso, solo futures (sym=*=F):
+        # ULTIMO = bar close della sessione più recente (= settlement ufficiale per futures ICE/CME).
+        # OGGI   = variazione vs bar close della sessione precedente.
+        # Per gli indici (^GSPC, ^N225 ecc.) non si applica: last_price è già la chiusura corretta.
+        _is_futures = sym.endswith('=F')
+        if not aperto and not is_rate and _is_futures:
+            # Bar close delle futures = settlement ufficiale (più affidabile di fast_info)
+            _settle   = _prev_bars[-1][1]
+            _settle_d = _prev_bars[-1][0]
+            prezzo_out = round(_settle, 4)
             if len(_prev_bars) >= 2:
                 _pp           = _prev_bars[-2][1]   # settlement sessione precedente
                 _ppd          = _prev_bars[-2][0]
-                var_oggi      = pct(base_prev, _pp)
+                var_oggi      = pct(_settle, _pp)
                 base_out      = round(_pp, 4)
                 base_data_out = _ppd
             else:
                 var_oggi      = None
-                base_out      = round(base_prev, 4)
-                base_data_out = base_data
-            var_sett = pct(base_prev, week_p)
-            var_mese = pct(base_prev, month_p)
-            var_ytd  = pct(base_prev, yr_p)
+                base_out      = round(_settle, 4)
+                base_data_out = _settle_d
+            var_sett = pct(_settle, week_p)
+            var_mese = pct(_settle, month_p)
+            var_ytd  = pct(_settle, yr_p)
         else:
             prezzo_out    = round(last_price, 4)
             base_out      = round(base_prev, 4)
