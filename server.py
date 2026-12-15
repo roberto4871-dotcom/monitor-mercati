@@ -6039,6 +6039,50 @@ def _fetch_stooq_bond(ticker, n_days=365):
         return None
 
 
+def _fetch_cnbc_bonds():
+    """Fetches IT10Y, DE10Y, FR10Y from CNBC bond API in a single call.
+    Returns dict: {'IT10Y-IT': {'yield':float, 'time':datetime, 'prev':float}, ...}
+    """
+    url = ('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol'
+           '?symbols=IT10Y-IT%7CDE10Y-DE%7CFR10Y-FR'
+           '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json')
+    try:
+        req = urllib.request.Request(url, headers={
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+            'Accept': 'application/json,*/*',
+            'Referer': 'https://www.cnbc.com/',
+        })
+        with urllib.request.urlopen(req, timeout=12) as r:
+            d = json.loads(r.read().decode())
+        quotes = d.get('FormattedQuoteResult', {}).get('FormattedQuote', [])
+        result = {}
+        for q in quotes:
+            sym = q.get('symbol', '')
+            if not sym:
+                continue
+            def _pct(s):
+                try:
+                    return round(float(str(s).strip().rstrip('%')), 4)
+                except Exception:
+                    return None
+            yld  = _pct(q.get('last', ''))
+            prev = _pct(q.get('previous_day_closing', ''))
+            chg  = _pct(q.get('change', ''))
+            ts   = None
+            ts_s = q.get('last_time', '')
+            if ts_s:
+                try:
+                    ts = datetime.datetime.fromisoformat(ts_s)
+                except Exception:
+                    pass
+            if yld is not None:
+                result[sym] = {'yield': yld, 'time': ts, 'prev': prev, 'change': chg}
+        return result
+    except Exception as _e:
+        print(f'[cnbc_bonds] {_e}')
+        return {}
+
+
 def _fetch_specchio_one(args):
     """Scarica dati per un simbolo. Usa fast_info per prezzo real-time e info per timestamp."""
     sym, nome, valuta, exchange = args
@@ -6269,26 +6313,36 @@ def _handle_specchio_api():
     with _bond_state_lock:
         _bonds_snap = list(_bond_state.get('bonds') or [])
         _bond_last_upd = _bond_state.get('last_update')
+        _cnbc_data = _bond_state.get('cnbc_bonds', {})
 
     _bond_curve = _bond_yield_curve(_bonds_snap) if _bonds_snap else {}
 
     # Titoli di riferimento on-the-run per BTP 10Y e Bund 10Y
-    # (stessi usati da MTS, Bloomberg, ANSA per spread BTP-Bund)
-    # Da aggiornare quando il MEF/Bundesbank emette un nuovo decennale.
     _REF_BTP10  = {'isin': 'IT0005729931', 'nome': 'BTP 1/10/2036 4%'}
     _REF_BUND10 = {'isin': 'DE000BU2Z072', 'nome': 'Bund 15/8/2036 3%'}
 
-    # Cerca i titoli di riferimento: preferisce Stooq EOD (fonte omogenea, stessa data di
-    # aggiornamento per entrambi i titoli), cade sul bond monitor ISIN come fallback.
-    with _bond_state_lock:
-        _ref_btp10_yld  = _bond_state.get('stooq_it10')
-        _ref_bund10_yld = _bond_state.get('stooq_de10')
-    if _ref_btp10_yld is None or _ref_bund10_yld is None:
+    # Fonte primaria: CNBC (singola chiamata → stessa ora per tutti e tre i tassi).
+    # Regola spread: si mostra solo se IT10Y e DE10Y hanno timestamp entro 15 minuti.
+    _cnbc_it = _cnbc_data.get('IT10Y-IT', {})
+    _cnbc_de = _cnbc_data.get('DE10Y-DE', {})
+    _cnbc_fr = _cnbc_data.get('FR10Y-FR', {})
+
+    def _cnbc_ts_ok(a, b):
+        t_a = a.get('time'); t_b = b.get('time')
+        if t_a and t_b:
+            return abs((t_a - t_b).total_seconds()) <= 900
+        return bool(a.get('yield') and b.get('yield'))
+
+    _ref_btp10_yld  = _cnbc_it.get('yield')
+    _ref_bund10_yld = _cnbc_de.get('yield') if _cnbc_ts_ok(_cnbc_it, _cnbc_de) else None
+    _ref_oat10_yld  = _cnbc_fr.get('yield')
+
+    # Fallback BTP: ISIN bond monitor se CNBC non disponibile
+    if _ref_btp10_yld is None:
         for _b in _bonds_snap:
-            if _b.get('isin') == _REF_BTP10['isin']  and _b.get('yield') is not None and _ref_btp10_yld is None:
+            if _b.get('isin') == _REF_BTP10['isin'] and _b.get('yield') is not None:
                 _ref_btp10_yld = _b['yield']
-            if _b.get('isin') == _REF_BUND10['isin'] and _b.get('yield') is not None and _ref_bund10_yld is None:
-                _ref_bund10_yld = _b['yield']
+                break
 
     def _interp_yield(pts, target_yrs):
         """Interpolazione lineare della curva a una scadenza precisa."""
@@ -6304,9 +6358,16 @@ def _handle_specchio_api():
         t = (target_yrs - y1) / (y2 - y1)
         return round(v1 + t * (v2 - v1), 3)
 
-    # Ora del dato bond: MOT/Euronext chiude alle 17:30
+    # Ora del dato bond: da CNBC (IT10Y timestamp) oppure default "chius. 17:30"
     _bond_ora = 'chius. 17:30'
     _bond_data_dato = _today_obj.isoformat()
+    _cnbc_ref_ts = _cnbc_it.get('time') or _cnbc_de.get('time')
+    if _cnbc_ref_ts:
+        try:
+            _bond_data_dato = _cnbc_ref_ts.strftime('%Y-%m-%d')
+            _bond_ora       = _cnbc_ref_ts.strftime('%H:%M')
+        except Exception:
+            pass
 
     def _bond_row(simbolo, nome, tenor_yrs, curve_key, direct_yield=None, nota=None):
         """Voce tassi da bond monitor (prezzi reali di mercato, stessa ora)."""
@@ -6340,54 +6401,83 @@ def _handle_specchio_api():
             row['nota'] = nota
         return row
 
-    # Costruisce le voci tassi EU dalla curva bond
-    # BTP 10Y e Bund 10Y: titolo di riferimento on-the-run (non curva)
-    # 2Y, 5Y, 30Y: curva interpolata con label "dalla curva"
+    # Costruisce le voci tassi EU dalla curva bond / CNBC.
+    # IT10Y / DE10Y / FR10Y: da CNBC (fonte omogenea, stesso timestamp).
+    # 2Y, 5Y, 30Y: curva interpolata con label "dalla curva".
+    # DE10Y: NON usa la curva come fallback — lo spread si mostra solo se BTP e Bund
+    #        hanno la stessa ora (fonte CNBC). Se CNBC non disponibile: mostra None ("–").
+    _use_cnbc_it  = _cnbc_it.get('yield') is not None
+    _use_cnbc_de  = _cnbc_de.get('yield') is not None and _cnbc_ts_ok(_cnbc_it, _cnbc_de)
+    _use_cnbc_fr  = _cnbc_fr.get('yield') is not None
+
     _BOND_TARGETS = [
-        ('IT2Y',  'BTP 2 anni',   2.0,  'BTP',  None,            'dalla curva'),
-        ('IT5Y',  'BTP 5 anni',   5.0,  'BTP',  None,            'dalla curva'),
-        ('IT10Y', 'BTP 10 anni',  10.0, 'BTP',  _ref_btp10_yld,  _REF_BTP10['nome']  if _ref_btp10_yld  else 'dalla curva'),
-        ('IT30Y', 'BTP 30 anni',  30.0, 'BTP',  None,            'dalla curva'),
-        ('DE2Y',  'Bund 2 anni',  2.0,  'Bund', None,            'dalla curva'),
-        ('DE10Y', 'Bund 10 anni', 10.0, 'Bund', _ref_bund10_yld, _REF_BUND10['nome'] if _ref_bund10_yld else 'dalla curva'),
-        ('FR10Y', 'OAT 10 anni',  10.0, 'OAT',  None,            'dalla curva'),
+        ('IT2Y',  'BTP 2 anni',   2.0,  'BTP',  None,            'dalla curva', False),
+        ('IT5Y',  'BTP 5 anni',   5.0,  'BTP',  None,            'dalla curva', False),
+        ('IT10Y', 'BTP 10 anni',  10.0, 'BTP',  _ref_btp10_yld,
+             _REF_BTP10['nome'] if _use_cnbc_it else ('dalla curva' if _ref_btp10_yld else 'dalla curva'),
+             False),
+        ('IT30Y', 'BTP 30 anni',  30.0, 'BTP',  None,            'dalla curva', False),
+        ('DE2Y',  'Bund 2 anni',  2.0,  'Bund', None,            'dalla curva', False),
+        ('DE10Y', 'Bund 10 anni', 10.0, 'Bund', _ref_bund10_yld,
+             _REF_BUND10['nome'] if _use_cnbc_de else 'chiusura ufficiale nel Termometro del Catalogo',
+             True),  # cnbc_required=True: non usa curva se None
+        ('FR10Y', 'OAT 10 anni',  10.0, 'OAT',  _ref_oat10_yld,
+             'dalla curva' if not _use_cnbc_fr else None,
+             False),
     ]
 
-    for sim, nome, yrs, ckey, direct_yld, nota in _BOND_TARGETS:
+    _bond_fonte = 'CNBC' if (_use_cnbc_it or _use_cnbc_de) else 'Bond Monitor'
+
+    for sim, nome, yrs, ckey, direct_yld, nota, cnbc_req in _BOND_TARGETS:
+        # DE10Y: se CNBC non disponibile mostra riga con prezzo None ("–")
+        if cnbc_req and direct_yld is None:
+            tassi_blocco.append({
+                'simbolo': sim, 'nome': nome, 'valuta': 'pct', 'prezzo': None,
+                'data_dato': _bond_data_dato, 'ora_dato': _bond_ora,
+                'mercato_aperto': False, 'ritardo_min': None,
+                'dato_fermo': False, 'dato_fermo_ore': None,
+                'var_oggi': None, 'var_oggi_tipo': 'pb',
+                'var_sett': None, 'var_mese': None, 'var_ytd': None,
+                'var_ytd_eur': None, 'fonte': 'N/D', 'nota': nota,
+            })
+            continue
         entry = _bond_row(sim, nome, yrs, ckey, direct_yield=direct_yld, nota=nota)
         if not entry:
             print(f'[specchio tassi] {sim}: nessun dato dalla curva bond')
             continue
+        if _bond_fonte == 'CNBC' and direct_yld is not None:
+            entry['fonte'] = 'CNBC'
         _bond_yields[sim] = entry['prezzo']
         tassi_blocco.append(entry)
 
-    # Spread BTP-Bund 10Y: usa i titoli di riferimento on-the-run
+    # Spread BTP-Bund 10Y: solo se entrambi da CNBC (stessa ora, coerente).
+    # Se Bund non disponibile da CNBC: spread mostra None ("–").
     btp10_v  = _bond_yields.get('IT10Y')
     bund10_v = _bond_yields.get('DE10Y')
-    if btp10_v is not None and bund10_v is not None:
-        _spread_nota = (f"{_REF_BTP10['nome']} · {_REF_BUND10['nome']}"
-                        if (_ref_btp10_yld is not None and _ref_bund10_yld is not None)
-                        else 'dalla curva')
-        tassi_blocco.insert(0, {
-            'simbolo':        'SPREAD_IT_DE',
-            'nome':           'Spread BTP-Bund',
-            'valuta':         'bp',
-            'prezzo':         round((btp10_v - bund10_v) * 100, 1),
-            'data_dato':      _bond_data_dato,
-            'ora_dato':       _bond_ora,
-            'mercato_aperto': False,
-            'ritardo_min':    None,
-            'dato_fermo':     False,
-            'dato_fermo_ore': None,
-            'var_oggi':       None,
-            'var_oggi_tipo':  'pb',
-            'var_sett':       None,
-            'var_mese':       None,
-            'var_ytd':        None,
-            'var_ytd_eur':    None,
-            'fonte':          'Bond Monitor',
-            'nota':           _spread_nota,
-        })
+    _spread_val = round((btp10_v - bund10_v) * 100, 1) if (btp10_v and bund10_v) else None
+    _spread_nota = (f"{_REF_BTP10['nome']} · {_REF_BUND10['nome']}"
+                    if (_use_cnbc_it and _use_cnbc_de) else
+                    'BTP e Bund non sincronizzati' if btp10_v else 'dalla curva')
+    tassi_blocco.insert(0, {
+        'simbolo':        'SPREAD_IT_DE',
+        'nome':           'Spread BTP-Bund',
+        'valuta':         'bp',
+        'prezzo':         _spread_val,
+        'data_dato':      _bond_data_dato,
+        'ora_dato':       _bond_ora,
+        'mercato_aperto': False,
+        'ritardo_min':    None,
+        'dato_fermo':     False,
+        'dato_fermo_ore': None,
+        'var_oggi':       None,
+        'var_oggi_tipo':  'pb',
+        'var_sett':       None,
+        'var_mese':       None,
+        'var_ytd':        None,
+        'var_ytd_eur':    None,
+        'fonte':          'CNBC' if (_use_cnbc_it and _use_cnbc_de) else 'N/D',
+        'nota':           _spread_nota,
+    })
 
     # 4. Rendimenti US bond dal results_map (già scaricati come Yahoo tickers)
     # Salta se dato più vecchio di 2 giorni (es. 2YY=F illiquido su Yahoo)
@@ -7147,18 +7237,15 @@ def _bond_refresh_data():
             _bond_state['last_update'] = datetime.datetime.now().isoformat()
             _bond_state['next_update'] = nxt
         print(f'[bonds] Completato: {len(all_bonds)} titoli totali')
-        # Rendimenti di riferimento 10Y da Stooq (EOD ufficiali, fonte omogenea per BTP e Bund).
-        # Sostituiscono il bond monitor per i due titoli di riferimento spread BTP-Bund.
-        for _st_sym, _st_key in [('10it.b', 'stooq_it10'), ('10de.b', 'stooq_de10')]:
-            try:
-                _st_rows = _fetch_stooq_bond(_st_sym)
-                if _st_rows:
-                    _st_yld = round(_st_rows[-1][1], 3)
-                    with _bond_state_lock:
-                        _bond_state[_st_key] = _st_yld
-                    print(f'  [stooq OK] {_st_sym}: {_st_yld}%')
-            except Exception as _se:
-                print(f'  [stooq ERR] {_st_sym}: {_se}')
+        # Rendimenti 10Y IT/DE/FR da CNBC (fonte omogenea, stesso timestamp per spread coerente).
+        _cnbc = _fetch_cnbc_bonds()
+        if _cnbc:
+            with _bond_state_lock:
+                _bond_state['cnbc_bonds'] = _cnbc
+            _it = _cnbc.get('IT10Y-IT', {}); _de = _cnbc.get('DE10Y-DE', {}); _fr = _cnbc.get('FR10Y-FR', {})
+            print(f'  [cnbc OK] IT={_it.get("yield")} DE={_de.get("yield")} FR={_fr.get("yield")}')
+        else:
+            print('  [cnbc ERR] nessun dato bond CNBC')
     else:
         print('[bonds] Nessun dato scraped, mantengo precedenti')
     with _bond_state_lock:
