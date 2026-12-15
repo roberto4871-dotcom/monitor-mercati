@@ -6088,6 +6088,7 @@ def _fetch_specchio_one(args):
             return None
         dates_all  = [d.date().isoformat() for d in h.index]
         closes_all = list(h['Close'])
+        closes_raw = list(closes_all)   # copia raw PRIMA del riallineamento (usata per YTD)
 
         # Riallineamento futures dalla tabella fissa (inter-contract spread stesso giorno)
         if sym in _ROLL_BASIS_TABLE:
@@ -6096,12 +6097,15 @@ def _fetch_specchio_one(args):
                     if _d < _sw:
                         closes_all[_j] += _bas
 
-        # prev_close = ultima chiusura ufficiale PRIMA di oggi (evita fast_info.previous_close
-        # che per future e cambi usa la sessione serale, non il close ufficiale)
+        # prev_close = ultima chiusura ufficiale PRIMA di oggi.
+        # Salta eventuali barre sab/dom (sessioni overnight yfinance etichettate
+        # con la data di apertura domenicale invece della data di regolamento lunedì).
         today_str = today.isoformat()
         _prev_bars = [(d, c) for d, c in zip(dates_all, closes_all) if d < today_str]
         if not _prev_bars:
             return None  # nessuna barra precedente
+        while len(_prev_bars) >= 2 and _dt.date.fromisoformat(_prev_bars[-1][0]).weekday() >= 5:
+            _prev_bars = _prev_bars[:-1]
         prev_close = _prev_bars[-1][1]
 
         # 4. Date di riferimento
@@ -6111,7 +6115,7 @@ def _fetch_specchio_one(args):
         last_friday   = today - _dt.timedelta(days=days_to_fri)
         prev_month_end = today.replace(day=1) - _dt.timedelta(days=1)
 
-        yr_p    = _spx_bisect(dates_all, closes_all, yr_start.isoformat())
+        yr_p    = _spx_bisect(dates_all, closes_raw,  yr_start.isoformat())  # raw: no rollover adj per YTD
         week_p  = _spx_bisect(dates_all, closes_all, last_friday.isoformat())
         month_p = _spx_bisect(dates_all, closes_all, prev_month_end.isoformat())
 
@@ -6320,9 +6324,18 @@ def _handle_specchio_api():
         })
 
     # 4. Rendimenti US bond dal results_map (già scaricati come Yahoo tickers)
+    # Salta se dato più vecchio di 2 giorni (es. 2YY=F illiquido su Yahoo)
+    _today_obj2 = datetime.date.today()
     for sym in ('2YY=F', '^TNX'):
         if sym in results_map:
-            tassi_blocco.append(results_map[sym].copy())
+            r = results_map[sym].copy()
+            try:
+                _age = (_today_obj2 - datetime.date.fromisoformat(r.get('data_dato', '2000-01-01'))).days
+                if _age > 2:
+                    continue
+            except Exception:
+                pass
+            tassi_blocco.append(r)
 
     # 5. BTP 10Y inserito nel blocco italia (mensile, nessuno spread per ora)
     _btp10_entry = next((t for t in tassi_blocco if t['simbolo'] == 'IT10Y'), None)
@@ -6352,11 +6365,16 @@ def _handle_specchio_api():
         sd = _handle_settori_api()
         usa_s = sorted(sd.get('usa', []), key=lambda x: x.get('var_sett') or 0)
         eur_s = sorted(sd.get('europa', []), key=lambda x: x.get('var_sett') or 0)
+        def _sett_vintage(rows):
+            dates = [r.get('data') for r in rows if r.get('data')]
+            return max(dates) if dates else None
         clima['settori'] = {
             'usa_top3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in usa_s[-3:][::-1]],
             'usa_bot3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in usa_s[:3]],
             'eur_top3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in eur_s[-3:][::-1]],
             'eur_bot3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in eur_s[:3]],
+            'usa_vintage': _sett_vintage(usa_s),
+            'eur_vintage': _sett_vintage(eur_s),
         }
     except Exception:
         pass

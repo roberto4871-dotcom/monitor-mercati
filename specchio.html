@@ -278,7 +278,7 @@ function statusDot(r) {
     '<span class="dot dot-open" title="Aperto"></span>' :
     '<span class="dot dot-closed" title="Chiuso"></span>';
   let label = r.ora_dato || '';
-  if (r.ritardo_min === -1) label = `ieri ${r.data_dato?.slice(5)||''}`;
+  if (r.ritardo_min === -1) { const pd = (r.data_dato||'').split('-'); label = `ieri ${pd[2]||''}/${pd[1]||''}`; }
   if (r.dato_fermo) return dot + `<span class="frozen-label">fermo ${r.dato_fermo_ore}</span>`;
   return dot + `<span class="td-ora">${label}</span>`;
 }
@@ -335,6 +335,11 @@ function climaHtml(c) {
   const settRow = (arr) => (arr||[]).map(x =>
     `<div class="settori-row"><span>${x.nome}</span><span>${fmtPct(x.var)}</span></div>`
   ).join('');
+  function fmtVintage(iso) {
+    if (!iso) return '';
+    const p = iso.split('-');
+    return p.length === 3 ? ` al ${p[2]}/${p[1]}` : '';
+  }
   return `<div class="clima-grid">
     <div class="clima-box">
       <h4>Ampiezza (${n} azioni)</h4>
@@ -348,7 +353,7 @@ function climaHtml(c) {
       </div>
     </div>
     <div class="clima-box">
-      <h4>Settori USA — settimana</h4>
+      <h4>Settori USA — settimana${fmtVintage(s.usa_vintage)}</h4>
       <div style="margin-bottom:8px">
         <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">MIGLIORI</div>
         ${settRow(s.usa_top3)}
@@ -359,7 +364,7 @@ function climaHtml(c) {
       </div>
     </div>
     <div class="clima-box">
-      <h4>Settori Europa — settimana</h4>
+      <h4>Settori Europa — settimana${fmtVintage(s.eur_vintage)}</h4>
       <div style="margin-bottom:8px">
         <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">MIGLIORI</div>
         ${settRow(s.eur_top3)}
