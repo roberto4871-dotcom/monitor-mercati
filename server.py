@@ -6165,6 +6165,39 @@ def _fetch_specchio_one(args):
         base_data  = _prev_bars[-1][0]                       # data della sessione precedente (ISO)
         base_prev  = _rm_prev if _rm_prev is not None else prev_close
 
+        # Stale-bar retry: se l'ultima barra è più vecchia dell'ultimo giorno lavorativo
+        # (es. TTF=F / BZ=F: il bar daily arriva in ritardo da yfinance dopo la chiusura
+        # serale), riprova con un fetch breve per recuperare la barra mancante.
+        _prev_bday = today - _dt.timedelta(days=1)
+        while _prev_bday.weekday() >= 5:
+            _prev_bday -= _dt.timedelta(days=1)
+        if _dt.date.fromisoformat(base_data) < _prev_bday:
+            try:
+                h2 = yf.Ticker(sym).history(
+                    start=(_prev_bday - _dt.timedelta(days=5)).isoformat(),
+                    end=(today + _dt.timedelta(days=1)).isoformat(),
+                    auto_adjust=False)
+                if h2 is not None and not h2.empty:
+                    h2 = h2.dropna(subset=['Close'])
+                    _d2 = [_x.date().isoformat() for _x in h2.index]
+                    _c2 = list(h2['Close'])
+                    if sym in _ROLL_BASIS_TABLE:
+                        for _sw, _bas in sorted(_ROLL_BASIS_TABLE[sym]):
+                            for _j, _dj in enumerate(_d2):
+                                if _dj < _sw:
+                                    _c2[_j] += _bas
+                    _pb2 = [(_d, _c) for _d, _c in zip(_d2, _c2) if _d < today_str]
+                    if exchange != 'crypto':
+                        while len(_pb2) >= 2 and _dt.date.fromisoformat(_pb2[-1][0]).weekday() >= 5:
+                            _pb2 = _pb2[:-1]
+                    if _pb2 and _pb2[-1][0] > base_data:
+                        _prev_bars = _pb2
+                        prev_close = _prev_bars[-1][1]
+                        base_data  = _prev_bars[-1][0]
+                        base_prev  = prev_close  # barra fresca > fast_info stale
+            except Exception:
+                pass
+
         # 4. Date di riferimento
         yr_start      = _dt.date(today.year - 1, 12, 31)   # 31 dic anno precedente
         wd            = today.weekday()                      # 0=lun
