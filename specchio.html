@@ -393,7 +393,8 @@ function bondTableHtml(rows) {
     <th>Fine nov.</th>
     <th>Fine 2025</th>
     <th>Ora</th>
-  </tr></thead>`;
+  </tr></thead>
+  <tbody>`;
 
   const body = rows.map(r => {
     if (!r || r.prezzo == null) return '';
@@ -414,7 +415,7 @@ function bondTableHtml(rows) {
     </tr>`;
   }).join('');
 
-  return `<table class="price-table bond-lvl-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  return `<table class="price-table bond-lvl-table">${head}${body}</tbody></table>`;
 }
 
 function climaHtml(c) {
