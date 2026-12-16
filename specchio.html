@@ -68,6 +68,8 @@ body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:10
 .dn{color:var(--red)}
 .neu{color:var(--txt2)}
 .na{color:var(--txt3)}
+.td-bond-ref{vertical-align:top}
+.bond-delta{font-size:.65rem;margin-top:2px;font-variant-numeric:tabular-nums}
 
 /* STATUS */
 .td-status{display:flex;align-items:center;gap:5px;justify-content:flex-end}
@@ -356,6 +358,65 @@ function tableHtml(rows, showYtdEur, oggiLabel, showBase) {
   return `<table class="price-table">${head}${body}</table>`;
 }
 
+// ── Bond levels table (Tassi e rendimenti) ─────────────────────────────────
+function bondTableHtml(rows) {
+  if (!rows || rows.length === 0)
+    return '<p style="color:var(--txt3);padding:8px;font-size:.8rem">Dati non disponibili</p>';
+
+  function fmtYld(v, valuta) {
+    if (v == null) return '<span class="na">–</span>';
+    if (valuta === 'bp') return `${fmtN(v, 0)} pb`;
+    return `${fmtN(v, 2)}%`;
+  }
+
+  function pbDelta(cur, ref, valuta) {
+    if (cur == null || ref == null) return '';
+    // For bp (spread): delta is cur-ref in pb; for pct (yield): convert to pb
+    const d = valuta === 'bp' ? +(cur - ref).toFixed(1) : +((cur - ref) * 100).toFixed(1);
+    if (d === 0) return '';
+    // green = falls (yield drops = price up; spread narrows = good); red = rises/widens
+    const cls = d > 0 ? 'dn' : 'up';
+    const sign = d > 0 ? '+' : '';
+    return `<div class="bond-delta ${cls}">${sign}${fmtN(d,1)} pb</div>`;
+  }
+
+  function refCell(ref, cur, valuta) {
+    if (ref == null) return '<td class="td-bond-ref"><span class="na">–</span></td>';
+    const delta = pbDelta(cur, ref, valuta);
+    return `<td class="td-bond-ref">${fmtYld(ref, valuta)}${delta}</td>`;
+  }
+
+  const head = `<thead><tr>
+    <th style="text-align:left">Strumento</th>
+    <th>Oggi</th>
+    <th>Ven. 11/12</th>
+    <th>Fine nov.</th>
+    <th>Fine 2025</th>
+    <th>Ora</th>
+  </tr></thead>`;
+
+  const body = rows.map(r => {
+    if (!r || r.prezzo == null) return '';
+    const sym   = r.simbolo;
+    const valuta = r.valuta || 'pct';
+    const cur   = r.prezzo;
+    const nomeCell = r.nota
+      ? `${r.nome||sym}<div class="base-hint">${r.nota}</div>`
+      : (r.nome||sym);
+    const frozen = r.dato_fermo ? ' frozen' : '';
+    return `<tr class="${frozen}" onclick="openModal('${sym}','${(r.nome||sym).replace(/'/g,"\\'")}')">
+      <td class="td-nome">${nomeCell}</td>
+      <td class="td-prezzo">${fmtYld(cur, valuta)}</td>
+      ${refCell(r.ref_fri,  cur, valuta)}
+      ${refCell(r.ref_mese, cur, valuta)}
+      ${refCell(r.ref_ytd,  cur, valuta)}
+      <td class="td-status">${statusDot(r)}</td>
+    </tr>`;
+  }).join('');
+
+  return `<table class="price-table bond-lvl-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
 function climaHtml(c) {
   if (!c) return '';
   const b = c.breadth || {};
@@ -465,13 +526,18 @@ function render(data) {
   let html = '';
   for (const {key, titolo} of BLOCCHI) {
     const rows = data[key] || [];
-    // Show YTD in EUR for US-denominated blocks
-    const showEur   = ['usa','materie_prime','vol_cripto'].includes(key);
-    const oggiLabel = key === 'vol_cripto' ? 'da mezzanotte' : undefined;
-    const showBase  = key === 'materie_prime';
+    let tableContent;
+    if (key === 'tassi') {
+      tableContent = bondTableHtml(rows);
+    } else {
+      const showEur   = ['usa','materie_prime','vol_cripto'].includes(key);
+      const oggiLabel = key === 'vol_cripto' ? 'da mezzanotte' : undefined;
+      const showBase  = key === 'materie_prime';
+      tableContent = tableHtml(rows, showEur, oggiLabel, showBase);
+    }
     html += `<div class="section">
       <div class="section-title">${titolo}</div>
-      ${tableHtml(rows, showEur, oggiLabel, showBase)}
+      ${tableContent}
     </div>`;
   }
   // Block 9 — Clima (dati settimanali)
