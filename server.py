@@ -6224,6 +6224,29 @@ def _fetch_specchio_one(args):
         base_data  = _prev_bars[-1][0]                       # data della sessione precedente (ISO)
         base_prev  = _rm_prev if _rm_prev is not None else prev_close
 
+        # Stale fast_info fix (non-futures): dopo un cold-start Railway, fast_info.last_price
+        # può restituire la chiusura di ieri anche se history ha già la barra di oggi
+        # (tipico per ^FCHI, ^SSMI, ^GDAXI dopo le 17:30). In questo caso usa la barra storica.
+        if not sym.endswith('=F') and trade_date < today_str:
+            _today_idx = [i for i, d in enumerate(dates_all) if d == today_str]
+            if _today_idx:
+                _ti = _today_idx[-1]
+                last_price = closes_all[_ti]
+                trade_date = today_str
+                base_prev  = prev_close   # chiusura ieri da history, più affidabile di fast_info stale
+                try:
+                    _h_dt_utc = h.index[_ti].to_pydatetime()
+                    if _h_dt_utc.tzinfo is None:
+                        import pytz as _tz2
+                        _h_dt_utc = _tz2.timezone('UTC').localize(_h_dt_utc)
+                    try:
+                        import pytz as _tz2
+                        ora_dato = _h_dt_utc.astimezone(_tz2.timezone('Europe/Rome')).strftime('%H:%M')
+                    except ImportError:
+                        ora_dato = (_h_dt_utc + _dt.timedelta(hours=1)).strftime('%H:%M')
+                except Exception:
+                    ora_dato = 'chiusura'
+
         # Stale-bar retry: se l'ultima barra è più vecchia dell'ultimo giorno lavorativo
         # (es. TTF=F / BZ=F: il bar daily arriva in ritardo da yfinance dopo la chiusura
         # serale), riprova con un fetch breve per recuperare la barra mancante.
