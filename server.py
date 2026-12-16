@@ -4872,6 +4872,469 @@ def _handle_mercato_api():
     return result
 
 
+# ── /api/titoli/azioni ────────────────────────────────────────────────────────
+# Dati completi per le 144 azioni dell'universo (USA/Europa/Italia)
+# Metriche: prezzi, variazioni, 52s, MA, rischio, segnali, fondamentali
+
+_AZIONI_SECTOR_MAP = {
+    'Technology':              'Tecnologia',
+    'Energy':                  'Energia',
+    'Financial Services':      'Servizi finanziari',
+    'Healthcare':              'Salute',
+    'Industrials':             'Industria',
+    'Consumer Cyclical':       'Beni voluttuari',
+    'Consumer Defensive':      'Beni di prima necessità',
+    'Communication Services':  'Comunicazione',
+    'Utilities':               'Utility',
+    'Real Estate':             'Immobiliare',
+    'Basic Materials':         'Materiali',
+    'Materials':               'Materiali',
+    'Financial':               'Finanza',
+    'Diversified':             'Finanza',
+}
+
+_AZIONI_INDUSTRY_MAP = {
+    'Banks—Diversified': 'Banche', 'Banks—Regional': 'Banche',
+    'Insurance—Diversified': 'Assicurazioni', 'Insurance—Life': 'Assicurazioni',
+    'Insurance—Property & Casualty': 'Assicurazioni', 'Reinsurance': 'Assicurazioni',
+    'Telecom Services': 'Telecomunicazioni', 'Telecommunications Services': 'Telecomunicazioni',
+    'Auto Manufacturers': 'Auto', 'Auto Parts': 'Auto',
+    'Specialty Chemicals': 'Chimica', 'Chemicals': 'Chimica', 'Agricultural Chemicals': 'Chimica',
+    'Beverages—Non-Alcoholic': 'Alimentari e bevande', 'Beverages—Alcoholic': 'Alimentari e bevande',
+    'Food Distribution': 'Distribuzione', 'Grocery Stores': 'Distribuzione',
+    'Media—Diversified': 'Media', 'Entertainment': 'Media',
+    'Residential Construction': 'Costruzioni', 'Engineering & Construction': 'Costruzioni',
+    'Personal Products & Services': 'Beni per la persona e la casa',
+    'Luxury Goods': 'Beni voluttuari',
+    'Travel Services': 'Viaggi e tempo libero', 'Airlines': 'Viaggi e tempo libero',
+    'Mining': 'Materie prime',
+    'Oil & Gas E&P': 'Energia', 'Oil & Gas Integrated': 'Energia',
+    'Medical Devices': 'Salute', 'Diagnostics & Research': 'Salute',
+    'Drug Manufacturers—General': 'Salute', 'Biotechnology': 'Salute',
+    'Health Care Plans': 'Salute',
+    'Capital Markets': 'Servizi finanziari',
+    'Investment Banking & Investment Services': 'Servizi finanziari',
+    'Asset Management': 'Servizi finanziari', 'Credit Services': 'Servizi finanziari',
+    'Software—Application': 'Tecnologia', 'Software—Infrastructure': 'Tecnologia',
+    'Semiconductors': 'Tecnologia', 'Semiconductor Equipment & Materials': 'Tecnologia',
+    'Information Technology Services': 'Tecnologia',
+    'Internet Content & Information': 'Comunicazione',
+    'Internet Retail': 'Beni voluttuari',
+    'Department Stores': 'Distribuzione', 'Specialty Retail': 'Distribuzione',
+    'Discount Stores': 'Distribuzione',
+    'Food Processing': 'Alimentari e bevande', 'Packaged Foods': 'Alimentari e bevande',
+    'Aerospace & Defense': 'Industria', 'Machinery': 'Industria',
+    'Electrical Equipment & Parts': 'Industria',
+    'Waste Management': 'Utility',
+    'Utilities—Regulated Electric': 'Utility', 'Utilities—Regulated Gas': 'Utility',
+    'Utilities—Diversified': 'Utility',
+    'Household & Personal Products': 'Beni per la persona e la casa',
+}
+
+_AZIONI_BORSA_MAP = {
+    '.MI': 'Borsa Italiana', '.PA': 'Euronext Paris', '.DE': 'XETRA',
+    '.AS': 'Euronext Amsterdam', '.MC': 'BME Madrid', '.HE': 'Helsinki',
+    '.BR': 'Euronext Brussels', '.L': 'London SE',
+}
+
+_AZIONI_FX_SYM = {
+    'USD': 'EURUSD=X', 'GBP': 'EURGBP=X', 'CHF': 'EURCHF=X',
+    'SEK': 'EURSEK=X', 'NOK': 'EURNOK=X', 'DKK': 'EURDKK=X',
+}
+
+_azioni_cache      = {'data': None, 'ts': 0}
+_azioni_cache_lock = threading.Lock()
+AZIONI_TTL         = 4 * 3600   # 4 hours
+
+
+def _azioni_map_sector(sector, industry):
+    if industry and industry in _AZIONI_INDUSTRY_MAP:
+        return _AZIONI_INDUSTRY_MAP[industry]
+    if sector and sector in _AZIONI_SECTOR_MAP:
+        return _AZIONI_SECTOR_MAP[sector]
+    if sector:
+        for k, v in _AZIONI_SECTOR_MAP.items():
+            if k.lower() in sector.lower():
+                return v
+    return sector
+
+
+def _azioni_safe(v, digits=2):
+    if v is None:
+        return None
+    try:
+        f = float(v)
+        return None if (math.isnan(f) or math.isinf(f)) else round(f, digits)
+    except Exception:
+        return None
+
+
+def _handle_titoli_azioni_api():
+    with _azioni_cache_lock:
+        if _azioni_cache['data'] and (time.time() - _azioni_cache['ts']) < AZIONI_TTL:
+            return _azioni_cache['data']
+
+    import pandas as pd
+    import concurrent.futures
+
+    today   = datetime.date.today()
+    area_map = {
+        'TITOLI USA': 'USA', 'TITOLI EUROPA': 'Europa', 'TITOLI IT BIG CAP': 'Italia',
+    }
+    stock_cats = frozenset(area_map.keys())
+
+    # Stocks: (sym, cat, name) filtered to 3 stock categories
+    stocks = [(s, c, n) for s, c, n in _AUTO_SYMBOLS if c in stock_cats]
+    all_syms = [s for s, c, n in stocks]
+
+    # ── Segnali from in-memory store ──
+    with _signals_lock:
+        segnali_list = _signals_store.get('segnali', [])
+        ref_date_str = _signals_store.get('aggiornato_al', '')
+    if ref_date_str:
+        try:
+            today = datetime.date.fromisoformat(ref_date_str[:10])
+        except Exception:
+            pass
+    segnali_map = {s['simbolo']: s for s in segnali_list}
+
+    # Key dates
+    def _last_friday(d):
+        while d.weekday() != 4:
+            d -= datetime.timedelta(days=1)
+        return d
+
+    def _months_ago(d, n):
+        y, m = d.year, d.month - n
+        while m <= 0:
+            m += 12; y -= 1
+        day = min(d.day, [31,28+(y%4==0),31,30,31,30,31,31,30,31,30,31][m-1])
+        return datetime.date(y, m, day)
+
+    last_fri_prev  = _last_friday(today - datetime.timedelta(days=1))
+    prev_month_end = (today.replace(day=1) - datetime.timedelta(days=1))
+    three_m_ago    = _months_ago(today, 3)
+    ytd_start      = datetime.date(today.year - 1, 12, 31)
+    twelve_m_ago   = _months_ago(today, 12)
+
+    # ── Download price history ──
+    start_hist = str(twelve_m_ago - datetime.timedelta(days=300))
+    end_hist   = str(today + datetime.timedelta(days=1))
+    print(f'[titoli/azioni] download {len(all_syms)} simboli {start_hist}→{end_hist}…', flush=True)
+
+    hist_data = None
+    for attempt in range(3):
+        try:
+            raw = _yf_download(
+                all_syms, start=start_hist, end=end_hist,
+                interval='1d', auto_adjust=False,
+                group_by='ticker', threads=True, progress=False,
+            )
+            if raw is not None and not raw.empty:
+                hist_data = raw; break
+        except Exception as e:
+            print(f'  [titoli/azioni] attempt {attempt+1}: {e}', flush=True)
+            time.sleep(5)
+    if hist_data is None:
+        return {'error': 'Download prezzi fallito'}
+
+    is_multi = isinstance(hist_data.columns, pd.MultiIndex)
+    print(f'  [titoli/azioni] prezzi OK {hist_data.shape}', flush=True)
+
+    def _get_close(sym):
+        try:
+            if is_multi:
+                col = (sym, 'Close')
+                if col in hist_data.columns:
+                    return hist_data[col].dropna()
+                col2 = ('Close', sym)
+                if col2 in hist_data.columns:
+                    return hist_data[col2].dropna()
+            elif 'Close' in hist_data.columns:
+                return hist_data['Close'].dropna()
+        except Exception:
+            pass
+        return None
+
+    def _pop(series, date_obj, is_gbp=False):
+        if series is None or series.empty:
+            return None, None
+        idx  = series.index.normalize()
+        mask = idx <= pd.Timestamp(date_obj)
+        if not mask.any():
+            return None, None
+        sub = series[mask]
+        p   = float(sub.iloc[-1])
+        if is_gbp:
+            p /= 100
+        return p, sub.index[-1].date()
+
+    # ── FX rates (batch) ──
+    fx_series = {}
+    try:
+        fx_raw = _yf_download(
+            list(_AZIONI_FX_SYM.values()),
+            start=str(ytd_start), end=end_hist,
+            interval='1d', auto_adjust=False, progress=False,
+        )
+        if fx_raw is not None and not fx_raw.empty:
+            is_fx_multi = isinstance(fx_raw.columns, pd.MultiIndex)
+            for fsym in _AZIONI_FX_SYM.values():
+                try:
+                    if is_fx_multi:
+                        col = (fsym, 'Close') if (fsym, 'Close') in fx_raw.columns else ('Close', fsym)
+                        s = fx_raw[col].dropna()
+                    else:
+                        s = fx_raw['Close'].dropna()
+                    fx_series[fsym] = s
+                except Exception:
+                    pass
+    except Exception as e:
+        print(f'  [titoli/azioni] FX error: {e}', flush=True)
+
+    def _fx(fsym, date_obj):
+        s = fx_series.get(fsym)
+        if s is None or s.empty:
+            return None
+        mask = s.index.normalize() <= pd.Timestamp(date_obj)
+        return float(s[mask].iloc[-1]) if mask.any() else None
+
+    # ── Fundamentals (parallel) ──
+    print(f'  [titoli/azioni] fondamentali {len(all_syms)} simboli…', flush=True)
+    fund_data = {}
+
+    def _one_info(sym):
+        # Uses existing _get_fundamentals which has its own cache
+        return sym, _get_fundamentals(sym)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        for sym, info in ex.map(_one_info, all_syms):
+            fund_data[sym] = info if isinstance(info, dict) and 'error' not in info else {}
+
+    print(f'  [titoli/azioni] fondamentali OK', flush=True)
+
+    # ── Build output ──
+    titoli_out = []
+    mancanti_out = []
+
+    for sym, cat, name_it in stocks:
+        area = area_map[cat]
+        info = fund_data.get(sym) or {}
+        seg  = segnali_map.get(sym, {})
+
+        # Borsa & currency
+        suffix = next((s for s in _AZIONI_BORSA_MAP if sym.endswith(s)), '')
+        borsa_name = _AZIONI_BORSA_MAP.get(suffix, 'NYSE/NASDAQ' if area == 'USA' else 'Borsa Europea')
+
+        currency = info.get('currency') or info.get('financialCurrency')
+        if not currency:
+            if suffix in ('.MI', '.PA', '.DE', '.AS', '.MC', '.BR', '.HE'):
+                currency = 'EUR'
+            elif suffix == '.L':
+                currency = 'GBp'
+            elif area == 'USA':
+                currency = 'USD'
+            else:
+                currency = 'EUR'
+        is_gbp_p = (currency == 'GBp')
+        if is_gbp_p:
+            currency = 'GBP'
+
+        cs = _get_close(sym)
+        p_now, d_now = _pop(cs, today, is_gbp_p)
+        if p_now is None and seg.get('prezzo'):
+            p_now = float(seg['prezzo'])
+            d_now = datetime.date.fromisoformat(seg.get('data_prezzo','')[:10]) if seg.get('data_prezzo') else today
+
+        if p_now is None:
+            mancanti_out.append({'simbolo': sym, 'motivo': 'nessun dato prezzi'})
+            continue
+
+        # Previous trading day
+        p_prev = None
+        if cs is not None and not cs.empty:
+            cs_b = cs[cs.index.normalize() < pd.Timestamp(d_now)]
+            if not cs_b.empty:
+                p_prev = float(cs_b.iloc[-1])
+                if is_gbp_p:
+                    p_prev /= 100
+
+        p_1s, _  = _pop(cs, last_fri_prev, is_gbp_p)
+        p_1m, _  = _pop(cs, prev_month_end, is_gbp_p)
+        p_3m, _  = _pop(cs, three_m_ago, is_gbp_p)
+        p_ytd, _ = _pop(cs, ytd_start, is_gbp_p)
+        p_12m, _ = _pop(cs, twelve_m_ago, is_gbp_p)
+
+        def _pct(a, b):
+            if a is None or b is None or b == 0:
+                return None
+            return round((a / b - 1) * 100, 2)
+
+        var_1g   = _pct(p_now, p_prev)
+        var_1s   = _pct(p_now, p_1s)   or seg.get('var_1s')
+        var_1m   = _pct(p_now, p_1m)   or seg.get('var_1m')
+        var_3m   = _pct(p_now, p_3m)   or seg.get('var_3m')
+        var_ytd  = _pct(p_now, p_ytd)
+        var_12m  = _pct(p_now, p_12m)
+
+        # var_ytd_eur
+        var_ytd_eur = None
+        if currency != 'EUR' and p_ytd is not None:
+            fsym = _AZIONI_FX_SYM.get(currency)
+            if fsym:
+                fx_now = _fx(fsym, today)
+                fx_ytd = _fx(fsym, ytd_start)
+                if fx_now and fx_ytd and fx_ytd != 0 and fx_now != 0:
+                    p_eur_now = p_now  / fx_now
+                    p_eur_ytd = p_ytd  / fx_ytd
+                    if p_eur_ytd != 0:
+                        var_ytd_eur = round((p_eur_now / p_eur_ytd - 1) * 100, 2)
+
+        # 52-week high/low
+        max_52v = min_52v = max_52d = min_52d = dist_max_52 = None
+        if cs is not None and not cs.empty:
+            w52 = cs[(cs.index.normalize() >= pd.Timestamp(today - datetime.timedelta(days=365))) &
+                     (cs.index.normalize() <= pd.Timestamp(today))]
+            if is_gbp_p:
+                w52 = w52 / 100
+            if not w52.empty:
+                max_52v = float(w52.max()); min_52v = float(w52.min())
+                max_52d = w52.idxmax().date(); min_52d = w52.idxmin().date()
+                if max_52v:
+                    dist_max_52 = round((p_now / max_52v - 1) * 100, 2)
+            if max_52v is None:
+                max_52v = info.get('fiftyTwoWeekHigh')
+                min_52v = info.get('fiftyTwoWeekLow')
+
+        # Moving averages
+        mm50 = mm200 = dist_mm50 = dist_mm200v = None
+        incrocio = incrocio_data = None
+        if cs is not None and not cs.empty:
+            cs_to = cs[cs.index.normalize() <= pd.Timestamp(today)]
+            if is_gbp_p:
+                cs_to = cs_to / 100
+            if len(cs_to) >= 50:
+                mm50 = round(float(cs_to.iloc[-50:].mean()), 4)
+                dist_mm50 = round((p_now / mm50 - 1) * 100, 2) if mm50 else None
+            if len(cs_to) >= 200:
+                mm200 = round(float(cs_to.iloc[-200:].mean()), 4)
+                dist_mm200v = round((p_now / mm200 - 1) * 100, 2) if mm200 else None
+                # Crossover detection
+                ma50s  = cs_to.rolling(50).mean()
+                ma200s = cs_to.rolling(200).mean()
+                diff   = ma50s - ma200s
+                for j in range(len(diff) - 1, 0, -1):
+                    dj = float(diff.iloc[j]); dj1 = float(diff.iloc[j - 1])
+                    if not (math.isnan(dj) or math.isnan(dj1)) and dj1 * dj < 0:
+                        incrocio      = 'rialzista' if dj > 0 else 'ribassista'
+                        incrocio_data = str(diff.index[j].date())
+                        break
+        if dist_mm200v is None and seg.get('dist_mm200') is not None:
+            dist_mm200v = seg['dist_mm200']
+
+        # Volatility 3m
+        vol_3m = None
+        if cs is not None and not cs.empty:
+            cs_v = cs[cs.index.normalize() <= pd.Timestamp(today)]
+            if len(cs_v) >= 64:
+                rets = cs_v.iloc[-64:].pct_change().dropna()
+                if len(rets) >= 10:
+                    vol_3m = round(float(rets.std()) * math.sqrt(252) * 100, 2)
+
+        # Max drawdown 12m
+        calo_max = data_ini = data_fin = None
+        if cs is not None and not cs.empty:
+            cs_12 = cs[(cs.index.normalize() >= pd.Timestamp(twelve_m_ago)) &
+                       (cs.index.normalize() <= pd.Timestamp(today))]
+            if is_gbp_p:
+                cs_12 = cs_12 / 100
+            if len(cs_12) > 1:
+                roll_mx = cs_12.cummax()
+                dd = (cs_12 - roll_mx) / roll_mx
+                min_dd = float(dd.min())
+                if min_dd < -0.001:
+                    calo_max = round(min_dd * 100, 2)
+                    trough   = dd.idxmin()
+                    peak     = cs_12[:trough].idxmax()
+                    data_ini = str(peak.date()); data_fin = str(trough.date())
+
+        # Segnale
+        segnale     = seg.get('segnale', 'NEUTRO')
+        segnale_dal = seg.get('segnale_dal') or seg.get('data_segnale')
+        trend_txt   = seg.get('trend')
+        forza       = seg.get('forza')
+
+        # Fundamentals
+        cap_mld = pe_st = pe_fw = div_yield = beta_v = isin = sector_it = None
+        if info:
+            mc = info.get('marketCap')
+            if mc:
+                cap_mld = round(mc / 1e9, 2)
+            pe_v = info.get('trailingPE')
+            pe_st = None if (pe_v is None or pe_v < 0) else _azioni_safe(pe_v, 1)
+            pf_v = info.get('forwardPE')
+            pe_fw = None if (pf_v is None or pf_v < 0) else _azioni_safe(pf_v, 1)
+            tady = info.get('trailingAnnualDividendYield')
+            dy   = info.get('dividendYield')
+            if tady and tady > 0:
+                c = round(tady * 100, 2)
+                div_yield = c if c <= 15 else None
+            elif dy and 0 < dy <= 15:
+                div_yield = round(float(dy), 2)
+            beta_raw = info.get('beta')
+            if beta_raw is not None:
+                beta_v = _azioni_safe(beta_raw, 2)
+            sector_it = _azioni_map_sector(info.get('sector'), info.get('industry'))
+            isin = info.get('isin')
+
+        titoli_out.append({
+            'simbolo': sym, 'nome': name_it, 'isin': isin,
+            'area': area, 'borsa': borsa_name, 'valuta': currency,
+            'settore': sector_it,
+            'chiusura': _azioni_safe(p_now, 4), 'data': str(d_now) if d_now else None,
+            'var_1g': _azioni_safe(var_1g), 'var_1s': _azioni_safe(var_1s),
+            'var_1m': _azioni_safe(var_1m), 'var_3m': _azioni_safe(var_3m),
+            'var_ytd': _azioni_safe(var_ytd), 'var_12m': _azioni_safe(var_12m),
+            'var_ytd_eur': _azioni_safe(var_ytd_eur) if currency != 'EUR' else None,
+            'max_52s': _azioni_safe(max_52v, 4), 'data_max_52s': str(max_52d) if max_52d else None,
+            'min_52s': _azioni_safe(min_52v, 4), 'data_min_52s': str(min_52d) if min_52d else None,
+            'dist_max_52s': _azioni_safe(dist_max_52),
+            'mm50': mm50, 'mm200': mm200,
+            'dist_mm50': _azioni_safe(dist_mm50), 'dist_mm200': _azioni_safe(dist_mm200v),
+            'incrocio': incrocio, 'data_incrocio': incrocio_data,
+            'volatilita_3m': _azioni_safe(vol_3m),
+            'calo_max_12m': _azioni_safe(calo_max),
+            'data_inizio_calo': data_ini, 'data_fine_calo': data_fin,
+            'segnale': segnale, 'segnale_dal': segnale_dal,
+            'trend': trend_txt, 'forza': forza,
+            'data_fondamentali': str(today),
+            'capitalizzazione': cap_mld,
+            'pe_storico': pe_st, 'pe_atteso': pe_fw,
+            'rendimento_dividendo': div_yield, 'beta': beta_v,
+        })
+
+    # Build result
+    now = datetime.datetime.utcnow()
+    off_h = 2 if 3 < now.month < 10 else 1
+    now_local = now + datetime.timedelta(hours=off_h)
+    generato_il = now_local.strftime('%Y-%m-%dT%H:%M:%S') + f'+0{off_h}:00'
+    dates_al = [t['data'] for t in titoli_out if t.get('data')]
+    dati_al  = max(dates_al) if dates_al else str(today)
+
+    result = {
+        'generato_il': generato_il,
+        'dati_al':     dati_al,
+        'n':           len(titoli_out),
+        'mancanti':    mancanti_out,
+        'titoli':      titoli_out,
+    }
+    with _azioni_cache_lock:
+        _azioni_cache['data'] = result
+        _azioni_cache['ts']   = time.time()
+    print(f'[titoli/azioni] ok — {len(titoli_out)} titoli, {len(mancanti_out)} mancanti', flush=True)
+    return result
+
+
 # ── /api/portafogli/rendimenti ───────────────────────────────────────────────
 _PORTAFOGLI_SYMS = [
     'IUSQ.DE','EUNH.DE','EUN5.DE','4GLD.DE','SXR8.DE','SXRV.DE',
@@ -6975,6 +7438,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_specchio_api())
         elif self.path.startswith('/api/mercato'):
             self._json(_handle_mercato_api())
+        elif self.path.startswith('/api/titoli/azioni'):
+            self._json(_handle_titoli_azioni_api())
         elif self.path.startswith('/api/portafogli/rendimenti'):
             self._json(_handle_portafogli_rendimenti())
         elif self.path.startswith('/api/settori'):

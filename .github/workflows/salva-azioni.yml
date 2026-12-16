@@ -1,0 +1,146 @@
+name: Salva Azioni
+
+on:
+  schedule:
+    - cron: '40 15 * * 1-5'  # 17:40 CET: cattura chiusure europee e USA open
+    - cron: '30 22 * * 1-5'  # 23:30 CET: cattura chiusure USA ufficiali
+    - cron: '30 8  * * 6'    # 09:30 CET sabato: aggiorna con dati finali settimana
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  salva:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Scarica titoli/azioni con retry
+        run: |
+          set -e
+          BASE="https://monitor-mercati-production.up.railway.app"
+          URL_AZIONI="$BASE/api/titoli/azioni"
+
+          for attempt in 1 2 3; do
+            echo "=== Tentativo $attempt ==="
+            if curl -sf --max-time 600 "$URL_AZIONI" -o /tmp/azioni.json; then
+              echo "Download completato"
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Fallito, attendo 120s..."
+              sleep 120
+            else
+              echo "Tutti e 3 i tentativi falliti."
+              exit 1
+            fi
+          done
+
+      - name: Valida JSON
+        run: |
+          python3 - <<'PYEOF'
+          import json, sys
+
+          with open('/tmp/azioni.json') as f:
+              d = json.load(f)
+          titoli = d.get('titoli', [])
+          if len(titoli) < 130:
+              print(f'ERRORE: solo {len(titoli)} titoli (minimo 130)')
+              sys.exit(1)
+          areas = {}
+          for t in titoli:
+              a = t.get('area', '?')
+              areas[a] = areas.get(a, 0) + 1
+          if areas.get('USA', 0) < 50:
+              print(f'ERRORE: USA={areas.get("USA",0)} (minimo 50)')
+              sys.exit(1)
+          if areas.get('Europa', 0) < 45:
+              print(f'ERRORE: Europa={areas.get("Europa",0)} (minimo 45)')
+              sys.exit(1)
+          if areas.get('Italia', 0) < 35:
+              print(f'ERRORE: Italia={areas.get("Italia",0)} (minimo 35)')
+              sys.exit(1)
+          dati_al = d.get('dati_al', '?')
+          print(f'OK azioni — {len(titoli)} titoli, dati_al={dati_al}, '
+                f'USA={areas.get("USA",0)} EU={areas.get("Europa",0)} IT={areas.get("Italia",0)}')
+          PYEOF
+
+      - name: Pubblica su ramo dati-segnali
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+
+          git config --global user.email "action@github.com"
+          git config --global user.name "GitHub Action"
+
+          git clone --branch dati-segnali --single-branch \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" \
+            /tmp/repo-dati
+
+          cd /tmp/repo-dati
+          mkdir -p titoli
+
+          cp /tmp/azioni.json titoli/azioni.json
+
+          # Leggi dati_al dal JSON
+          DATA=$(python3 -c "
+          import json
+          with open('/tmp/azioni.json') as f:
+              print(json.load(f).get('dati_al', ''))
+          ")
+
+          # Aggiorna stato.json
+          python3 - <<'PYEOF'
+          import json, datetime, os
+
+          REPO = '/tmp/repo-dati'
+
+          def _add_tz(s):
+              if not s: return s
+              s = str(s)
+              if s.endswith('Z') or '+' in s[10:] or (len(s) > 19 and s[19] in ('+','-')):
+                  return s
+              import datetime as _dt
+              now = _dt.datetime.utcnow()
+              off_h = 2 if 3 < now.month < 10 else 1
+              return s + f'+0{off_h}:00'
+
+          def _date_only(s):
+              return str(s)[:10] if s else s
+
+          with open('/tmp/azioni.json') as f:
+              az = json.load(f)
+
+          entry = {
+              'aggiornato_il': _add_tz(az.get('generato_il','')),
+              'dati_al':       _date_only(az.get('dati_al','')),
+              'righe':         az.get('n', len(az.get('titoli',[]))),
+              'ok':            True,
+              'errore':        None,
+          }
+
+          stato_path = os.path.join(REPO, 'stato.json')
+          with open(stato_path) as f:
+              stato = json.load(f)
+          stato['files']['titoli/azioni.json'] = entry
+
+          now = datetime.datetime.utcnow()
+          off_h = 2 if 3 < now.month < 10 else 1
+          now_local = now + datetime.timedelta(hours=off_h)
+          stato['generato_il'] = now_local.strftime('%Y-%m-%dT%H:%M:%S') + f'+0{off_h}:00'
+
+          with open(stato_path, 'w') as f:
+              json.dump(stato, f, ensure_ascii=False, indent=2)
+          print(f'stato.json aggiornato: titoli/azioni.json dati_al={entry["dati_al"]}')
+          PYEOF
+
+          git add titoli/azioni.json stato.json
+
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica, skip."
+          else
+            git commit -m "Azioni ${DATA} — $(date -u '+%H:%M UTC')"
+            git push
+            echo "Commit e push completati."
+          fi
