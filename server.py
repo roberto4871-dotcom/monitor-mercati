@@ -5274,12 +5274,13 @@ def _handle_titoli_azioni_api():
             pe_st = None if (pe_v is None or pe_v < 0) else _azioni_safe(pe_v, 1)
             pf_v = info.get('forwardPE')
             pe_fw = None if (pf_v is None or pf_v < 0) else _azioni_safe(pf_v, 1)
-            tady = info.get('trailingAnnualDividendYield')
-            dy   = info.get('dividendYield')
-            if tady and tady > 0:
-                c = round(tady * 100, 2)
-                div_yield = c if c <= 15 else None
-            elif dy and 0 < dy <= 15:
+            dy = info.get('dividendYield')  # already in % (e.g. 4.77 = 4.77%)
+            if dy is None or dy == 0:
+                dy_raw = info.get('trailingAnnualDividendYield')  # decimal
+                div_yield = round(dy_raw * 100, 2) if dy_raw else None
+            elif dy > 15:
+                div_yield = None
+            else:
                 div_yield = round(float(dy), 2)
             beta_raw = info.get('beta')
             if beta_raw is not None:
