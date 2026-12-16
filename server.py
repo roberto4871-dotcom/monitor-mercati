@@ -4703,6 +4703,8 @@ def _mercato_breadth(sym_metrics_pairs):
     abBoth = sum(1 for _, m in sym_metrics_pairs if m.get('above200') is True and m.get('above50') is True)
     rise   = sum(1 for _, m in sym_metrics_pairs if m.get('in_rialzo_week') is True)
     n_wk   = sum(1 for _, m in sym_metrics_pairs if m.get('in_rialzo_week') is not None)
+    rise1d = sum(1 for _, m in sym_metrics_pairs if m.get('in_rialzo_1d')   is True)
+    n_1d   = sum(1 for _, m in sym_metrics_pairs if m.get('in_rialzo_1d')   is not None)
     nm     = sum(1 for _, m in sym_metrics_pairs if m.get('new_52w_high') is True)
     nm_min = sum(1 for _, m in sym_metrics_pairs if m.get('new_52w_low')  is True)
     pct200  = round(ab200  / n * 100, 1)
@@ -4717,7 +4719,8 @@ def _mercato_breadth(sym_metrics_pairs):
         'titoli_sopra_mm200_pct':  pct200,
         'titoli_sopra_mm50_pct':   pct50,
         'sopra_mm50_e_mm200_pct':  pctBoth,
-        'in_rialzo_settimana_pct': round(rise / n_wk * 100, 1) if n_wk else None,
+        'in_rialzo_settimana_pct': round(rise   / n_wk * 100, 1) if n_wk else None,
+        'in_rialzo_1d_pct':        round(rise1d / n_1d  * 100, 1) if n_1d else None,
         'nuovi_massimi_52s':       nm,
         'nuovi_minimi_52s':        nm_min,
         'giudizio':                giudizio,
@@ -4782,6 +4785,7 @@ def _handle_mercato_api():
                 yr = closes[-252:] if len(closes) >= 252 else closes
                 extra[sym] = {
                     'in_rialzo_week': cur > prev_wk,
+                    'in_rialzo_1d':   cur > closes[-2] if len(closes) >= 2 else None,
                     'new_52w_high':   cur >= max(yr),
                     'new_52w_low':    cur <= min(yr),
                 }
@@ -4797,6 +4801,7 @@ def _handle_mercato_api():
             'above200':       ma.get('above200'),
             'above50':        ma.get('above50'),
             'in_rialzo_week': ext.get('in_rialzo_week'),
+            'in_rialzo_1d':   ext.get('in_rialzo_1d'),
             'new_52w_high':   ext.get('new_52w_high'),
             'new_52w_low':    ext.get('new_52w_low'),
         }
@@ -5169,6 +5174,8 @@ def _handle_settori_api():
         if len(hist) < 2:
             return None
         last_date_str, last_close = hist[-1]
+        prev_close = hist[-2][1]
+        var_oggi = round((last_close / prev_close - 1) * 100, 2) if prev_close else None
         last_dt = datetime.date.fromisoformat(last_date_str)
         ref_w   = _prev_friday(last_dt)
         ref_1m  = last_dt - datetime.timedelta(days=31)
@@ -5183,6 +5190,7 @@ def _handle_settori_api():
         return {
             'data':     last_date_str,
             'chiusura': round(last_close, 4),
+            'var_oggi': var_oggi,
             'var_sett': _ret(ref_w),
             'var_1m':   _ret(ref_1m),
             'var_ytd':  _ret(ref_ytd),
@@ -6039,12 +6047,30 @@ def _fetch_stooq_bond(ticker, n_days=365):
         return None
 
 
+# Persistent EU bond yield history: {sym: {date_str: yield_pct}}
+# Seeded with Dec 31, 2025 reference yields (verify against official sources).
+# Filled in by daily _fetch_cnbc_bonds() calls: accumulates today + yesterday.
+_cnbc_bond_hist: dict = {}
+_cnbc_bond_hist_lock = threading.Lock()
+
+_BOND_YTD_SEED_2025 = {
+    # Year-end 2025 reference yields in % (approximate – update if needed)
+    'IT10Y-IT': 3.52, 'IT2Y-IT': 2.54, 'IT5Y-IT': 3.09, 'IT30Y-IT': 4.21,
+    'DE10Y-DE': 2.37, 'DE2Y-DE': 1.98,
+    'FR10Y-FR': 3.03,
+}
+# Prime the history with the YTD seed
+for _bsym, _bv in _BOND_YTD_SEED_2025.items():
+    _cnbc_bond_hist.setdefault(_bsym, {})['2025-12-31'] = _bv
+
+
 def _fetch_cnbc_bonds():
-    """Fetches IT10Y, DE10Y, FR10Y from CNBC bond API in a single call.
-    Returns dict: {'IT10Y-IT': {'yield':float, 'time':datetime, 'prev':float}, ...}
+    """Fetches IT10Y, IT2Y, IT5Y, IT30Y, DE10Y, DE2Y, FR10Y from CNBC (single call).
+    Returns dict: {'IT10Y-IT': {'yield':float, 'time':datetime, 'prev':float, 'change':float}, ...}
+    Also updates _cnbc_bond_hist with today's and yesterday's yields.
     """
     url = ('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol'
-           '?symbols=IT10Y-IT%7CDE10Y-DE%7CFR10Y-FR'
+           '?symbols=IT10Y-IT%7CIT2Y-IT%7CIT5Y-IT%7CIT30Y-IT%7CDE10Y-DE%7CDE2Y-DE%7CFR10Y-FR'
            '&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json')
     try:
         req = urllib.request.Request(url, headers={
@@ -6077,6 +6103,27 @@ def _fetch_cnbc_bonds():
                     pass
             if yld is not None:
                 result[sym] = {'yield': yld, 'time': ts, 'prev': prev, 'change': chg}
+        # Update persistent history
+        today_str = datetime.date.today().isoformat()
+        with _cnbc_bond_hist_lock:
+            for sym, data in result.items():
+                if data.get('yield') is not None:
+                    _cnbc_bond_hist.setdefault(sym, {})[today_str] = data['yield']
+                if data.get('prev') is not None:
+                    # Determine previous session date from timestamp or walk back 1-3 days
+                    if data.get('time'):
+                        prev_dt = data['time'].date()
+                        for _back in range(1, 4):
+                            pd = (prev_dt - datetime.timedelta(days=_back)).isoformat()
+                            if pd not in _cnbc_bond_hist.get(sym, {}):
+                                _cnbc_bond_hist.setdefault(sym, {})[pd] = data['prev']
+                                break
+                    else:
+                        for _back in range(1, 4):
+                            pd = (datetime.date.today() - datetime.timedelta(days=_back)).isoformat()
+                            if pd not in _cnbc_bond_hist.get(sym, {}):
+                                _cnbc_bond_hist.setdefault(sym, {})[pd] = data['prev']
+                                break
         return result
     except Exception as _e:
         print(f'[cnbc_bonds] {_e}')
@@ -6444,9 +6491,13 @@ def _handle_specchio_api():
 
     # Fonte primaria: CNBC (singola chiamata → stessa ora per tutti e tre i tassi).
     # Regola spread: si mostra solo se IT10Y e DE10Y hanno timestamp entro 15 minuti.
-    _cnbc_it = _cnbc_data.get('IT10Y-IT', {})
-    _cnbc_de = _cnbc_data.get('DE10Y-DE', {})
-    _cnbc_fr = _cnbc_data.get('FR10Y-FR', {})
+    _cnbc_it   = _cnbc_data.get('IT10Y-IT', {})
+    _cnbc_it2  = _cnbc_data.get('IT2Y-IT',  {})
+    _cnbc_it5  = _cnbc_data.get('IT5Y-IT',  {})
+    _cnbc_it30 = _cnbc_data.get('IT30Y-IT', {})
+    _cnbc_de   = _cnbc_data.get('DE10Y-DE', {})
+    _cnbc_de2  = _cnbc_data.get('DE2Y-DE',  {})
+    _cnbc_fr   = _cnbc_data.get('FR10Y-FR', {})
 
     def _cnbc_ts_ok(a, b):
         t_a = a.get('time'); t_b = b.get('time')
@@ -6490,7 +6541,42 @@ def _handle_specchio_api():
         except Exception:
             pass
 
-    def _bond_row(simbolo, nome, tenor_yrs, curve_key, direct_yield=None, nota=None):
+    def _bond_hist_lookup(cnbc_sym, ref_str):
+        """Walk backward up to 4 days to find nearest available yield in history."""
+        with _cnbc_bond_hist_lock:
+            hist = dict(_cnbc_bond_hist.get(cnbc_sym, {}))
+        try:
+            ref_dt = datetime.date.fromisoformat(ref_str)
+        except Exception:
+            return None
+        for _back in range(0, 5):
+            check = (ref_dt - datetime.timedelta(days=_back)).isoformat()
+            if check in hist:
+                return hist[check]
+        return None
+
+    def _bond_vars(cnbc_sym, cur_yld):
+        """Compute var_oggi/sett/mese/ytd in basis points for a CNBC bond symbol."""
+        cnbc_d = _cnbc_data.get(cnbc_sym, {})
+        # OGGI: use CNBC change field (percentage points → basis points)
+        chg = cnbc_d.get('change')
+        var_oggi = round(float(chg) * 100, 1) if chg is not None else None
+        # Reference dates
+        today_dt   = _today_obj
+        wd = today_dt.weekday()
+        days_back_fri = (wd - 4) % 7 or 7
+        last_fri_str  = (today_dt - datetime.timedelta(days=days_back_fri)).isoformat()
+        last_mend_str = (today_dt.replace(day=1) - datetime.timedelta(days=1)).isoformat()
+        ytd_ref_str   = '2025-12-31'
+        ref_fri  = _bond_hist_lookup(cnbc_sym, last_fri_str)
+        ref_mend = _bond_hist_lookup(cnbc_sym, last_mend_str)
+        ref_ytd  = _bond_hist_lookup(cnbc_sym, ytd_ref_str)
+        var_sett = round((cur_yld - ref_fri)  * 100, 1) if ref_fri  is not None else None
+        var_mese = round((cur_yld - ref_mend) * 100, 1) if ref_mend is not None else None
+        var_ytd  = round((cur_yld - ref_ytd)  * 100, 1) if ref_ytd  is not None else None
+        return var_oggi, var_sett, var_mese, var_ytd
+
+    def _bond_row(simbolo, nome, tenor_yrs, curve_key, direct_yield=None, nota=None, cnbc_sym=None):
         """Voce tassi da bond monitor (prezzi reali di mercato, stessa ora)."""
         if direct_yield is not None:
             y = direct_yield
@@ -6499,6 +6585,9 @@ def _handle_specchio_api():
             y = _interp_yield(pts, tenor_yrs)
         if y is None:
             return None
+        var_oggi_v = var_sett_v = var_mese_v = var_ytd_v = None
+        if cnbc_sym:
+            var_oggi_v, var_sett_v, var_mese_v, var_ytd_v = _bond_vars(cnbc_sym, y)
         row = {
             'simbolo':        simbolo,
             'nome':           nome,
@@ -6510,11 +6599,11 @@ def _handle_specchio_api():
             'ritardo_min':    None,
             'dato_fermo':     False,
             'dato_fermo_ore': None,
-            'var_oggi':       None,
+            'var_oggi':       var_oggi_v,
             'var_oggi_tipo':  'pb',
-            'var_sett':       None,
-            'var_mese':       None,
-            'var_ytd':        None,
+            'var_sett':       var_sett_v,
+            'var_mese':       var_mese_v,
+            'var_ytd':        var_ytd_v,
             'var_ytd_eur':    None,
             'fonte':          'Bond Monitor',
         }
@@ -6527,29 +6616,46 @@ def _handle_specchio_api():
     # 2Y, 5Y, 30Y: curva interpolata con label "dalla curva".
     # DE10Y: NON usa la curva come fallback — lo spread si mostra solo se BTP e Bund
     #        hanno la stessa ora (fonte CNBC). Se CNBC non disponibile: mostra None ("–").
-    _use_cnbc_it  = _cnbc_it.get('yield') is not None
-    _use_cnbc_de  = _cnbc_de.get('yield') is not None and _cnbc_ts_ok(_cnbc_it, _cnbc_de)
-    _use_cnbc_fr  = _cnbc_fr.get('yield') is not None
+    _use_cnbc_it   = _cnbc_it.get('yield')   is not None
+    _use_cnbc_it2  = _cnbc_it2.get('yield')  is not None
+    _use_cnbc_it5  = _cnbc_it5.get('yield')  is not None
+    _use_cnbc_it30 = _cnbc_it30.get('yield') is not None
+    _use_cnbc_de   = _cnbc_de.get('yield')   is not None and _cnbc_ts_ok(_cnbc_it, _cnbc_de)
+    _use_cnbc_de2  = _cnbc_de2.get('yield')  is not None
+    _use_cnbc_fr   = _cnbc_fr.get('yield')   is not None
 
+    # (sim, nome, years, curve_key, direct_yield, nota, cnbc_required, cnbc_sym)
     _BOND_TARGETS = [
-        ('IT2Y',  'BTP 2 anni',   2.0,  'BTP',  None,            'dalla curva', False),
-        ('IT5Y',  'BTP 5 anni',   5.0,  'BTP',  None,            'dalla curva', False),
+        ('IT2Y',  'BTP 2 anni',   2.0,  'BTP',
+             _cnbc_it2.get('yield'),
+             _REF_BTP10['nome'] if _use_cnbc_it2 else 'dalla curva',
+             False, 'IT2Y-IT' if _use_cnbc_it2 else None),
+        ('IT5Y',  'BTP 5 anni',   5.0,  'BTP',
+             _cnbc_it5.get('yield'),
+             _REF_BTP10['nome'] if _use_cnbc_it5 else 'dalla curva',
+             False, 'IT5Y-IT' if _use_cnbc_it5 else None),
         ('IT10Y', 'BTP 10 anni',  10.0, 'BTP',  _ref_btp10_yld,
              _REF_BTP10['nome'] if _use_cnbc_it else ('dalla curva' if _ref_btp10_yld else 'dalla curva'),
-             False),
-        ('IT30Y', 'BTP 30 anni',  30.0, 'BTP',  None,            'dalla curva', False),
-        ('DE2Y',  'Bund 2 anni',  2.0,  'Bund', None,            'dalla curva', False),
+             False, 'IT10Y-IT' if _use_cnbc_it else None),
+        ('IT30Y', 'BTP 30 anni',  30.0, 'BTP',
+             _cnbc_it30.get('yield'),
+             _REF_BTP10['nome'] if _use_cnbc_it30 else 'dalla curva',
+             False, 'IT30Y-IT' if _use_cnbc_it30 else None),
+        ('DE2Y',  'Bund 2 anni',  2.0,  'Bund',
+             _cnbc_de2.get('yield'),
+             'dalla curva' if not _use_cnbc_de2 else None,
+             False, 'DE2Y-DE' if _use_cnbc_de2 else None),
         ('DE10Y', 'Bund 10 anni', 10.0, 'Bund', _ref_bund10_yld,
              _REF_BUND10['nome'] if _use_cnbc_de else 'chiusura ufficiale nel Termometro del Catalogo',
-             True),  # cnbc_required=True: non usa curva se None
+             True, 'DE10Y-DE' if _use_cnbc_de else None),
         ('FR10Y', 'OAT 10 anni',  10.0, 'OAT',  _ref_oat10_yld,
              'dalla curva' if not _use_cnbc_fr else None,
-             False),
+             False, 'FR10Y-FR' if _use_cnbc_fr else None),
     ]
 
     _bond_fonte = 'CNBC' if (_use_cnbc_it or _use_cnbc_de) else 'Bond Monitor'
 
-    for sim, nome, yrs, ckey, direct_yld, nota, cnbc_req in _BOND_TARGETS:
+    for sim, nome, yrs, ckey, direct_yld, nota, cnbc_req, cnbc_sym in _BOND_TARGETS:
         # DE10Y: se CNBC non disponibile mostra riga con prezzo None ("–")
         if cnbc_req and direct_yld is None:
             tassi_blocco.append({
@@ -6562,11 +6668,11 @@ def _handle_specchio_api():
                 'var_ytd_eur': None, 'fonte': 'N/D', 'nota': nota,
             })
             continue
-        entry = _bond_row(sim, nome, yrs, ckey, direct_yield=direct_yld, nota=nota)
+        entry = _bond_row(sim, nome, yrs, ckey, direct_yield=direct_yld, nota=nota, cnbc_sym=cnbc_sym)
         if not entry:
             print(f'[specchio tassi] {sim}: nessun dato dalla curva bond')
             continue
-        if _bond_fonte == 'CNBC' and direct_yld is not None:
+        if direct_yld is not None:
             entry['fonte'] = 'CNBC'
         _bond_yields[sim] = entry['prezzo']
         tassi_blocco.append(entry)
@@ -6579,6 +6685,16 @@ def _handle_specchio_api():
     _spread_nota = (f"{_REF_BTP10['nome']} · {_REF_BUND10['nome']}"
                     if (_use_cnbc_it and _use_cnbc_de) else
                     'BTP e Bund non sincronizzati' if btp10_v else 'dalla curva')
+    # Spread variations: (IT10Y - DE10Y) change in bp at each reference date
+    _sp_oggi = _sp_sett = _sp_mese = _sp_ytd = None
+    if _use_cnbc_it and _use_cnbc_de and _spread_val is not None:
+        it_vars = _bond_vars('IT10Y-IT', _bond_yields.get('IT10Y', 0))
+        de_vars = _bond_vars('DE10Y-DE', _bond_yields.get('DE10Y', 0))
+        # spread variation = IT_var - DE_var (both in bp)
+        _sp_oggi = round(it_vars[0] - de_vars[0], 1) if (it_vars[0] is not None and de_vars[0] is not None) else None
+        _sp_sett = round(it_vars[1] - de_vars[1], 1) if (it_vars[1] is not None and de_vars[1] is not None) else None
+        _sp_mese = round(it_vars[2] - de_vars[2], 1) if (it_vars[2] is not None and de_vars[2] is not None) else None
+        _sp_ytd  = round(it_vars[3] - de_vars[3], 1) if (it_vars[3] is not None and de_vars[3] is not None) else None
     tassi_blocco.insert(0, {
         'simbolo':        'SPREAD_IT_DE',
         'nome':           'Spread BTP-Bund',
@@ -6590,11 +6706,11 @@ def _handle_specchio_api():
         'ritardo_min':    None,
         'dato_fermo':     False,
         'dato_fermo_ore': None,
-        'var_oggi':       None,
+        'var_oggi':       _sp_oggi,
         'var_oggi_tipo':  'pb',
-        'var_sett':       None,
-        'var_mese':       None,
-        'var_ytd':        None,
+        'var_sett':       _sp_sett,
+        'var_mese':       _sp_mese,
+        'var_ytd':        _sp_ytd,
         'var_ytd_eur':    None,
         'fonte':          'CNBC' if (_use_cnbc_it and _use_cnbc_de) else 'N/D',
         'nota':           _spread_nota,
@@ -6640,16 +6756,14 @@ def _handle_specchio_api():
         pass
     try:
         sd = _handle_settori_api()
-        usa_s = sorted(sd.get('usa', []), key=lambda x: x.get('var_sett') or 0)
-        eur_s = sorted(sd.get('europa', []), key=lambda x: x.get('var_sett') or 0)
+        usa_s = sorted(sd.get('usa', []), key=lambda x: x.get('var_sett') or -999, reverse=True)
+        eur_s = sorted(sd.get('europa', []), key=lambda x: x.get('var_sett') or -999, reverse=True)
         def _sett_vintage(rows):
             dates = [r.get('data') for r in rows if r.get('data')]
             return max(dates) if dates else None
         clima['settori'] = {
-            'usa_top3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in usa_s[-3:][::-1]],
-            'usa_bot3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in usa_s[:3]],
-            'eur_top3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in eur_s[-3:][::-1]],
-            'eur_bot3':    [{'nome':s['settore'],'var':s.get('var_sett')} for s in eur_s[:3]],
+            'usa':         usa_s,
+            'eur':         eur_s,
             'usa_vintage': _sett_vintage(usa_s),
             'eur_vintage': _sett_vintage(eur_s),
         }
@@ -7364,7 +7478,9 @@ def _bond_refresh_data():
             with _bond_state_lock:
                 _bond_state['cnbc_bonds'] = _cnbc
             _it = _cnbc.get('IT10Y-IT', {}); _de = _cnbc.get('DE10Y-DE', {}); _fr = _cnbc.get('FR10Y-FR', {})
-            print(f'  [cnbc OK] IT={_it.get("yield")} DE={_de.get("yield")} FR={_fr.get("yield")}')
+            print(f'  [cnbc OK] IT={_it.get("yield")} IT2={_cnbc.get("IT2Y-IT",{}).get("yield")} '
+                  f'IT5={_cnbc.get("IT5Y-IT",{}).get("yield")} IT30={_cnbc.get("IT30Y-IT",{}).get("yield")} '
+                  f'DE={_de.get("yield")} DE2={_cnbc.get("DE2Y-DE",{}).get("yield")} FR={_fr.get("yield")}')
         else:
             print('  [cnbc ERR] nessun dato bond CNBC')
     else:

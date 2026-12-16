@@ -2,6 +2,7 @@ name: Salva Segnali
 
 on:
   schedule:
+    - cron: '40 15 * * 1-5'  # 17:40 CET (15:40 UTC in inverno): cattura chiusure europee
     - cron: '30 22 * * *'   # 23:30 CET (22:30 UTC in inverno): cattura prezzi live
     - cron: '0 6 * * 2-6'   # 07:00 CET mar-sab: corregge con chiusure ufficiali del giorno prima
   workflow_dispatch:
@@ -314,7 +315,28 @@ jobs:
 
           REPO = '/tmp/repo-dati'
 
+          def _add_tz(s):
+              """Ensure a datetime string has timezone info."""
+              if not s:
+                  return s
+              s = str(s)
+              if s.endswith('Z') or '+' in s[10:] or (len(s) > 19 and s[19] in ('+','-')):
+                  return s
+              # append CET offset
+              import datetime as _dt
+              now = _dt.datetime.utcnow()
+              off_h = 2 if 3 < now.month < 10 else 1
+              return s + f'+0{off_h}:00'
+
+          def _date_only(s):
+              """Return YYYY-MM-DD portion of a date/datetime string."""
+              if not s:
+                  return s
+              return str(s)[:10]
+
           def _righe(d):
+              if isinstance(d, list):
+                  return len(d)
               for k in ('segnali', 'simboli', 'titoli', 'dati'):
                   if k in d and isinstance(d[k], list):
                       return len(d[k])
@@ -327,8 +349,18 @@ jobs:
               try:
                   with open(path) as f:
                       d = json.load(f)
-                  agi = d.get('generato_il') or d.get('aggiornato_al', '')
-                  dti = d.get('dati_al') or d.get('aggiornato_al', '') or (d.get('generato_il', '')[:10])
+                  # Handle list files (e.g. bond/storico_10a.json)
+                  if isinstance(d, list):
+                      last_row = max(d, key=lambda r: r.get('data','')) if d else {}
+                      agi = None
+                      dti = _date_only(last_row.get('data', '')) if d else None
+                      return {'aggiornato_il': agi, 'dati_al': dti, 'righe': len(d), 'ok': True, 'errore': None}
+                  # dati_al: prefer explicit field, then 'data' (mercato.json), then other timestamps
+                  dti_raw = (d.get('dati_al') or d.get('data') or
+                             d.get('aggiornato_al', '') or d.get('generato_il', ''))
+                  dti = _date_only(dti_raw)
+                  agi_raw = d.get('aggiornato_al') or d.get('generato_il', '')
+                  agi = _add_tz(agi_raw) if agi_raw else None
                   return {'aggiornato_il': agi, 'dati_al': dti, 'righe': _righe(d), 'ok': True, 'errore': None}
               except Exception as e:
                   return {'aggiornato_il': None, 'dati_al': None, 'righe': 0, 'ok': False, 'errore': str(e)[:120]}
@@ -364,9 +396,10 @@ jobs:
           off_str = f'+0{off_h}:00'
           generato_il = now_local.strftime('%Y-%m-%dT%H:%M:%S') + off_str
 
+          any_file_error = any(not fi['ok'] for fi in files_out.values())
           stato = {
               'generato_il': generato_il,
-              'ok': len(roll_mancanti) == 0,
+              'ok': len(roll_mancanti) == 0 and not any_file_error,
               'rollover_mancante': roll_mancanti,
               'files': files_out,
               'mancanti': {

@@ -6,10 +6,10 @@
 <title>Specchio dei Mercati</title>
 <style>
 :root{
-  --bg:#0f1117;--bg2:#181c25;--bg3:#1e2232;--border:#2a2f42;
-  --txt:#e8eaf0;--txt2:#8892a4;--txt3:#5a6478;
-  --green:#2ecc71;--red:#e74c3c;--yellow:#f39c12;
-  --blue:#3498db;--accent:#4f6ef7;
+  --bg:#F7F7F5;--bg2:#FFFFFF;--bg3:#EFEFED;--border:#E5E5E5;
+  --txt:#1A1A1A;--txt2:#6B6B6B;--txt3:#767676;
+  --green:#1E7B34;--red:#B42318;--yellow:#F5A623;
+  --blue:#2563EB;--accent:#2563EB;
   --radius:6px;--font:'SF Pro Text','Helvetica Neue',Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -56,7 +56,7 @@ body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:10
   border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;
 }
 .price-table tbody tr:hover{background:var(--bg3)}
-.price-table tbody tr.frozen{opacity:.5}
+.price-table tbody tr.frozen{opacity:.6;background:rgba(245,166,35,.07)}
 .price-table tbody td{
   padding:7px 6px;font-size:.82rem;text-align:right;white-space:nowrap;
   font-variant-numeric:tabular-nums;
@@ -79,20 +79,29 @@ body{background:var(--bg);color:var(--txt);font-family:var(--font);min-height:10
 .base-hint{font-size:.6rem;color:var(--txt3);margin-top:1px;white-space:nowrap}
 
 /* CLIMA */
-.clima-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
-.clima-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
-.clima-box h4{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--txt3);margin-bottom:8px}
-.clima-breadth{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-.breadth-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
-.breadth-fill{height:100%;background:var(--accent);border-radius:4px;transition:width .4s}
-.clima-num{font-size:1.1rem;font-weight:700}
-.clima-sub{font-size:.7rem;color:var(--txt3)}
-.settori-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.75rem;border-bottom:1px solid var(--border)}
-.settori-row:last-child{border:none}
+.clima-sub-title{
+  font-size:.7rem;font-weight:700;letter-spacing:.10em;text-transform:uppercase;
+  color:var(--txt3);padding:14px 4px 5px;border-bottom:1px solid var(--border);margin-bottom:2px;
+}
+.clima-amp-table{width:100%;border-collapse:collapse;margin-bottom:4px}
+.clima-amp-table th{
+  font-size:.65rem;font-weight:600;color:var(--txt3);text-align:center;
+  padding:4px 6px;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border);
+}
+.clima-amp-table th:first-child{text-align:left;padding-left:4px}
+.clima-amp-table td{
+  padding:6px 6px;font-size:.82rem;text-align:center;border-bottom:1px solid var(--border);
+  font-variant-numeric:tabular-nums;
+}
+.clima-amp-table td:first-child{text-align:left;font-weight:500;padding-left:4px}
+.clima-amp-table tbody tr:last-child td{border-bottom:none}
+.clima-amp-table .giud{font-size:.7rem;font-weight:600}
+.settori-th-sett{text-align:center}
+.sett-simbolo{font-size:.65rem;color:var(--txt3);display:block;font-weight:400}
 
 /* MODAL */
 .modal{
-  display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
   z-index:200;overflow-y:auto;padding:20px 10px;
 }
 .modal.open{display:flex;flex-direction:column;align-items:center}
@@ -127,11 +136,13 @@ canvas.chart{position:absolute;inset:0;width:100%!important;height:100%!importan
 @media(max-width:600px){
   html{font-size:12.5px}
   .col-sett,.col-mese,.col-ytdeur{display:none}
-  .clima-grid{grid-template-columns:1fr}
+  .clima-amp-table th:nth-child(4),.clima-amp-table td:nth-child(4),
+  .clima-amp-table th:nth-child(5),.clima-amp-table td:nth-child(5){display:none}
 }
 @media(max-width:420px){
   .col-sett{display:none}
   .price-table tbody td{padding:6px 4px}
+  .clima-amp-table th:nth-child(3),.clima-amp-table td:nth-child(3){display:none}
 }
 </style>
 </head>
@@ -274,6 +285,8 @@ const BLOCCHI = [
   { key:'vol_cripto',   titolo:'Volatilità e criptovalute' },
 ];
 
+const _EU_BOND_SYMS = new Set(['IT2Y','IT5Y','IT10Y','IT30Y','DE2Y','DE10Y','FR10Y','SPREAD_IT_DE']);
+
 function statusDot(r) {
   const dot = r.mercato_aperto ?
     '<span class="dot dot-open" title="Aperto"></span>' :
@@ -281,7 +294,10 @@ function statusDot(r) {
   let label = r.ora_dato || '';
   if (r.ritardo_min === -1) { const pd = (r.data_dato||'').split('-'); label = `ieri ${pd[2]||''}/${pd[1]||''}`; }
   if (r.dato_fermo) return dot + `<span class="frozen-label">fermo ${r.dato_fermo_ore}</span>`;
-  return dot + `<span class="td-ora">${label}</span>`;
+  const isEuBond = _EU_BOND_SYMS.has(r.simbolo);
+  const chiusuraTag = (!r.mercato_aperto && isEuBond)
+    ? ' <span style="color:var(--txt3);font-size:.65rem">chiusura</span>' : '';
+  return dot + `<span class="td-ora">${label}${chiusuraTag}</span>`;
 }
 
 function isTasso(r) {
@@ -343,54 +359,106 @@ function tableHtml(rows, showYtdEur, oggiLabel, showBase) {
 function climaHtml(c) {
   if (!c) return '';
   const b = c.breadth || {};
-  const pct_su = b.in_rialzo_settimana_pct ?? 0;
-  const n = b.n || 144;
-  const nSu = Math.round(pct_su * n / 100);
-  const nGiu = n - nSu;
-  const s = c.settori || {};
-  const settRow = (arr) => (arr||[]).map(x =>
-    `<div class="settori-row"><span>${x.nome}</span><span>${fmtPct(x.var)}</span></div>`
-  ).join('');
+  const per = b.per_area || {};
+  const s   = c.settori  || {};
+
+  // ── Ampiezza table ──────────────────────────────────────────────────────
+  function fmtAmp(v) {
+    if (v == null || isNaN(v)) return '<span class="na">–</span>';
+    return `${fmtN(v,1)}%`;
+  }
+  function giudHtml(g) {
+    if (!g) return '<span class="na">–</span>';
+    const cls = g.includes('rialz') ? 'up' : g.includes('ribass') ? 'dn' : 'neu';
+    return `<span class="giud ${cls}">${g}</span>`;
+  }
+  function ampRow(label, d) {
+    if (!d) return '';
+    return `<tr>
+      <td>${label}</td>
+      <td>${fmtAmp(d.in_rialzo_1d_pct)}</td>
+      <td>${fmtAmp(d.in_rialzo_settimana_pct)}</td>
+      <td>${fmtAmp(d.titoli_sopra_mm50_pct)}</td>
+      <td>${fmtAmp(d.titoli_sopra_mm200_pct)}</td>
+      <td style="white-space:nowrap">${d.nuovi_massimi_52s ?? '–'}&thinsp;/&thinsp;${d.nuovi_minimi_52s ?? '–'}</td>
+      <td>${giudHtml(d.giudizio)}</td>
+    </tr>`;
+  }
+  const bTotal = {
+    in_rialzo_1d_pct:       b.in_rialzo_1d_pct,
+    in_rialzo_settimana_pct:b.in_rialzo_settimana_pct,
+    titoli_sopra_mm50_pct:  b.titoli_sopra_mm50_pct,
+    titoli_sopra_mm200_pct: b.titoli_sopra_mm200_pct,
+    nuovi_massimi_52s:      b.nuovi_massimi_52s,
+    nuovi_minimi_52s:       b.nuovi_minimi_52s,
+    giudizio:               b.giudizio,
+  };
+  const ampTable = `<table class="clima-amp-table">
+    <thead><tr>
+      <th style="text-align:left">Mercato</th>
+      <th>Oggi</th>
+      <th>Da ven.</th>
+      <th>Sopra MM50</th>
+      <th>Sopra MM200</th>
+      <th>Massimi/minimi 52s</th>
+      <th>Giudizio</th>
+    </tr></thead>
+    <tbody>
+      ${ampRow(`Tutte (${b.n || 144})`, bTotal)}
+      ${ampRow(`USA (${per.USA?.n || 55})`,       per.USA)}
+      ${ampRow(`Europa (${per.Europa?.n || 49})`, per.Europa)}
+      ${ampRow(`Italia (${per.Italia?.n || 40})`, per.Italia)}
+    </tbody>
+  </table>`;
+
+  // ── Sector tables ────────────────────────────────────────────────────────
+  function fmtDate(iso) { if (!iso) return ''; const p=iso.split('-'); return p.length===3?`${p[2]}/${p[1]}`:iso; }
+
+  function settRowHtml(r) {
+    const sym = r.simbolo || r.simbolo_pri || '';
+    const nome = (r.settore||sym).replace(/'/g,"\\'");
+    return `<tr onclick="openModal('${sym}','${nome}')">
+      <td class="td-nome">${r.settore||sym}<span class="sett-simbolo">${sym}</span></td>
+      <td>${fmtPct(r.var_oggi)}</td>
+      <td class="col-sett">${fmtPct(r.var_sett)}</td>
+      <td class="col-mese">${fmtPct(r.var_1m)}</td>
+      <td>${fmtPct(r.var_ytd)}</td>
+      <td class="td-status"><span class="td-ora">${fmtDate(r.data)}</span></td>
+    </tr>`;
+  }
+
+  function settTable(rows, title) {
+    if (!rows?.length) return '';
+    return `<div class="clima-sub-title">${title}</div>
+    <table class="price-table" style="margin-bottom:4px">
+      <thead><tr>
+        <th style="text-align:left">Settore</th>
+        <th>Oggi<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da chius. ieri</span></th>
+        <th class="col-sett settori-th-sett">Settimana<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da ven. scorso</span></th>
+        <th class="col-mese">Mese<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da fine mese prec.</span></th>
+        <th>YTD<br><span style="font-weight:400;text-transform:none;letter-spacing:0">da 31/12/2025</span></th>
+        <th>Data</th>
+      </tr></thead>
+      <tbody>${rows.map(settRowHtml).join('')}</tbody>
+    </table>`;
+  }
+
+  // Sort sectors by var_sett desc (best first); preserve original order if var_sett absent
+  const usaRows = s.usa  || [];
+  const eurRows = s.eur  || [];
+
   function fmtVintage(iso) {
     if (!iso) return '';
     const p = iso.split('-');
-    return p.length === 3 ? ` al ${p[2]}/${p[1]}` : '';
+    return p.length === 3 ? ` · al ${p[2]}/${p[1]}` : '';
   }
-  return `<div class="clima-grid">
-    <div class="clima-box">
-      <h4>Ampiezza (${n} azioni)</h4>
-      <div class="clima-breadth">
-        <div class="breadth-bar"><div class="breadth-fill" style="width:${pct_su}%"></div></div>
-      </div>
-      <div style="display:flex;justify-content:space-between;margin-top:4px">
-        <span><span class="clima-num up">${nSu}</span> <span class="clima-sub">in rialzo</span></span>
-        <span><span class="clima-sub">${fmtN(b.titoli_sopra_mm200_pct,1)}% sopra MM200</span></span>
-        <span><span class="clima-num dn">${nGiu}</span> <span class="clima-sub">in calo</span></span>
-      </div>
-    </div>
-    <div class="clima-box">
-      <h4>Settori USA — settimana${fmtVintage(s.usa_vintage)}</h4>
-      <div style="margin-bottom:8px">
-        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">MIGLIORI</div>
-        ${settRow(s.usa_top3)}
-      </div>
-      <div>
-        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">PEGGIORI</div>
-        ${settRow(s.usa_bot3)}
-      </div>
-    </div>
-    <div class="clima-box">
-      <h4>Settori Europa — settimana${fmtVintage(s.eur_vintage)}</h4>
-      <div style="margin-bottom:8px">
-        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">MIGLIORI</div>
-        ${settRow(s.eur_top3)}
-      </div>
-      <div>
-        <div style="font-size:.65rem;color:var(--txt3);margin-bottom:3px">PEGGIORI</div>
-        ${settRow(s.eur_bot3)}
-      </div>
-    </div>
-  </div>`;
+
+  return `
+    <div class="clima-sub-title" style="padding-top:0">Ampiezza di mercato · da venerdì scorso</div>
+    ${ampTable}
+    ${settTable(usaRows,  `Settori USA${fmtVintage(s.usa_vintage)}`)}
+    ${settTable(eurRows,  `Settori Europa${fmtVintage(s.eur_vintage)}`)}
+  `;
 }
 
 function render(data) {
@@ -492,20 +560,20 @@ function drawChart(d) {
   const yS = v => pad.t + (1 - (v - minV) / range) * cH;
 
   // Grid
-  ctx.strokeStyle = '#2a2f42';
+  ctx.strokeStyle = '#E5E5E5';
   ctx.lineWidth = .5;
   for (let g = 0; g <= 4; g++) {
     const y = pad.t + (g/4)*cH;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
     const v = maxV - (g/4)*range;
-    ctx.fillStyle = '#5a6478';
+    ctx.fillStyle = '#6B6B6B';
     ctx.font = `${10 * window.devicePixelRatio / window.devicePixelRatio}px sans-serif`;
     ctx.textAlign = 'right';
     ctx.fillText(fmtN(v, v > 100 ? 0 : 3), pad.l - 4, y + 4);
   }
 
   // X axis labels (every ~20% of bars)
-  ctx.fillStyle = '#5a6478'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#6B6B6B'; ctx.textAlign = 'center';
   const step = Math.max(1, Math.floor(labels.length / 5));
   for (let i = 0; i < labels.length; i += step) {
     ctx.fillText(labels[i].slice(5), xS(i), H - 6);
@@ -522,15 +590,15 @@ function drawChart(d) {
     ctx.stroke();
   }
 
-  drawLine(closes, '#4f6ef7', 1.5);
-  drawLine(ma50,   '#f39c12', 1);
-  drawLine(ma200,  '#e74c3c', 1);
+  drawLine(closes, '#2563EB', 1.5);
+  drawLine(ma50,   '#D97706', 1);
+  drawLine(ma200,  '#DC2626', 1);
 
   // Legend
   ctx.font = `10px sans-serif`;
-  [[closes, '#4f6ef7', 'Prezzo'],
-   [ma50,   '#f39c12', 'MM50'],
-   [ma200,  '#e74c3c', 'MM200']].forEach(([,c,l], i) => {
+  [[closes, '#2563EB', 'Prezzo'],
+   [ma50,   '#D97706', 'MM50'],
+   [ma200,  '#DC2626', 'MM200']].forEach(([,c,l], i) => {
     ctx.fillStyle = c;
     ctx.fillRect(pad.l + i*70, pad.t - 12, 12, 2);
     ctx.fillText(l, pad.l + i*70 + 16, pad.t - 8);
