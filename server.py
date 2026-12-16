@@ -6219,30 +6219,65 @@ def _fetch_specchio_one(args):
         aperto      = _specchio_market_open(exchange, now_utc)
         ritardo_min = -1 if (aperto and trade_date < today.isoformat()) else None
 
-        # Mercato chiuso, solo futures (sym=*=F):
-        # ULTIMO = bar close della sessione più recente (= settlement ufficiale per futures ICE/CME).
-        # OGGI   = variazione vs bar close della sessione precedente.
-        # Per gli indici (^GSPC, ^N225 ecc.) non si applica: last_price è già la chiusura corretta.
-        _is_futures = sym.endswith('=F')
-        if not aperto and not is_rate and _is_futures:
-            # Bar close delle futures = settlement ufficiale (più affidabile di fast_info)
-            _settle   = _prev_bars[-1][1]
-            _settle_d = _prev_bars[-1][0]
-            prezzo_out = round(_settle, 4)
-            if len(_prev_bars) >= 2:
-                _pp           = _prev_bars[-2][1]   # settlement sessione precedente
-                _ppd          = _prev_bars[-2][0]
-                var_oggi      = pct(_settle, _pp)
-                base_out      = round(_pp, 4)
-                base_data_out = _ppd
+        # Regola unificata per tutti i futures (sym=*=F):
+        #   DATO VIVO   (aperto, trade oggi): ULTIMO = last_price live;
+        #               base OGGI = settlement ultima seduta chiusa (_prev_bars[-1]).
+        #   DATO FERMO  (chiuso OPPURE aperto ma trade_date < oggi):
+        #               ULTIMO = settlement ultima seduta disponibile;
+        #               base OGGI = settlement seduta precedente.
+        #               → dato_fermo=True, label "chius. DD/MM".
+        # Per indici, tassi, cambi e cripto il ramo è invariato.
+        _is_futures  = sym.endswith('=F')
+        _live_stale  = aperto and trade_date < today_str   # aperto ma nessun tick oggi
+        _dato_fermo_ore = None
+
+        if not is_rate and _is_futures:
+            # Per il mercato chiuso, prova a includere la barra di oggi se disponibile
+            # (settlement della seduta appena conclusa, ad es. TTF/BZ=F dopo le 17:30/23:00).
+            if not aperto:
+                _today_bars_fut = [(d, c) for d, c in zip(dates_all, closes_all)
+                                   if d == today_str]
+                _pb_full = _prev_bars + _today_bars_fut
             else:
-                var_oggi      = None
+                _today_bars_fut = []
+                _pb_full = _prev_bars
+
+            if _live_stale or not aperto:
+                # Nessun dato live: mostra ultimo settlement disponibile
+                _settle   = _pb_full[-1][1]
+                _settle_d = _pb_full[-1][0]
+                prezzo_out = round(_settle, 4)
+                if len(_pb_full) >= 2:
+                    _pp           = _pb_full[-2][1]
+                    _ppd          = _pb_full[-2][0]
+                    var_oggi      = pct(_settle, _pp)
+                    base_out      = round(_pp, 4)
+                    base_data_out = _ppd
+                else:
+                    var_oggi      = None
+                    base_out      = round(_settle, 4)
+                    base_data_out = _settle_d
+                var_sett = pct(_settle, week_p)
+                var_mese = pct(_settle, month_p)
+                var_ytd  = pct(_settle, yr_p)
+                # Fermo se stale (aperto senza dati live) o chiuso senza barra di oggi
+                _has_today = (not aperto) and bool(_today_bars_fut)
+                if _live_stale or not _has_today:
+                    _d_s = _dt.date.fromisoformat(_settle_d)
+                    _dato_fermo_ore = f'chius. {_d_s.day:02d}/{_d_s.month:02d}'
+            else:
+                # Dati live: prezzo in corso, base = settlement ultima seduta chiusa
+                _settle   = _prev_bars[-1][1]
+                _settle_d = _prev_bars[-1][0]
+                prezzo_out    = round(last_price, 4)
                 base_out      = round(_settle, 4)
                 base_data_out = _settle_d
-            var_sett = pct(_settle, week_p)
-            var_mese = pct(_settle, month_p)
-            var_ytd  = pct(_settle, yr_p)
+                var_oggi      = pct(last_price, _settle)
+                var_sett      = pct(last_price, week_p)
+                var_mese      = pct(last_price, month_p)
+                var_ytd       = pct(last_price, yr_p)
         else:
+            # Non-futures: comportamento originale (indici, tassi, cambi, cripto...)
             prezzo_out    = round(last_price, 4)
             base_out      = round(base_prev, 4)
             base_data_out = base_data
@@ -6266,8 +6301,8 @@ def _fetch_specchio_one(args):
             'ora_dato':       ora_dato,
             'mercato_aperto': aperto,
             'ritardo_min':    ritardo_min,
-            'dato_fermo':     False,
-            'dato_fermo_ore': None,
+            'dato_fermo':     _dato_fermo_ore is not None,
+            'dato_fermo_ore': _dato_fermo_ore,
             'var_oggi':       var_oggi,
             'var_oggi_tipo':  'pb' if is_rate else 'pct',
             'base_prev':      base_out,
