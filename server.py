@@ -6104,13 +6104,15 @@ def _fetch_specchio_one(args):
             _rm_prev = None
 
         # 2. Timestamp ultimo prezzo → ora italiana
-        ora_dato   = '--:--'
-        trade_date = today.isoformat()
+        ora_dato    = '--:--'
+        trade_date  = today.isoformat()
+        _rmt_dt_utc = None   # datetime UTC dell'ultimo tick (per calcolo età)
         try:
             info_d  = tk.info or {}
             rmt     = info_d.get('regularMarketTime')
             if rmt:
-                dt_utc = _dt.datetime.fromtimestamp(rmt, tz=_dt.timezone.utc)
+                dt_utc      = _dt.datetime.fromtimestamp(rmt, tz=_dt.timezone.utc)
+                _rmt_dt_utc = dt_utc
                 try:
                     import pytz as _tz
                     dt_local = dt_utc.astimezone(_tz.timezone('Europe/Rome'))
@@ -6219,6 +6221,50 @@ def _fetch_specchio_one(args):
         aperto      = _specchio_market_open(exchange, now_utc)
         ritardo_min = -1 if (aperto and trade_date < today.isoformat()) else None
 
+        # Età del timestamp del prezzo live (minuti); 9999 se non disponibile
+        _now_aware  = _dt.datetime.now(_dt.timezone.utc)
+        _rmt_age    = ((_now_aware - _rmt_dt_utc).total_seconds() / 60
+                       if _rmt_dt_utc is not None else 9999)
+
+        # Futures retry: barra di oggi mancante (chiuso) o prezzo live > 30 min
+        # (ICE/NYM: BZ=F e TTF=F aggiornano ogni 30-60 min su Yahoo Finance).
+        # Fetch breve con start=oggi: cache-key diverso → supera i dati stale.
+        _had_fresh_retry = False
+        if sym.endswith('=F'):
+            _needs_fresh = (
+                (aperto and (trade_date < today_str or _rmt_age > 30)) or
+                (not aperto and not any(d == today_str for d in dates_all))
+            )
+            if _needs_fresh:
+                try:
+                    _h_fr = yf.Ticker(sym).history(
+                        start=today_str,
+                        end=(today + _dt.timedelta(days=1)).isoformat(),
+                        auto_adjust=False)
+                    if _h_fr is not None and not _h_fr.empty:
+                        _h_fr = _h_fr.dropna(subset=['Close'])
+                        _d_fr = [_x.date().isoformat() for _x in _h_fr.index]
+                        _c_fr = list(_h_fr['Close'])
+                        if sym in _ROLL_BASIS_TABLE:
+                            for _sw, _bas in sorted(_ROLL_BASIS_TABLE[sym]):
+                                for _j, _dj in enumerate(_d_fr):
+                                    if _dj < _sw:
+                                        _c_fr[_j] += _bas
+                        _fr_today = [(_d, _c) for _d, _c in zip(_d_fr, _c_fr)
+                                     if _d == today_str]
+                        if _fr_today:
+                            if aperto:
+                                # Stale-live: aggiorna last_price dal bar di oggi
+                                last_price = _fr_today[-1][1]
+                                trade_date = today_str
+                                _had_fresh_retry = True
+                            else:
+                                # Today-bar: aggiunge la barra a dates_all/closes_all
+                                dates_all  = dates_all  + [_fr_today[-1][0]]
+                                closes_all = closes_all + [_fr_today[-1][1]]
+                except Exception:
+                    pass
+
         # Regola unificata per tutti i futures (sym=*=F):
         #   DATO VIVO   (aperto, trade oggi): ULTIMO = last_price live;
         #               base OGGI = settlement ultima seduta chiusa (_prev_bars[-1]).
@@ -6228,7 +6274,11 @@ def _fetch_specchio_one(args):
         #               → dato_fermo=True, label "chius. DD/MM".
         # Per indici, tassi, cambi e cripto il ramo è invariato.
         _is_futures  = sym.endswith('=F')
-        _live_stale  = aperto and trade_date < today_str   # aperto ma nessun tick oggi
+        # Stale se trade di ieri OPPURE futures con rmt > 30 min senza retry riuscito
+        _live_stale  = aperto and (
+            trade_date < today_str or
+            (_is_futures and _rmt_age > 30 and not _had_fresh_retry)
+        )
         _dato_fermo_ore = None
 
         if not is_rate and _is_futures:
