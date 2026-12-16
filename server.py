@@ -6820,9 +6820,11 @@ def _handle_specchio_api():
 
     with _specchio_cache_lock:
         _specchio_cache_data = out
-        # Short TTL (30s) until CNBC bond data is populated, normal TTL otherwise
+        # Short TTL (30s) until both bond data (CNBC) and yfinance data are ready
         bonds_ready = sum(1 for r in out.get('tassi', []) if r.get('prezzo') is not None) >= 3
-        _specchio_cache_ts = time.time() if bonds_ready else time.time() - (ttl - 30)
+        yf_ready = bool(out.get('vol_cripto')) and bool(out.get('materie_prime'))
+        all_ready = bonds_ready and yf_ready
+        _specchio_cache_ts = time.time() if all_ready else time.time() - (ttl - 30)
     return out
 
 
