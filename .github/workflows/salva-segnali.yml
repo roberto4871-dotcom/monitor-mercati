@@ -370,21 +370,34 @@ jobs:
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
-          # Specchio: salva solo se valido (ha almeno le chiavi principali)
-          python3 -c "
-import json, sys
+          # Specchio: salva solo se completo; se incompleto mantiene il precedente
+          python3 - <<'PYEOF'
+import json, shutil, os
+
+NEW  = '/tmp/specchio.json'
+DEST = 'specchio/ultimo.json'
+REQUIRED_SECTIONS = ['italia', 'europa', 'usa', 'asia', 'tassi', 'cambi', 'materie_prime']
+
 try:
-    with open('/tmp/specchio.json') as f:
+    with open(NEW) as f:
         d = json.load(f)
-    if d.get('italia') or d.get('europa'):
-        import shutil; shutil.copy('/tmp/specchio.json', 'specchio/ultimo.json')
-        rows = sum(len(d.get(k,[]) or []) for k in ('italia','europa','usa','asia'))
-        print(f'specchio/ultimo.json salvato ({rows} righe)')
+
+    missing = [k for k in REQUIRED_SECTIONS if not d.get(k)]
+    tassi_ok = sum(1 for r in d.get('tassi', []) if r.get('prezzo') is not None) >= 3
+    rows = sum(len(d.get(k, []) or []) for k in REQUIRED_SECTIONS)
+
+    if missing:
+        print(f'specchio INCOMPLETO (sezioni mancanti: {missing}), mantengo precedente')
+    elif not tassi_ok:
+        print(f'specchio: troppi tassi null, mantengo precedente')
+    elif rows < 20:
+        print(f'specchio: solo {rows} righe, mantengo precedente')
     else:
-        print('specchio non valido, skip')
+        shutil.copy(NEW, DEST)
+        print(f'specchio/ultimo.json aggiornato ({rows} righe, generato_il={d.get("generato_il","?")})')
 except Exception as e:
     print(f'specchio skip: {e}')
-"
+PYEOF
 
           # Genera stato.json
           python3 - <<'PYEOF'

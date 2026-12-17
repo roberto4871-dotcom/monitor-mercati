@@ -7619,7 +7619,20 @@ def _handle_specchio_api(_force=False):
         return bool(a.get('yield') and b.get('yield'))
 
     _ref_btp10_yld  = _cnbc_it.get('yield')
-    _ref_bund10_yld = _cnbc_de.get('yield') if _cnbc_ts_ok(_cnbc_it, _cnbc_de) else None
+    # DE10Y: usa il dato CNBC direttamente, senza vincolo di sincronizzazione.
+    # Il vincolo dei 15 min era pensato per lo spread intraday; a chiusura
+    # i timestamp di IT10Y e DE10Y divergono naturalmente (mercati diversi).
+    _ref_bund10_yld = _cnbc_de.get('yield')
+    _bund10_dato_fermo = False
+    _bund10_hist_date  = None
+    if _ref_bund10_yld is None:
+        # Fallback: ultimo valore noto da _cnbc_bond_hist (es. CNBC irraggiungibile)
+        with _cnbc_bond_hist_lock:
+            _hist_de = dict(_cnbc_bond_hist.get('DE10Y-DE', {}))
+        if _hist_de:
+            _bund10_hist_date  = max(_hist_de.keys())
+            _ref_bund10_yld    = _hist_de[_bund10_hist_date]
+            _bund10_dato_fermo = True
     _ref_oat10_yld  = _cnbc_fr.get('yield')
 
     # Fallback BTP: ISIN bond monitor se CNBC non disponibile
@@ -7736,7 +7749,7 @@ def _handle_specchio_api(_force=False):
     _use_cnbc_it2  = _cnbc_it2.get('yield')  is not None
     _use_cnbc_it5  = _cnbc_it5.get('yield')  is not None
     _use_cnbc_it30 = _cnbc_it30.get('yield') is not None
-    _use_cnbc_de   = _cnbc_de.get('yield')   is not None and _cnbc_ts_ok(_cnbc_it, _cnbc_de)
+    _use_cnbc_de   = _cnbc_de.get('yield')   is not None   # senza vincolo ts_ok
     _use_cnbc_de2  = _cnbc_de2.get('yield')  is not None
     _use_cnbc_fr   = _cnbc_fr.get('yield')   is not None
 
@@ -7762,8 +7775,9 @@ def _handle_specchio_api(_force=False):
              'riferimento a 2 anni',
              False, 'DE2Y-DE' if _use_cnbc_de2 else None),
         ('DE10Y', 'Bund 10 anni', 10.0, 'Bund', _ref_bund10_yld,
-             _REF_BUND10['nome'] if _use_cnbc_de else None,
-             True, 'DE10Y-DE' if _use_cnbc_de else None),
+             _REF_BUND10['nome'],   # nota sempre presente (anche se da storico)
+             False,                 # mai sparire: mostra anche dato fermo/storico
+             'DE10Y-DE' if _use_cnbc_de else None),
         ('FR10Y', 'OAT 10 anni',  10.0, 'OAT',  _ref_oat10_yld,
              'OAT 25/11/2036 3%' if _use_cnbc_fr else None,
              False, 'FR10Y-FR' if _use_cnbc_fr else None),
@@ -7789,7 +7803,11 @@ def _handle_specchio_api(_force=False):
             print(f'[specchio tassi] {sim}: nessun dato dalla curva bond')
             continue
         if direct_yld is not None:
-            entry['fonte'] = 'CNBC'
+            entry['fonte'] = 'CNBC' if not (sim == 'DE10Y' and _bund10_dato_fermo) else 'storico'
+        # DE10Y da storico (_cnbc_bond_hist): marca come dato fermo
+        if sim == 'DE10Y' and _bund10_dato_fermo and _bund10_hist_date:
+            entry['dato_fermo']     = True
+            entry['dato_fermo_ore'] = _bund10_hist_date
         _bond_yields[sim] = entry['prezzo']
         tassi_blocco.append(entry)
 
@@ -7799,8 +7817,7 @@ def _handle_specchio_api(_force=False):
     bund10_v = _bond_yields.get('DE10Y')
     _spread_val = round((btp10_v - bund10_v) * 100, 1) if (btp10_v and bund10_v) else None
     _spread_nota = (f"{_REF_BTP10['nome']} · {_REF_BUND10['nome']}"
-                    if (_use_cnbc_it and _use_cnbc_de) else
-                    'BTP e Bund non sincronizzati' if btp10_v else 'dalla curva')
+                    if (btp10_v and bund10_v) else 'dalla curva')
     # Spread variations: (IT10Y - DE10Y) change in bp at each reference date
     _sp_oggi = _sp_sett = _sp_mese = _sp_ytd = None
     _sp_ref_fri = _sp_ref_mese = _sp_ref_ytd = None
