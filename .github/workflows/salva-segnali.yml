@@ -400,21 +400,27 @@ try:
     elif rows < 20:
         print(f'specchio: solo {rows} righe, mantengo precedente')
     else:
-        # Preserva _bund_sync precedente se il nuovo non ce l'ha.
-        # Dopo riavvio serale il server non cattura sincronie BTP/Bund →
-        # _bund_sync=None. Manteniamo il valore del run di chiusura (17:40 CET)
-        # catturato durante le ore di mercato.
-        if not d.get('_bund_sync') and os.path.exists(DEST):
+        # Preserva campi persistenti dal file precedente se il nuovo non li ha.
+        # Il run delle 15:40 UTC precede la finestra snapshot (16:20-16:45 UTC in inverno):
+        # se salva prima che lo snapshot venga catturato, il file perderebbe i dati
+        # di chiusura. Preserviamo _bund_sync, _official_snap e _official_snap_prev
+        # in modo che un riavvio serale trovi sempre la base corretta.
+        PRESERVE_KEYS = ['_bund_sync', '_official_snap', '_official_snap_prev']
+        needs_rewrite = False
+        if os.path.exists(DEST):
             try:
                 with open(DEST) as f_old:
                     old_d = json.load(f_old)
-                if old_d.get('_bund_sync'):
-                    d['_bund_sync'] = old_d['_bund_sync']
-                    print(f'  _bund_sync preservato dal precedente: {d["_bund_sync"]}')
-                    with open(NEW, 'w') as f_new:
-                        json.dump(d, f_new, ensure_ascii=False)
+                for key in PRESERVE_KEYS:
+                    if not d.get(key) and old_d.get(key):
+                        d[key] = old_d[key]
+                        print(f'  {key} preservato dal precedente')
+                        needs_rewrite = True
             except Exception as _e:
-                print(f'  _bund_sync preserve fallito: {_e}')
+                print(f'  preserve fallito: {_e}')
+        if needs_rewrite:
+            with open(NEW, 'w') as f_new:
+                json.dump(d, f_new, ensure_ascii=False)
         shutil.copy(NEW, DEST)
         print(f'specchio/ultimo.json aggiornato ({rows} righe, {tassi_con_prezzo} tassi, generato_il={d.get("generato_il","?")})')
 except Exception as e:

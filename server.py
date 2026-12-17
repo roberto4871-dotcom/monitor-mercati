@@ -7724,10 +7724,9 @@ def _handle_specchio_api(_force=False):
             _bond_ora       = _cnbc_ref_ts.strftime('%H:%M')
         except Exception:
             pass
-    # Se mercato chiuso ma snapshot mancante: segnala "OTC HH:MM" per ogni riga
-    # così l'utente sa che non è la chiusura ufficiale
+    # Se mercato chiuso ma snapshot mancante: segnala l'orario OTC in chiaro
     if _eu_mkt_closed and not _use_snap and _bond_ora != 'chius. 17:30':
-        _bond_ora = f'OTC {_bond_ora}'
+        _bond_ora = f'dopo la chiusura, ore {_bond_ora}'
 
     def _bond_hist_lookup(cnbc_sym, ref_str):
         """Walk backward up to 4 days to find nearest available yield in history."""
