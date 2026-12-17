@@ -1,13 +1,9 @@
 {
-  "generato_il": "2026-12-17T05:39:38+01:00",
+  "generato_il": "2026-12-17T05:56:35+01:00",
   "dati_al": "2026-12-16",
   "n": 143,
-  "mancanti": [
-    {
-      "simbolo": "BPSO.MI",
-      "motivo": "escluso per storia corta (mercato.json esclusi_per_storia)"
-    }
-  ],
+  "mancanti": [],
+  "isin_avvisi": null,
   "titoli": [
     {
       "simbolo": "NOKIA.HE",
@@ -144,7 +140,7 @@
     {
       "simbolo": "TTE.PA",
       "nome": "TotalEnergies",
-      "isin": "FR0014000MR3",
+      "isin": "FR0000120271",
       "area": "Europa",
       "borsa": "Euronext Paris",
       "valuta": "EUR",
@@ -226,7 +222,7 @@
       "capitalizzazione": 30.99,
       "pe_storico": 13.8,
       "pe_atteso": 12.2,
-      "rendimento_dividendo": 3.46,
+      "rendimento_dividendo": 3.49,
       "beta": 0.31
     },
     {
@@ -446,7 +442,7 @@
       "capitalizzazione": 139.06,
       "pe_storico": 16.7,
       "pe_atteso": 16.5,
-      "rendimento_dividendo": 1.96,
+      "rendimento_dividendo": 1.98,
       "beta": 0.74
     },
     {
@@ -488,7 +484,7 @@
       "forza": null,
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 55.59,
-      "pe_storico": 25.8,
+      "pe_storico": 25.7,
       "pe_atteso": 22.5,
       "rendimento_dividendo": 1.35,
       "beta": 0.28
@@ -672,7 +668,7 @@
     {
       "simbolo": "UNA.AS",
       "nome": "Unilever",
-      "isin": "GB00B10RZP18",
+      "isin": "GB00B10RZP78",
       "area": "Europa",
       "borsa": "Euronext Amsterdam",
       "valuta": "EUR",
@@ -886,7 +882,7 @@
       "capitalizzazione": 72.12,
       "pe_storico": 10.9,
       "pe_atteso": 8.6,
-      "rendimento_dividendo": 4.37,
+      "rendimento_dividendo": 4.45,
       "beta": 0.91
     },
     {
@@ -1238,7 +1234,7 @@
       "capitalizzazione": 30.65,
       "pe_storico": 31.1,
       "pe_atteso": 23.8,
-      "rendimento_dividendo": 2.97,
+      "rendimento_dividendo": 3.04,
       "beta": 0.76
     },
     {
@@ -1500,7 +1496,7 @@
       "forza": "Medio",
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 187.65,
-      "pe_storico": 22.9,
+      "pe_storico": 22.3,
       "pe_atteso": 18.4,
       "rendimento_dividendo": 2.18,
       "beta": 1.34
@@ -2300,7 +2296,7 @@
     {
       "simbolo": "BMED.MI",
       "nome": "Banca Mediolanum",
-      "isin": "IT0001279501",
+      "isin": "IT0004776628",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -2344,7 +2340,7 @@
     {
       "simbolo": "BMPS.MI",
       "nome": "Monte Paschi Siena",
-      "isin": null,
+      "isin": "IT0005508921",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -2388,7 +2384,7 @@
     {
       "simbolo": "BAMI.MI",
       "nome": "Banco BPM",
-      "isin": null,
+      "isin": "IT0005218380",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -2476,7 +2472,7 @@
     {
       "simbolo": "BC.MI",
       "nome": "Brunello Cucinelli",
-      "isin": "IT0001764670",
+      "isin": "IT0004764699",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -2564,7 +2560,7 @@
     {
       "simbolo": "CPR.MI",
       "nome": "Campari",
-      "isin": "IT0004832113",
+      "isin": "NL0015435975",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -2734,7 +2730,7 @@
       "capitalizzazione": 63.76,
       "pe_storico": 15.4,
       "pe_atteso": 7.6,
-      "rendimento_dividendo": 4.77,
+      "rendimento_dividendo": 4.94,
       "beta": 0.25
     },
     {
@@ -2916,7 +2912,7 @@
     {
       "simbolo": "IP.MI",
       "nome": "Interpump Group",
-      "isin": "IT0003210235",
+      "isin": "IT0001078911",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -3092,7 +3088,7 @@
     {
       "simbolo": "IVG.MI",
       "nome": "Iveco Group",
-      "isin": "NL0015000IY2",
+      "isin": "NL0015000LU4",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -3268,7 +3264,7 @@
     {
       "simbolo": "NEXI.MI",
       "nome": "Nexi",
-      "isin": "IT0014013187",
+      "isin": "IT0005366767",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -3488,7 +3484,7 @@
     {
       "simbolo": "SPM.MI",
       "nome": "Saipem",
-      "isin": "IT0000068525",
+      "isin": "IT0005495657",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -3658,7 +3654,7 @@
       "capitalizzazione": 39.11,
       "pe_storico": 69.6,
       "pe_atteso": 15.8,
-      "rendimento_dividendo": 0.9,
+      "rendimento_dividendo": 0.82,
       "beta": 1.55
     },
     {
@@ -3840,7 +3836,7 @@
     {
       "simbolo": "UNI.MI",
       "nome": "Unipol",
-      "isin": "IT0004827447",
+      "isin": "IT0004810054",
       "area": "Italia",
       "borsa": "Borsa Italiana",
       "valuta": "EUR",
@@ -4236,7 +4232,7 @@
     {
       "simbolo": "ASML",
       "nome": "ASML Holding",
-      "isin": "NL0010273215",
+      "isin": "USN070592100",
       "area": "USA",
       "borsa": "NYSE/NASDAQ",
       "valuta": "USD",
@@ -4316,9 +4312,9 @@
       "forza": "Debole",
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 151.1,
-      "pe_storico": 12.1,
+      "pe_storico": 12.0,
       "pe_atteso": 8.7,
-      "rendimento_dividendo": 4.98,
+      "rendimento_dividendo": 4.95,
       "beta": 0.46
     },
     {
@@ -4668,9 +4664,9 @@
       "forza": null,
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 90.87,
-      "pe_storico": 8.3,
+      "pe_storico": 8.1,
       "pe_atteso": 7.2,
-      "rendimento_dividendo": 5.12,
+      "rendimento_dividendo": 5.16,
       "beta": 0.66
     },
     {
@@ -4756,9 +4752,9 @@
       "forza": null,
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 1185.68,
-      "pe_storico": 44.3,
+      "pe_storico": 43.2,
       "pe_atteso": 26.0,
-      "rendimento_dividendo": 0.59,
+      "rendimento_dividendo": 0.6,
       "beta": 0.4
     },
     {
@@ -5020,9 +5016,9 @@
       "forza": null,
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 610.25,
-      "pe_storico": 39.4,
+      "pe_storico": 38.5,
       "pe_atteso": 22.5,
-      "rendimento_dividendo": 2.1,
+      "rendimento_dividendo": 2.11,
       "beta": 0.2
     },
     {
@@ -5066,7 +5062,7 @@
       "capitalizzazione": 775.46,
       "pe_storico": 12.2,
       "pe_atteso": 11.4,
-      "rendimento_dividendo": 2.27,
+      "rendimento_dividendo": 2.26,
       "beta": 1.03
     },
     {
@@ -5152,9 +5148,9 @@
       "forza": null,
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 196.91,
-      "pe_storico": 22.7,
+      "pe_storico": 22.1,
       "pe_atteso": 20.5,
-      "rendimento_dividendo": 2.73,
+      "rendimento_dividendo": 2.77,
       "beta": 0.4
     },
     {
@@ -5286,7 +5282,7 @@
       "capitalizzazione": 909.98,
       "pe_storico": 10.0,
       "pe_atteso": 3.9,
-      "rendimento_dividendo": 0.08,
+      "rendimento_dividendo": 0.07,
       "beta": 2.46
     },
     {
@@ -5460,9 +5456,9 @@
       "forza": "Medio",
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 2958.72,
-      "pe_storico": 13.3,
+      "pe_storico": 13.2,
       "pe_atteso": 7.4,
-      "rendimento_dividendo": 0.84,
+      "rendimento_dividendo": 0.81,
       "beta": 2.32
     },
     {
@@ -5594,7 +5590,7 @@
       "capitalizzazione": 185.47,
       "pe_storico": 17.5,
       "pe_atteso": 15.9,
-      "rendimento_dividendo": 4.31,
+      "rendimento_dividendo": 4.35,
       "beta": 0.3
     },
     {
@@ -5856,7 +5852,7 @@
       "forza": null,
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 216.47,
-      "pe_storico": 100.8,
+      "pe_storico": 103.2,
       "pe_atteso": 68.2,
       "rendimento_dividendo": null,
       "beta": 2.68
@@ -5946,7 +5942,7 @@
       "capitalizzazione": 1729.17,
       "pe_storico": 21.6,
       "pe_atteso": 14.2,
-      "rendimento_dividendo": 1.27,
+      "rendimento_dividendo": 1.21,
       "beta": 1.24
     },
     {
@@ -6032,9 +6028,9 @@
       "forza": null,
       "data_fondamentali": "2026-12-16",
       "capitalizzazione": 249.7,
-      "pe_storico": 33.9,
+      "pe_storico": 35.4,
       "pe_atteso": 23.2,
-      "rendimento_dividendo": 2.35,
+      "rendimento_dividendo": 2.23,
       "beta": 1.39
     },
     {
@@ -6078,7 +6074,7 @@
       "capitalizzazione": 303.64,
       "pe_storico": 19.3,
       "pe_atteso": 14.4,
-      "rendimento_dividendo": 2.75,
+      "rendimento_dividendo": 2.74,
       "beta": 0.56
     },
     {
