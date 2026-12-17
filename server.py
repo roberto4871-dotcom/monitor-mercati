@@ -5509,16 +5509,81 @@ def _safe_div(v, digits=4):
     except Exception:
         return None
 
-def _div_tipo(amount, regular_pool):
-    if not regular_pool or amount is None:
-        return 'ordinario'
-    med = sorted(regular_pool)[len(regular_pool) // 2]
-    return 'straordinario' if med > 0 and amount > med * 1.6 else 'ordinario'
+_DIV_EU_IT = {'MI','PA','DE','AS','BR','HE','MC','CO','OL','ST','LS','LN'}
+
+def _div_suffix(sym):
+    return sym.rsplit('.', 1)[-1] if '.' in sym else ''
+
+def _div_is_eu_it(sym):
+    return _div_suffix(sym) in _DIV_EU_IT
+
+def _div_tipo_by_month(month, freq, sym):
+    if _div_is_eu_it(sym) and abs(round(freq) - 2) == 0:
+        return 'saldo' if month <= 6 else 'acconto'
+    return 'ordinario'
+
+def _div_classify(hist, freq, sym):
+    # Timing-based straordinario using last-8 median + 60-day hard cap
+    tipos = []
+    if not hist:
+        return tipos
+    recent8 = hist[-min(len(hist), 8):]
+    if len(recent8) >= 2:
+        rg = [(recent8[i][0] - recent8[i-1][0]).days for i in range(1, len(recent8))]
+        normal = [g for g in rg if g <= 400]
+        med_gap = sorted(normal)[len(normal)//2] if normal else sorted(rg)[len(rg)//2]
+    else:
+        med_gap = max(1, round(365 / freq))
+    for i, (d, v) in enumerate(hist):
+        if i == 0:
+            tipos.append(_div_tipo_by_month(d.month, freq, sym))
+        else:
+            gap = (d - hist[i-1][0]).days
+            if med_gap > 20 and gap < med_gap * 0.5 and gap < 60:
+                tipos.append('straordinario')
+            else:
+                tipos.append(_div_tipo_by_month(d.month, freq, sym))
+    return tipos
+
+def _div_project_yoy(hist_nonextr, today, sym, freq):
+    if not hist_nonextr:
+        return None
+    last_d, last_v = hist_nonextr[-1]
+    cycle_days = max(14, round(365 / max(1, freq)))
+    target_ref = last_d + datetime.timedelta(days=cycle_days - 365)
+    best, best_days = None, 999
+    for d, v in hist_nonextr:
+        diff = abs((d - target_ref).days)
+        if diff < best_days and diff <= 55:
+            best, best_days = (d, v), diff
+    if best is None:
+        best = hist_nonextr[-1]
+    ref_d, ref_v = best
+    next_d = ref_d + datetime.timedelta(days=365)
+    wd = ref_d.weekday()
+    while next_d.weekday() != wd:
+        next_d += datetime.timedelta(days=1)
+    while next_d <= today:
+        next_d += datetime.timedelta(days=cycle_days)
+        while next_d.weekday() != wd:
+            next_d += datetime.timedelta(days=1)
+    suffix = _div_suffix(sym)
+    pay_offset = 28 if suffix in ('MI','PA','DE','AS','MC','L','BR','HE') else 14
+    tipo = _div_tipo_by_month(next_d.month, freq, sym)
+    return {
+        'stacco': str(next_d),
+        'pagamento': str(next_d + datetime.timedelta(days=pay_offset)),
+        'lordo': ref_v,
+        'tipo': tipo,
+        'stato': 'stimato',
+        'importo_da_deliberare': True,
+        'fonte': 'proiezione-yoy',
+    }
 
 def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
     today = datetime.date.today()
     cutoff = today - datetime.timedelta(days=365)
-    today_str  = str(today)
+    today_str = str(today)
     try:
         tk  = yf.Ticker(sym)
         inf = tk.info or {}
@@ -5535,20 +5600,34 @@ def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
                     hist.append((d, a))
         hist.sort(key=lambda x: x[0])
 
-        last_12m = [(d, v) for d, v in hist if d >= cutoff]
-        total_12m = _safe_div(sum(v for _, v in last_12m))
-        rend_12m  = _safe_div(total_12m / chiusura_eur * 100, 2) if chiusura_eur and total_12m else None
-
-        recent_v = [v for d, v in hist[-8:]]
-        if recent_v:
-            med_v = sorted(recent_v)[len(recent_v) // 2]
-            regular_pool = [v for v in recent_v if v <= med_v * 1.4]
+        # Frequency from recent gaps (20-300 days), excluding old-history bias
+        recent9 = hist[-min(len(hist), 9):]
+        if len(recent9) >= 3:
+            rg = [(recent9[i][0]-recent9[i-1][0]).days for i in range(1, len(recent9))]
+            normal_rg = [g for g in rg if 20 < g <= 300]
+            if not normal_rg:
+                normal_rg = [g for g in rg if g > 10] or rg
+            avg_gap = sum(normal_rg) / len(normal_rg)
+        elif len(recent9) >= 2:
+            avg_gap = (recent9[-1][0] - recent9[0][0]).days / (len(recent9)-1)
         else:
-            regular_pool = []
+            avg_gap = 365
+        freq = max(1, round(365/avg_gap)) if avg_gap > 0 else 1
 
-        ultimi = [{'data': str(d), 'lordo': v, 'tipo': _div_tipo(v, regular_pool)} for d, v in last_12m]
+        # Classify tipos (timing-based)
+        tipos = _div_classify(hist, freq, sym)
+        hist_typed = list(zip([t for _, t in [(d,v) for d,v in hist]], tipos)) if tipos else []
+        hist_typed = [(d, v, t) for (d, v), t in zip(hist, tipos)]
 
-        # Next ex-date from yfinance
+        last_12m = [(d, v, t) for d, v, t in hist_typed if d >= cutoff]
+        total_12m = _safe_div(sum(v for _, v, _ in last_12m))
+        ord_12m   = _safe_div(sum(v for _, v, t in last_12m if t != 'straordinario'))
+        rend_12m  = _safe_div(total_12m / chiusura_eur * 100, 2) if chiusura_eur and total_12m else None
+        rend_ord  = _safe_div(ord_12m / chiusura_eur * 100, 2) if chiusura_eur and ord_12m else rend_12m
+
+        ultimi = [{'data': str(d), 'lordo': v, 'tipo': t} for d, v, t in last_12m]
+
+        # prossimo: use yfinance exDividendDate if future
         ex_ts = inf.get('exDividendDate')
         ex_date = None
         if ex_ts:
@@ -5558,48 +5637,37 @@ def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
                 pass
 
         prossimo = None
-        suffix = sym.split('.')[-1] if '.' in sym else ''
-        pay_offset = 28 if suffix in ('MI', 'PA', 'DE', 'AS', 'MC', 'L', 'BR', 'HE') else 14
+        suffix = _div_suffix(sym)
+        pay_offset = 28 if suffix in ('MI','PA','DE','AS','MC','L','BR','HE') else 14
 
         if ex_date and ex_date > today:
             last_div_v = inf.get('lastDividendValue')
             next_a = _safe_div(float(last_div_v) * scale) if last_div_v else (hist[-1][1] if hist else None)
             days_ahead = (ex_date - today).days
-            stato = 'stimato' if (suffix in ('MI',) and days_ahead > 60) or days_ahead > 90 else 'deliberato'
+            stato = 'annunciato' if days_ahead <= 90 else 'stimato'
+            tipo_p = _div_tipo_by_month(ex_date.month, freq, sym)
             prossimo = {
-                'stacco': str(ex_date), 'pagamento': str(ex_date + datetime.timedelta(days=pay_offset)),
-                'lordo': next_a, 'tipo': _div_tipo(next_a, regular_pool),
-                'stato': stato, 'fonte': 'yfinance',
+                'stacco': str(ex_date),
+                'pagamento': str(ex_date + datetime.timedelta(days=pay_offset)),
+                'lordo': next_a, 'tipo': tipo_p,
+                'stato': stato, 'importo_da_deliberare': False, 'fonte': 'yfinance',
             }
         elif hist:
-            ord_hist = [(d, v) for d, v in hist if _div_tipo(v, regular_pool) == 'ordinario']
-            proj_h   = ord_hist if ord_hist else hist
-            proj_a   = proj_h[-1][1]
-            freq_h   = ord_hist if len(ord_hist) >= 2 else hist
-            if len(freq_h) >= 2:
-                gaps = [(freq_h[i][0] - freq_h[i-1][0]).days for i in range(1, len(freq_h))]
-                avg_g = sum(gaps[-4:]) / len(gaps[-4:])
-                freq  = round(365 / avg_g) if avg_g > 0 else 1
-            else:
-                freq = 1
-            interval = 91 if freq >= 4 else (182 if freq >= 2 else 365)
-            next_d = proj_h[-1][0] + datetime.timedelta(days=interval)
-            if next_d > today:
-                prossimo = {
-                    'stacco': str(next_d), 'pagamento': str(next_d + datetime.timedelta(days=pay_offset)),
-                    'lordo': proj_a, 'tipo': 'ordinario', 'stato': 'stimato', 'fonte': 'proiezione',
-                }
+            hist_nonextr = [(d, v) for d, v, t in hist_typed if t != 'straordinario']
+            prossimo = _div_project_yoy(hist_nonextr, today, sym, freq)
 
         if prossimo and prossimo.get('stacco') and prossimo['stacco'] <= today_str:
             prossimo = None
 
         return {'simbolo': sym, 'nome': nome, 'isin': isin, 'valuta': valuta,
                 'prossimo': prossimo, 'ultimi': ultimi,
-                'totale_12m': total_12m, 'rendimento_12m': rend_12m}
+                'totale_12m': total_12m, 'rendimento_12m': rend_12m,
+                'rendimento_ordinario_12m': rend_ord}
     except Exception as e:
         print(f'[dividendi] ERRORE {sym}: {e}', flush=True)
         return {'simbolo': sym, 'nome': nome, 'isin': isin, 'valuta': valuta,
-                'prossimo': None, 'ultimi': [], 'totale_12m': None, 'rendimento_12m': None}
+                'prossimo': None, 'ultimi': [], 'totale_12m': None,
+                'rendimento_12m': None, 'rendimento_ordinario_12m': None}
 
 def _handle_titoli_dividendi_api():
     with _dividendi_cache_lock:
@@ -5629,9 +5697,9 @@ def _handle_titoli_dividendi_api():
     avvisi = []
     for t in titoli_out:
         rend_az  = az_map.get(t['simbolo'], {}).get('rendimento_dividendo')
-        rend_div = t.get('rendimento_12m')
+        rend_div = t.get('rendimento_ordinario_12m') or t.get('rendimento_12m')
         if rend_az and rend_div and abs(rend_az - rend_div) > 1.0:
-            avvisi.append(f"{t['simbolo']}: azioni.json={rend_az}% vs dividendi={rend_div}% (diff {abs(rend_az-rend_div):.1f}pt)")
+            avvisi.append(f"{t['simbolo']}: azioni.json={rend_az}% vs div_ord={rend_div}% (diff {abs(rend_az-rend_div):.1f}pt)")
 
     result = {
         'generato_il': gen_il,
