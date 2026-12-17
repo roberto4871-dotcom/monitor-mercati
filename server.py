@@ -7954,13 +7954,23 @@ def _specchio_start():
     def _loop():
         # 1. Carica snapshot da dati-segnali (risposta istantanea al cold start)
         _specchio_startup_load()
-        # 2. Primo calcolo completo in background (40s, aggiorna la cache del punto 1)
+        # 2. Aspetta che il bond-refresh abbia caricato i dati CNBC (max 90s).
+        #    Il bond thread parte 10s dopo l'avvio e impiega ~20s per CNBC.
+        #    Senza questa attesa il primo calcolo usa _cnbc_data vuoto.
+        _t0 = time.time()
+        while time.time() - _t0 < 90:
+            with _bond_state_lock:
+                _ready = bool(_bond_state.get('cnbc_bonds'))
+            if _ready:
+                break
+            time.sleep(3)
+        # 3. Primo calcolo completo in background (aggiorna la cache del punto 1)
         try:
             _handle_specchio_api(_force=True)
             print('[specchio] primo calcolo completato')
         except Exception as e:
             print(f'[specchio] primo calcolo errore: {e}')
-        # 3. Loop continuo: 60s a mercati aperti, 600s a mercati chiusi
+        # 4. Loop continuo: 60s a mercati aperti, 600s a mercati chiusi
         while True:
             interval = 60 if _is_market_hours() else 600
             time.sleep(interval)
