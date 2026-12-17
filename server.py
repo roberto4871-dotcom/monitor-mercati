@@ -2980,7 +2980,7 @@ _AUTO_SYMBOLS_PLACEHOLDER = [
     ('^RUT','INDICE AZIONARIO','Russell 2000'),
     ('^KS11','INDICE AZIONARIO','KOSPI (Corea)'),
     ('^AEX','INDICE AZIONARIO','AEX Amsterdam'),
-    ('^MERV','INDICE AZIONARIO','Merval (Argentina)'),
+    ('MERV.BA','INDICE AZIONARIO','Merval (Argentina)'),
     ('^STI','INDICE AZIONARIO','Straits Times (Singap.)'),
     ('^GSPTSE','INDICE AZIONARIO','TSX Composite (Canada)'),
     ('PSEI.PS','INDICE AZIONARIO','PSEi (Filippine)'),
@@ -3018,7 +3018,7 @@ _AUTO_SYMBOLS_PLACEHOLDER = [
     ('PAVE.MI','INFRASTRUTTURA ENERGETICA AI','Gl.X U.S. Infrastructure Dev.'),
     ('NUCL.MI','INFRASTRUTTURA ENERGETICA AI','VanEck Uranium & Nuclear Tech.'),
     ('GEV','INFRASTRUTTURA ENERGETICA AI','GE Vernova'),
-    ('ENR.MI','INFRASTRUTTURA ENERGETICA AI','Siemens Energy'),
+    ('ENR.DE','INFRASTRUTTURA ENERGETICA AI','Siemens Energy'),
     ('ETN','INFRASTRUTTURA ENERGETICA AI','Eaton Corporation'),
     ('PWR','INFRASTRUTTURA ENERGETICA AI','Quanta Services'),
     ('XGLE.MI','ETF OBB. MIL','Xtrackers Eurozone Govt Bond (Acc)'),
@@ -3128,6 +3128,8 @@ _ROLL_BASIS_TABLE = {
     'ZC=F': [
         ('2026-12-14', 20.25),    # 13/12: Yahoo ZC=F già su ZCH27 dal 14/12 (445,75); spread +20,25
     ],
+    # CL=F: LTD 21/12/2026; switch_date attesa 22/12. Misurare spread CLF27-CLG27 il 21/12 e aggiungere:
+    # 'CL=F': [('2026-12-22', <basis>)],   # 21/12: CLF27=???, CLG27=??? → diff ???
 }
 
 # Calendario prossime scadenze futures (aggiornare man mano che si aggiungono righe a _ROLL_BASIS_TABLE)
