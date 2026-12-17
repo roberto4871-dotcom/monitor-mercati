@@ -400,6 +400,21 @@ try:
     elif rows < 20:
         print(f'specchio: solo {rows} righe, mantengo precedente')
     else:
+        # Preserva _bund_sync precedente se il nuovo non ce l'ha.
+        # Dopo riavvio serale il server non cattura sincronie BTP/Bund →
+        # _bund_sync=None. Manteniamo il valore del run di chiusura (17:40 CET)
+        # catturato durante le ore di mercato.
+        if not d.get('_bund_sync') and os.path.exists(DEST):
+            try:
+                with open(DEST) as f_old:
+                    old_d = json.load(f_old)
+                if old_d.get('_bund_sync'):
+                    d['_bund_sync'] = old_d['_bund_sync']
+                    print(f'  _bund_sync preservato dal precedente: {d["_bund_sync"]}')
+                    with open(NEW, 'w') as f_new:
+                        json.dump(d, f_new, ensure_ascii=False)
+            except Exception as _e:
+                print(f'  _bund_sync preserve fallito: {_e}')
         shutil.copy(NEW, DEST)
         print(f'specchio/ultimo.json aggiornato ({rows} righe, {tassi_con_prezzo} tassi, generato_il={d.get("generato_il","?")})')
 except Exception as e:
