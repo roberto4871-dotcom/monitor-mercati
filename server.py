@@ -7057,8 +7057,7 @@ def _specchio_startup_load():
             _specchio_cache_data = data
             _specchio_cache_ts   = 0.0  # forza ricalcolo alla prima iterazione del loop
         print('[specchio] snapshot caricato da dati-segnali (cold-start OK)')
-        # Ripristina _de10y_sync salvato dall'ultimo calcolo (evita fallback al
-        # Bund live dopo riavvio serale, finché il bond-refresh non cattura nuova sincronia)
+        # Ripristina _de10y_sync (fallback intraday spread sync)
         _bs = data.get('_bund_sync')
         if _bs and _bs.get('yield'):
             try:
@@ -7070,6 +7069,21 @@ def _specchio_startup_load():
                 print(f'[specchio] de10y_sync ripristinato: {_bs["yield"]} (ts={_bs.get("ts","?")})')
             except Exception as _e2:
                 print(f'[specchio] de10y_sync ripristino fallito: {_e2}')
+        # Ripristina snapshot chiusura ufficiale (prezzi e var_oggi corretti dopo riavvio)
+        _sn = data.get('_official_snap')
+        _sn_prev = data.get('_official_snap_prev')
+        if _sn and _sn.get('cnbc'):
+            with _bond_state_lock:
+                _bond_state['official_close_snap'] = _sn
+            print(f'[specchio] official_snap ripristinato: {_sn.get("date")} '
+                  f'IT10Y={_sn.get("cnbc",{}).get("IT10Y-IT",{}).get("yield")}')
+        if _sn_prev and _sn_prev.get('cnbc'):
+            with _bond_state_lock:
+                # Non sovrascrivere il seed 17/12 se il file ha un prev precedente
+                _existing_prev = _bond_state.get('official_close_snap_prev', {})
+                if not _existing_prev.get('cnbc') or _sn_prev.get('date', '') > _existing_prev.get('date', ''):
+                    _bond_state['official_close_snap_prev'] = _sn_prev
+                    print(f'[specchio] official_snap_prev ripristinato: {_sn_prev.get("date")}')
     except Exception as e:
         print(f'[specchio] startup load fallito: {e}')
 
@@ -7150,13 +7164,14 @@ _BOND_HIST_SEED = {
     #   Banque de France (FR10Y), TradingView Dec 29 (IT2Y/5Y/30Y), ECB AAA YC (DE2Y)
     # Nov 30 2026 & Dec 11 2026: ANSA (IT10Y/DE10Y/spread), Tradeweb (FR10Y),
     #   btpanalisi.it + ECB YC (IT2Y/5Y/30Y/DE2Y), Advisor Perspectives (US Treasury Dec 11)
-    'IT10Y-IT': {'2025-12-30': 3.52, '2026-11-30': 4.26, '2026-12-11': 4.13},
-    'IT2Y-IT':  {'2025-12-30': 2.30, '2026-11-30': 3.32, '2026-12-11': 3.19},
-    'IT5Y-IT':  {'2025-12-30': 2.89, '2026-11-30': 3.74, '2026-12-11': 3.61},
-    'IT30Y-IT': {'2025-12-30': 4.42, '2026-11-30': 4.88, '2026-12-11': 4.75},
-    'DE10Y-DE': {'2025-12-30': 2.86, '2026-11-30': 3.25, '2026-12-11': 3.12},
-    'DE2Y-DE':  {'2025-12-30': 2.05, '2026-11-30': 2.97, '2026-12-11': 2.88},
-    'FR10Y-FR': {'2025-12-30': 3.57, '2026-11-30': 4.64, '2026-12-11': 4.41},
+    # 17/12/2026: chiusure ufficiali MTS/ANSA verificate (IT10Y=4.20%, DE10Y=3.19%, spread=100.8pb)
+    'IT10Y-IT': {'2025-12-30': 3.52, '2026-11-30': 4.26, '2026-12-11': 4.13, '2026-12-17': 4.20},
+    'IT2Y-IT':  {'2025-12-30': 2.30, '2026-11-30': 3.32, '2026-12-11': 3.19, '2026-12-17': 3.44},
+    'IT5Y-IT':  {'2025-12-30': 2.89, '2026-11-30': 3.74, '2026-12-11': 3.61, '2026-12-17': 3.74},
+    'IT30Y-IT': {'2025-12-30': 4.42, '2026-11-30': 4.88, '2026-12-11': 4.75, '2026-12-17': 4.89},
+    'DE10Y-DE': {'2025-12-30': 2.86, '2026-11-30': 3.25, '2026-12-11': 3.12, '2026-12-17': 3.19},
+    'DE2Y-DE':  {'2025-12-30': 2.05, '2026-11-30': 2.97, '2026-12-11': 2.88, '2026-12-17': 3.08},
+    'FR10Y-FR': {'2025-12-30': 3.57, '2026-11-30': 4.64, '2026-12-11': 4.41, '2026-12-17': 4.53},
     # US Treasury ^TNX (from yfinance / Briefing.com / Advisor Perspectives)
     'TNX':      {'2025-12-30': 4.13, '2026-11-30': 4.93, '2026-12-11': 4.88},
 }
@@ -7605,10 +7620,12 @@ def _handle_specchio_api(_force=False):
     # Prezzi di mercato MOT/Euronext, stessa fonte usata dal Termometro.
     # Dati aggiornati dal thread di refresh bond (prezzo chiusura del giorno).
     with _bond_state_lock:
-        _bonds_snap = list(_bond_state.get('bonds') or [])
-        _bond_last_upd = _bond_state.get('last_update')
-        _cnbc_data = _bond_state.get('cnbc_bonds', {})
-        _de10y_sync = _bond_state.get('de10y_at_btp_sync')  # Bund all'ora del BTP
+        _bonds_snap         = list(_bond_state.get('bonds') or [])
+        _bond_last_upd      = _bond_state.get('last_update')
+        _cnbc_data          = _bond_state.get('cnbc_bonds', {})
+        _de10y_sync         = _bond_state.get('de10y_at_btp_sync')
+        _official_snap      = dict(_bond_state.get('official_close_snap') or {})
+        _official_snap_prev = dict(_bond_state.get('official_close_snap_prev') or {})
 
     _bond_curve = _bond_yield_curve(_bonds_snap) if _bonds_snap else {}
 
@@ -7632,7 +7649,29 @@ def _handle_specchio_api(_force=False):
             return abs((t_a - t_b).total_seconds()) <= 900
         return bool(a.get('yield') and b.get('yield'))
 
-    _ref_btp10_yld  = _cnbc_it.get('yield')
+    # Snapshot chiusura ufficiale: attivo dopo 15:55 UTC (17:55 CET, 25 min dopo chiusura europea)
+    # quando esiste uno snapshot di OGGI (catturato nella finestra 15:25-15:55 UTC).
+    # Prezzi e var_oggi da snapshot invece di CNBC OTC serale.
+    _now_utc_tmp   = datetime.datetime.utcnow()
+    _today_snap_s  = datetime.date.today().isoformat()
+    _eu_mkt_closed = (_now_utc_tmp.hour > 15 or (_now_utc_tmp.hour == 15 and _now_utc_tmp.minute >= 55))
+    _use_snap      = _eu_mkt_closed and _official_snap.get('date') == _today_snap_s
+
+    def _snap_yield(sym):
+        """Rendimento da snapshot chiusura (None se non disponibile o mercato aperto)."""
+        if _use_snap:
+            return _official_snap.get('cnbc', {}).get(sym, {}).get('yield')
+        return None
+
+    def _snap_var_oggi(cur_yld, sym):
+        """var_oggi come (snap_oggi - snap_ieri) × 100 pb; None se dati mancanti."""
+        if _use_snap and cur_yld is not None:
+            prev_y = _official_snap_prev.get('cnbc', {}).get(sym, {}).get('yield')
+            if prev_y is not None:
+                return round((cur_yld - prev_y) * 100, 1)
+        return None
+
+    _ref_btp10_yld  = _snap_yield('IT10Y-IT') or _cnbc_it.get('yield')
     # DE10Y: usa il dato CNBC direttamente, senza vincolo di sincronizzazione.
     # Il vincolo dei 15 min era pensato per lo spread intraday; a chiusura
     # i timestamp di IT10Y e DE10Y divergono naturalmente (mercati diversi).
@@ -7699,7 +7738,9 @@ def _handle_specchio_api(_force=False):
         """Return variation dict with bp changes AND absolute reference levels."""
         cnbc_d = _cnbc_data.get(cnbc_sym, {})
         chg = cnbc_d.get('change')
-        var_oggi = round(float(chg) * 100, 1) if chg is not None else None
+        # Preferisci snapshot per var_oggi (chiusura ufficiale vs CNBC OTC serale)
+        _snap_vo = _snap_var_oggi(cur_yld, cnbc_sym)
+        var_oggi = _snap_vo if _snap_vo is not None else (round(float(chg) * 100, 1) if chg is not None else None)
         today_dt      = _today_obj
         wd            = today_dt.weekday()
         days_back_fri = (wd - 4) % 7 or 7
@@ -7767,40 +7808,45 @@ def _handle_specchio_api(_force=False):
     _use_cnbc_de2  = _cnbc_de2.get('yield')  is not None
     _use_cnbc_fr   = _cnbc_fr.get('yield')   is not None
 
+    # Dopo chiusura europea: sostituisce CNBC OTC con snapshot 17:30 CET
+    _snap_it2  = _snap_yield('IT2Y-IT')
+    _snap_it5  = _snap_yield('IT5Y-IT')
+    _snap_it30 = _snap_yield('IT30Y-IT')
+    _snap_de2  = _snap_yield('DE2Y-DE')
+    _snap_fr   = _snap_yield('FR10Y-FR')
     # (sim, nome, years, curve_key, direct_yield, nota, cnbc_required, cnbc_sym)
     _BOND_TARGETS = [
         ('IT2Y',  'BTP 2 anni',   2.0,  'BTP',
-             _cnbc_it2.get('yield'),
+             _snap_it2 or _cnbc_it2.get('yield'),
              'riferimento a 2 anni',
-             False, 'IT2Y-IT' if _use_cnbc_it2 else None),
+             False, 'IT2Y-IT' if (_use_cnbc_it2 or _snap_it2) else None),
         ('IT5Y',  'BTP 5 anni',   5.0,  'BTP',
-             _cnbc_it5.get('yield'),
+             _snap_it5 or _cnbc_it5.get('yield'),
              'riferimento a 5 anni',
-             False, 'IT5Y-IT' if _use_cnbc_it5 else None),
+             False, 'IT5Y-IT' if (_use_cnbc_it5 or _snap_it5) else None),
         ('IT10Y', 'BTP 10 anni',  10.0, 'BTP',  _ref_btp10_yld,
-             _REF_BTP10['nome'] if _use_cnbc_it else None,
-             False, 'IT10Y-IT' if _use_cnbc_it else None),
+             _REF_BTP10['nome'] if (_use_cnbc_it or _use_snap) else None,
+             False, 'IT10Y-IT' if (_use_cnbc_it or _use_snap) else None),
         ('IT30Y', 'BTP 30 anni',  30.0, 'BTP',
-             _cnbc_it30.get('yield'),
+             _snap_it30 or _cnbc_it30.get('yield'),
              'riferimento a 30 anni',
-             False, 'IT30Y-IT' if _use_cnbc_it30 else None),
+             False, 'IT30Y-IT' if (_use_cnbc_it30 or _snap_it30) else None),
         ('DE2Y',  'Bund 2 anni',  2.0,  'Bund',
-             _cnbc_de2.get('yield'),
+             _snap_de2 or _cnbc_de2.get('yield'),
              'riferimento a 2 anni',
-             False, 'DE2Y-DE' if _use_cnbc_de2 else None),
-        ('DE10Y', 'Bund 10 anni', 10.0, 'Bund', _ref_bund10_yld,
-             _REF_BUND10['nome'],   # nota sempre presente (anche se da storico)
-             False,                 # mai sparire: mostra anche dato fermo/storico
-             'DE10Y-DE' if _use_cnbc_de else None),
-        ('FR10Y', 'OAT 10 anni',  10.0, 'OAT',  _ref_oat10_yld,
-             'OAT 25/11/2036 3%' if _use_cnbc_fr else None,
-             False, 'FR10Y-FR' if _use_cnbc_fr else None),
+             False, 'DE2Y-DE' if (_use_cnbc_de2 or _snap_de2) else None),
+        ('DE10Y', 'Bund 10 anni', 10.0, 'Bund', _snap_yield('DE10Y-DE') or _ref_bund10_yld,
+             _REF_BUND10['nome'],
+             False,
+             'DE10Y-DE' if (_use_cnbc_de or _use_snap) else None),
+        ('FR10Y', 'OAT 10 anni',  10.0, 'OAT',  _snap_fr or _ref_oat10_yld,
+             'OAT 25/11/2036 3%' if (_use_cnbc_fr or _snap_fr) else None,
+             False, 'FR10Y-FR' if (_use_cnbc_fr or _snap_fr) else None),
     ]
 
-    _bond_fonte = 'CNBC' if (_use_cnbc_it or _use_cnbc_de) else 'Bond Monitor'
+    _bond_fonte = 'CNBC' if (_use_cnbc_it or _use_cnbc_de or _use_snap) else 'Bond Monitor'
 
     for sim, nome, yrs, ckey, direct_yld, nota, cnbc_req, cnbc_sym in _BOND_TARGETS:
-        # DE10Y: se CNBC non disponibile mostra riga con prezzo None ("–")
         if cnbc_req and direct_yld is None:
             tassi_blocco.append({
                 'simbolo': sim, 'nome': nome, 'valuta': 'pct', 'prezzo': None,
@@ -7812,14 +7858,21 @@ def _handle_specchio_api(_force=False):
                 'var_ytd_eur': None, 'fonte': 'N/D', 'nota': nota,
             })
             continue
+        # Per ora_dato: snapshot usa 'chius. 17:30', altrimenti orario CNBC
+        _entry_ora = 'chius. 17:30' if (_use_snap and _snap_yield(cnbc_sym or '')) else _bond_ora
         entry = _bond_row(sim, nome, yrs, ckey, direct_yield=direct_yld, nota=nota, cnbc_sym=cnbc_sym)
         if not entry:
             print(f'[specchio tassi] {sim}: nessun dato dalla curva bond')
             continue
         if direct_yld is not None:
-            entry['fonte'] = 'CNBC' if not (sim == 'DE10Y' and _bund10_dato_fermo) else 'storico'
-        # DE10Y da storico (_cnbc_bond_hist): marca come dato fermo
-        if sim == 'DE10Y' and _bund10_dato_fermo and _bund10_hist_date:
+            if _use_snap and _snap_yield(cnbc_sym or '') is not None:
+                entry['fonte']    = 'CNBC'    # snapshot da CNBC ore 17:30
+                entry['ora_dato'] = 'chius. 17:30'
+            elif sim == 'DE10Y' and _bund10_dato_fermo:
+                entry['fonte'] = 'storico'
+            else:
+                entry['fonte'] = 'CNBC'
+        if sim == 'DE10Y' and _bund10_dato_fermo and _bund10_hist_date and not _use_snap:
             entry['dato_fermo']     = True
             entry['dato_fermo_ore'] = _bund10_hist_date
         _bond_yields[sim] = entry['prezzo']
@@ -7833,44 +7886,53 @@ def _handle_specchio_api(_force=False):
     btp10_v  = _bond_yields.get('IT10Y')
     bund10_v = _bond_yields.get('DE10Y')  # live per la riga DE10Y
 
-    _bund_for_spread = None
+    _bund_for_spread    = None
     _bund_for_spread_ts = None
-    _spread_sinc = False
+    _spread_sinc        = False
+    _spread_ora         = _bond_ora  # default; aggiornato sotto
 
-    if _cnbc_ts_ok(_cnbc_it, _cnbc_de) and bund10_v is not None:
-        # Entrambi live e sincronizzati → usa Bund live
-        _bund_for_spread    = bund10_v
-        _bund_for_spread_ts = _cnbc_de.get('time')
-        _spread_sinc        = True
-    elif _de10y_sync and _de10y_sync.get('yield') is not None:
-        # Dopo chiusura italiana: usa Bund catturato all'ultima sincronia
-        _bund_for_spread    = _de10y_sync['yield']
-        _bund_for_spread_ts = _de10y_sync.get('ts')
-        _spread_sinc        = True
-    else:
-        # Fallback: Bund live anche se timestamp diversi
-        _bund_for_spread    = bund10_v
-        _bund_for_spread_ts = _cnbc_de.get('time')
-        _spread_sinc        = False
+    if _use_snap:
+        # Snapshot 17:30 CET: BTP e Bund dallo stesso istante → spread ufficiale, nessun drift OTC
+        _snap_bund = _snap_yield('DE10Y-DE')
+        if _snap_bund and btp10_v:
+            _bund_for_spread = _snap_bund
+            _spread_sinc     = True
+            _spread_ora      = 'chius. 17:30'
+    if _bund_for_spread is None:
+        if _cnbc_ts_ok(_cnbc_it, _cnbc_de) and bund10_v is not None:
+            # Entrambi live e sincronizzati → usa Bund live
+            _bund_for_spread    = bund10_v
+            _bund_for_spread_ts = _cnbc_de.get('time')
+            _spread_sinc        = True
+        elif _de10y_sync and _de10y_sync.get('yield') is not None:
+            # Dopo chiusura italiana: usa Bund catturato all'ultima sincronia
+            _bund_for_spread    = _de10y_sync['yield']
+            _bund_for_spread_ts = _de10y_sync.get('ts')
+            _spread_sinc        = True
+        else:
+            # Fallback: Bund live anche se timestamp diversi
+            _bund_for_spread    = bund10_v
+            _bund_for_spread_ts = _cnbc_de.get('time')
+            _spread_sinc        = False
 
     _spread_val = round((btp10_v - _bund_for_spread) * 100, 1) if (btp10_v and _bund_for_spread) else None
 
-    # ora_dato dello spread: "BTP hh:mm · Bund hh:mm" se timestamp divergono
-    _spread_ora = _bond_ora
-    if btp10_v and _bund_for_spread and _cnbc_it.get('time') and _bund_for_spread_ts:
-        try:
-            _btp_hm  = _cnbc_it['time'].strftime('%H:%M')
-            _bund_hm = _bund_for_spread_ts.strftime('%H:%M')
-            _spread_ora = _btp_hm if _btp_hm == _bund_hm else f'BTP {_btp_hm} · Bund {_bund_hm}'
-        except Exception:
-            pass
+    # ora_dato dello spread: aggiorna solo se non già impostato (snapshot lo imposta sopra)
+    if _spread_ora == _bond_ora:
+        if btp10_v and _bund_for_spread and _cnbc_it.get('time') and _bund_for_spread_ts:
+            try:
+                _btp_hm  = _cnbc_it['time'].strftime('%H:%M')
+                _bund_hm = _bund_for_spread_ts.strftime('%H:%M')
+                _spread_ora = _btp_hm if _btp_hm == _bund_hm else f'BTP {_btp_hm} · Bund {_bund_hm}'
+            except Exception:
+                pass
 
     _spread_nota = (f"{_REF_BTP10['nome']} · {_REF_BUND10['nome']}"
                     if (btp10_v and _bund_for_spread) else 'dalla curva')
     # Spread variations: (IT10Y - DE10Y) change in bp at each reference date
     _sp_oggi = _sp_sett = _sp_mese = _sp_ytd = None
     _sp_ref_fri = _sp_ref_mese = _sp_ref_ytd = None
-    if _use_cnbc_it and _spread_val is not None and _bund_for_spread is not None:
+    if (_use_cnbc_it or _use_snap) and _spread_val is not None and _bund_for_spread is not None:
         it_bv = _bond_vars('IT10Y-IT', _bond_yields.get('IT10Y', 0))
         de_bv = _bond_vars('DE10Y-DE', _bund_for_spread)
         def _sp_sub(a, b): return round(a - b, 1) if (a is not None and b is not None) else None
@@ -7903,7 +7965,7 @@ def _handle_specchio_api(_force=False):
         'ref_mese':       _sp_ref_mese,
         'ref_ytd':        _sp_ref_ytd,
         'var_ytd_eur':    None,
-        'fonte':          'CNBC' if (_use_cnbc_it and _spread_sinc) else ('CNBC*' if _spread_val else 'N/D'),
+        'fonte':          'CNBC' if ((_use_cnbc_it or _use_snap) and _spread_sinc) else ('CNBC*' if _spread_val else 'N/D'),
         'nota':           _spread_nota,
     })
 
@@ -7997,7 +8059,9 @@ def _handle_specchio_api(_force=False):
         'materie_prime': blocco('materie_prime'),
         'vol_cripto':   blocco('vol_cripto'),
         'clima':        clima,
-        '_bund_sync':   _bund_sync_serialized,  # Bund all'ora del BTP (cold-start restore)
+        '_bund_sync':   _bund_sync_serialized,
+        '_official_snap':      _official_snap      if _official_snap.get('date') == _today_snap_s else None,
+        '_official_snap_prev': _official_snap_prev if _official_snap_prev.get('cnbc') else None,
     }
 
     ttl = _SPECCHIO_TTL_OPEN if _is_market_hours() else _SPECCHIO_TTL_CLOSED
@@ -8685,6 +8749,26 @@ def _bond_parse_table(html, monitor_name):
 _bond_state      = {'bonds': [], 'last_update': None, 'is_updating': False, 'errors': [], 'next_update': None}
 _bond_state_lock = threading.Lock()
 
+# Snapshot rendimenti CNBC catturato intorno alle 15:30 UTC (17:30 CET = chiusura MTS/MOT).
+# A quell'ora CNBC riflette ancora i prezzi ufficiali prima che l'OTC serale li sposti
+# (BTP 10Y deriva ~2.5pb in 1.5h; Bund 10Y ~7.6pb in 3.5h verso sera).
+# official_close_snap:      snapshot di OGGI (data odierna)
+# official_close_snap_prev: snapshot del giorno precedente (base per var_oggi)
+_OFFICIAL_SNAP_17DEC = {
+    'date': '2026-12-17',
+    'taken_at': '15:35',
+    'cnbc': {
+        'IT10Y-IT': {'yield': 4.20},
+        'IT2Y-IT':  {'yield': 3.44},
+        'IT5Y-IT':  {'yield': 3.74},
+        'IT30Y-IT': {'yield': 4.89},
+        'DE10Y-DE': {'yield': 3.19},
+        'DE2Y-DE':  {'yield': 3.08},
+        'FR10Y-FR': {'yield': 4.53},
+    }
+}
+_bond_state['official_close_snap_prev'] = _OFFICIAL_SNAP_17DEC
+
 BOND_DATA_DIR = os.environ.get('BOND_DATA_DIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bond-data'))
 os.makedirs(BOND_DATA_DIR, exist_ok=True)
 
@@ -8763,6 +8847,36 @@ def _bond_refresh_data():
             print(f'  [cnbc OK] IT={_it.get("yield")} IT2={_cnbc.get("IT2Y-IT",{}).get("yield")} '
                   f'IT5={_cnbc.get("IT5Y-IT",{}).get("yield")} IT30={_cnbc.get("IT30Y-IT",{}).get("yield")} '
                   f'DE={_de.get("yield")} DE2={_cnbc.get("DE2Y-DE",{}).get("yield")} FR={_fr.get("yield")}')
+            # Snapshot chiusura ufficiale: cattura CNBC nella finestra 15:25-15:55 UTC
+            # (17:25-17:55 CET, intorno alla chiusura MTS/MOT a 17:30 CET).
+            # Usato per mostrare prezzi di chiusura ufficiali e calcolare var_oggi corretta.
+            _snap_now = datetime.datetime.utcnow()
+            _in_snap_win = (
+                _snap_now.weekday() < 5 and
+                _snap_now.hour == 15 and 25 <= _snap_now.minute <= 55
+            )
+            if _in_snap_win:
+                _snap_today_s = _snap_now.date().isoformat()
+                with _bond_state_lock:
+                    _cur_snap = _bond_state.get('official_close_snap', {})
+                if _cur_snap.get('date') != _snap_today_s:
+                    _snap_data = {
+                        sym: {'yield': d['yield']}
+                        for sym, d in _cnbc.items() if d.get('yield') is not None
+                    }
+                    _new_snap = {
+                        'date':     _snap_today_s,
+                        'taken_at': f'{_snap_now.hour:02d}:{_snap_now.minute:02d}',
+                        'cnbc':     _snap_data,
+                    }
+                    with _bond_state_lock:
+                        _old_snap = _bond_state.get('official_close_snap')
+                        if _old_snap and _old_snap.get('date') != _snap_today_s:
+                            _bond_state['official_close_snap_prev'] = _old_snap
+                        _bond_state['official_close_snap'] = _new_snap
+                    print(f'  [close_snap] {_snap_today_s} @ {_new_snap["taken_at"]} UTC '
+                          f'IT10Y={_snap_data.get("IT10Y-IT",{}).get("yield")} '
+                          f'DE10Y={_snap_data.get("DE10Y-DE",{}).get("yield")}')
         else:
             print('  [cnbc ERR] nessun dato bond CNBC')
     else:
