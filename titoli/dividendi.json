@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-17T08:40:20+01:00",
+  "generato_il": "2026-12-17T19:46:46+01:00",
   "dati_al": "2026-12-17",
   "n": 142,
   "avvisi": [
@@ -1691,7 +1691,7 @@
       "valuta": "EUR",
       "prossimo": {
         "stacco": "2027-01-06",
-        "pagamento": "2027-02-03",
+        "pagamento": "2027-01-14",
         "lordo": 0.172,
         "tipo": "straordinario",
         "stato": "stimato",
@@ -1702,7 +1702,7 @@
         {
           "data": "2026-01-07",
           "lordo": 0.172,
-          "tipo": "acconto"
+          "tipo": "straordinario"
         },
         {
           "data": "2026-04-16",
@@ -1716,8 +1716,8 @@
         }
       ],
       "totale_12m": 1.308,
-      "rendimento_12m": 5.12,
-      "rendimento_ordinario_12m": 5.12
+      "rendimento_12m": 5.02,
+      "rendimento_ordinario_12m": 4.36
     },
     {
       "simbolo": "INTC",
