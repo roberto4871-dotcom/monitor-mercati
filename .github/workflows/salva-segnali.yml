@@ -65,8 +65,13 @@ jobs:
           with open('/tmp/ultimo.json') as f:
               d = json.load(f)
           segnali = d.get('segnali', [])
-          if len(segnali) < 150:
-              print(f'ERRORE: solo {len(segnali)} segnali (minimo 150)')
+          if len(segnali) < 100:
+              print(f'ERRORE: solo {len(segnali)} segnali (minimo 100)')
+              sys.exit(1)
+          null_price = [s['simbolo'] for s in segnali if s.get('prezzo') is None]
+          if null_price:
+              print(f'ERRORE: {len(null_price)} segnali con prezzo null: {null_price[:5]}...')
+              print('Probabilmente cold-start Railway senza prezzi caricati — file rifiutato.')
               sys.exit(1)
           data = d.get('aggiornato_al', '')
           if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(data)):

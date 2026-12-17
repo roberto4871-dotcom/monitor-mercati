@@ -4937,6 +4937,67 @@ _AZIONI_BORSA_MAP = {
     '.BR': 'Euronext Brussels', '.L': 'London SE',
 }
 
+# ISIN statici (fonte: Borsa Italiana, Euronext, Xetra, NYSE/Nasdaq)
+_AZIONI_ISIN_MAP = {
+    'MMM': 'US88579Y1010', 'ADBE': 'US00724F1012', 'BABA': 'US01609W1027',
+    'GOOGL': 'US02079K3059', 'AMZN': 'US0231351067', 'AMD': 'US0079031078',
+    'AMGN': 'US0311621009', 'AAPL': 'US0378331005', 'ASML': 'NL0010273215',
+    'T': 'US00206R1023', 'BAC': 'US0605051046', 'BRK-B': 'US0846707026',
+    'BA': 'US0970231058', 'AVGO': 'US11135F1012', 'CVX': 'US1667641005',
+    'C': 'US1729674242', 'KO': 'US1912161007', 'CMCSA': 'US20030N1019',
+    'COST': 'US22160K1051', 'LLY': 'US5324571083', 'XOM': 'US30231G1022',
+    'GS': 'US38141G1040', 'HD': 'US4370761029', 'INTC': 'US4581401001',
+    'QQQ': 'US46090E1038', 'JNJ': 'US4592001014', 'JPM': 'US46625H1005',
+    'MA': 'US57636Q1040', 'MCD': 'US5801351017', 'MRK': 'US58933Y1055',
+    'META': 'US30303M1027', 'MU': 'US5951121038', 'MSFT': 'US5949181045',
+    'MS': 'US6174464486', 'NFLX': 'US64110L1061', 'NVDA': 'US67066G1040',
+    'OXY': 'US6745991058', 'PYPL': 'US70450Y1038', 'PEP': 'US7134481081',
+    'PFE': 'US7170811035', 'PDD': 'US7223041028', 'PG': 'US7427181091',
+    'QCOM': 'US7475251036', 'CRM': 'US79466L3024', 'SHOP': 'CA82509L1076',
+    'GLD': 'US78463V1070', 'TSM': 'US8740391003', 'TSLA': 'US88160R1014',
+    'TXN': 'US8825081040', 'UNH': 'US91324P1021', 'VZ': 'US92343V1044',
+    'V': 'US92826C8394', 'WMT': 'US9311421039', 'DIS': 'US2546871060',
+    'WFC': 'US9497461015',
+    'NOKIA.HE': 'FI0009000681', 'IBE.MC': 'ES0144580Y14', 'ENGI.PA': 'FR0010208488',
+    'TTE.PA': 'FR0014000MR3', 'AD.AS': 'NL0011794037', 'BAS.DE': 'DE000BASF111',
+    'DTE.DE': 'DE0005557508', 'DG.PA': 'FR0000125486', 'LIN.DE': 'IE000S9YS762',
+    'ABI.BR': 'BE0974293251', 'DB1.DE': 'DE0005810055', 'AI.PA': 'FR0000120073',
+    'BNP.PA': 'FR0000131104', 'MUV2.DE': 'DE0008430026', 'SU.PA': 'FR0000121972',
+    'UNA.AS': 'GB00B10RZP18', 'CS.PA': 'FR0000120628', 'BAYN.DE': 'DE000BAY0017',
+    'DHL.DE': 'DE0005552004', 'INGA.AS': 'NL0011821202', 'SAN.MC': 'ES0113900J37',
+    'PHIA.AS': 'NL0000009538', 'ALV.DE': 'DE0008404005', 'BN.PA': 'FR0000120644',
+    'SAF.PA': 'FR0000073272', 'ITX.MC': 'ES0148396007', 'SAN.PA': 'FR0000120578',
+    'KNEBV.HE': 'FI0009013403', 'OR.PA': 'FR0000120321', 'VNA.DE': 'DE000A1ML7J1',
+    'KER.PA': 'FR0000121485', 'LHA.DE': 'DE0008232125', 'BMW.DE': 'DE0005190003',
+    'SIE.DE': 'DE0007236101', 'MBG.DE': 'DE0007100000', 'VOW3.DE': 'DE0007664039',
+    'ADS.DE': 'DE000A1EWWW0', 'MC.PA': 'FR0000121014', 'AMS.MC': 'ES0109067019',
+    'TUI1.DE': 'DE000TUAG505', 'AF.PA': 'FR0000031122', 'AIR.PA': 'NL0000235190',
+    'PRX.AS': 'NL0013654783', 'SAP.DE': 'DE0007164600', 'RI.PA': 'FR0000120693',
+    'ADYEN.AS': 'NL0012969182', 'VIV.PA': 'FR0000127771', 'DHER.DE': 'DE000A2E4K43',
+    'EL.PA': 'FR0000121667',
+    'A2A.MI': 'IT0001233417', 'AMP.MI': 'IT0004056880', 'AZM.MI': 'IT0003261697',
+    'BMED.MI': 'IT0001279501', 'BPSO.MI': 'IT0000784196', 'BPE.MI': 'IT0000066123',
+    'BC.MI': 'IT0001764670', 'BZU.MI': 'IT0001347308', 'CPR.MI': 'IT0004832113',
+    'DIA.MI': 'IT0003492391', 'ENEL.MI': 'IT0003128367', 'ENI.MI': 'IT0003132476',
+    'RACE.MI': 'NL0011585146', 'FBK.MI': 'IT0000072170', 'G.MI': 'IT0000062072',
+    'HER.MI': 'IT0001250932', 'IP.MI': 'IT0003210235', 'ISP.MI': 'IT0000072618',
+    'INW.MI': 'IT0005090300', 'IG.MI': 'IT0005211237', 'IVG.MI': 'NL0015000IY2',
+    'LDO.MI': 'IT0003856405', 'MB.MI': 'IT0000062957', 'MONC.MI': 'IT0004965148',
+    'NEXI.MI': 'IT0014013187', 'PIRC.MI': 'IT0005278236', 'PST.MI': 'IT0003796171',
+    'PRY.MI': 'IT0004176001', 'REC.MI': 'IT0003828271', 'SPM.MI': 'IT0000068525',
+    'SRG.MI': 'IT0003153415', 'STLAM.MI': 'NL00150001Q9', 'STM': 'NL0000226223',
+    'TIT.MI': 'IT0003497168', 'TEN.MI': 'LU0156801721', 'TRN.MI': 'IT0003242622',
+    'UCG.MI': 'IT0005239360', 'UNI.MI': 'IT0004827447',
+}
+
+_AZIONI_ETF_SYMS = {'QQQ', 'GLD'}
+
+_AZIONI_SECTOR_OVERRIDES = {
+    'LIN.DE': 'Materiali',
+    'QQQ': 'ETF Nasdaq 100',
+    'GLD': 'ETF oro',
+}
+
 _AZIONI_FX_SYM = {
     'USD': 'EURUSD=X', 'GBP': 'EURGBP=X', 'CHF': 'EURCHF=X',
     'SEK': 'EURSEK=X', 'NOK': 'EURNOK=X', 'DKK': 'EURDKK=X',
@@ -5229,6 +5290,14 @@ def _handle_titoli_azioni_api():
                         incrocio      = 'rialzista' if dj > 0 else 'ribassista'
                         incrocio_data = str(diff.index[j].date())
                         break
+                # Fallback: se non trovato incrocio nella storia ma entrambe le MA esistono
+                if incrocio is None and mm50 is not None and mm200 is not None:
+                    valid = diff.dropna()
+                    if not valid.empty:
+                        last_d = float(valid.iloc[-1])
+                        incrocio      = 'rialzista' if last_d > 0 else 'ribassista'
+                        first_date    = str(cs_to.index[0].date())
+                        incrocio_data = f'prima del {first_date}'
         if dist_mm200v is None and seg.get('dist_mm200') is not None:
             dist_mm200v = seg['dist_mm200']
 
@@ -5288,10 +5357,14 @@ def _handle_titoli_azioni_api():
             sector_it = _azioni_map_sector(info.get('sector'), info.get('industry'))
             isin = info.get('isin')
 
+        isin      = _AZIONI_ISIN_MAP.get(sym, isin)
+        sector_it = _AZIONI_SECTOR_OVERRIDES.get(sym, sector_it)
+        tipo      = 'ETF' if sym in _AZIONI_ETF_SYMS else 'azione'
+
         titoli_out.append({
             'simbolo': sym, 'nome': name_it, 'isin': isin,
             'area': area, 'borsa': borsa_name, 'valuta': currency,
-            'settore': sector_it,
+            'tipo': tipo, 'settore': sector_it,
             'chiusura': _azioni_safe(p_now, 4), 'data': str(d_now) if d_now else None,
             'var_1g': _azioni_safe(var_1g), 'var_1s': _azioni_safe(var_1s),
             'var_1m': _azioni_safe(var_1m), 'var_3m': _azioni_safe(var_3m),
@@ -7491,13 +7564,23 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 body   = self.rfile.read(length)
                 data   = json.loads(body) if body else {}
                 new_ts = data.get('generato_il', '')
+                segnali_in = data.get('segnali', [])
+                # Reject push if any signal lacks a price (cold-start / data-not-ready)
+                null_price_syms = [s.get('simbolo','?') for s in segnali_in
+                                   if s.get('prezzo') is None]
+                if null_price_syms:
+                    print(f'[signals] POST rifiutato: {len(null_price_syms)} segnali senza prezzo '
+                          f'({null_price_syms[:3]}...) — cold-start?', flush=True)
+                    self._json({'ok': False,
+                                'error': f'{len(null_price_syms)} segnali senza prezzo'})
+                    return
                 with _signals_lock:
                     old_ts = _signals_store.get('generato_il', '')
                     if new_ts and old_ts and new_ts < old_ts:
                         # Discard out-of-order POST (first batch arrived after second)
                         self._json({'ok': True, 'skipped': True})
                         return
-                    segnali = data.get('segnali', [])
+                    segnali = segnali_in
                     _signals_store.clear()
                     _signals_store.update(data)
                 _threading.Thread(
