@@ -7649,12 +7649,17 @@ def _handle_specchio_api(_force=False):
             return abs((t_a - t_b).total_seconds()) <= 900
         return bool(a.get('yield') and b.get('yield'))
 
-    # Snapshot chiusura ufficiale: attivo dopo 15:55 UTC (17:55 CET, 25 min dopo chiusura europea)
-    # quando esiste uno snapshot di OGGI (catturato nella finestra 15:25-15:55 UTC).
-    # Prezzi e var_oggi da snapshot invece di CNBC OTC serale.
-    _now_utc_tmp   = datetime.datetime.utcnow()
-    _today_snap_s  = datetime.date.today().isoformat()
-    _eu_mkt_closed = (_now_utc_tmp.hour > 15 or (_now_utc_tmp.hour == 15 and _now_utc_tmp.minute >= 55))
+    # Snapshot chiusura ufficiale: attivo dopo 17:35 ora italiana = 16:35 UTC in inverno,
+    # 15:35 UTC in estate (MTS chiude alle 17:30). Usa Europe/Rome per l'ora legale.
+    _now_utc_tmp  = datetime.datetime.utcnow()
+    _today_snap_s = _now_utc_tmp.date().isoformat()
+    try:
+        import pytz as _tz_snap
+        _now_italy = _now_utc_tmp.replace(tzinfo=datetime.timezone.utc).astimezone(
+            _tz_snap.timezone('Europe/Rome'))
+    except Exception:
+        _now_italy = _now_utc_tmp + datetime.timedelta(hours=1)  # CET fallback
+    _eu_mkt_closed = (_now_italy.hour > 17 or (_now_italy.hour == 17 and _now_italy.minute >= 35))
     _use_snap      = _eu_mkt_closed and _official_snap.get('date') == _today_snap_s
 
     def _snap_yield(sym):
@@ -7719,6 +7724,10 @@ def _handle_specchio_api(_force=False):
             _bond_ora       = _cnbc_ref_ts.strftime('%H:%M')
         except Exception:
             pass
+    # Se mercato chiuso ma snapshot mancante: segnala "OTC HH:MM" per ogni riga
+    # così l'utente sa che non è la chiusura ufficiale
+    if _eu_mkt_closed and not _use_snap and _bond_ora != 'chius. 17:30':
+        _bond_ora = f'OTC {_bond_ora}'
 
     def _bond_hist_lookup(cnbc_sym, ref_str):
         """Walk backward up to 4 days to find nearest available yield in history."""
@@ -8847,16 +8856,22 @@ def _bond_refresh_data():
             print(f'  [cnbc OK] IT={_it.get("yield")} IT2={_cnbc.get("IT2Y-IT",{}).get("yield")} '
                   f'IT5={_cnbc.get("IT5Y-IT",{}).get("yield")} IT30={_cnbc.get("IT30Y-IT",{}).get("yield")} '
                   f'DE={_de.get("yield")} DE2={_cnbc.get("DE2Y-DE",{}).get("yield")} FR={_fr.get("yield")}')
-            # Snapshot chiusura ufficiale: cattura CNBC nella finestra 15:25-15:55 UTC
-            # (17:25-17:55 CET, intorno alla chiusura MTS/MOT a 17:30 CET).
-            # Usato per mostrare prezzi di chiusura ufficiali e calcolare var_oggi corretta.
+            # Snapshot chiusura ufficiale: cattura CNBC nella finestra 17:20-17:45 ora italiana
+            # (MTS chiude alle 17:30 CET/CEST; usiamo Europe/Rome per gestire l'ora legale).
+            # Finestra 25 min garantisce almeno un bond-refresh ogni 20 min.
             _snap_now = datetime.datetime.utcnow()
+            try:
+                import pytz as _tz_snap2
+                _snap_italy = _snap_now.replace(tzinfo=datetime.timezone.utc).astimezone(
+                    _tz_snap2.timezone('Europe/Rome'))
+            except Exception:
+                _snap_italy = _snap_now + datetime.timedelta(hours=1)  # CET fallback
             _in_snap_win = (
-                _snap_now.weekday() < 5 and
-                _snap_now.hour == 15 and 25 <= _snap_now.minute <= 55
+                _snap_italy.weekday() < 5 and
+                _snap_italy.hour == 17 and 20 <= _snap_italy.minute <= 45
             )
             if _in_snap_win:
-                _snap_today_s = _snap_now.date().isoformat()
+                _snap_today_s = _snap_now.date().isoformat()  # chiave in UTC (coerente)
                 with _bond_state_lock:
                     _cur_snap = _bond_state.get('official_close_snap', {})
                 if _cur_snap.get('date') != _snap_today_s:
