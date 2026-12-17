@@ -5208,7 +5208,7 @@ def _handle_titoli_azioni_api():
                 s = hist_data[col]
                 if not s.empty:
                     last_dt = s.index[-1].date()
-                    if last_dt < today and pd.isna(s.iloc[-1]):
+                    if pd.isna(s.iloc[-1]):
                         nan_close_svr[sym] = last_dt
         except Exception:
             pass
