@@ -377,24 +377,31 @@ import json, shutil, os
 NEW  = '/tmp/specchio.json'
 DEST = 'specchio/ultimo.json'
 REQUIRED_SECTIONS = ['italia', 'europa', 'usa', 'asia', 'tassi', 'cambi', 'materie_prime']
+# Tassi chiave che devono avere prezzo non-null
+REQUIRED_TASSI = ['IT10Y', 'DE10Y', 'SPREAD_IT_DE']
 
 try:
     with open(NEW) as f:
         d = json.load(f)
 
     missing = [k for k in REQUIRED_SECTIONS if not d.get(k)]
-    tassi_ok = sum(1 for r in d.get('tassi', []) if r.get('prezzo') is not None) >= 3
     rows = sum(len(d.get(k, []) or []) for k in REQUIRED_SECTIONS)
+    tassi_by_sym = {r.get('simbolo'): r for r in d.get('tassi', [])}
+    null_tassi = [sym for sym in REQUIRED_TASSI
+                  if not tassi_by_sym.get(sym) or tassi_by_sym[sym].get('prezzo') is None]
+    tassi_con_prezzo = sum(1 for r in d.get('tassi', []) if r.get('prezzo') is not None)
 
     if missing:
         print(f'specchio INCOMPLETO (sezioni mancanti: {missing}), mantengo precedente')
-    elif not tassi_ok:
-        print(f'specchio: troppi tassi null, mantengo precedente')
+    elif null_tassi:
+        print(f'specchio: tassi chiave null ({null_tassi}), mantengo precedente')
+    elif tassi_con_prezzo < 3:
+        print(f'specchio: troppi tassi null ({tassi_con_prezzo} con prezzo), mantengo precedente')
     elif rows < 20:
         print(f'specchio: solo {rows} righe, mantengo precedente')
     else:
         shutil.copy(NEW, DEST)
-        print(f'specchio/ultimo.json aggiornato ({rows} righe, generato_il={d.get("generato_il","?")})')
+        print(f'specchio/ultimo.json aggiornato ({rows} righe, {tassi_con_prezzo} tassi, generato_il={d.get("generato_il","?")})')
 except Exception as e:
     print(f'specchio skip: {e}')
 PYEOF

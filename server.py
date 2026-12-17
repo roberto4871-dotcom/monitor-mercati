@@ -7595,6 +7595,7 @@ def _handle_specchio_api(_force=False):
         _bonds_snap = list(_bond_state.get('bonds') or [])
         _bond_last_upd = _bond_state.get('last_update')
         _cnbc_data = _bond_state.get('cnbc_bonds', {})
+        _de10y_sync = _bond_state.get('de10y_at_btp_sync')  # Bund all'ora del BTP
 
     _bond_curve = _bond_yield_curve(_bonds_snap) if _bonds_snap else {}
 
@@ -7811,19 +7812,54 @@ def _handle_specchio_api(_force=False):
         _bond_yields[sim] = entry['prezzo']
         tassi_blocco.append(entry)
 
-    # Spread BTP-Bund 10Y: solo se entrambi da CNBC (stessa ora, coerente).
-    # Se Bund non disponibile da CNBC: spread mostra None ("–").
+    # Spread BTP-Bund 10Y: BTP e Bund devono essere alla stessa ora.
+    # - ts_ok (entrambi live e in sync): usa il Bund live corrente
+    # - non sync ma _de10y_sync disponibile: usa il Bund catturato all'ultima
+    #   sincronia con il BTP (salvato dal bond-refresh quando ts_ok era True)
+    # - fallback: usa comunque il Bund live con fonte "N/D"
     btp10_v  = _bond_yields.get('IT10Y')
-    bund10_v = _bond_yields.get('DE10Y')
-    _spread_val = round((btp10_v - bund10_v) * 100, 1) if (btp10_v and bund10_v) else None
+    bund10_v = _bond_yields.get('DE10Y')  # live per la riga DE10Y
+
+    _bund_for_spread = None
+    _bund_for_spread_ts = None
+    _spread_sinc = False
+
+    if _cnbc_ts_ok(_cnbc_it, _cnbc_de) and bund10_v is not None:
+        # Entrambi live e sincronizzati → usa Bund live
+        _bund_for_spread    = bund10_v
+        _bund_for_spread_ts = _cnbc_de.get('time')
+        _spread_sinc        = True
+    elif _de10y_sync and _de10y_sync.get('yield') is not None:
+        # Dopo chiusura italiana: usa Bund catturato all'ultima sincronia
+        _bund_for_spread    = _de10y_sync['yield']
+        _bund_for_spread_ts = _de10y_sync.get('ts')
+        _spread_sinc        = True
+    else:
+        # Fallback: Bund live anche se timestamp diversi
+        _bund_for_spread    = bund10_v
+        _bund_for_spread_ts = _cnbc_de.get('time')
+        _spread_sinc        = False
+
+    _spread_val = round((btp10_v - _bund_for_spread) * 100, 1) if (btp10_v and _bund_for_spread) else None
+
+    # ora_dato dello spread: "BTP hh:mm · Bund hh:mm" se timestamp divergono
+    _spread_ora = _bond_ora
+    if btp10_v and _bund_for_spread and _cnbc_it.get('time') and _bund_for_spread_ts:
+        try:
+            _btp_hm  = _cnbc_it['time'].strftime('%H:%M')
+            _bund_hm = _bund_for_spread_ts.strftime('%H:%M')
+            _spread_ora = _btp_hm if _btp_hm == _bund_hm else f'BTP {_btp_hm} · Bund {_bund_hm}'
+        except Exception:
+            pass
+
     _spread_nota = (f"{_REF_BTP10['nome']} · {_REF_BUND10['nome']}"
-                    if (btp10_v and bund10_v) else 'dalla curva')
+                    if (btp10_v and _bund_for_spread) else 'dalla curva')
     # Spread variations: (IT10Y - DE10Y) change in bp at each reference date
     _sp_oggi = _sp_sett = _sp_mese = _sp_ytd = None
     _sp_ref_fri = _sp_ref_mese = _sp_ref_ytd = None
-    if _use_cnbc_it and _use_cnbc_de and _spread_val is not None:
+    if _use_cnbc_it and _spread_val is not None and _bund_for_spread is not None:
         it_bv = _bond_vars('IT10Y-IT', _bond_yields.get('IT10Y', 0))
-        de_bv = _bond_vars('DE10Y-DE', _bond_yields.get('DE10Y', 0))
+        de_bv = _bond_vars('DE10Y-DE', _bund_for_spread)
         def _sp_sub(a, b): return round(a - b, 1) if (a is not None and b is not None) else None
         _sp_oggi = _sp_sub(it_bv.get('var_oggi'), de_bv.get('var_oggi'))
         _sp_sett = _sp_sub(it_bv.get('var_sett'), de_bv.get('var_sett'))
@@ -7840,7 +7876,7 @@ def _handle_specchio_api(_force=False):
         'valuta':         'bp',
         'prezzo':         _spread_val,
         'data_dato':      _bond_data_dato,
-        'ora_dato':       _bond_ora,
+        'ora_dato':       _spread_ora,
         'mercato_aperto': False,
         'ritardo_min':    None,
         'dato_fermo':     False,
@@ -7854,7 +7890,7 @@ def _handle_specchio_api(_force=False):
         'ref_mese':       _sp_ref_mese,
         'ref_ytd':        _sp_ref_ytd,
         'var_ytd_eur':    None,
-        'fonte':          'CNBC' if (_use_cnbc_it and _use_cnbc_de) else 'N/D',
+        'fonte':          'CNBC' if (_use_cnbc_it and _spread_sinc) else ('CNBC*' if _spread_val else 'N/D'),
         'nota':           _spread_nota,
     })
 
@@ -8687,6 +8723,17 @@ def _bond_refresh_data():
             with _bond_state_lock:
                 _bond_state['cnbc_bonds'] = _cnbc
             _it = _cnbc.get('IT10Y-IT', {}); _de = _cnbc.get('DE10Y-DE', {}); _fr = _cnbc.get('FR10Y-FR', {})
+            # Salva Bund all'ora del BTP: aggiorna solo quando i due sono sincronizzati.
+            # Usato dallo spread dopo chiusura del mercato italiano.
+            if _it.get('yield') and _de.get('yield'):
+                t_it = _it.get('time'); t_de = _de.get('time')
+                _in_sync = not t_it or not t_de or abs((t_it - t_de).total_seconds()) <= 900
+                if _in_sync:
+                    with _bond_state_lock:
+                        _bond_state['de10y_at_btp_sync'] = {
+                            'yield': _de['yield'], 'ts': t_de,
+                        }
+                    print(f'  [cnbc sync] BTP={_it["yield"]:.4f} Bund={_de["yield"]:.4f} (sincroni → salvato)')
             print(f'  [cnbc OK] IT={_it.get("yield")} IT2={_cnbc.get("IT2Y-IT",{}).get("yield")} '
                   f'IT5={_cnbc.get("IT5Y-IT",{}).get("yield")} IT30={_cnbc.get("IT30Y-IT",{}).get("yield")} '
                   f'DE={_de.get("yield")} DE2={_cnbc.get("DE2Y-DE",{}).get("yield")} FR={_fr.get("yield")}')
