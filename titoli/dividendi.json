@@ -1,15 +1,14 @@
 {
-  "generato_il": "2026-12-17T07:58:42+01:00",
+  "generato_il": "2026-12-17T08:23:23+01:00",
   "dati_al": "2026-12-17",
   "n": 142,
   "avvisi": [
-    "COST: rendimento_dividendo azioni.json=0.58% vs dividendi=3.52% (diff 2.9pt)",
-    "ENI.MI: rendimento_dividendo azioni.json=4.94% vs dividendi=6.82% (diff 1.9pt)",
-    "ITX.MC: rendimento_dividendo azioni.json=1.12% vs dividendi=3.03% (diff 1.9pt)",
-    "MB.MI: rendimento_dividendo azioni.json=4.98% vs dividendi=2.51% (diff 2.5pt)",
-    "PIRC.MI: rendimento_dividendo azioni.json=3.79% vs dividendi=5.43% (diff 1.6pt)",
-    "TUI1.DE: rendimento_dividendo azioni.json=2.5% vs dividendi=1.41% (diff 1.1pt)",
-    "UCG.MI: rendimento_dividendo azioni.json=7.79% vs dividendi=6.22% (diff 1.6pt)"
+    "IBE.MC: azioni.json=2.95% vs div_ord=1.12% (diff 1.8pt)",
+    "ITX.MC: azioni.json=1.12% vs div_ord=3.03% (diff 1.9pt)",
+    "MB.MI: azioni.json=4.98% vs div_ord=2.51% (diff 2.5pt)",
+    "PIRC.MI: azioni.json=3.79% vs div_ord=5.43% (diff 1.6pt)",
+    "TUI1.DE: azioni.json=2.5% vs div_ord=1.41% (diff 1.1pt)",
+    "UCG.MI: azioni.json=7.79% vs div_ord=6.22% (diff 1.6pt)"
   ],
   "titoli": [
     {
@@ -18,12 +17,13 @@
       "isin": "IT0001233417",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 0.104,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -33,7 +33,8 @@
         }
       ],
       "totale_12m": 0.104,
-      "rendimento_12m": 4.74
+      "rendimento_12m": 4.74,
+      "rendimento_ordinario_12m": 4.74
     },
     {
       "simbolo": "AAPL",
@@ -41,12 +42,13 @@
       "isin": "US0378331005",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-02-11",
-        "pagamento": "2027-02-25",
-        "lordo": 0.27,
+        "stacco": "2027-02-08",
+        "pagamento": "2027-02-22",
+        "lordo": 0.26,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -71,7 +73,8 @@
         }
       ],
       "totale_12m": 1.07,
-      "rendimento_12m": 0.33
+      "rendimento_12m": 0.33,
+      "rendimento_ordinario_12m": 0.33
     },
     {
       "simbolo": "ABI.BR",
@@ -79,27 +82,29 @@
       "isin": "BE0974293251",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-20",
-        "pagamento": "2027-06-17",
-        "lordo": 0.4,
-        "tipo": "ordinario",
+        "stacco": "2027-05-06",
+        "pagamento": "2027-06-03",
+        "lordo": 1.0,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-05-07",
           "lordo": 1.0,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-19",
           "lordo": 0.4,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.4,
-      "rendimento_12m": 1.98
+      "rendimento_12m": 1.98,
+      "rendimento_ordinario_12m": 1.98
     },
     {
       "simbolo": "AD.AS",
@@ -110,24 +115,26 @@
         "stacco": "2027-02-05",
         "pagamento": "2027-03-05",
         "lordo": 0.51,
-        "tipo": "ordinario",
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-04-10",
           "lordo": 0.73,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-08-07",
           "lordo": 0.51,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.24,
-      "rendimento_12m": 3.49
+      "rendimento_12m": 3.49,
+      "rendimento_ordinario_12m": 3.49
     },
     {
       "simbolo": "ADBE",
@@ -137,7 +144,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "ADS.DE",
@@ -145,12 +153,13 @@
       "isin": "DE000A1EWWW0",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-08",
-        "pagamento": "2027-06-05",
+        "stacco": "2027-05-07",
+        "pagamento": "2027-06-04",
         "lordo": 2.8,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -160,7 +169,8 @@
         }
       ],
       "totale_12m": 2.8,
-      "rendimento_12m": 1.76
+      "rendimento_12m": 1.76,
+      "rendimento_ordinario_12m": 1.76
     },
     {
       "simbolo": "ADYEN.AS",
@@ -170,7 +180,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "AF.PA",
@@ -180,7 +191,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "AI.PA",
@@ -188,12 +200,13 @@
       "isin": "FR0000120073",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 3.3636,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -203,7 +216,8 @@
         }
       ],
       "totale_12m": 3.3636,
-      "rendimento_12m": 1.85
+      "rendimento_12m": 1.85,
+      "rendimento_ordinario_12m": 1.85
     },
     {
       "simbolo": "AIR.PA",
@@ -211,12 +225,13 @@
       "isin": "NL0000235190",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-21",
-        "pagamento": "2027-05-19",
+        "stacco": "2027-04-20",
+        "pagamento": "2027-05-18",
         "lordo": 3.2,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -226,7 +241,8 @@
         }
       ],
       "totale_12m": 3.2,
-      "rendimento_12m": 1.63
+      "rendimento_12m": 1.63,
+      "rendimento_ordinario_12m": 1.63
     },
     {
       "simbolo": "ALV.DE",
@@ -234,12 +250,13 @@
       "isin": "DE0008404005",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-08",
-        "pagamento": "2027-06-05",
+        "stacco": "2027-05-07",
+        "pagamento": "2027-06-04",
         "lordo": 17.1,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -249,7 +266,8 @@
         }
       ],
       "totale_12m": 17.1,
-      "rendimento_12m": 3.8
+      "rendimento_12m": 3.8,
+      "rendimento_ordinario_12m": 3.8
     },
     {
       "simbolo": "AMD",
@@ -259,7 +277,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "AMGN",
@@ -271,7 +290,8 @@
         "pagamento": "2027-02-26",
         "lordo": 2.52,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -297,7 +317,8 @@
         }
       ],
       "totale_12m": 10.08,
-      "rendimento_12m": 2.16
+      "rendimento_12m": 2.16,
+      "rendimento_ordinario_12m": 2.16
     },
     {
       "simbolo": "AMP.MI",
@@ -305,12 +326,13 @@
       "isin": "IT0004056880",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 0.29,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -320,7 +342,8 @@
         }
       ],
       "totale_12m": 0.29,
-      "rendimento_12m": 2.33
+      "rendimento_12m": 2.33,
+      "rendimento_ordinario_12m": 2.33
     },
     {
       "simbolo": "AMS.MC",
@@ -331,24 +354,26 @@
         "stacco": "2027-01-13",
         "pagamento": "2027-02-10",
         "lordo": 0.57,
-        "tipo": "ordinario",
-        "stato": "deliberato",
+        "tipo": "saldo",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
         {
           "data": "2026-01-14",
           "lordo": 0.53,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-07-01",
           "lordo": 1.01,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.54,
-      "rendimento_12m": 2.55
+      "rendimento_12m": 2.55,
+      "rendimento_ordinario_12m": 2.55
     },
     {
       "simbolo": "AMZN",
@@ -358,7 +383,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "ASML",
@@ -366,12 +392,13 @@
       "isin": "USN070592100",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-04-27",
-        "pagamento": "2027-05-11",
-        "lordo": 2.096,
+        "stacco": "2027-02-09",
+        "pagamento": "2027-02-23",
+        "lordo": 1.883,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -382,7 +409,7 @@
         {
           "data": "2026-04-27",
           "lordo": 3.177,
-          "tipo": "straordinario"
+          "tipo": "ordinario"
         },
         {
           "data": "2026-07-28",
@@ -396,7 +423,8 @@
         }
       ],
       "totale_12m": 9.294,
-      "rendimento_12m": 0.7
+      "rendimento_12m": 0.7,
+      "rendimento_ordinario_12m": 0.7
     },
     {
       "simbolo": "AVGO",
@@ -408,7 +436,8 @@
         "pagamento": "2027-01-04",
         "lordo": 0.65,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -434,7 +463,8 @@
         }
       ],
       "totale_12m": 2.6,
-      "rendimento_12m": 0.72
+      "rendimento_12m": 0.72,
+      "rendimento_ordinario_12m": 0.72
     },
     {
       "simbolo": "AZM.MI",
@@ -442,12 +472,13 @@
       "isin": "IT0003261697",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 2.0,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -457,7 +488,8 @@
         }
       ],
       "totale_12m": 2.0,
-      "rendimento_12m": 5.83
+      "rendimento_12m": 5.83,
+      "rendimento_ordinario_12m": 5.83
     },
     {
       "simbolo": "BA",
@@ -467,21 +499,15 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "BABA",
       "nome": "Alibaba Group",
       "isin": "US01609W1027",
       "valuta": "USD",
-      "prossimo": {
-        "stacco": "2027-06-11",
-        "pagamento": "2027-06-25",
-        "lordo": 1.05,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-06-11",
@@ -490,7 +516,8 @@
         }
       ],
       "totale_12m": 1.05,
-      "rendimento_12m": 1.27
+      "rendimento_12m": 1.27,
+      "rendimento_ordinario_12m": 1.27
     },
     {
       "simbolo": "BAC",
@@ -500,10 +527,11 @@
       "prossimo": {
         "stacco": "2027-03-05",
         "pagamento": "2027-03-19",
-        "lordo": 0.32,
+        "lordo": 0.28,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -528,7 +556,8 @@
         }
       ],
       "totale_12m": 1.2,
-      "rendimento_12m": 2.68
+      "rendimento_12m": 2.68,
+      "rendimento_ordinario_12m": 2.68
     },
     {
       "simbolo": "BAMI.MI",
@@ -536,27 +565,29 @@
       "isin": "IT0005218380",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.5,
-        "tipo": "ordinario",
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
+        "lordo": 0.54,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-04-20",
           "lordo": 0.54,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
           "lordo": 0.5,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.04,
-      "rendimento_12m": 7.8
+      "rendimento_12m": 7.8,
+      "rendimento_ordinario_12m": 7.8
     },
     {
       "simbolo": "BAS.DE",
@@ -564,12 +595,13 @@
       "isin": "DE000BASF111",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-04",
-        "pagamento": "2027-06-01",
+        "stacco": "2027-05-03",
+        "pagamento": "2027-05-31",
         "lordo": 2.25,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -579,7 +611,8 @@
         }
       ],
       "totale_12m": 2.25,
-      "rendimento_12m": 4.6
+      "rendimento_12m": 4.6,
+      "rendimento_ordinario_12m": 4.6
     },
     {
       "simbolo": "BAYN.DE",
@@ -587,12 +620,13 @@
       "isin": "DE000BAY0017",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-27",
-        "pagamento": "2027-05-25",
+        "stacco": "2027-04-26",
+        "pagamento": "2027-05-24",
         "lordo": 0.11,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -602,7 +636,8 @@
         }
       ],
       "totale_12m": 0.11,
-      "rendimento_12m": 0.2
+      "rendimento_12m": 0.2,
+      "rendimento_ordinario_12m": 0.2
     },
     {
       "simbolo": "BC.MI",
@@ -610,12 +645,13 @@
       "isin": "IT0004764699",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 1.04,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -625,7 +661,8 @@
         }
       ],
       "totale_12m": 1.04,
-      "rendimento_12m": 1.44
+      "rendimento_12m": 1.44,
+      "rendimento_ordinario_12m": 1.44
     },
     {
       "simbolo": "BMED.MI",
@@ -633,27 +670,29 @@
       "isin": "IT0004776628",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.45,
-        "tipo": "ordinario",
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
+        "lordo": 0.65,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-04-20",
           "lordo": 0.65,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
           "lordo": 0.45,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.1,
-      "rendimento_12m": 5.49
+      "rendimento_12m": 5.49,
+      "rendimento_ordinario_12m": 5.49
     },
     {
       "simbolo": "BMPS.MI",
@@ -661,12 +700,13 @@
       "isin": "IT0005508921",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 0.86,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -676,7 +716,8 @@
         }
       ],
       "totale_12m": 0.86,
-      "rendimento_12m": 8.32
+      "rendimento_12m": 8.32,
+      "rendimento_ordinario_12m": 8.32
     },
     {
       "simbolo": "BMW.DE",
@@ -684,12 +725,13 @@
       "isin": "DE0005190003",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-14",
-        "pagamento": "2027-06-11",
+        "stacco": "2027-05-13",
+        "pagamento": "2027-06-10",
         "lordo": 4.4,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -699,7 +741,8 @@
         }
       ],
       "totale_12m": 4.4,
-      "rendimento_12m": 7.5
+      "rendimento_12m": 7.5,
+      "rendimento_ordinario_12m": 7.5
     },
     {
       "simbolo": "BN.PA",
@@ -707,12 +750,13 @@
       "isin": "FR0000120644",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-04",
-        "pagamento": "2027-06-01",
+        "stacco": "2027-05-03",
+        "pagamento": "2027-05-31",
         "lordo": 2.25,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -722,7 +766,8 @@
         }
       ],
       "totale_12m": 2.25,
-      "rendimento_12m": 3.38
+      "rendimento_12m": 3.38,
+      "rendimento_ordinario_12m": 3.38
     },
     {
       "simbolo": "BNP.PA",
@@ -730,27 +775,29 @@
       "isin": "FR0000131104",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-09-24",
-        "pagamento": "2027-10-22",
-        "lordo": 3.23,
-        "tipo": "ordinario",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 2.57,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-05-18",
           "lordo": 2.57,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-09-24",
           "lordo": 3.23,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 5.8,
-      "rendimento_12m": 6.49
+      "rendimento_12m": 6.49,
+      "rendimento_ordinario_12m": 6.49
     },
     {
       "simbolo": "BPE.MI",
@@ -758,27 +805,29 @@
       "isin": "IT0000066123",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.33,
-        "tipo": "ordinario",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 0.56,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-05-18",
           "lordo": 0.56,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
           "lordo": 0.33,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 0.89,
-      "rendimento_12m": 7.56
+      "rendimento_12m": 7.56,
+      "rendimento_ordinario_12m": 7.56
     },
     {
       "simbolo": "BRK-B",
@@ -788,30 +837,25 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "BZU.MI",
       "nome": "Buzzi",
       "isin": "IT0001347308",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
-        "lordo": 0.7,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-05-18",
           "lordo": 0.7,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 0.7,
-      "rendimento_12m": 1.66
+      "rendimento_12m": 1.66,
+      "rendimento_ordinario_12m": 1.66
     },
     {
       "simbolo": "C",
@@ -821,10 +865,11 @@
       "prossimo": {
         "stacco": "2027-02-01",
         "pagamento": "2027-02-15",
-        "lordo": 0.67,
+        "lordo": 0.6,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -849,7 +894,8 @@
         }
       ],
       "totale_12m": 2.54,
-      "rendimento_12m": 2.41
+      "rendimento_12m": 2.41,
+      "rendimento_ordinario_12m": 2.41
     },
     {
       "simbolo": "CMCSA",
@@ -861,7 +907,8 @@
         "pagamento": "2027-01-20",
         "lordo": 0.33,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -887,7 +934,8 @@
         }
       ],
       "totale_12m": 1.32,
-      "rendimento_12m": 5.16
+      "rendimento_12m": 5.16,
+      "rendimento_ordinario_12m": 5.16
     },
     {
       "simbolo": "COST",
@@ -897,10 +945,11 @@
       "prossimo": {
         "stacco": "2027-01-29",
         "pagamento": "2027-02-12",
-        "lordo": 1.47,
+        "lordo": 1.3,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -930,7 +979,8 @@
         }
       ],
       "totale_12m": 35.71,
-      "rendimento_12m": 3.52
+      "rendimento_12m": 3.52,
+      "rendimento_ordinario_12m": 0.56
     },
     {
       "simbolo": "CPR.MI",
@@ -938,12 +988,13 @@
       "isin": "NL0015435975",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-20",
-        "pagamento": "2027-05-18",
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
         "lordo": 0.1,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -953,14 +1004,23 @@
         }
       ],
       "totale_12m": 0.1,
-      "rendimento_12m": 1.41
+      "rendimento_12m": 1.41,
+      "rendimento_ordinario_12m": 1.41
     },
     {
       "simbolo": "CRM",
       "nome": "Salesforce",
       "isin": "US79466L3024",
       "valuta": "USD",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-03-18",
+        "pagamento": "2027-04-01",
+        "lordo": 0.416,
+        "tipo": "ordinario",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2025-12-18",
@@ -984,7 +1044,8 @@
         }
       ],
       "totale_12m": 1.736,
-      "rendimento_12m": 1.11
+      "rendimento_12m": 1.11,
+      "rendimento_ordinario_12m": 1.11
     },
     {
       "simbolo": "CS.PA",
@@ -992,12 +1053,13 @@
       "isin": "FR0000120628",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-11",
-        "pagamento": "2027-06-08",
+        "stacco": "2027-05-10",
+        "pagamento": "2027-06-07",
         "lordo": 2.32,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1007,7 +1069,8 @@
         }
       ],
       "totale_12m": 2.32,
-      "rendimento_12m": 5.05
+      "rendimento_12m": 5.05,
+      "rendimento_ordinario_12m": 5.05
     },
     {
       "simbolo": "CVX",
@@ -1015,12 +1078,13 @@
       "isin": "US1667641005",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-02-17",
-        "pagamento": "2027-03-03",
+        "stacco": "2027-02-16",
+        "pagamento": "2027-03-02",
         "lordo": 1.78,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1045,7 +1109,8 @@
         }
       ],
       "totale_12m": 7.12,
-      "rendimento_12m": 3.69
+      "rendimento_12m": 3.69,
+      "rendimento_ordinario_12m": 3.69
     },
     {
       "simbolo": "DB1.DE",
@@ -1053,12 +1118,13 @@
       "isin": "DE0005810055",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-14",
-        "pagamento": "2027-06-11",
+        "stacco": "2027-05-13",
+        "pagamento": "2027-06-10",
         "lordo": 4.2,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1068,7 +1134,8 @@
         }
       ],
       "totale_12m": 4.2,
-      "rendimento_12m": 1.35
+      "rendimento_12m": 1.35,
+      "rendimento_ordinario_12m": 1.35
     },
     {
       "simbolo": "DG.PA",
@@ -1076,27 +1143,29 @@
       "isin": "FR0000125486",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-13",
-        "pagamento": "2027-05-11",
-        "lordo": 1.1,
-        "tipo": "ordinario",
+        "stacco": "2027-04-20",
+        "pagamento": "2027-05-18",
+        "lordo": 3.95,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-04-21",
           "lordo": 3.95,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-10-13",
           "lordo": 1.1,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 5.05,
-      "rendimento_12m": 4.33
+      "rendimento_12m": 4.33,
+      "rendimento_ordinario_12m": 4.33
     },
     {
       "simbolo": "DHER.DE",
@@ -1106,7 +1175,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "DHL.DE",
@@ -1114,12 +1184,13 @@
       "isin": "DE0005552004",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-06",
-        "pagamento": "2027-06-03",
+        "stacco": "2027-05-05",
+        "pagamento": "2027-06-02",
         "lordo": 1.9,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1129,21 +1200,15 @@
         }
       ],
       "totale_12m": 1.9,
-      "rendimento_12m": 3.43
+      "rendimento_12m": 3.43,
+      "rendimento_ordinario_12m": 3.43
     },
     {
       "simbolo": "DIA.MI",
       "nome": "DiaSorin",
       "isin": "IT0003492391",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
-        "lordo": 1.3,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-05-18",
@@ -1152,7 +1217,8 @@
         }
       ],
       "totale_12m": 1.3,
-      "rendimento_12m": 1.69
+      "rendimento_12m": 1.69,
+      "rendimento_ordinario_12m": 1.69
     },
     {
       "simbolo": "DIS",
@@ -1165,6 +1231,7 @@
         "lordo": 1.0,
         "tipo": "ordinario",
         "stato": "stimato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -1180,7 +1247,8 @@
         }
       ],
       "totale_12m": 1.75,
-      "rendimento_12m": 1.39
+      "rendimento_12m": 1.39,
+      "rendimento_ordinario_12m": 1.39
     },
     {
       "simbolo": "DTE.DE",
@@ -1188,12 +1256,13 @@
       "isin": "DE0005557508",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-02",
-        "pagamento": "2027-04-30",
+        "stacco": "2027-04-01",
+        "pagamento": "2027-04-29",
         "lordo": 1.0,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1203,30 +1272,25 @@
         }
       ],
       "totale_12m": 1.0,
-      "rendimento_12m": 3.71
+      "rendimento_12m": 3.71,
+      "rendimento_ordinario_12m": 3.71
     },
     {
       "simbolo": "EL.PA",
       "nome": "EssilorLuxottica",
       "isin": "FR0000121667",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-05-05",
-        "pagamento": "2027-06-02",
-        "lordo": 4.0,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-05-05",
           "lordo": 4.0,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 4.0,
-      "rendimento_12m": 2.49
+      "rendimento_12m": 2.49,
+      "rendimento_ordinario_12m": 2.49
     },
     {
       "simbolo": "ENEL.MI",
@@ -1237,47 +1301,43 @@
         "stacco": "2027-01-18",
         "pagamento": "2027-02-15",
         "lordo": 0.245,
-        "tipo": "ordinario",
-        "stato": "deliberato",
+        "tipo": "saldo",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
         {
           "data": "2026-01-19",
           "lordo": 0.23,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-07-20",
           "lordo": 0.26,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 0.49,
-      "rendimento_12m": 4.94
+      "rendimento_12m": 4.94,
+      "rendimento_ordinario_12m": 4.94
     },
     {
       "simbolo": "ENGI.PA",
       "nome": "Engie",
       "isin": "FR0010208488",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-04-30",
-        "pagamento": "2027-05-28",
-        "lordo": 1.35,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-04-30",
           "lordo": 1.35,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 1.35,
-      "rendimento_12m": 5.23
+      "rendimento_12m": 5.23,
+      "rendimento_ordinario_12m": 5.23
     },
     {
       "simbolo": "ENI.MI",
@@ -1285,12 +1345,13 @@
       "isin": "IT0003132476",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-02-22",
-        "pagamento": "2027-03-22",
-        "lordo": 0.27,
+        "stacco": "2027-03-22",
+        "pagamento": "2027-04-19",
+        "lordo": 0.26,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1320,53 +1381,42 @@
         }
       ],
       "totale_12m": 1.53,
-      "rendimento_12m": 6.82
+      "rendimento_12m": 6.82,
+      "rendimento_ordinario_12m": 4.77
     },
     {
       "simbolo": "FBK.MI",
       "nome": "FinecoBank",
       "isin": "IT0000072170",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
-        "lordo": 0.79,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-05-18",
           "lordo": 0.79,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 0.79,
-      "rendimento_12m": 3.86
+      "rendimento_12m": 3.86,
+      "rendimento_ordinario_12m": 3.86
     },
     {
       "simbolo": "G.MI",
       "nome": "Generali Ass.",
       "isin": "IT0000062072",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
-        "lordo": 1.64,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-05-18",
           "lordo": 1.64,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 1.64,
-      "rendimento_12m": 3.76
+      "rendimento_12m": 3.76,
+      "rendimento_ordinario_12m": 3.76
     },
     {
       "simbolo": "GLD",
@@ -1376,7 +1426,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "GOOGL",
@@ -1386,10 +1437,11 @@
       "prossimo": {
         "stacco": "2027-03-08",
         "pagamento": "2027-03-22",
-        "lordo": 0.22,
+        "lordo": 0.21,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1414,7 +1466,8 @@
         }
       ],
       "totale_12m": 0.87,
-      "rendimento_12m": 0.33
+      "rendimento_12m": 0.33,
+      "rendimento_ordinario_12m": 0.33
     },
     {
       "simbolo": "GS",
@@ -1422,12 +1475,13 @@
       "isin": "US38141G1040",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-03-03",
-        "pagamento": "2027-03-17",
-        "lordo": 5.0,
+        "stacco": "2027-03-01",
+        "pagamento": "2027-03-15",
+        "lordo": 4.5,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1452,7 +1506,8 @@
         }
       ],
       "totale_12m": 19.0,
-      "rendimento_12m": 2.4
+      "rendimento_12m": 2.4,
+      "rendimento_ordinario_12m": 2.4
     },
     {
       "simbolo": "HD",
@@ -1460,12 +1515,13 @@
       "isin": "US4370761029",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-03-04",
-        "pagamento": "2027-03-18",
+        "stacco": "2027-03-11",
+        "pagamento": "2027-03-25",
         "lordo": 2.33,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1490,7 +1546,8 @@
         }
       ],
       "totale_12m": 9.32,
-      "rendimento_12m": 2.84
+      "rendimento_12m": 2.84,
+      "rendimento_ordinario_12m": 2.84
     },
     {
       "simbolo": "HER.MI",
@@ -1498,12 +1555,13 @@
       "isin": "IT0001250932",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-06-22",
-        "pagamento": "2027-07-20",
+        "stacco": "2027-06-21",
+        "pagamento": "2027-07-19",
         "lordo": 0.16,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1513,7 +1571,8 @@
         }
       ],
       "totale_12m": 0.16,
-      "rendimento_12m": 4.32
+      "rendimento_12m": 4.32,
+      "rendimento_ordinario_12m": 4.32
     },
     {
       "simbolo": "IBE.MC",
@@ -1523,9 +1582,10 @@
       "prossimo": {
         "stacco": "2027-01-12",
         "pagamento": "2027-02-09",
-        "lordo": 0.275,
+        "lordo": 0.253,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": true,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -1546,7 +1606,8 @@
         }
       ],
       "totale_12m": 0.685,
-      "rendimento_12m": 2.97
+      "rendimento_12m": 2.97,
+      "rendimento_ordinario_12m": 1.12
     },
     {
       "simbolo": "IG.MI",
@@ -1554,12 +1615,13 @@
       "isin": "IT0005211237",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 0.432,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1569,7 +1631,8 @@
         }
       ],
       "totale_12m": 0.432,
-      "rendimento_12m": 4.87
+      "rendimento_12m": 4.87,
+      "rendimento_ordinario_12m": 4.87
     },
     {
       "simbolo": "INGA.AS",
@@ -1577,12 +1640,13 @@
       "isin": "NL0011821202",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-02-01",
-        "pagamento": "2027-03-01",
-        "lordo": 0.4,
+        "stacco": "2027-01-06",
+        "pagamento": "2027-02-03",
+        "lordo": 0.172,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1593,7 +1657,7 @@
         {
           "data": "2026-04-16",
           "lordo": 0.736,
-          "tipo": "straordinario"
+          "tipo": "ordinario"
         },
         {
           "data": "2026-08-03",
@@ -1602,7 +1666,8 @@
         }
       ],
       "totale_12m": 1.308,
-      "rendimento_12m": 5.12
+      "rendimento_12m": 5.12,
+      "rendimento_ordinario_12m": 5.12
     },
     {
       "simbolo": "INTC",
@@ -1612,7 +1677,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "INW.MI",
@@ -1620,12 +1686,13 @@
       "isin": "IT0005090300",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
-        "lordo": 0.5543,
+        "stacco": "2027-05-24",
+        "pagamento": "2027-06-21",
+        "lordo": 0.2147,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1635,7 +1702,8 @@
         }
       ],
       "totale_12m": 0.5543,
-      "rendimento_12m": 7.25
+      "rendimento_12m": 7.25,
+      "rendimento_ordinario_12m": 7.25
     },
     {
       "simbolo": "IP.MI",
@@ -1643,12 +1711,13 @@
       "isin": "IT0001078911",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 0.35,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1658,7 +1727,8 @@
         }
       ],
       "totale_12m": 0.35,
-      "rendimento_12m": 0.9
+      "rendimento_12m": 0.9,
+      "rendimento_ordinario_12m": 0.9
     },
     {
       "simbolo": "ISP.MI",
@@ -1666,27 +1736,29 @@
       "isin": "IT0000072618",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.22,
-        "tipo": "ordinario",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 0.19,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-05-18",
           "lordo": 0.19,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
           "lordo": 0.22,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 0.41,
-      "rendimento_12m": 7.56
+      "rendimento_12m": 7.56,
+      "rendimento_ordinario_12m": 7.56
     },
     {
       "simbolo": "ITX.MC",
@@ -1694,27 +1766,29 @@
       "isin": "ES0148396007",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-29",
-        "pagamento": "2027-05-27",
+        "stacco": "2027-04-28",
+        "pagamento": "2027-05-26",
         "lordo": 0.875,
-        "tipo": "ordinario",
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-04-29",
           "lordo": 0.875,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-10-29",
           "lordo": 0.875,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.75,
-      "rendimento_12m": 3.03
+      "rendimento_12m": 3.03,
+      "rendimento_ordinario_12m": 3.03
     },
     {
       "simbolo": "IVG.MI",
@@ -1722,12 +1796,13 @@
       "isin": "NL0015000LU4",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-20",
-        "pagamento": "2027-05-18",
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
         "lordo": 5.8216,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1737,7 +1812,8 @@
         }
       ],
       "totale_12m": 5.8216,
-      "rendimento_12m": 40.63
+      "rendimento_12m": 40.63,
+      "rendimento_ordinario_12m": 40.63
     },
     {
       "simbolo": "JNJ",
@@ -1747,10 +1823,11 @@
       "prossimo": {
         "stacco": "2027-02-23",
         "pagamento": "2027-03-09",
-        "lordo": 1.34,
+        "lordo": 1.3,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1775,7 +1852,8 @@
         }
       ],
       "totale_12m": 5.32,
-      "rendimento_12m": 2.1
+      "rendimento_12m": 2.1,
+      "rendimento_ordinario_12m": 2.1
     },
     {
       "simbolo": "JPM",
@@ -1787,7 +1865,8 @@
         "pagamento": "2027-01-20",
         "lordo": 1.65,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -1813,7 +1892,8 @@
         }
       ],
       "totale_12m": 6.15,
-      "rendimento_12m": 2.11
+      "rendimento_12m": 2.11,
+      "rendimento_ordinario_12m": 2.11
     },
     {
       "simbolo": "KER.PA",
@@ -1821,27 +1901,29 @@
       "isin": "FR0000121485",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-06-02",
-        "pagamento": "2027-06-30",
-        "lordo": 2.75,
-        "tipo": "ordinario",
+        "stacco": "2027-01-12",
+        "pagamento": "2027-02-09",
+        "lordo": 1.25,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-01-13",
           "lordo": 1.25,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-06-02",
           "lordo": 2.75,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 4.0,
-      "rendimento_12m": 2.62
+      "rendimento_12m": 2.62,
+      "rendimento_ordinario_12m": 2.62
     },
     {
       "simbolo": "KNEBV.HE",
@@ -1849,12 +1931,13 @@
       "isin": "FI0009013403",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-03-06",
-        "pagamento": "2027-04-03",
+        "stacco": "2027-03-05",
+        "pagamento": "2027-04-02",
         "lordo": 1.8,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1864,7 +1947,8 @@
         }
       ],
       "totale_12m": 1.8,
-      "rendimento_12m": 3.04
+      "rendimento_12m": 3.04,
+      "rendimento_ordinario_12m": 3.04
     },
     {
       "simbolo": "KO",
@@ -1872,12 +1956,13 @@
       "isin": "US1912161007",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-03-02",
-        "pagamento": "2027-03-16",
+        "stacco": "2027-03-12",
+        "pagamento": "2027-03-26",
         "lordo": 0.53,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1902,7 +1987,8 @@
         }
       ],
       "totale_12m": 2.12,
-      "rendimento_12m": 2.28
+      "rendimento_12m": 2.28,
+      "rendimento_ordinario_12m": 2.28
     },
     {
       "simbolo": "LDO.MI",
@@ -1910,12 +1996,13 @@
       "isin": "IT0003856405",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-06-22",
-        "pagamento": "2027-07-20",
+        "stacco": "2027-06-21",
+        "pagamento": "2027-07-19",
         "lordo": 0.63,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1925,7 +2012,8 @@
         }
       ],
       "totale_12m": 0.63,
-      "rendimento_12m": 1.12
+      "rendimento_12m": 1.12,
+      "rendimento_ordinario_12m": 1.12
     },
     {
       "simbolo": "LHA.DE",
@@ -1933,12 +2021,13 @@
       "isin": "DE0008232125",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-13",
-        "pagamento": "2027-06-10",
+        "stacco": "2027-05-12",
+        "pagamento": "2027-06-09",
         "lordo": 0.33,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -1948,7 +2037,8 @@
         }
       ],
       "totale_12m": 0.33,
-      "rendimento_12m": 3.72
+      "rendimento_12m": 3.72,
+      "rendimento_ordinario_12m": 3.72
     },
     {
       "simbolo": "LIN.DE",
@@ -1956,37 +2046,39 @@
       "isin": "IE000S9YS762",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-03-04",
-        "pagamento": "2027-04-01",
-        "lordo": 1.4984,
+        "stacco": "2027-03-10",
+        "pagamento": "2027-04-07",
+        "lordo": 1.4976,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-03-11",
-          "lordo": 1.4984,
+          "lordo": 1.4976,
           "tipo": "ordinario"
         },
         {
           "data": "2026-06-04",
-          "lordo": 1.4984,
+          "lordo": 1.4976,
           "tipo": "ordinario"
         },
         {
           "data": "2026-09-03",
-          "lordo": 1.4984,
+          "lordo": 1.4976,
           "tipo": "ordinario"
         },
         {
           "data": "2026-12-03",
-          "lordo": 1.4984,
+          "lordo": 1.4976,
           "tipo": "ordinario"
         }
       ],
-      "totale_12m": 5.9936,
-      "rendimento_12m": 1.3
+      "totale_12m": 5.9904,
+      "rendimento_12m": 1.3,
+      "rendimento_ordinario_12m": 1.3
     },
     {
       "simbolo": "LLY",
@@ -1998,7 +2090,8 @@
         "pagamento": "2027-02-26",
         "lordo": 1.73,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -2024,7 +2117,8 @@
         }
       ],
       "totale_12m": 6.92,
-      "rendimento_12m": 0.52
+      "rendimento_12m": 0.52,
+      "rendimento_ordinario_12m": 0.52
     },
     {
       "simbolo": "MA",
@@ -2036,7 +2130,8 @@
         "pagamento": "2027-01-22",
         "lordo": 0.87,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -2062,23 +2157,33 @@
         }
       ],
       "totale_12m": 3.48,
-      "rendimento_12m": 0.54
+      "rendimento_12m": 0.54,
+      "rendimento_ordinario_12m": 0.54
     },
     {
       "simbolo": "MB.MI",
       "nome": "Mediobanca",
       "isin": "IT0000062957",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-05-24",
+        "pagamento": "2027-06-21",
+        "lordo": 0.59,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-04-20",
           "lordo": 0.63,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 0.63,
-      "rendimento_12m": 2.51
+      "rendimento_12m": 2.51,
+      "rendimento_ordinario_12m": 2.51
     },
     {
       "simbolo": "MBG.DE",
@@ -2086,12 +2191,13 @@
       "isin": "DE0007100000",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-17",
-        "pagamento": "2027-05-15",
+        "stacco": "2027-04-16",
+        "pagamento": "2027-05-14",
         "lordo": 3.5,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2101,7 +2207,8 @@
         }
       ],
       "totale_12m": 3.5,
-      "rendimento_12m": 9.56
+      "rendimento_12m": 9.56,
+      "rendimento_ordinario_12m": 9.56
     },
     {
       "simbolo": "MC.PA",
@@ -2109,27 +2216,29 @@
       "isin": "FR0000121014",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-06-01",
-        "pagamento": "2027-06-29",
-        "lordo": 5.5,
-        "tipo": "ordinario",
+        "stacco": "2027-04-27",
+        "pagamento": "2027-05-25",
+        "lordo": 7.5,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-04-28",
           "lordo": 7.5,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-12-01",
           "lordo": 5.5,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 13.0,
-      "rendimento_12m": 3.63
+      "rendimento_12m": 3.63,
+      "rendimento_ordinario_12m": 3.63
     },
     {
       "simbolo": "MCD",
@@ -2139,10 +2248,11 @@
       "prossimo": {
         "stacco": "2027-03-02",
         "pagamento": "2027-03-16",
-        "lordo": 1.93,
+        "lordo": 1.86,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2167,7 +2277,8 @@
         }
       ],
       "totale_12m": 7.51,
-      "rendimento_12m": 2.69
+      "rendimento_12m": 2.69,
+      "rendimento_ordinario_12m": 2.69
     },
     {
       "simbolo": "META",
@@ -2180,7 +2291,8 @@
         "lordo": 0.525,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2205,7 +2317,8 @@
         }
       ],
       "totale_12m": 2.1,
-      "rendimento_12m": 0.31
+      "rendimento_12m": 0.31,
+      "rendimento_ordinario_12m": 0.31
     },
     {
       "simbolo": "MMM",
@@ -2218,7 +2331,8 @@
         "lordo": 0.78,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2243,7 +2357,8 @@
         }
       ],
       "totale_12m": 3.12,
-      "rendimento_12m": 1.75
+      "rendimento_12m": 1.75,
+      "rendimento_ordinario_12m": 1.75
     },
     {
       "simbolo": "MONC.MI",
@@ -2251,12 +2366,13 @@
       "isin": "IT0004965148",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 1.4,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2266,7 +2382,8 @@
         }
       ],
       "totale_12m": 1.4,
-      "rendimento_12m": 4.03
+      "rendimento_12m": 4.03,
+      "rendimento_ordinario_12m": 4.03
     },
     {
       "simbolo": "MRK",
@@ -2274,12 +2391,13 @@
       "isin": "US58933Y1055",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-03-16",
-        "pagamento": "2027-03-30",
-        "lordo": 0.88,
+        "stacco": "2027-03-15",
+        "pagamento": "2027-03-29",
+        "lordo": 0.85,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2304,7 +2422,8 @@
         }
       ],
       "totale_12m": 3.43,
-      "rendimento_12m": 2.55
+      "rendimento_12m": 2.55,
+      "rendimento_ordinario_12m": 2.55
     },
     {
       "simbolo": "MS",
@@ -2314,10 +2433,11 @@
       "prossimo": {
         "stacco": "2027-01-29",
         "pagamento": "2027-02-12",
-        "lordo": 1.15,
+        "lordo": 1.0,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2342,7 +2462,8 @@
         }
       ],
       "totale_12m": 4.3,
-      "rendimento_12m": 2.66
+      "rendimento_12m": 2.66,
+      "rendimento_ordinario_12m": 2.66
     },
     {
       "simbolo": "MSFT",
@@ -2354,7 +2475,8 @@
         "pagamento": "2027-03-04",
         "lordo": 0.98,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -2380,7 +2502,8 @@
         }
       ],
       "totale_12m": 3.71,
-      "rendimento_12m": 0.88
+      "rendimento_12m": 0.88,
+      "rendimento_ordinario_12m": 0.88
     },
     {
       "simbolo": "MU",
@@ -2388,12 +2511,13 @@
       "isin": "US5951121038",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-01-13",
-        "pagamento": "2027-01-27",
-        "lordo": 0.15,
+        "stacco": "2026-12-28",
+        "pagamento": "2027-01-11",
+        "lordo": 0.115,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2418,7 +2542,8 @@
         }
       ],
       "totale_12m": 0.565,
-      "rendimento_12m": 0.07
+      "rendimento_12m": 0.07,
+      "rendimento_ordinario_12m": 0.07
     },
     {
       "simbolo": "MUV2.DE",
@@ -2426,12 +2551,13 @@
       "isin": "DE0008430026",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-30",
-        "pagamento": "2027-05-28",
+        "stacco": "2027-04-29",
+        "pagamento": "2027-05-27",
         "lordo": 24.0,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2441,7 +2567,8 @@
         }
       ],
       "totale_12m": 24.0,
-      "rendimento_12m": 4.2
+      "rendimento_12m": 4.2,
+      "rendimento_ordinario_12m": 4.2
     },
     {
       "simbolo": "NEXI.MI",
@@ -2449,12 +2576,13 @@
       "isin": "IT0005366767",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 0.3,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2464,7 +2592,8 @@
         }
       ],
       "totale_12m": 0.3,
-      "rendimento_12m": 7.21
+      "rendimento_12m": 7.21,
+      "rendimento_ordinario_12m": 7.21
     },
     {
       "simbolo": "NFLX",
@@ -2474,7 +2603,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "NOKIA.HE",
@@ -2482,12 +2612,13 @@
       "isin": "FI0009000681",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-01-25",
-        "pagamento": "2027-02-22",
+        "stacco": "2027-02-01",
+        "pagamento": "2027-03-01",
         "lordo": 0.03,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2512,14 +2643,23 @@
         }
       ],
       "totale_12m": 0.14,
-      "rendimento_12m": 1.98
+      "rendimento_12m": 1.98,
+      "rendimento_ordinario_12m": 1.98
     },
     {
       "simbolo": "NVDA",
       "nome": "Nvidia",
       "isin": "US67066G1040",
       "valuta": "USD",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-03-10",
+        "pagamento": "2027-03-24",
+        "lordo": 0.01,
+        "tipo": "ordinario",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-03-11",
@@ -2529,21 +2669,22 @@
         {
           "data": "2026-06-04",
           "lordo": 0.25,
-          "tipo": "straordinario"
+          "tipo": "ordinario"
         },
         {
           "data": "2026-09-10",
           "lordo": 0.25,
-          "tipo": "straordinario"
+          "tipo": "ordinario"
         },
         {
           "data": "2026-12-02",
           "lordo": 0.25,
-          "tipo": "straordinario"
+          "tipo": "ordinario"
         }
       ],
       "totale_12m": 0.76,
-      "rendimento_12m": 0.62
+      "rendimento_12m": 0.62,
+      "rendimento_ordinario_12m": 0.62
     },
     {
       "simbolo": "OR.PA",
@@ -2551,12 +2692,13 @@
       "isin": "FR0000120321",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-29",
-        "pagamento": "2027-05-27",
+        "stacco": "2027-04-28",
+        "pagamento": "2027-05-26",
         "lordo": 7.2,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2566,7 +2708,8 @@
         }
       ],
       "totale_12m": 7.2,
-      "rendimento_12m": 1.58
+      "rendimento_12m": 1.58,
+      "rendimento_ordinario_12m": 1.58
     },
     {
       "simbolo": "OXY",
@@ -2574,12 +2717,13 @@
       "isin": "US6745991058",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-03-11",
-        "pagamento": "2027-03-25",
-        "lordo": 0.28,
+        "stacco": "2027-03-09",
+        "pagamento": "2027-03-23",
+        "lordo": 0.26,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2604,7 +2748,8 @@
         }
       ],
       "totale_12m": 1.08,
-      "rendimento_12m": 2.23
+      "rendimento_12m": 2.23,
+      "rendimento_ordinario_12m": 2.23
     },
     {
       "simbolo": "PDD",
@@ -2614,7 +2759,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "PEP",
@@ -2624,10 +2770,11 @@
       "prossimo": {
         "stacco": "2027-03-05",
         "pagamento": "2027-03-19",
-        "lordo": 1.48,
+        "lordo": 1.423,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2652,7 +2799,8 @@
         }
       ],
       "totale_12m": 5.863,
-      "rendimento_12m": 4.31
+      "rendimento_12m": 4.31,
+      "rendimento_ordinario_12m": 4.31
     },
     {
       "simbolo": "PFE",
@@ -2664,7 +2812,8 @@
         "pagamento": "2027-02-05",
         "lordo": 0.43,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -2690,7 +2839,8 @@
         }
       ],
       "totale_12m": 1.72,
-      "rendimento_12m": 6.75
+      "rendimento_12m": 6.75,
+      "rendimento_ordinario_12m": 6.75
     },
     {
       "simbolo": "PG",
@@ -2700,10 +2850,11 @@
       "prossimo": {
         "stacco": "2027-01-22",
         "pagamento": "2027-02-05",
-        "lordo": 1.089,
+        "lordo": 1.057,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2728,7 +2879,8 @@
         }
       ],
       "totale_12m": 4.324,
-      "rendimento_12m": 2.5
+      "rendimento_12m": 2.5,
+      "rendimento_ordinario_12m": 2.5
     },
     {
       "simbolo": "PHIA.AS",
@@ -2736,12 +2888,13 @@
       "isin": "NL0000009538",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-12",
-        "pagamento": "2027-06-09",
+        "stacco": "2027-05-11",
+        "pagamento": "2027-06-08",
         "lordo": 0.85,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2751,7 +2904,8 @@
         }
       ],
       "totale_12m": 0.85,
-      "rendimento_12m": 3.26
+      "rendimento_12m": 3.26,
+      "rendimento_ordinario_12m": 3.26
     },
     {
       "simbolo": "PIRC.MI",
@@ -2759,12 +2913,13 @@
       "isin": "IT0005278236",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-07-20",
-        "pagamento": "2027-08-17",
+        "stacco": "2027-07-19",
+        "pagamento": "2027-08-16",
         "lordo": 0.34,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2774,7 +2929,8 @@
         }
       ],
       "totale_12m": 0.34,
-      "rendimento_12m": 5.43
+      "rendimento_12m": 5.43,
+      "rendimento_ordinario_12m": 5.43
     },
     {
       "simbolo": "PRX.AS",
@@ -2782,12 +2938,13 @@
       "isin": "NL0013654783",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-11-09",
-        "pagamento": "2027-12-07",
+        "stacco": "2027-11-08",
+        "pagamento": "2027-12-06",
         "lordo": 0.28,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2797,7 +2954,8 @@
         }
       ],
       "totale_12m": 0.28,
-      "rendimento_12m": 0.88
+      "rendimento_12m": 0.88,
+      "rendimento_ordinario_12m": 0.88
     },
     {
       "simbolo": "PRY.MI",
@@ -2805,12 +2963,13 @@
       "isin": "IT0004176001",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-20",
-        "pagamento": "2027-05-18",
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
         "lordo": 0.9,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2820,7 +2979,8 @@
         }
       ],
       "totale_12m": 0.9,
-      "rendimento_12m": 0.9
+      "rendimento_12m": 0.9,
+      "rendimento_ordinario_12m": 0.9
     },
     {
       "simbolo": "PST.MI",
@@ -2828,27 +2988,29 @@
       "isin": "IT0003796171",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.43,
-        "tipo": "ordinario",
+        "stacco": "2027-06-21",
+        "pagamento": "2027-07-19",
+        "lordo": 0.85,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-06-22",
           "lordo": 0.85,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
           "lordo": 0.43,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.28,
-      "rendimento_12m": 5.48
+      "rendimento_12m": 5.48,
+      "rendimento_ordinario_12m": 5.48
     },
     {
       "simbolo": "PYPL",
@@ -2856,12 +3018,13 @@
       "isin": "US70450Y1038",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-03-05",
-        "pagamento": "2027-03-19",
+        "stacco": "2027-03-03",
+        "pagamento": "2027-03-17",
         "lordo": 0.14,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2886,7 +3049,8 @@
         }
       ],
       "totale_12m": 0.56,
-      "rendimento_12m": 1.04
+      "rendimento_12m": 1.04,
+      "rendimento_ordinario_12m": 1.04
     },
     {
       "simbolo": "QCOM",
@@ -2896,10 +3060,11 @@
       "prossimo": {
         "stacco": "2027-03-04",
         "pagamento": "2027-03-18",
-        "lordo": 0.92,
+        "lordo": 0.89,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2924,7 +3089,8 @@
         }
       ],
       "totale_12m": 3.65,
-      "rendimento_12m": 2.32
+      "rendimento_12m": 2.32,
+      "rendimento_ordinario_12m": 2.32
     },
     {
       "simbolo": "QQQ",
@@ -2934,10 +3100,11 @@
       "prossimo": {
         "stacco": "2026-12-21",
         "pagamento": "2027-01-04",
-        "lordo": 0.751,
+        "lordo": 0.794,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2962,7 +3129,8 @@
         }
       ],
       "totale_12m": 3.091,
-      "rendimento_12m": 0.48
+      "rendimento_12m": 0.48,
+      "rendimento_ordinario_12m": 0.48
     },
     {
       "simbolo": "RACE.MI",
@@ -2970,12 +3138,13 @@
       "isin": "NL0011585146",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-20",
-        "pagamento": "2027-05-18",
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
         "lordo": 3.615,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -2985,7 +3154,8 @@
         }
       ],
       "totale_12m": 3.615,
-      "rendimento_12m": 1.0
+      "rendimento_12m": 1.0,
+      "rendimento_ordinario_12m": 1.0
     },
     {
       "simbolo": "RI.PA",
@@ -2993,27 +3163,29 @@
       "isin": "FR0000120693",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-26",
-        "pagamento": "2027-06-23",
+        "stacco": "2027-07-21",
+        "pagamento": "2027-08-18",
         "lordo": 2.35,
-        "tipo": "ordinario",
+        "tipo": "acconto",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-07-22",
           "lordo": 2.35,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         },
         {
           "data": "2026-11-25",
           "lordo": 2.35,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 4.7,
-      "rendimento_12m": 6.75
+      "rendimento_12m": 6.75,
+      "rendimento_ordinario_12m": 6.75
     },
     {
       "simbolo": "SAF.PA",
@@ -3021,12 +3193,13 @@
       "isin": "FR0000073272",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-26",
-        "pagamento": "2027-06-23",
+        "stacco": "2027-05-25",
+        "pagamento": "2027-06-22",
         "lordo": 3.35,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3036,7 +3209,8 @@
         }
       ],
       "totale_12m": 3.35,
-      "rendimento_12m": 1.09
+      "rendimento_12m": 1.09,
+      "rendimento_ordinario_12m": 1.09
     },
     {
       "simbolo": "SAN.MC",
@@ -3046,25 +3220,27 @@
       "prossimo": {
         "stacco": "2027-04-29",
         "pagamento": "2027-05-27",
-        "lordo": 0.127,
-        "tipo": "ordinario",
+        "lordo": 0.125,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-04-30",
           "lordo": 0.125,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-10-29",
           "lordo": 0.127,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 0.252,
-      "rendimento_12m": 2.52
+      "rendimento_12m": 2.52,
+      "rendimento_ordinario_12m": 2.52
     },
     {
       "simbolo": "SAN.PA",
@@ -3072,12 +3248,13 @@
       "isin": "FR0000120578",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-05",
-        "pagamento": "2027-06-02",
+        "stacco": "2027-05-04",
+        "pagamento": "2027-06-01",
         "lordo": 4.12,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3087,7 +3264,8 @@
         }
       ],
       "totale_12m": 4.12,
-      "rendimento_12m": 4.22
+      "rendimento_12m": 4.22,
+      "rendimento_ordinario_12m": 4.22
     },
     {
       "simbolo": "SAP.DE",
@@ -3095,12 +3273,13 @@
       "isin": "DE0007164600",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-06",
-        "pagamento": "2027-06-03",
+        "stacco": "2027-05-05",
+        "pagamento": "2027-06-02",
         "lordo": 2.5,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3110,7 +3289,8 @@
         }
       ],
       "totale_12m": 2.5,
-      "rendimento_12m": 1.4
+      "rendimento_12m": 1.4,
+      "rendimento_ordinario_12m": 1.4
     },
     {
       "simbolo": "SHOP",
@@ -3120,7 +3300,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "SIE.DE",
@@ -3132,7 +3313,8 @@
         "pagamento": "2027-03-12",
         "lordo": 5.5,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -3143,7 +3325,8 @@
         }
       ],
       "totale_12m": 5.35,
-      "rendimento_12m": 2.18
+      "rendimento_12m": 2.18,
+      "rendimento_ordinario_12m": 2.18
     },
     {
       "simbolo": "SPM.MI",
@@ -3151,12 +3334,13 @@
       "isin": "IT0005495657",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
         "lordo": 0.17,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3166,7 +3350,8 @@
         }
       ],
       "totale_12m": 0.17,
-      "rendimento_12m": 3.44
+      "rendimento_12m": 3.44,
+      "rendimento_ordinario_12m": 3.44
     },
     {
       "simbolo": "SRG.MI",
@@ -3177,24 +3362,26 @@
         "stacco": "2027-01-18",
         "pagamento": "2027-02-15",
         "lordo": 0.1257,
-        "tipo": "ordinario",
-        "stato": "deliberato",
+        "tipo": "saldo",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
         {
           "data": "2026-01-19",
           "lordo": 0.1208,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-06-22",
           "lordo": 0.1813,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 0.3021,
-      "rendimento_12m": 5.1
+      "rendimento_12m": 5.1,
+      "rendimento_ordinario_12m": 5.1
     },
     {
       "simbolo": "STLAM.MI",
@@ -3204,7 +3391,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "STM",
@@ -3216,7 +3404,8 @@
         "pagamento": "2027-03-30",
         "lordo": 0.09,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -3242,7 +3431,8 @@
         }
       ],
       "totale_12m": 0.36,
-      "rendimento_12m": 0.82
+      "rendimento_12m": 0.82,
+      "rendimento_ordinario_12m": 0.82
     },
     {
       "simbolo": "SU.PA",
@@ -3250,12 +3440,13 @@
       "isin": "FR0000121972",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-11",
-        "pagamento": "2027-06-08",
+        "stacco": "2027-05-10",
+        "pagamento": "2027-06-07",
         "lordo": 4.2,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3265,7 +3456,8 @@
         }
       ],
       "totale_12m": 4.2,
-      "rendimento_12m": 1.9
+      "rendimento_12m": 1.9,
+      "rendimento_ordinario_12m": 1.9
     },
     {
       "simbolo": "T",
@@ -3277,7 +3469,8 @@
         "pagamento": "2027-01-25",
         "lordo": 0.278,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -3303,7 +3496,8 @@
         }
       ],
       "totale_12m": 1.112,
-      "rendimento_12m": 4.96
+      "rendimento_12m": 4.96,
+      "rendimento_ordinario_12m": 4.96
     },
     {
       "simbolo": "TEN.MI",
@@ -3311,27 +3505,29 @@
       "isin": "LU0156801721",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.5525,
-        "tipo": "ordinario",
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 0.5616,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-05-18",
-          "lordo": 0.5619,
-          "tipo": "ordinario"
+          "lordo": 0.5616,
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
-          "lordo": 0.5525,
-          "tipo": "ordinario"
+          "lordo": 0.5522,
+          "tipo": "acconto"
         }
       ],
-      "totale_12m": 1.1144,
-      "rendimento_12m": 4.22
+      "totale_12m": 1.1138,
+      "rendimento_12m": 4.22,
+      "rendimento_ordinario_12m": 4.22
     },
     {
       "simbolo": "TIT.MI",
@@ -3341,7 +3537,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "TRN.MI",
@@ -3349,27 +3546,29 @@
       "isin": "IT0003242622",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.1192,
-        "tipo": "ordinario",
+        "stacco": "2027-06-21",
+        "pagamento": "2027-07-19",
+        "lordo": 0.277,
+        "tipo": "saldo",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
           "data": "2026-06-22",
           "lordo": 0.277,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
           "lordo": 0.1192,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 0.3962,
-      "rendimento_12m": 4.29
+      "rendimento_12m": 4.29,
+      "rendimento_ordinario_12m": 4.29
     },
     {
       "simbolo": "TSLA",
@@ -3379,7 +3578,8 @@
       "prossimo": null,
       "ultimi": [],
       "totale_12m": 0.0,
-      "rendimento_12m": null
+      "rendimento_12m": null,
+      "rendimento_ordinario_12m": null
     },
     {
       "simbolo": "TSM",
@@ -3391,7 +3591,8 @@
         "pagamento": "2027-03-25",
         "lordo": 1.06,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -3417,7 +3618,8 @@
         }
       ],
       "totale_12m": 4.078,
-      "rendimento_12m": 1.22
+      "rendimento_12m": 1.22,
+      "rendimento_ordinario_12m": 1.22
     },
     {
       "simbolo": "TTE.PA",
@@ -3429,7 +3631,8 @@
         "pagamento": "2027-01-28",
         "lordo": 0.9,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -3455,7 +3658,8 @@
         }
       ],
       "totale_12m": 3.45,
-      "rendimento_12m": 4.67
+      "rendimento_12m": 4.67,
+      "rendimento_ordinario_12m": 4.67
     },
     {
       "simbolo": "TUI1.DE",
@@ -3466,8 +3670,9 @@
         "stacco": "2027-02-10",
         "pagamento": "2027-03-10",
         "lordo": 0.18,
-        "tipo": "straordinario",
-        "stato": "deliberato",
+        "tipo": "ordinario",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -3478,7 +3683,8 @@
         }
       ],
       "totale_12m": 0.1,
-      "rendimento_12m": 1.41
+      "rendimento_12m": 1.41,
+      "rendimento_ordinario_12m": 1.41
     },
     {
       "simbolo": "TXN",
@@ -3488,10 +3694,11 @@
       "prossimo": {
         "stacco": "2027-01-29",
         "pagamento": "2027-02-12",
-        "lordo": 1.52,
+        "lordo": 1.42,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3516,28 +3723,38 @@
         }
       ],
       "totale_12m": 5.78,
-      "rendimento_12m": 2.12
+      "rendimento_12m": 2.12,
+      "rendimento_ordinario_12m": 2.12
     },
     {
       "simbolo": "UCG.MI",
       "nome": "UniCredit",
       "isin": "IT0005239360",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
+        "lordo": 1.7208,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-04-20",
           "lordo": 1.7208,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
           "lordo": 3.0034,
-          "tipo": "straordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 4.7242,
-      "rendimento_12m": 6.22
+      "rendimento_12m": 6.22,
+      "rendimento_ordinario_12m": 6.22
     },
     {
       "simbolo": "UNA.AS",
@@ -3545,12 +3762,13 @@
       "isin": "GB00B10RZP78",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-02-11",
-        "pagamento": "2027-03-11",
+        "stacco": "2027-02-25",
+        "pagamento": "2027-03-25",
         "lordo": 0.4664,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3575,7 +3793,8 @@
         }
       ],
       "totale_12m": 1.8656,
-      "rendimento_12m": 3.08
+      "rendimento_12m": 3.08,
+      "rendimento_ordinario_12m": 3.08
     },
     {
       "simbolo": "UNH",
@@ -3585,10 +3804,11 @@
       "prossimo": {
         "stacco": "2027-03-08",
         "pagamento": "2027-03-22",
-        "lordo": 2.32,
+        "lordo": 2.21,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3613,30 +3833,25 @@
         }
       ],
       "totale_12m": 9.17,
-      "rendimento_12m": 2.71
+      "rendimento_12m": 2.71,
+      "rendimento_ordinario_12m": 2.71
     },
     {
       "simbolo": "UNI.MI",
       "nome": "Unipol",
       "isin": "IT0004810054",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-05-18",
-        "pagamento": "2027-06-15",
-        "lordo": 1.0891,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-05-18",
           "lordo": 1.0891,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 1.0891,
-      "rendimento_12m": 4.11
+      "rendimento_12m": 4.11,
+      "rendimento_ordinario_12m": 4.11
     },
     {
       "simbolo": "V",
@@ -3646,10 +3861,11 @@
       "prossimo": {
         "stacco": "2027-02-09",
         "pagamento": "2027-02-23",
-        "lordo": 0.78,
+        "lordo": 0.67,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3674,7 +3890,8 @@
         }
       ],
       "totale_12m": 2.79,
-      "rendimento_12m": 0.67
+      "rendimento_12m": 0.67,
+      "rendimento_ordinario_12m": 0.67
     },
     {
       "simbolo": "VIV.PA",
@@ -3682,12 +3899,13 @@
       "isin": "FR0000127771",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-04-22",
-        "pagamento": "2027-05-20",
+        "stacco": "2027-04-21",
+        "pagamento": "2027-05-19",
         "lordo": 0.04,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3697,7 +3915,8 @@
         }
       ],
       "totale_12m": 0.04,
-      "rendimento_12m": 2.44
+      "rendimento_12m": 2.44,
+      "rendimento_ordinario_12m": 2.44
     },
     {
       "simbolo": "VNA.DE",
@@ -3705,12 +3924,13 @@
       "isin": "DE000A1ML7J1",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-22",
-        "pagamento": "2027-06-19",
+        "stacco": "2027-05-21",
+        "pagamento": "2027-06-18",
         "lordo": 1.25,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3720,30 +3940,25 @@
         }
       ],
       "totale_12m": 1.25,
-      "rendimento_12m": 6.94
+      "rendimento_12m": 6.94,
+      "rendimento_ordinario_12m": 6.94
     },
     {
       "simbolo": "VOW3.DE",
       "nome": "Volkswagen",
       "isin": "DE0007664039",
       "valuta": "EUR",
-      "prossimo": {
-        "stacco": "2027-06-19",
-        "pagamento": "2027-07-17",
-        "lordo": 5.26,
-        "tipo": "ordinario",
-        "stato": "stimato",
-        "fonte": "proiezione"
-      },
+      "prossimo": null,
       "ultimi": [
         {
           "data": "2026-06-19",
           "lordo": 5.26,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 5.26,
-      "rendimento_12m": 8.14
+      "rendimento_12m": 8.14,
+      "rendimento_ordinario_12m": 8.14
     },
     {
       "simbolo": "VZ",
@@ -3755,7 +3970,8 @@
         "pagamento": "2027-01-22",
         "lordo": 0.708,
         "tipo": "ordinario",
-        "stato": "deliberato",
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
@@ -3781,7 +3997,8 @@
         }
       ],
       "totale_12m": 2.814,
-      "rendimento_12m": 5.88
+      "rendimento_12m": 5.88,
+      "rendimento_ordinario_12m": 5.88
     },
     {
       "simbolo": "WFC",
@@ -3791,10 +4008,11 @@
       "prossimo": {
         "stacco": "2027-02-05",
         "pagamento": "2027-02-19",
-        "lordo": 0.5,
+        "lordo": 0.45,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3819,7 +4037,8 @@
         }
       ],
       "totale_12m": 1.9,
-      "rendimento_12m": 2.56
+      "rendimento_12m": 2.56,
+      "rendimento_ordinario_12m": 2.56
     },
     {
       "simbolo": "WMT",
@@ -3827,12 +4046,13 @@
       "isin": "US9311421039",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-03-12",
-        "pagamento": "2027-03-26",
+        "stacco": "2027-03-19",
+        "pagamento": "2027-04-02",
         "lordo": 0.248,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3857,7 +4077,8 @@
         }
       ],
       "totale_12m": 0.992,
-      "rendimento_12m": 0.83
+      "rendimento_12m": 0.83,
+      "rendimento_ordinario_12m": 0.83
     },
     {
       "simbolo": "XOM",
@@ -3865,12 +4086,13 @@
       "isin": "US30231G1022",
       "valuta": "USD",
       "prossimo": {
-        "stacco": "2027-02-15",
-        "pagamento": "2027-03-01",
-        "lordo": 1.07,
+        "stacco": "2027-02-11",
+        "pagamento": "2027-02-25",
+        "lordo": 1.03,
         "tipo": "ordinario",
         "stato": "stimato",
-        "fonte": "proiezione"
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
       },
       "ultimi": [
         {
@@ -3895,7 +4117,8 @@
         }
       ],
       "totale_12m": 4.16,
-      "rendimento_12m": 2.83
+      "rendimento_12m": 2.83,
+      "rendimento_ordinario_12m": 2.83
     }
   ]
 }
