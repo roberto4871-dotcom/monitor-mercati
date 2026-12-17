@@ -247,12 +247,18 @@ jobs:
               updated = False
               for sym, entry in detected.items():
                   switch_date, basis = entry[0], entry[1]
+                  meta = entry[2] if len(entry) > 2 else {}
                   entries = current.setdefault(sym, [])
                   if not any(e[0] == switch_date for e in entries):
-                      entries.append([switch_date, basis])
+                      # Salva anche i prezzi (3° elemento) per verifica manuale
+                      entries.append([switch_date, basis, meta])
                       entries.sort(key=lambda x: x[0])
                       updated = True
-                      print(f'roll_basis: aggiunto {sym} switch={switch_date} basis={basis}')
+                      old_info = f'{meta.get("old_tk","?")}={meta.get("old_close","?")} ({meta.get("old_data","?")})'
+                      new_info = f'{meta.get("new_tk","?")}={meta.get("new_close","?")} ({meta.get("new_data","?")})'
+                      print(f'roll_basis: {sym} switch={switch_date} basis={basis}')
+                      print(f'  vecchio contratto: {old_info}')
+                      print(f'  nuovo contratto:   {new_info}')
 
               if updated:
                   with open(basis_path, 'w') as f:
@@ -441,11 +447,20 @@ jobs:
           except Exception:
               pass
 
-          roll_errori = {}
+          roll_errori   = {}
+          roll_rilevato = {}
           try:
               with open('/tmp/roll_detect.json') as f:
                   rd = json.load(f)
               roll_errori = rd.get('errors', {})
+              for sym, entry in rd.get('detected', {}).items():
+                  switch_date, basis = entry[0], entry[1]
+                  meta = entry[2] if len(entry) > 2 else {}
+                  roll_rilevato[sym] = {
+                      'switch_date': switch_date,
+                      'basis': basis,
+                      **meta,   # old_tk, old_close, old_data, new_tk, new_close, new_data
+                  }
           except Exception:
               pass
 
@@ -462,6 +477,7 @@ jobs:
               'ok': len(roll_mancanti) == 0 and not any_file_error and not roll_errori,
               'rollover_mancante': roll_mancanti,
               'rollover_errore': roll_errori,
+              'rollover_rilevato': roll_rilevato,  # prezzi usati per il calcolo del basis
               'files': files_out,
               'mancanti': {
                   'segnali/ultimo.json': mancanti_ultimo,

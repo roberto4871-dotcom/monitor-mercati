@@ -3183,12 +3183,16 @@ def _get_effective_roll_entries(sym):
 
 def _auto_detect_roll_basis(sym, switch_date_str, label):
     """Scarica contratti specifici (es. CLF27.NYM + CLG27.NYM) e calcola il basis.
-    Ritorna (basis, None) se riuscito, (None, errore_str) altrimenti."""
+    Usa period='5d' + filtro per data, così si legge sempre il settlement ufficiale
+    e non un prezzo intraday.
+    Ritorna (basis, meta_dict, None) se riuscito, (None, None, errore_str) altrimenti.
+    meta_dict = {'old_tk', 'old_close', 'old_data', 'new_tk', 'new_close', 'new_data'}
+    """
     try:
         import yfinance as _yf
         _fcfg = _FUTURES_ROLL_CFG.get(sym)
         if not _fcfg:
-            return None, f'no cfg for {sym}'
+            return None, None, f'no cfg for {sym}'
 
         switch_date = datetime.date.fromisoformat(switch_date_str)
         # LTD = giorno prima del switch, salta weekend
@@ -3225,39 +3229,46 @@ def _auto_detect_roll_basis(sym, switch_date_str, label):
 
         def _fetch_contract(mc, yr2):
             sfxs = [exch] if exch else ['NYB', 'NYM', 'CMX', 'CBT']
-            # Prova LTD e i 3 giorni precedenti (mercati chiusi il giorno stesso)
-            for _db in range(4):
-                _d = ltd_date - datetime.timedelta(days=_db)
-                _start = _d.isoformat()
-                _end   = (_d + datetime.timedelta(days=1)).isoformat()
-                for sfx in sfxs:
-                    tk = f'{base}{mc}{yr2}.{sfx}'
-                    try:
-                        h = _yf.Ticker(tk).history(start=_start, end=_end, auto_adjust=False)
-                        if h is not None and not h.empty:
-                            h = h.dropna(subset=['Close'])
-                            if not h.empty:
-                                return float(h['Close'].iloc[-1]), tk
-                    except Exception:
-                        pass
-            return None, None
+            for sfx in sfxs:
+                tk = f'{base}{mc}{yr2}.{sfx}'
+                try:
+                    # period='5d': restituisce barre storiche consolidate (settlement ufficiale),
+                    # non prezzi intraday come start/end con data corrente.
+                    h = _yf.Ticker(tk).history(period='5d', auto_adjust=False)
+                    if h is not None and not h.empty:
+                        h = h.dropna(subset=['Close'])
+                        # Filtra a date ≤ LTD: vuoi il settlement di LTD, non barre successive
+                        h_ltd = h[[_d.date() <= ltd_date for _d in h.index]]
+                        if not h_ltd.empty:
+                            row = h_ltd.iloc[-1]
+                            bar_date = h_ltd.index[-1].date().isoformat()
+                            return float(row['Close']), tk, bar_date
+                except Exception:
+                    pass
+            return None, None, None
 
-        old_close, old_tk = _fetch_contract(mc_old, yr2_old)
-        new_close, new_tk = _fetch_contract(mc_new, yr2_new)
+        old_close, old_tk, old_data = _fetch_contract(mc_old, yr2_old)
+        new_close, new_tk, new_data = _fetch_contract(mc_new, yr2_new)
 
         if old_close is None:
-            return None, f'no data for {base}{mc_old}{yr2_old} (exch={exch})'
+            return None, None, f'no data for {base}{mc_old}{yr2_old} (exch={exch})'
         if new_close is None:
-            return None, f'no data for {base}{mc_new}{yr2_new} (exch={exch})'
+            return None, None, f'no data for {base}{mc_new}{yr2_new} (exch={exch})'
 
-        return round(new_close - old_close, 4), None
+        basis = round(new_close - old_close, 4)
+        meta  = {
+            'old_tk': old_tk, 'old_close': round(old_close, 4), 'old_data': old_data,
+            'new_tk': new_tk, 'new_close': round(new_close, 4), 'new_data': new_data,
+        }
+        return basis, meta, None
     except Exception as _ex:
-        return None, str(_ex)
+        return None, None, str(_ex)
 
 
 def _handle_roll_detect():
     """Auto-rileva rollover basis per tutti i futures in scadenza recente.
-    Chiamato dal workflow per auto-popolare bond/roll_basis.json su dati-segnali."""
+    Chiamato dal workflow per auto-popolare bond/roll_basis.json su dati-segnali.
+    detected[sym] = [switch_date, basis, meta] dove meta include i prezzi per verifica."""
     today = datetime.date.today()
     detected: dict = {}
     errors: dict   = {}
@@ -3270,9 +3281,10 @@ def _handle_roll_detect():
             if 0 <= days_since <= 3:
                 in_eff = any(d == switch_date_str for d, _ in _get_effective_roll_entries(sym))
                 if not in_eff:
-                    basis, err = _auto_detect_roll_basis(sym, switch_date_str, label)
+                    basis, meta, err = _auto_detect_roll_basis(sym, switch_date_str, label)
                     if basis is not None:
-                        detected[sym] = [switch_date_str, basis]
+                        # [switch_date, basis, meta]: _get_effective_roll_entries usa solo [0],[1]
+                        detected[sym] = [switch_date_str, basis, meta or {}]
                     else:
                         errors[sym] = err or 'errore sconosciuto'
 
