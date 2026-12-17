@@ -31,6 +31,7 @@ jobs:
           URL_SETTORI="$BASE/api/settori"
           URL_ROLL="$BASE/api/roll_status"
           URL_ROLLDET="$BASE/api/roll_detect"
+          URL_SPECCHIO="$BASE/api/specchio"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
@@ -49,6 +50,9 @@ jobs:
               # roll_detect: chiamata separata, non blocca in caso di errore
               curl -sf --max-time 120 "$URL_ROLLDET" -o /tmp/roll_detect.json \
                 || echo '{}' > /tmp/roll_detect.json
+              # specchio: risponde sempre dalla cache (loop background), quindi veloce
+              curl -sf --max-time 120 "$URL_SPECCHIO" -o /tmp/specchio.json \
+                || echo '{}' > /tmp/specchio.json
               break
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -219,7 +223,7 @@ jobs:
             /tmp/repo-dati
 
           cd /tmp/repo-dati
-          mkdir -p segnali/archivio serie bond portafogli
+          mkdir -p segnali/archivio serie bond portafogli specchio
 
           # Auto-rollover: merge roll_detect.json in bond/roll_basis.json
           python3 - <<'PYEOF'
@@ -366,6 +370,21 @@ jobs:
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi
+          # Specchio: salva solo se valido (ha almeno le chiavi principali)
+          python3 -c "
+import json, sys
+try:
+    with open('/tmp/specchio.json') as f:
+        d = json.load(f)
+    if d.get('italia') or d.get('europa'):
+        import shutil; shutil.copy('/tmp/specchio.json', 'specchio/ultimo.json')
+        rows = sum(len(d.get(k,[]) or []) for k in ('italia','europa','usa','asia'))
+        print(f'specchio/ultimo.json salvato ({rows} righe)')
+    else:
+        print('specchio non valido, skip')
+except Exception as e:
+    print(f'specchio skip: {e}')
+"
 
           # Genera stato.json
           python3 - <<'PYEOF'
@@ -492,7 +511,7 @@ jobs:
           print(f'stato.json: ultimo dati_al={u["dati_al"]}, righe={u["righe"]}, mancanti={mancanti_ultimo}')
           PYEOF
 
-          git add segnali/ serie/ bond/ portafogli/ stato.json
+          git add segnali/ serie/ bond/ portafogli/ specchio/ stato.json
           # Includi roll_basis.json se aggiornato
           [ -f bond/roll_basis.json ] && git add bond/roll_basis.json || true
 

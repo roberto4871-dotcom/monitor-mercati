@@ -7034,9 +7034,31 @@ _SPECCHIO_SYMS = [
 _specchio_cache_lock = threading.Lock()
 _specchio_cache_data = None
 _specchio_cache_ts   = 0.0
-_SPECCHIO_TTL_OPEN   = 60    # 1 minuto con mercati aperti
-_SPECCHIO_TTL_CLOSED = 300   # 5 minuti con mercati chiusi
-_specchio_bg_refreshing = False   # True quando il ricalcolo è in corso in background
+_SPECCHIO_TTL_OPEN   = 60    # usato solo nel check all_ready alla fine del calcolo
+_SPECCHIO_TTL_CLOSED = 300
+
+_SPECCHIO_SNAPSHOT_URL = (
+    'https://raw.githubusercontent.com/roberto4871-dotcom/monitor-mercati/'
+    'dati-segnali/specchio/ultimo.json'
+)
+
+
+def _specchio_startup_load():
+    """All'avvio, popola la cache con l'ultimo specchio salvato su dati-segnali."""
+    global _specchio_cache_data, _specchio_cache_ts
+    try:
+        import urllib.request as _urq
+        with _urq.urlopen(_SPECCHIO_SNAPSHOT_URL, timeout=10) as _r:
+            data = json.loads(_r.read().decode())
+        # Accetta solo se ha almeno italia e europa
+        if not data.get('italia') and not data.get('europa'):
+            raise ValueError('snapshot vuoto')
+        with _specchio_cache_lock:
+            _specchio_cache_data = data
+            _specchio_cache_ts   = 0.0  # forza ricalcolo alla prima iterazione del loop
+        print('[specchio] snapshot caricato da dati-segnali (cold-start OK)')
+    except Exception as e:
+        print(f'[specchio] startup load fallito: {e}')
 
 
 def _specchio_market_open(exchange, now_utc):
@@ -7502,34 +7524,17 @@ def _fetch_specchio_one(args):
 
 
 def _handle_specchio_api(_force=False):
-    global _specchio_cache_data, _specchio_cache_ts, _specchio_bg_refreshing
-    now = time.time()
+    global _specchio_cache_data, _specchio_cache_ts
     now_utc = datetime.datetime.utcnow()
-    ttl = _SPECCHIO_TTL_OPEN if _is_market_hours() else _SPECCHIO_TTL_CLOSED
 
-    with _specchio_cache_lock:
-        fresh = _specchio_cache_data and now - _specchio_cache_ts < ttl
-        stale = _specchio_cache_data  # None se primo avvio
-
+    # Il loop background mantiene la cache sempre fresca.
+    # Serve dalla cache immediatamente; calcola solo se cache vuota (startup load fallita)
+    # oppure se chiamato dal loop stesso (_force=True).
     if not _force:
-        if fresh:
-            return stale  # cache fresca: risposta immediata
-        if stale is not None:
-            # Cache scaduta ma non vuota: stale-while-revalidate
-            # → restituisce subito i dati vecchi, aggiorna in background
-            if not _specchio_bg_refreshing:
-                _specchio_bg_refreshing = True
-                def _bg_refresh():
-                    global _specchio_bg_refreshing
-                    try:
-                        _handle_specchio_api(_force=True)
-                    except Exception as e:
-                        print(f'[specchio] bg refresh error: {e}')
-                    finally:
-                        _specchio_bg_refreshing = False
-                threading.Thread(target=_bg_refresh, daemon=True).start()
-            return stale  # risposta immediata con dati precedenti
-        # else: stale=None → cold start, blocca e calcola (prima volta)
+        with _specchio_cache_lock:
+            if _specchio_cache_data is not None:
+                return _specchio_cache_data
+        # Cache vuota: primo calcolo bloccante (accade al più una volta per processo)
 
     # 1. Scarica tutti i simboli in parallelo
     from concurrent.futures import ThreadPoolExecutor as _TPE
@@ -7916,14 +7921,39 @@ def _handle_specchio_api(_force=False):
         'clima':        clima,
     }
 
+    ttl = _SPECCHIO_TTL_OPEN if _is_market_hours() else _SPECCHIO_TTL_CLOSED
     with _specchio_cache_lock:
         _specchio_cache_data = out
-        # Short TTL (30s) until both bond data (CNBC) and yfinance data are ready
+        # Timestamp corto se dati incompleti (loop riprova prima)
         bonds_ready = sum(1 for r in out.get('tassi', []) if r.get('prezzo') is not None) >= 3
         yf_ready = bool(out.get('vol_cripto')) and bool(out.get('materie_prime'))
         all_ready = bonds_ready and yf_ready
         _specchio_cache_ts = time.time() if all_ready else time.time() - (ttl - 30)
     return out
+
+
+def _specchio_start():
+    """Avvia il loop background che mantiene la cache Specchio sempre fresca."""
+    def _loop():
+        # 1. Carica snapshot da dati-segnali (risposta istantanea al cold start)
+        _specchio_startup_load()
+        # 2. Primo calcolo completo in background (40s, aggiorna la cache del punto 1)
+        try:
+            _handle_specchio_api(_force=True)
+            print('[specchio] primo calcolo completato')
+        except Exception as e:
+            print(f'[specchio] primo calcolo errore: {e}')
+        # 3. Loop continuo: 60s a mercati aperti, 600s a mercati chiusi
+        while True:
+            interval = 60 if _is_market_hours() else 600
+            time.sleep(interval)
+            try:
+                _handle_specchio_api(_force=True)
+            except Exception as e:
+                print(f'[specchio] bg loop error: {e}')
+    threading.Thread(target=_loop, daemon=True, name='specchio-loop').start()
+
+_specchio_start()
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
