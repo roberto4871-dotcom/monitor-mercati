@@ -2914,7 +2914,7 @@ _AUTO_SYMBOLS_PLACEHOLDER = [
     ('BAER.SW','SVIZZERA','Julius Baer'),
     ('HOLN.SW','SVIZZERA','Holcim'),
     ('BION.SW','SVIZZERA','BB Biotech'),
-    ('RO.SW','SVIZZERA','Roche Holding'),
+    ('ROP.SW','SVIZZERA','Roche Holding PS'),
     ('SFZN.SW','SVIZZERA','Siegfried Holding'),
     ('BARN.SW','SVIZZERA','Barry Callebaut'),
     ('TEMN.SW','SVIZZERA','Temenos'),
@@ -3144,16 +3144,151 @@ _ROLL_EXPIRY_CAL = {
 }
 
 
+# URL del file bond/roll_basis.json su dati-segnali (auto-rilevamento rollover)
+_ROLL_BASIS_FILE_URL = (
+    'https://raw.githubusercontent.com/roberto4871-dotcom/monitor-mercati/'
+    'dati-segnali/bond/roll_basis.json'
+)
+_roll_basis_file: dict = {}   # popolato da _load_roll_basis_file() all'avvio
+
+
+def _load_roll_basis_file():
+    """Carica bond/roll_basis.json dal ramo dati-segnali (basis auto-rilevato)."""
+    global _roll_basis_file
+    try:
+        import urllib.request as _urq
+        with _urq.urlopen(_ROLL_BASIS_FILE_URL, timeout=10) as _r:
+            _data = json.loads(_r.read().decode())
+        _roll_basis_file = {
+            _sym: [(_e[0], float(_e[1])) for _e in _entries]
+            for _sym, _entries in _data.items()
+        }
+    except Exception:
+        _roll_basis_file = {}
+
+
+_load_roll_basis_file()
+
+
+def _get_effective_roll_entries(sym):
+    """Voci di rollover combinate: tabella fissa + file dinamico (dati-segnali)."""
+    seen = set()
+    result = []
+    for _sw, _bas in sorted(list(_ROLL_BASIS_TABLE.get(sym, [])) + list(_roll_basis_file.get(sym, []))):
+        if _sw not in seen:
+            seen.add(_sw)
+            result.append((_sw, _bas))
+    return result
+
+
+def _auto_detect_roll_basis(sym, switch_date_str, label):
+    """Scarica contratti specifici (es. CLF27.NYM + CLG27.NYM) e calcola il basis.
+    Ritorna (basis, None) se riuscito, (None, errore_str) altrimenti."""
+    try:
+        import yfinance as _yf
+        _fcfg = _FUTURES_ROLL_CFG.get(sym)
+        if not _fcfg:
+            return None, f'no cfg for {sym}'
+
+        switch_date = datetime.date.fromisoformat(switch_date_str)
+        # LTD = giorno prima del switch, salta weekend
+        ltd_date = switch_date - datetime.timedelta(days=1)
+        while ltd_date.weekday() >= 5:
+            ltd_date -= datetime.timedelta(days=1)
+
+        # Delivery month del vecchio contratto.
+        # roll=[(-1, ds, de)] → finestra nel mese prima della consegna → delivery = ltd.month + 1
+        mth_off = _fcfg['roll'][0][0]           # solitamente -1
+        old_dlv_month = ltd_date.month - mth_off  # +1 per mth_off=-1
+        old_dlv_year  = ltd_date.year
+        if old_dlv_month > 12:
+            old_dlv_month -= 12; old_dlv_year += 1
+        elif old_dlv_month < 1:
+            old_dlv_month += 12; old_dlv_year -= 1
+
+        dlv_months = _fcfg['dlv']
+        if old_dlv_month not in dlv_months:
+            old_dlv_month = min(dlv_months,
+                                key=lambda m: min(abs(m - old_dlv_month),
+                                                  abs(m - old_dlv_month + 12),
+                                                  abs(m - old_dlv_month - 12)))
+        old_idx = dlv_months.index(old_dlv_month)
+        new_dlv_month = dlv_months[(old_idx + 1) % len(dlv_months)]
+        new_dlv_year  = old_dlv_year if new_dlv_month > old_dlv_month else old_dlv_year + 1
+
+        base = sym.replace('=F', '')
+        exch = _fcfg.get('exch')
+        mc_old = _FUTURES_MTH_CODE[old_dlv_month]
+        mc_new = _FUTURES_MTH_CODE[new_dlv_month]
+        yr2_old = str(old_dlv_year)[2:]
+        yr2_new = str(new_dlv_year)[2:]
+
+        def _fetch_contract(mc, yr2):
+            sfxs = [exch] if exch else ['NYB', 'NYM', 'CMX', 'CBT']
+            # Prova LTD e i 3 giorni precedenti (mercati chiusi il giorno stesso)
+            for _db in range(4):
+                _d = ltd_date - datetime.timedelta(days=_db)
+                _start = _d.isoformat()
+                _end   = (_d + datetime.timedelta(days=1)).isoformat()
+                for sfx in sfxs:
+                    tk = f'{base}{mc}{yr2}.{sfx}'
+                    try:
+                        h = _yf.Ticker(tk).history(start=_start, end=_end, auto_adjust=False)
+                        if h is not None and not h.empty:
+                            h = h.dropna(subset=['Close'])
+                            if not h.empty:
+                                return float(h['Close'].iloc[-1]), tk
+                    except Exception:
+                        pass
+            return None, None
+
+        old_close, old_tk = _fetch_contract(mc_old, yr2_old)
+        new_close, new_tk = _fetch_contract(mc_new, yr2_new)
+
+        if old_close is None:
+            return None, f'no data for {base}{mc_old}{yr2_old} (exch={exch})'
+        if new_close is None:
+            return None, f'no data for {base}{mc_new}{yr2_new} (exch={exch})'
+
+        return round(new_close - old_close, 4), None
+    except Exception as _ex:
+        return None, str(_ex)
+
+
+def _handle_roll_detect():
+    """Auto-rileva rollover basis per tutti i futures in scadenza recente.
+    Chiamato dal workflow per auto-popolare bond/roll_basis.json su dati-segnali."""
+    today = datetime.date.today()
+    detected: dict = {}
+    errors: dict   = {}
+
+    for sym, entries in _ROLL_EXPIRY_CAL.items():
+        for switch_date_str, label in entries:
+            switch_date = datetime.date.fromisoformat(switch_date_str)
+            days_since  = (today - switch_date).days
+            # Rileva solo se il switch è avvenuto negli ultimi 3 giorni di calendario
+            if 0 <= days_since <= 3:
+                in_eff = any(d == switch_date_str for d, _ in _get_effective_roll_entries(sym))
+                if not in_eff:
+                    basis, err = _auto_detect_roll_basis(sym, switch_date_str, label)
+                    if basis is not None:
+                        detected[sym] = [switch_date_str, basis]
+                    else:
+                        errors[sym] = err or 'errore sconosciuto'
+
+    return {'detected': detected, 'errors': errors}
+
+
 def _roll_warnings():
-    """Ritorna lista label dei rollover in scadenza entro 5 gg senza riga in _ROLL_BASIS_TABLE."""
+    """Ritorna lista label dei rollover in scadenza entro 5 gg senza riga nella tabella effettiva."""
     today = datetime.date.today()
     missing = []
     for sym, entries in _ROLL_EXPIRY_CAL.items():
         for switch_date_str, label in entries:
             switch_date = datetime.date.fromisoformat(switch_date_str)
             if abs((switch_date - today).days) <= 5:
-                in_table = any(d == switch_date_str for d, _ in _ROLL_BASIS_TABLE.get(sym, []))
-                if not in_table:
+                in_eff = any(d == switch_date_str for d, _ in _get_effective_roll_entries(sym))
+                if not in_eff:
                     missing.append(label)
     return missing
 
@@ -7107,12 +7242,12 @@ def _fetch_specchio_one(args):
         closes_all = list(h['Close'])
         closes_raw = list(closes_all)   # copia raw PRIMA del riallineamento (usata per YTD)
 
-        # Riallineamento futures dalla tabella fissa (inter-contract spread stesso giorno)
-        if sym in _ROLL_BASIS_TABLE:
-            for _sw, _bas in sorted(_ROLL_BASIS_TABLE[sym]):
-                for _j, _d in enumerate(dates_all):
-                    if _d < _sw:
-                        closes_all[_j] += _bas
+        # Riallineamento futures dalla tabella effettiva (fissa + auto-rilevata)
+        _eff_roll = _get_effective_roll_entries(sym)
+        for _sw, _bas in _eff_roll:
+            for _j, _d in enumerate(dates_all):
+                if _d < _sw:
+                    closes_all[_j] += _bas
 
         # prev_close = ultima chiusura ufficiale PRIMA di oggi.
         # Per i futures (non cripto), salta eventuali barre sab/dom:
@@ -7171,11 +7306,10 @@ def _fetch_specchio_one(args):
                     h2 = h2.dropna(subset=['Close'])
                     _d2 = [_x.date().isoformat() for _x in h2.index]
                     _c2 = list(h2['Close'])
-                    if sym in _ROLL_BASIS_TABLE:
-                        for _sw, _bas in sorted(_ROLL_BASIS_TABLE[sym]):
-                            for _j, _dj in enumerate(_d2):
-                                if _dj < _sw:
-                                    _c2[_j] += _bas
+                    for _sw, _bas in _get_effective_roll_entries(sym):
+                        for _j, _dj in enumerate(_d2):
+                            if _dj < _sw:
+                                _c2[_j] += _bas
                     _pb2 = [(_d, _c) for _d, _c in zip(_d2, _c2) if _d < today_str]
                     if exchange != 'crypto':
                         while len(_pb2) >= 2 and _dt.date.fromisoformat(_pb2[-1][0]).weekday() >= 5:
@@ -7233,11 +7367,10 @@ def _fetch_specchio_one(args):
                         _h_fr = _h_fr.dropna(subset=['Close'])
                         _d_fr = [_x.date().isoformat() for _x in _h_fr.index]
                         _c_fr = list(_h_fr['Close'])
-                        if sym in _ROLL_BASIS_TABLE:
-                            for _sw, _bas in sorted(_ROLL_BASIS_TABLE[sym]):
-                                for _j, _dj in enumerate(_d_fr):
-                                    if _dj < _sw:
-                                        _c_fr[_j] += _bas
+                        for _sw, _bas in _get_effective_roll_entries(sym):
+                            for _j, _dj in enumerate(_d_fr):
+                                if _dj < _sw:
+                                    _c_fr[_j] += _bas
                         _fr_today = [(_d, _c) for _d, _c in zip(_d_fr, _c_fr)
                                      if _d == today_str]
                         if _fr_today:
@@ -7876,6 +8009,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_serie_6mesi_api())
         elif self.path.startswith('/api/serie/nomi'):
             self._json(_handle_serie_nomi_api())
+        elif self.path.startswith('/api/roll_detect'):
+            self._json(_handle_roll_detect())
         elif self.path.startswith('/api/roll_status'):
             _miss = _roll_warnings()
             self._json({'ok': len(_miss) == 0, 'rollover_mancante': _miss})

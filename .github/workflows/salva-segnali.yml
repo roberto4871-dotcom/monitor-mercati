@@ -30,6 +30,7 @@ jobs:
           URL_PORTAFOGLI="$BASE/api/portafogli/rendimenti"
           URL_SETTORI="$BASE/api/settori"
           URL_ROLL="$BASE/api/roll_status"
+          URL_ROLLDET="$BASE/api/roll_detect"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
@@ -45,6 +46,9 @@ jobs:
             && curl -sf --max-time 300 "$URL_SETTORI"     -o /tmp/settori.json \
             && curl -sf --max-time 30  "$URL_ROLL"        -o /tmp/roll_status.json; then
               echo "Download completato"
+              # roll_detect: chiamata separata, non blocca in caso di errore
+              curl -sf --max-time 120 "$URL_ROLLDET" -o /tmp/roll_detect.json \
+                || echo '{}' > /tmp/roll_detect.json
               break
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -216,6 +220,49 @@ jobs:
 
           cd /tmp/repo-dati
           mkdir -p segnali/archivio serie bond portafogli
+
+          # Auto-rollover: merge roll_detect.json in bond/roll_basis.json
+          python3 - <<'PYEOF'
+          import json, os
+
+          det_path  = '/tmp/roll_detect.json'
+          basis_path = '/tmp/repo-dati/bond/roll_basis.json'
+
+          try:
+              with open(det_path) as f:
+                  det = json.load(f)
+          except Exception:
+              det = {}
+
+          detected = det.get('detected', {})
+          if not detected:
+              print('roll_detect: nessun rollover da registrare')
+          else:
+              try:
+                  with open(basis_path) as f:
+                      current = json.load(f)
+              except Exception:
+                  current = {}
+
+              updated = False
+              for sym, entry in detected.items():
+                  switch_date, basis = entry[0], entry[1]
+                  entries = current.setdefault(sym, [])
+                  if not any(e[0] == switch_date for e in entries):
+                      entries.append([switch_date, basis])
+                      entries.sort(key=lambda x: x[0])
+                      updated = True
+                      print(f'roll_basis: aggiunto {sym} switch={switch_date} basis={basis}')
+
+              if updated:
+                  with open(basis_path, 'w') as f:
+                      json.dump(current, f, indent=2)
+                  print('bond/roll_basis.json aggiornato')
+
+          errors = det.get('errors', {})
+          if errors:
+              print(f'roll_detect errori: {errors}')
+          PYEOF
 
           # Calcola cambi_settimana e aggiorna /tmp/ultimo.json
           python3 - <<'PYEOF'
@@ -394,6 +441,14 @@ jobs:
           except Exception:
               pass
 
+          roll_errori = {}
+          try:
+              with open('/tmp/roll_detect.json') as f:
+                  rd = json.load(f)
+              roll_errori = rd.get('errors', {})
+          except Exception:
+              pass
+
           # timezone CET/CEST
           now = datetime.datetime.utcnow()
           off_h = 2 if 3 < now.month < 10 else 1
@@ -404,8 +459,9 @@ jobs:
           any_file_error = any(not fi['ok'] for fi in files_out.values())
           stato = {
               'generato_il': generato_il,
-              'ok': len(roll_mancanti) == 0 and not any_file_error,
+              'ok': len(roll_mancanti) == 0 and not any_file_error and not roll_errori,
               'rollover_mancante': roll_mancanti,
+              'rollover_errore': roll_errori,
               'files': files_out,
               'mancanti': {
                   'segnali/ultimo.json': mancanti_ultimo,
@@ -421,6 +477,8 @@ jobs:
           PYEOF
 
           git add segnali/ serie/ bond/ portafogli/ stato.json
+          # Includi roll_basis.json se aggiornato
+          [ -f bond/roll_basis.json ] && git add bond/roll_basis.json || true
 
           if git diff --cached --quiet; then
             echo "Nessuna modifica rispetto al commit precedente, skip."
