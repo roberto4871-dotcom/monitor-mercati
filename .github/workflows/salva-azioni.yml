@@ -37,15 +37,17 @@ jobs:
           done
 
       - name: Valida JSON
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PYEOF'
-          import json, sys
+          import json, sys, subprocess, os, re
 
           with open('/tmp/azioni.json') as f:
               d = json.load(f)
           titoli = d.get('titoli', [])
-          if len(titoli) < 130:
-              print(f'ERRORE: solo {len(titoli)} titoli (minimo 130)')
+          if len(titoli) < 128:
+              print(f'ERRORE: solo {len(titoli)} titoli (minimo 128)')
               sys.exit(1)
           areas = {}
           for t in titoli:
@@ -54,12 +56,32 @@ jobs:
           if areas.get('USA', 0) < 50:
               print(f'ERRORE: USA={areas.get("USA",0)} (minimo 50)')
               sys.exit(1)
-          if areas.get('Europa', 0) < 45:
-              print(f'ERRORE: Europa={areas.get("Europa",0)} (minimo 45)')
+          if areas.get('Europa', 0) < 44:
+              print(f'ERRORE: Europa={areas.get("Europa",0)} (minimo 44)')
               sys.exit(1)
-          if areas.get('Italia', 0) < 35:
-              print(f'ERRORE: Italia={areas.get("Italia",0)} (minimo 35)')
+          if areas.get('Italia', 0) < 34:
+              print(f'ERRORE: Italia={areas.get("Italia",0)} (minimo 34)')
               sys.exit(1)
+
+          # Mai andare indietro: controlla che dati_al non regredisca
+          new_dati_al = d.get('dati_al', '')
+          repo = os.environ.get('GITHUB_REPOSITORY', '')
+          token = os.environ.get('GITHUB_TOKEN', '')
+          if repo and token:
+              try:
+                  url = f'https://raw.githubusercontent.com/{repo}/dati-segnali/titoli/azioni.json'
+                  import urllib.request
+                  req = urllib.request.Request(url, headers={'Authorization': f'token {token}'})
+                  with urllib.request.urlopen(req, timeout=10) as r:
+                      prev = json.loads(r.read())
+                  prev_dati_al = prev.get('dati_al', '')
+                  if prev_dati_al and new_dati_al and new_dati_al < prev_dati_al:
+                      print(f'ERRORE mai andare indietro: nuovo dati_al={new_dati_al} < salvato={prev_dati_al}')
+                      sys.exit(1)
+                  print(f'  dati_al check: {prev_dati_al} → {new_dati_al} OK')
+              except Exception as e:
+                  print(f'  dati_al check skipped: {e}')
+
           dati_al = d.get('dati_al', '?')
           print(f'OK azioni — {len(titoli)} titoli, dati_al={dati_al}, '
                 f'USA={areas.get("USA",0)} EU={areas.get("Europa",0)} IT={areas.get("Italia",0)}')

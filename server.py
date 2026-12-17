@@ -2735,7 +2735,6 @@ _AUTO_SYMBOLS_PLACEHOLDER = [
     ('PIRC.MI','TITOLI IT BIG CAP','Pirelli & C.'),
     ('PST.MI','TITOLI IT BIG CAP','Poste Italiane'),
     ('PRY.MI','TITOLI IT BIG CAP','Prysmian'),
-    ('REC.MI','TITOLI IT BIG CAP','Recordati'),
     ('SPM.MI','TITOLI IT BIG CAP','Saipem'),
     ('SRG.MI','TITOLI IT BIG CAP','Snam'),
     ('STLAM.MI','TITOLI IT BIG CAP','Stellantis'),
@@ -5198,6 +5197,42 @@ def _handle_titoli_azioni_api():
 
     print(f'  [titoli/azioni] fondamentali OK', flush=True)
 
+    # ── Pre-identify NaN closes (Yahoo Finance EU lag) → fast_info fallback ──
+    nan_close_svr = {}
+    for sym, cat, name_it in stocks:
+        col = (sym, 'Close') if is_multi else 'Close'
+        if is_multi and col not in hist_data.columns:
+            col = ('Close', sym)
+        try:
+            if col in hist_data.columns:
+                s = hist_data[col]
+                if not s.empty:
+                    last_dt = s.index[-1].date()
+                    if last_dt < today and pd.isna(s.iloc[-1]):
+                        nan_close_svr[sym] = last_dt
+        except Exception:
+            pass
+
+    fi_cache_svr = {}
+    if nan_close_svr:
+        def _fi_svr(sym):
+            try:
+                return sym, float(yf.Ticker(sym).fast_info.last_price)
+            except Exception:
+                return sym, None
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+            for sym, price in ex.map(_fi_svr, nan_close_svr.keys()):
+                if price and not math.isnan(price) and price > 0:
+                    fi_cache_svr[sym] = price
+        print(f'  [titoli/azioni] fast_info EU: {len(fi_cache_svr)}/{len(nan_close_svr)}', flush=True)
+
+    _SRV_PRICE_FIELDS = [
+        'chiusura', 'data', 'var_1g', 'var_1s', 'var_1m', 'var_3m', 'var_ytd', 'var_12m',
+        'var_ytd_eur', 'max_52s', 'data_max_52s', 'min_52s', 'data_min_52s', 'dist_max_52s',
+        'mm50', 'mm200', 'dist_mm50', 'dist_mm200', 'incrocio', 'data_incrocio',
+        'volatilita_3m', 'calo_max_12m', 'data_inizio_calo', 'data_fine_calo',
+    ]
+
     # ── Build output ──
     titoli_out = []
     mancanti_out = []
@@ -5227,6 +5262,15 @@ def _handle_titoli_azioni_api():
 
         cs = _get_close(sym)
         p_now, d_now = _pop(cs, today, is_gbp_p)
+
+        # fast_info fallback: NaN close (Yahoo Finance EU lag)
+        if sym in fi_cache_svr:
+            fi_price = fi_cache_svr[sym]
+            fi_date  = nan_close_svr[sym]
+            if fi_date > (d_now or datetime.date.min):
+                p_now = round(fi_price / 100.0, 4) if is_gbp_p else fi_price
+                d_now = fi_date
+
         if p_now is None and seg.get('prezzo'):
             p_now = float(seg['prezzo'])
             d_now = datetime.date.fromisoformat(seg.get('data_prezzo','')[:10]) if seg.get('data_prezzo') else today
@@ -5413,6 +5457,9 @@ def _handle_titoli_azioni_api():
             'pe_storico': pe_st, 'pe_atteso': pe_fw,
             'rendimento_dividendo': div_yield, 'beta': beta_v,
         })
+
+    # Never go back: passed via cached data from previous successful run
+    # (the workflow salva-azioni.yml checks dati_al doesn't regress)
 
     # Build result
     now = datetime.datetime.utcnow()
