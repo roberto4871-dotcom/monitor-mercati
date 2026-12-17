@@ -7036,6 +7036,7 @@ _specchio_cache_data = None
 _specchio_cache_ts   = 0.0
 _SPECCHIO_TTL_OPEN   = 60    # 1 minuto con mercati aperti
 _SPECCHIO_TTL_CLOSED = 300   # 5 minuti con mercati chiusi
+_specchio_bg_refreshing = False   # True quando il ricalcolo è in corso in background
 
 
 def _specchio_market_open(exchange, now_utc):
@@ -7500,14 +7501,35 @@ def _fetch_specchio_one(args):
         return None
 
 
-def _handle_specchio_api():
-    global _specchio_cache_data, _specchio_cache_ts
+def _handle_specchio_api(_force=False):
+    global _specchio_cache_data, _specchio_cache_ts, _specchio_bg_refreshing
     now = time.time()
     now_utc = datetime.datetime.utcnow()
     ttl = _SPECCHIO_TTL_OPEN if _is_market_hours() else _SPECCHIO_TTL_CLOSED
+
     with _specchio_cache_lock:
-        if _specchio_cache_data and now - _specchio_cache_ts < ttl:
-            return _specchio_cache_data
+        fresh = _specchio_cache_data and now - _specchio_cache_ts < ttl
+        stale = _specchio_cache_data  # None se primo avvio
+
+    if not _force:
+        if fresh:
+            return stale  # cache fresca: risposta immediata
+        if stale is not None:
+            # Cache scaduta ma non vuota: stale-while-revalidate
+            # → restituisce subito i dati vecchi, aggiorna in background
+            if not _specchio_bg_refreshing:
+                _specchio_bg_refreshing = True
+                def _bg_refresh():
+                    global _specchio_bg_refreshing
+                    try:
+                        _handle_specchio_api(_force=True)
+                    except Exception as e:
+                        print(f'[specchio] bg refresh error: {e}')
+                    finally:
+                        _specchio_bg_refreshing = False
+                threading.Thread(target=_bg_refresh, daemon=True).start()
+            return stale  # risposta immediata con dati precedenti
+        # else: stale=None → cold start, blocca e calcola (prima volta)
 
     # 1. Scarica tutti i simboli in parallelo
     from concurrent.futures import ThreadPoolExecutor as _TPE

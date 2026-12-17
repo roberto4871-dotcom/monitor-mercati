@@ -253,6 +253,29 @@ function updateCountdown() {
 }
 setInterval(updateCountdown, 1000);
 
+// ── Cache localStorage ────────────────────────────────────────────────────
+const _CACHE_KEY = 'specchio_v3';
+const _CACHE_MAX_AGE = 24 * 3600 * 1000; // 24 ore
+
+function _loadCache() {
+  try {
+    const raw = localStorage.getItem(_CACHE_KEY);
+    if (!raw) return null;
+    const { ts, data } = JSON.parse(raw);
+    if (Date.now() - ts > _CACHE_MAX_AGE) return null;
+    return { ts, data };
+  } catch { return null; }
+}
+function _saveCache(data) {
+  try { localStorage.setItem(_CACHE_KEY, JSON.stringify({ ts: Date.now(), data })); } catch {}
+}
+function _cacheAgeStr(ts) {
+  const s = Math.round((Date.now() - ts) / 1000);
+  if (s < 60) return `${s}s fa`;
+  if (s < 3600) return `${Math.round(s/60)}min fa`;
+  return `${Math.round(s/3600)}h fa`;
+}
+
 // ── Fetch ─────────────────────────────────────────────────────────────────
 let currentData = null;
 
@@ -264,11 +287,12 @@ async function fetchAll() {
     const data = await res.json();
     currentData = data;
     render(data);
-    const now = new Date();
+    _saveCache(data);
     document.getElementById('ts-display').textContent =
-      now.toLocaleTimeString('it-IT');
+      new Date().toLocaleTimeString('it-IT');
   } catch(e) {
     console.error('specchio fetch error', e);
+    // Mantieni i dati cache se il fetch fallisce (es. server down)
   } finally {
     document.getElementById('spin').style.display = 'none';
     scheduleNext();
@@ -673,6 +697,17 @@ function drawChart(d) {
 }
 
 // ── Start ─────────────────────────────────────────────────────────────────
+// Mostra subito i dati dalla cache localStorage (evita "Caricamento in corso…" per 40s)
+(function initFromCache() {
+  const cached = _loadCache();
+  if (cached) {
+    currentData = cached.data;
+    render(cached.data);
+    document.getElementById('ts-display').textContent =
+      `cache · ${_cacheAgeStr(cached.ts)}`;
+  }
+})();
+// Poi aggiorna in background (aggiorna l'orario a fetch completato)
 fetchAll();
 </script>
 </body>
