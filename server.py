@@ -5511,6 +5511,22 @@ def _safe_div(v, digits=4):
 
 _DIV_EU_IT = {'MI','PA','DE','AS','BR','HE','MC','CO','OL','ST','LS','LN'}
 
+# Force biannual frequency for tickers where yfinance shows 3 payments
+# but the main cycle is saldo/acconto biannual
+_DIV_FREQ_OVERRIDES = {
+    'INGA.AS': 2,
+}
+
+# Officially announced next dividends not yet reflected in yfinance
+_DIV_ANNOUNCED = {
+    'ENI.MI': {
+        'stacco': '2027-03-22', 'pagamento': '2027-04-19',
+        'lordo': 0.28, 'tipo': 'ordinario',
+        'stato': 'annunciato', 'importo_da_deliberare': False,
+        'fonte': 'eni-calendar',
+    },
+}
+
 def _div_suffix(sym):
     return sym.rsplit('.', 1)[-1] if '.' in sym else ''
 
@@ -5519,7 +5535,9 @@ def _div_is_eu_it(sym):
 
 def _div_tipo_by_month(month, freq, sym):
     if _div_is_eu_it(sym) and abs(round(freq) - 2) == 0:
-        return 'saldo' if month <= 6 else 'acconto'
+        # months 4-7: saldo (covers May/Jun banks AND July utilities)
+        # months 1-3, 8-12: acconto
+        return 'saldo' if 4 <= month <= 7 else 'acconto'
     return 'ordinario'
 
 def _div_classify(hist, freq, sym):
@@ -5546,27 +5564,60 @@ def _div_classify(hist, freq, sym):
     return tipos
 
 def _div_project_yoy(hist_nonextr, today, sym, freq):
+    """
+    Hybrid YoY projection:
+    A. Backward ref (target = last_d + cycle - 365): project ref_d + 365.
+       If in the future → use it (correct for LVMH, ISP, UCG etc.)
+    B. Forward iteration if A lands in the past (MB.MI: last=saldo Apr,
+       next acconto Oct already past → skip to next saldo Apr 2027).
+    C. Quarterly payers: use last paid amount, not year-ago reference.
+    """
     if not hist_nonextr:
         return None
-    last_d, last_v = hist_nonextr[-1]
     cycle_days = max(14, round(365 / max(1, freq)))
-    target_ref = last_d + datetime.timedelta(days=cycle_days - 365)
-    best, best_days = None, 999
-    for d, v in hist_nonextr:
-        diff = abs((d - target_ref).days)
-        if diff < best_days and diff <= 55:
-            best, best_days = (d, v), diff
-    if best is None:
-        best = hist_nonextr[-1]
-    ref_d, ref_v = best
-    next_d = ref_d + datetime.timedelta(days=365)
-    wd = ref_d.weekday()
-    while next_d.weekday() != wd:
-        next_d += datetime.timedelta(days=1)
-    while next_d <= today:
-        next_d += datetime.timedelta(days=cycle_days)
-        while next_d.weekday() != wd:
-            next_d += datetime.timedelta(days=1)
+    last_d = hist_nonextr[-1][0]
+
+    def _find_ref(target):
+        best, best_diff = None, 56
+        for d, v in hist_nonextr:
+            diff = abs((d - target).days)
+            if diff < best_diff:
+                best_diff, best = diff, (d, v)
+        return best
+
+    def _adj_dow(d, ref_d):
+        delta = (ref_d.weekday() - d.weekday()) % 7
+        if delta > 3:
+            delta -= 7
+        return d + datetime.timedelta(days=delta)
+
+    # Branch A: backward ref
+    ref_a = _find_ref(last_d + datetime.timedelta(days=cycle_days - 365)) or hist_nonextr[-1]
+    ref_d_a, ref_v = ref_a
+    next_d = _adj_dow(ref_d_a + datetime.timedelta(days=365), ref_d_a)
+
+    # Branch B: forward iteration if A is in the past
+    if next_d <= today:
+        candidate = last_d + datetime.timedelta(days=cycle_days)
+        for _ in range(4):
+            if candidate > today:
+                break
+            candidate += datetime.timedelta(days=cycle_days)
+        if candidate <= today:
+            return None
+        ref_b = _find_ref(candidate - datetime.timedelta(days=365)) or hist_nonextr[-1]
+        ref_d_b, ref_v = ref_b
+        next_d = _adj_dow(candidate, ref_d_b)
+        if next_d <= today:
+            next_d += datetime.timedelta(days=cycle_days)
+
+    if next_d <= today:
+        return None
+
+    # Quarterly: importo = last paid (increases carry forward, not year-ago)
+    if round(freq) >= 4:
+        ref_v = hist_nonextr[-1][1]
+
     suffix = _div_suffix(sym)
     pay_offset = 28 if suffix in ('MI','PA','DE','AS','MC','L','BR','HE') else 14
     tipo = _div_tipo_by_month(next_d.month, freq, sym)
@@ -5596,23 +5647,26 @@ def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
             for ts, v in raw.items():
                 d = ts.date() if hasattr(ts, 'date') else datetime.date.fromisoformat(str(ts)[:10])
                 a = _safe_div(v * scale)
-                if a and a > 0:
+                if a and a >= 0.01:  # filter scrip/stock-alternative micro-dividends
                     hist.append((d, a))
         hist.sort(key=lambda x: x[0])
 
         # Frequency from recent gaps (20-300 days), excluding old-history bias
-        recent9 = hist[-min(len(hist), 9):]
-        if len(recent9) >= 3:
-            rg = [(recent9[i][0]-recent9[i-1][0]).days for i in range(1, len(recent9))]
-            normal_rg = [g for g in rg if 20 < g <= 300]
-            if not normal_rg:
-                normal_rg = [g for g in rg if g > 10] or rg
-            avg_gap = sum(normal_rg) / len(normal_rg)
-        elif len(recent9) >= 2:
-            avg_gap = (recent9[-1][0] - recent9[0][0]).days / (len(recent9)-1)
+        if sym in _DIV_FREQ_OVERRIDES:
+            freq = _DIV_FREQ_OVERRIDES[sym]
         else:
-            avg_gap = 365
-        freq = max(1, round(365/avg_gap)) if avg_gap > 0 else 1
+            recent9 = hist[-min(len(hist), 9):]
+            if len(recent9) >= 3:
+                rg = [(recent9[i][0]-recent9[i-1][0]).days for i in range(1, len(recent9))]
+                normal_rg = [g for g in rg if 20 < g <= 300]
+                if not normal_rg:
+                    normal_rg = [g for g in rg if g > 10] or rg
+                avg_gap = sum(normal_rg) / len(normal_rg)
+            elif len(recent9) >= 2:
+                avg_gap = (recent9[-1][0] - recent9[0][0]).days / (len(recent9)-1)
+            else:
+                avg_gap = 365
+            freq = max(1, round(365/avg_gap)) if avg_gap > 0 else 1
 
         # Classify tipos (timing-based)
         tipos = _div_classify(hist, freq, sym)
@@ -5640,7 +5694,13 @@ def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
         suffix = _div_suffix(sym)
         pay_offset = 28 if suffix in ('MI','PA','DE','AS','MC','L','BR','HE') else 14
 
-        if ex_date and ex_date > today:
+        # Check for officially announced next dividend (overrides yfinance)
+        if sym in _DIV_ANNOUNCED:
+            ann = _DIV_ANNOUNCED[sym]
+            if ann['stacco'] > today_str:
+                prossimo = dict(ann)
+
+        if prossimo is None and ex_date and ex_date > today:
             last_div_v = inf.get('lastDividendValue')
             next_a = _safe_div(float(last_div_v) * scale) if last_div_v else (hist[-1][1] if hist else None)
             days_ahead = (ex_date - today).days
@@ -5652,7 +5712,7 @@ def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
                 'lordo': next_a, 'tipo': tipo_p,
                 'stato': stato, 'importo_da_deliberare': False, 'fonte': 'yfinance',
             }
-        elif hist:
+        elif prossimo is None and hist:
             hist_nonextr = [(d, v) for d, v, t in hist_typed if t != 'straordinario']
             prossimo = _div_project_yoy(hist_nonextr, today, sym, freq)
 
