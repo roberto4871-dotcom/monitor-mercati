@@ -1,357 +1,137 @@
 aggiornato_al: 2026-12-17
-conteggio: BUY 309, SELL 45
+conteggio: BUY 31, SELL 103
 simbolo | nome | segnale | data_segnale | nuovo | prezzo | data_prezzo | categoria | var_1s | var_1m | var_3m | dist_mm200 | trend | azione | forza | forza_punti | avviso
-IWRD.AS | MSCI World (ETF) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INDICE AZIONARIO | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IBTS.AS | EUR Govt Bond 1-3Y (ETF) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INDICE OBBLIGAZIONARIO | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IBGL.AS | EUR Govt Bond Broad (ETF) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INDICE OBBLIGAZIONARIO | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IEAC.AS | EUR Corp Bond IG (ETF) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INDICE OBBLIGAZIONARIO | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-HYLE.DE | EUR High Yield (ETF) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INDICE OBBLIGAZIONARIO | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-NOKIA.HE | Nokia | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IBE.MC | Iberdrola | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ENGI.PA | Engie | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-TTE.PA | TotalEnergies | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AD.AS | Ahold Delhaize | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BAS.DE | BASF | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DTE.DE | Deutsche Telekom | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DG.PA | Vinci | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-LIN.DE | Linde | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ABI.BR | Anheuser-Busch InBev | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DB1.DE | Deutsche Börse | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AI.PA | Air Liquide | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BNP.PA | BNP Paribas | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-MUV2.DE | Munich Re | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SU.PA | Schneider Electric | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-UNA.AS | Unilever | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-CS.PA | AXA | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BAYN.DE | Bayer | BUY | 2026-12-14 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DHL.DE | DHL Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-INGA.AS | ING Groep | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SAN.MC | Banco Santander | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-PHIA.AS | Philips | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ALV.DE | Allianz | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BN.PA | Danone | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SAF.PA | Safran | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ITX.MC | Inditex | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SAN.PA | Sanofi | BUY | 2026-10-30 | NO | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-KNEBV.HE | KONE | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-OR.PA | L'Oréal | BUY | 2026-11-26 | NO | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-VNA.DE | Vonovia | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-KER.PA | Kering | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-LHA.DE | Lufthansa | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BMW.DE | BMW | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SIE.DE | Siemens | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-MBG.DE | Mercedes-Benz | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-VOW3.DE | Volkswagen | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ADS.DE | Adidas | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-MC.PA | LVMH | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AMS.MC | Amadeus IT | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-TUI1.DE | TUI | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AF.PA | Air France-KLM | BUY | 2026-11-05 | NO | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AIR.PA | Airbus | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-PRX.AS | Prosus | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SAP.DE | SAP | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-RI.PA | Pernod-Ricard | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ADYEN.AS | Adyen | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-VIV.PA | Vivendi | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DHER.DE | Delivery Hero | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-EL.PA | EssilorLuxottica | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI EUROPA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-A2A.MI | A2A | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AMP.MI | Amplifon | BUY | 2026-12-11 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AZM.MI | Azimut | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BMED.MI | Banca Mediolanum | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BMPS.MI | Monte Paschi Siena | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BAMI.MI | Banco BPM | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BPE.MI | BPER Banca | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BC.MI | Brunello Cucinelli | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BZU.MI | Buzzi | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-CPR.MI | Campari | BUY | 2026-11-26 | NO | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DIA.MI | DiaSorin | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ENEL.MI | Enel | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ENI.MI | Eni | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-RACE.MI | Ferrari | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-FBK.MI | FinecoBank | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-G.MI | Generali Ass. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-HER.MI | Hera | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IP.MI | Interpump Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ISP.MI | Intesa Sanpaolo | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-INW.MI | INWIT | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IG.MI | Italgas | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IVG.MI | Iveco Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-LDO.MI | Leonardo | BUY | 2026-12-02 | NO | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-MB.MI | Mediobanca | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-MONC.MI | Moncler | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-NEXI.MI | Nexi | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-PIRC.MI | Pirelli & C. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-PST.MI | Poste Italiane | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-PRY.MI | Prysmian | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SPM.MI | Saipem | BUY | 2026-12-01 | NO | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SRG.MI | Snam | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-STLAM.MI | Stellantis | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-TIT.MI | Telecom Italia | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-TEN.MI | Tenaris | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-TRN.MI | Terna | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-UCG.MI | UniCredit | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-UNI.MI | Unipol | BUY | 2026-12-16 | SI | nan | 2026-12-16 | TITOLI IT BIG CAP | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-EXSA.DE | iSh. Euro Stoxx | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DJMC.AS | iSh. Euro Stoxx Mid | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DJSC.AS | iSh. Euro Stoxx Small | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-CN1.PA | Amundi MSCI Nordic | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SXR8.DE | iSh. Core S&P500 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IUSE.L | iSh. S&P500 EUR Hedged | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-NDXH.PA | Amundi Nasdaq-100 Hed. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-CNDX.AS | iSh. Nasdaq 100 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IJPE.AS | iSh. MSCI Japan EUR Hdg | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IWDE.AS | iSh. MSCI World EUR Hdg | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AEEM.PA | Amundi MSCI Emerging | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-XCS6.DE | Xtrackers MSCI China | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ALAT.PA | Amundi MSCI Latin America | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF AZ. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-EGOV.PA | Amundi Euro Govt Bond | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IHYG.L | iSh. High Yield Corp | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-ITPS.L | iSh. $ TIPS | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IBTM.L | iSh. Treasury 7-10yr | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-LQDE.L | iSh. $ Corp Bond | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IHYU.L | iSh. $ High Yield | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XEMB.DE | Xtrackers EM Bond EUR H | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XGIN.DE | Xtrackers Gl Inf-Link | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-PHAG.AS | WisdomTree Phys. Silver | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF COMM. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-COMO.PA | Amundi Bloom. Cmd Ex Agr | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF COMM. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-BRNT.L | WisdomTree Brent Crude | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF COMM. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-INFL.PA | Lyxor EUR 2-10y Inflat. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-INFU.PA | Lyxor USD 10Y Inflation | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MASTER | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-GLUX.PA | Amundi S&P Global Luxury | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-GOAI.PA | Amundi Stx Glob AI | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-FSKY.L | First Trust Cloud Computing | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BLOK.L | First Trust Blockchain | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-URNU.L | Global X Uranium | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BCHN.L | Invesco Global Blockchain | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SBIO.AS | Invesco Nasdaq Biotech | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AGED.AS | iSh. Ageing Population | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-RBOT.L | iSh. Automation & Robotics | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DGTL.AS | iSh. Digitalisation | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ECAR.AS | iSh. Electric Vehicles | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-INRG.L | iSh. Global Clean Energy | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-INFR.AS | iSh. Global Infrastr. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-IH2O.L | iSh. Global Water | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-HEAL.AS | iSh. Healthcare Innov. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-KWBE.L | KraneShares CSI China Int. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AIAI.L | L&G Artificial Intelligence | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BATT.AS | L&G Battery Value Chain | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ISPY.AS | L&G Cyber Security | BUY | 2026-11-30 | NO | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ROBO.AS | L&G Global Robo & Auto | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-HTWO.L | L&G Hydrogen Economy | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ELCR.PA | Lyxor MSCI Future Mobility | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-WAT.PA | Lyxor World Water | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DFNS.L | VanEck Defense | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-GDX.MI | VanEck Gold Miners | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-NUCL.L | VanEck Uranium & Nuclear | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ESPO.L | VanEck Video Gaming Esports | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-XAIX.DE | Xtrackers AI & Big Data | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-XLPE.L | Xtrackers LPX Private Eq. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-XDWT.DE | Xtrackers MSCI World IT | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-XSGI.L | Xtrackers S&P Glob Infrastr | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF MEGATREND | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SAUS.L | iSh. MSCI Australia | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-TUR.PA | Amundi MSCI Turkey | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XMBR.DE | Xtrackers MSCI Brazil | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CSMIB.MI | iSh. FTSE MIB | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XMEX.L | Xtrackers MSCI Mexico | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-GRE.PA | Amundi MSCI Greece | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CSCA.L | iSh. MSCI Canada | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XMJP.L | Xtrackers MSCI Japan | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-L100.PA | Lyxor FTSE 100 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IWDE.L | iSh. MSCI World EUR H | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IRSA.L | iSh. MSCI South Africa | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-SW2CHB.SW | UBS MSCI Switzerland 20/35 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CSSPX.SW | iSh. Core S&P500 (CHF) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-C40.PA | Amundi CAC 40 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-FXC.L | iSh. China A Shares | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-NDIA.L | WisdomTree MSCI India | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-EXS1.DE | iSh. Core DAX | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-HMCH.L | HSBC MSCI Hong Kong | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XAIN.DE | Xtrackers MSCI Indonesia | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SINGLE COUNTRY | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-VONN.SW | Vontobel | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AVOL.SW | Avolta | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BCVN.SW | BC Vaudoise | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-EMSN.SW | EMS-Chemie | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-VACN.SW | VAT Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-HBAN.SW | Helvetia Baloise | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SUN.SW | Sulzer | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BANB.SW | Bachem | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SLHN.SW | Swiss Life | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-CMBN.SW | Cembra Money Bank | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-AMS.SW | AMS-Osram | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-KNIN.SW | Kuehne & Nagel | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-CLN.SW | Clariant | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ABBN.SW | ABB | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SCMN.SW | Swisscom | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-UHRN.SW | Swatch Group | BUY | 2026-11-25 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SPSN.SW | Swiss Prime Site | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ARYN.SW | Aryzta | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-PSPN.SW | PSP Swiss Property | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-KUD.SW | Kudelski | BUY | 2026-12-07 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-OERL.SW | OC Oerlikon | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DKSH.SW | DKSH Holding | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SIGN.SW | SIG Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-NOVN.SW | Novartis | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ALLN.SW | Allreal Holding | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SREN.SW | Swiss Re | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-TECN.SW | Tecan Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-NESN.SW | Nestlé | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-FHZN.SW | Flughafen Zürich | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-UBSG.SW | UBS Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BAER.SW | Julius Baer | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-HOLN.SW | Holcim | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BION.SW | BB Biotech | BUY | 2026-11-26 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SFZN.SW | Siegfried Holding | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-BARN.SW | Barry Callebaut | BUY | 2026-11-24 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-TEMN.SW | Temenos | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-GALE.SW | Galenica | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-LOGN.SW | Logitech | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-LONN.SW | Lonza | BUY | 2026-11-26 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-PGHN.SW | Partners Group | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-LISP.SW | Lindt & Sprüngli PS | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ALC.SW | Alcon | BUY | 2026-10-30 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-DOKA.SW | Dormakaba | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-CFR.SW | Richemont | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-FORN.SW | Forbo Holding | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-GIVN.SW | Givaudan | BUY | 2026-11-26 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SIKA.SW | Sika | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SGSN.SW | SGS | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-GEBN.SW | Geberit | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SCHP.SW | Schindler PS | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ZURN.SW | Zurich Insurance | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-GF.SW | Georg Fischer | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ADEN.SW | Adecco | BUY | 2026-12-16 | SI | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-SOON.SW | Sonova | BUY | 2026-09-21 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-STMN.SW | Straumann | BUY | 2026-11-02 | NO | nan | 2026-12-16 | SVIZZERA | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | VIX Elevato
-ITWN.L | iSh. MSCI Taiwan | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CPXJ.L | iSh. MSCI Pacific ex Japan | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IBZL.L | iSh. MSCI Brazil | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-ETFMIB.MI | Amundi FTSE MIB | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-MMS.PA | Amundi MSCI EMU Small Cap | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-AEJ.PA | Amundi MSCI Asia Pac ex Jap | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IJPE.L | iSh. MSCI Japan EUR H | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-WNRG.L | SPDR MSCI World Energy | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XCHA.DE | Xtrackers CSI300 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XMAS.L | Xtrackers MSCI EM Asia | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-PAEEM.PA | Amundi PEA MSCI Emerging | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IEEM.L | iSh. MSCI Emerging Markets | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-SSAC.L | iSh. MSCI ACWI | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XDWD.DE | Xtrackers MSCI World | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XSPS.L | Xtrackers S&P500 Inv Short | BUY | 2026-12-10 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-ISF.L | iSh. Core FTSE 100 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-MEU.PA | Amundi MSCI Europe | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-EXSI.DE | iSh. Euro Stoxx | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-UST.PA | Amundi Nasdaq 100 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IWRD.L | iSh. MSCI World | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-SP5.PA | Amundi S&P 500 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-EUE.L | iSh. Core Euro Stoxx 50 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-PAEM.L | VanEck Pan Africa | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-EUN.L | iSh. Stoxx Europe 50 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-AUCO.L | L&G Gold Mining | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-WLD.PA | Amundi MSCI World | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-DJSC.L | iSh. Euro Stoxx Small Cap | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-INAA.L | iSh. MSCI North America | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IUSA.L | iSh. Core S&P500 (GBP) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XDEW.L | Xtrackers S&P500 Equal Weight | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-SBIO.L | Invesco Nasdaq Biotech | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-ITAMID.MI | Amundi FTSE Italia PIR | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-MUSA.PA | iSh. MSCI USA | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-BERMIB.MI | Amundi FTSE MIB -1x Short | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-DJE.PA | Amundi DJ Industrial | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-EXSD.DE | iSh. Core DAX | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF INDICI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-ENRG.PA | AMU STOXX 600 Oil & Gas | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-UTI.PA | AMU STOXX 600 Utilities | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-TELE.PA | AMU STOXX 600 Telecom | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-BRES.PA | AMU STOXX 600 Basic Resources | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CHM.PA | AMU STOXX 600 Chemicals | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-BNK.PA | AMU STOXX 600 Banks | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-INS.PA | AMU STOXX 600 Insurance | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-MEUD.PA | AMU Core STOXX 600 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IND.PA | AMU STOXX 600 Ind. Goods & Serv. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-TNO.PA | AMU STOXX 600 Technology | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-FOO.PA | AMU STOXX 600 Food & Beverage | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-HLT.PA | AMU STOXX 600 Healthcare | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLUS.L | Invesco US Utilities Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XRES.L | Invesco Real Estate S&P US | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLES.L | Invesco US Energy Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLIS.L | Invesco US Industrials Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLBS.L | Invesco US Materials Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLPS.L | Invesco US Cons. Staples Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLKS.L | Invesco US Technology Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CSSPX.MI | iShares Core S&P500 | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLCS.L | Invesco Communic. S&P US Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLVS.L | Invesco US Health Care Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLYS.L | Invesco US Cons. Disc. Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XLFS.L | Invesco US Financials Sector | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF SETTORIALE | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-COPX.MI | Gl.X Copper Miners UCITS | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INFRASTRUTTURA ENERGETICA AI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-ICOP.MI | iSh. Copper Miners UCITS | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INFRASTRUTTURA ENERGETICA AI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-INRG.MI | iSh. Global Clean Energy Trans. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INFRASTRUTTURA ENERGETICA AI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-INFR.MI | iSh. Global Infrastructure | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INFRASTRUTTURA ENERGETICA AI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-PAVE.MI | Gl.X U.S. Infrastructure Dev. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INFRASTRUTTURA ENERGETICA AI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-NUCL.MI | VanEck Uranium & Nuclear Tech. | BUY | 2026-12-16 | SI | nan | 2026-12-16 | INFRASTRUTTURA ENERGETICA AI | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XGLE.MI | Xtrackers Eurozone Govt Bond (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-EGOV.MI | Amundi Core Euro Govt Bond (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XGSH.MI | Xtrackers II Global Govt Bond EUR Hdg | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IB01.L | iSh. USD Treasury Bond 0-1yr (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-DBXG.DE | Xtrackers US Treasuries 10+ EUR Hdg | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-AGGH.MI | iSh. Core Global Aggregate EUR Hdg (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-VAGF.MI | Vanguard Global Aggregate EUR Hdg (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IUAA.L | iSh. US Aggregate Bond (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XBLC.MI | Xtrackers EUR Corporate Bond (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CRPE.MI | Amundi EUR Corp SRI 0-3Y (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-AHYE.PA | Amundi EUR HY Liq Bond iBoxx (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IBCI.MI | iSh. EUR Inflation Linked Govt Bond (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XEMB.MI | Xtrackers USD EM Bond EUR Hdg (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-AT1.MI | Invesco AT1 Capital Bond (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-IB27.MI | iSh. iBonds Dec 2027 Corp EUR (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-CSH2.L | Amundi EUR Overnight Return (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-XEON.MI | Xtrackers EUR Overnight Rate Swap (Acc) | BUY | 2026-12-16 | SI | nan | 2026-12-16 | ETF OBB. MIL | nan | nan | nan |  | → Laterale | Accumula | Debole | 100 | 
-NG=F | Gas Naturale | BUY | 2026-11-24 | NO | 3.9500 | 2026-12-16 | MATERIA PRIMA | -2.92 | 22.67 | 31.71 | 27.0 | ↗ Recupero in corso | Accumula | Debole | 90 | 
+KUD.SW | Kudelski | BUY | 2026-12-07 | NO | 1.7600 | 2026-12-17 | SVIZZERA | 7.98 | 28.94 | 35.38 | 35.4 | Rialzo su tutti i periodi | Accumula | Medio | 99 | VIX Elevato
+ISPY.AS | L&G Cyber Security | BUY | 2026-11-30 | NO | 53.4500 | 2026-12-17 | ETF MEGATREND | 4.50 | 26.67 | 25.76 | 42.3 | Rialzo in rallentamento | Accumula | Medio | 96 | VIX Elevato
+TECN.SW | Tecan Group | BUY | 2026-12-16 | SI | 269.4000 | 2026-12-17 | SVIZZERA | 11.05 | 13.67 | 27.32 | 44.0 | Rialzo su tutti i periodi | Accumula | Medio | 94 | VIX Elevato
+SAN.PA | Sanofi | BUY | 2026-10-30 | NO | 96.7600 | 2026-12-17 | TITOLI EUROPA | -1.60 | 12.19 | 29.72 | 22.8 | ↗ Recupero in corso | Accumula | Debole | 92 | VIX Elevato
+NG=F | Gas Naturale | BUY | 2026-11-24 | NO | 3.7640 | 2026-12-17 | MATERIA PRIMA | -1.93 | 22.41 | 35.44 | 30.5 | ↗ Recupero in corso | Accumula | Debole | 91 | 
+SPM.MI | Saipem | BUY | 2026-12-01 | NO | 5.0670 | 2026-12-17 | TITOLI IT BIG CAP | 1.44 | 25.67 | 16.89 | 16.7 | Rialzo in rallentamento | Accumula | Medio | 90 | VIX Elevato
+BION.SW | BB Biotech | BUY | 2026-11-26 | NO | 59.3000 | 2026-12-17 | SVIZZERA | 0.85 | 12.31 | 14.48 | 19.3 | Rialzo in rallentamento | Accumula | Medio | 88 | VIX Elevato
+UHRN.SW | Swatch Group | BUY | 2026-11-25 | NO | 40.8500 | 2026-12-17 | SVIZZERA | -0.85 | 12.53 | 17.89 | 9.5 | ↗ Recupero in corso | Accumula | Debole | 87 | VIX Elevato
+LDO.MI | Leonardo | BUY | 2026-12-02 | NO | 56.1400 | 2026-12-17 | TITOLI IT BIG CAP | -1.27 | 15.62 | 10.93 | 6.0 | ↗ Recupero in corso | Accumula | Debole | 85 | VIX Elevato
 SHOP | Shopify | BUY | 2026-12-11 | SI | 168.2600 | 2026-12-16 | TITOLI USA | 4.33 | 13.84 | 30.84 | 26.6 | ↗ Recupero in corso | Accumula | Debole | 85 | VIX Elevato
+SOON.SW | Sonova | BUY | 2026-09-21 | NO | 311.8000 | 2026-12-17 | SVIZZERA | 2.90 | 7.30 | 31.56 | 36.6 | Rialzo su tutti i periodi | Accumula | Medio | 83 | VIX Elevato
+LONN.SW | Lonza | BUY | 2026-11-26 | NO | 708.2000 | 2026-12-17 | SVIZZERA | 2.19 | 6.24 | 29.05 | 26.0 | Rialzo su tutti i periodi | Accumula | Medio | 82 | VIX Elevato
+STMN.SW | Straumann | BUY | 2026-11-02 | NO | 113.8000 | 2026-12-17 | SVIZZERA | 0.44 | 5.47 | 18.30 | 18.4 | Rialzo in rallentamento | Accumula | Medio | 81 | VIX Elevato
+BARN.SW | Barry Callebaut | BUY | 2026-11-24 | NO | 1328.0000 | 2026-12-17 | SVIZZERA | 1.14 | 7.27 | 17.31 | 12.1 | Rialzo in rallentamento | Accumula | Medio | 80 | VIX Elevato
+AF.PA | Air France-KLM | BUY | 2026-11-05 | NO | 15.4550 | 2026-12-17 | TITOLI EUROPA | -4.86 | 4.43 | 34.74 | 32.4 | ↗ Recupero in corso | Accumula | Debole | 79 | VIX Elevato
+XSPS.L | Xtrackers S&P500 Inv Short | BUY | 2026-12-10 | SI | 478.7500 | 2026-12-17 | ETF INDICI | 2.28 | 6.79 | 15.64 | 11.0 | Rialzo su tutti i periodi | Accumula | Medio | 78 | 
 DIS | Walt Disney | BUY | 2026-11-23 | NO | 126.2400 | 2026-12-16 | TITOLI USA | -4.15 | 6.35 | 19.83 | 19.0 | ↗ Recupero in corso | Accumula | Debole | 77 | VIX Elevato
+ALC.SW | Alcon | BUY | 2026-10-30 | NO | 64.5600 | 2026-12-17 | SVIZZERA | 1.48 | 3.59 | 20.63 | 12.4 | Rialzo su tutti i periodi | Accumula | Medio | 77 | VIX Elevato
+AMP.MI | Amplifon | BUY | 2026-12-11 | SI | 12.7450 | 2026-12-17 | TITOLI IT BIG CAP | 2.08 | 11.26 | 10.35 | 15.0 | ↗ Recupero in corso | Accumula | Debole | 75 | VIX Elevato
 PDD | PDD Holdings | BUY | 2026-12-16 | SI | 86.5300 | 2026-12-16 | TITOLI USA | -5.45 | 10.78 | 11.32 | -1.5 | ↗ Recupero in corso | Accumula | Debole | 75 | VIX Elevato
+GIVN.SW | Givaudan | BUY | 2026-11-26 | NO | 4241.0000 | 2026-12-17 | SVIZZERA | -0.63 | 3.90 | 25.85 | 27.1 | ↗ Recupero in corso | Accumula | Debole | 74 | VIX Elevato
+ENGI.PA | Engie | BUY | 2026-12-17 | SI | 25.9600 | 2026-12-17 | TITOLI EUROPA | 0.08 | 5.31 | 9.58 | 0.0 | Rialzo in rallentamento | Accumula | Medio | 73 | VIX Elevato
+AMS.SW | AMS-Osram | BUY | 2026-12-17 | SI | 18.2200 | 2026-12-17 | SVIZZERA | 15.83 | 31.46 | -13.73 | 11.4 | → Laterale | Accumula | Debole | 73 | VIX Elevato
+CPR.MI | Campari | BUY | 2026-11-26 | NO | 7.0200 | 2026-12-17 | TITOLI IT BIG CAP | -3.39 | 6.20 | 17.79 | 15.5 | ↗ Recupero in corso | Accumula | Debole | 72 | VIX Elevato
+IP.MI | Interpump Group | BUY | 2026-12-17 | SI | 39.7000 | 2026-12-17 | TITOLI IT BIG CAP | -0.65 | 5.81 | 11.14 | 10.3 | ↗ Recupero in corso | Accumula | Debole | 72 | VIX Elevato
+UNI.MI | Unipol | BUY | 2026-12-17 | SI | 27.2300 | 2026-12-17 | TITOLI IT BIG CAP | 5.95 | 8.49 | -3.44 | 10.1 | ↗ Recupero in corso | Accumula | Debole | 72 | VIX Elevato
+ADEN.SW | Adecco | BUY | 2026-12-16 | SI | 25.6800 | 2026-12-17 | SVIZZERA | 3.13 | 1.99 | 6.20 | 23.0 | Rialzo su tutti i periodi | Accumula | Medio | 72 | VIX Elevato
+ENEL.MI | Enel | BUY | 2026-12-17 | SI | 9.9960 | 2026-12-17 | TITOLI IT BIG CAP | 1.07 | 4.55 | 11.71 | 4.4 | Rialzo in rallentamento | Accumula | Medio | 71 | VIX Elevato
+SIGN.SW | SIG Group | BUY | 2026-12-16 | SI | 15.5600 | 2026-12-17 | SVIZZERA | -0.64 | 2.17 | 17.79 | 15.8 | ↗ Recupero in corso | Accumula | Debole | 71 | VIX Elevato
+INW.MI | INWIT | BUY | 2026-12-16 | SI | 7.7050 | 2026-12-17 | TITOLI IT BIG CAP | -0.06 | 4.69 | 15.34 | 12.3 | ↗ Recupero in corso | Accumula | Debole | 70 | VIX Elevato
+ZURN.SW | Zurich Insurance | BUY | 2026-12-17 | SI | 667.6000 | 2026-12-17 | SVIZZERA | 2.33 | 3.92 | 11.01 | 12.9 | Rialzo su tutti i periodi | Accumula | Medio | 70 | VIX Elevato
+AZM.MI | Azimut | SELL | 2026-12-15 | SI | 35.0500 | 2026-12-17 | TITOLI IT BIG CAP | -1.66 | -3.50 | -11.45 | -3.3 | ↘ Pressione ribassista | Riduci | Debole | 45 | VIX Elevato
+FBK.MI | FinecoBank | SELL | 2026-12-10 | SI | 21.0500 | 2026-12-17 | TITOLI IT BIG CAP | 0.24 | -4.66 | -9.70 | -3.7 | → Laterale | Riduci | Debole | 45 | VIX Elevato
+HYLE.DE | EUR High Yield (ETF) | SELL | 2026-12-17 | SI | 4.0518 | 2026-12-17 | INDICE OBBLIGAZIONARIO | -1.62 | -1.71 | -3.52 | -4.5 | Ribasso su tutti i periodi | Riduci | Medio | 44 | 
+EL.PA | EssilorLuxottica | SELL | 2026-12-17 | SI | 159.4000 | 2026-12-17 | TITOLI EUROPA | -6.21 | -11.84 | 12.85 | -7.5 | → Laterale | Riduci | Debole | 44 | VIX Elevato
+PST.MI | Poste Italiane | SELL | 2026-12-10 | SI | 23.5400 | 2026-12-17 | TITOLI IT BIG CAP | -0.88 | -3.09 | -11.74 | -6.0 | Ribasso su tutti i periodi | Riduci | Medio | 44 | VIX Elevato
+BAS.DE | BASF | SELL | 2026-12-10 | SI | 48.9600 | 2026-12-17 | TITOLI EUROPA | -0.64 | -4.36 | -4.67 | -4.1 | Ribasso in rallentamento | Riduci | Medio | 43 | VIX Elevato
+SIE.DE | Siemens | SELL | 2026-12-11 | SI | 254.4000 | 2026-12-17 | TITOLI EUROPA | -2.19 | -4.36 | -6.98 | -3.1 | Ribasso su tutti i periodi | Riduci | Medio | 43 | VIX Elevato
+VOW3.DE | Volkswagen | SELL | 2026-12-15 | SI | 64.3400 | 2026-12-17 | TITOLI EUROPA | -0.12 | -1.44 | -14.19 | -17.0 | Ribasso in rallentamento | Riduci | Medio | 43 | VIX Elevato
+PRX.AS | Prosus | SELL | 2026-11-17 | NO | 32.0800 | 2026-12-17 | TITOLI EUROPA | -0.47 | -1.37 | -11.07 | -15.3 | Ribasso su tutti i periodi | Riduci | Medio | 43 | VIX Elevato
+FHZN.SW | Flughafen Zürich | SELL | 2026-12-17 | SI | 198.8000 | 2026-12-17 | SVIZZERA | -2.64 | -8.30 | -0.55 | -11.3 | ↘ Pressione ribassista | Riduci | Debole | 42 | VIX Elevato
+LOGN.SW | Logitech | SELL | 2026-12-15 | SI | 80.7400 | 2026-12-17 | SVIZZERA | -0.96 | -4.65 | -4.59 | -1.3 | Ribasso in rallentamento | Riduci | Medio | 41 | VIX Elevato
+TTE.PA | TotalEnergies | SELL | 2026-12-11 | SI | 74.9900 | 2026-12-17 | TITOLI EUROPA | -1.50 | -6.04 | -4.54 | -2.2 | Ribasso in rallentamento | Riduci | Medio | 40 | VIX Elevato
 QQQ | Invesco QQQ Trust | SELL | 2026-12-04 | NO | 638.9400 | 2026-12-16 | TITOLI USA | -0.25 | -3.45 | -10.88 | -6.9 | Ribasso in rallentamento | Riduci | Medio | 40 | VIX Elevato
+BCVN.SW | BC Vaudoise | SELL | 2026-12-15 | SI | 124.6000 | 2026-12-17 | SVIZZERA | -0.64 | -8.38 | -3.19 | -0.8 | Ribasso in rallentamento | Riduci | Medio | 40 | VIX Elevato
+CLN.SW | Clariant | SELL | 2026-12-10 | SI | 9.9500 | 2026-12-17 | SVIZZERA | -0.50 | -7.44 | -5.87 | 9.9 | Ribasso in rallentamento | Riduci | Debole | 40 | VIX Elevato
+ABI.BR | Anheuser-Busch InBev | SELL | 2026-12-17 | SI | 69.2800 | 2026-12-17 | TITOLI EUROPA | -3.51 | -8.17 | 2.09 | 0.1 | ↘ Pressione ribassista | Riduci | Debole | 39 | VIX Elevato
+BAMI.MI | Banco BPM | SELL | 2026-12-08 | NO | 13.5350 | 2026-12-17 | TITOLI IT BIG CAP | 0.30 | -7.52 | -17.34 | -5.5 | → Laterale | Riduci | Debole | 39 | VIX Elevato
 AAPL | Apple | SELL | 2026-12-15 | SI | 326.5700 | 2026-12-16 | TITOLI USA | -3.57 | -7.43 | -3.09 | 5.4 | Ribasso su tutti i periodi | Riduci | Debole | 39 | VIX Elevato
 PYPL | PayPal | SELL | 2026-12-15 | SI | 53.6700 | 2026-12-16 | TITOLI USA | -3.28 | -8.77 | 1.38 | 4.0 | ↘ Pressione ribassista | Riduci | Debole | 39 | VIX Elevato
+EMSN.SW | EMS-Chemie | SELL | 2026-12-10 | SI | 785.5000 | 2026-12-17 | SVIZZERA | -0.63 | -5.53 | -3.32 | 4.4 | Ribasso in rallentamento | Riduci | Debole | 39 | VIX Elevato
+UBSG.SW | UBS Group | SELL | 2026-12-03 | NO | 36.7700 | 2026-12-17 | SVIZZERA | -1.39 | -4.64 | -11.93 | -4.5 | Ribasso su tutti i periodi | Riduci | Medio | 39 | VIX Elevato
+CFR.SW | Richemont | SELL | 2026-12-15 | SI | 164.1000 | 2026-12-17 | SVIZZERA | -3.70 | -6.47 | -2.99 | -3.8 | Ribasso su tutti i periodi | Riduci | Medio | 39 | VIX Elevato
+TEMN.SW | Temenos | SELL | 2026-12-10 | SI | 69.0500 | 2026-12-17 | SVIZZERA | -1.92 | -9.80 | 1.32 | -3.6 | ↘ Pressione ribassista | Riduci | Debole | 38 | VIX Elevato
+ENI.MI | Eni | SELL | 2026-12-11 | SI | 23.0450 | 2026-12-17 | TITOLI IT BIG CAP | -1.83 | -7.65 | -1.81 | -2.3 | Ribasso in rallentamento | Riduci | Medio | 37 | VIX Elevato
 JNJ | Johnson & Johnson | SELL | 2026-12-15 | SI | 253.5000 | 2026-12-16 | TITOLI USA | -1.93 | -10.28 | -6.19 | 0.3 | Ribasso in rallentamento | Riduci | Debole | 37 | VIX Elevato
+SU.PA | Schneider Electric | SELL | 2026-12-04 | NO | 227.9000 | 2026-12-17 | TITOLI EUROPA | 0.84 | -4.26 | -22.75 | -14.1 | ↘ Pressione ribassista | Riduci | Debole | 36 | VIX Elevato
+FORN.SW | Forbo Holding | SELL | 2026-12-04 | NO | 822.0000 | 2026-12-17 | SVIZZERA | -0.24 | -4.53 | -12.55 | -0.2 | Ribasso in rallentamento | Riduci | Medio | 36 | VIX Elevato
+BPE.MI | BPER Banca | SELL | 2026-11-18 | NO | 12.0580 | 2026-12-17 | TITOLI IT BIG CAP | -0.35 | -5.97 | -16.69 | -7.3 | Ribasso in rallentamento | Riduci | Medio | 35 | VIX Elevato
 MRK | Merck & Co. | SELL | 2026-12-15 | SI | 134.2700 | 2026-12-16 | TITOLI USA | -3.52 | -7.05 | -8.75 | 2.6 | Ribasso su tutti i periodi | Riduci | Debole | 35 | VIX Elevato
+IUSE.L | iSh. S&P500 EUR Hedged | SELL | 2026-12-10 | SI | 144.4350 | 2026-12-17 | ETF AZ. MASTER | -0.75 | -3.57 | -8.91 | -4.8 | Ribasso in rallentamento | Riduci | Medio | 35 | VIX Elevato
+ADYEN.AS | Adyen | SELL | 2026-12-03 | NO | 791.6000 | 2026-12-17 | TITOLI EUROPA | -2.22 | -5.36 | -11.16 | -12.0 | Ribasso su tutti i periodi | Riduci | Medio | 34 | VIX Elevato
 QCOM | Qualcomm | SELL | 2026-12-04 | NO | 157.2100 | 2026-12-16 | TITOLI USA | 1.00 | -6.71 | -16.69 | -8.7 | ↘ Pressione ribassista | Riduci | Debole | 34 | VIX Elevato
 GLD | SPDR Gold Shares | SELL | 2026-11-11 | NO | 335.0900 | 2026-12-16 | TITOLI USA | -1.67 | -5.05 | -15.88 | -15.1 | Ribasso su tutti i periodi | Riduci | Medio | 34 | VIX Elevato
+VONN.SW | Vontobel | SELL | 2026-12-07 | NO | 83.2000 | 2026-12-17 | SVIZZERA | -0.12 | -9.27 | -11.30 | 3.2 | Ribasso in rallentamento | Riduci | Debole | 34 | VIX Elevato
 NFLX | Netflix | SELL | 2026-10-16 | NO | 59.6000 | 2026-12-16 | TITOLI USA | -3.70 | -1.89 | -20.86 | -23.6 | Ribasso su tutti i periodi | Riduci | Medio | 33 | VIX Elevato
+SAN.MC | Banco Santander | SELL | 2026-12-03 | NO | 10.1420 | 2026-12-17 | TITOLI EUROPA | -1.93 | -4.68 | -20.39 | -10.3 | Ribasso su tutti i periodi | Riduci | Medio | 32 | VIX Elevato
+MBG.DE | Mercedes-Benz | SELL | 2026-11-16 | NO | 36.4050 | 2026-12-17 | TITOLI EUROPA | -0.86 | -6.56 | -16.63 | -20.3 | Ribasso in rallentamento | Riduci | Medio | 32 | VIX Elevato
+MC.PA | LVMH | SELL | 2026-12-14 | SI | 359.8000 | 2026-12-17 | TITOLI EUROPA | -7.27 | -7.29 | -11.27 | -19.1 | Ribasso su tutti i periodi | Riduci | Medio | 32 | VIX Elevato
+BMED.MI | Banca Mediolanum | SELL | 2026-12-03 | NO | 20.4900 | 2026-12-17 | TITOLI IT BIG CAP | -0.15 | -9.09 | -13.25 | -4.2 | Ribasso in rallentamento | Riduci | Medio | 32 | VIX Elevato
+KNIN.SW | Kuehne & Nagel | SELL | 2026-12-14 | SI | 210.5000 | 2026-12-17 | SVIZZERA | -5.61 | -9.15 | -6.36 | 3.0 | Ribasso su tutti i periodi | Riduci | Debole | 32 | VIX Elevato
 AMD | AMD | SELL | 2026-12-04 | NO | 454.4500 | 2026-12-16 | TITOLI USA | 8.13 | -9.88 | -16.63 | 1.2 | ↘ Pressione ribassista | Riduci | Debole | 31 | VIX Elevato
+ISP.MI | Intesa Sanpaolo | SELL | 2026-11-19 | NO | 5.5370 | 2026-12-17 | TITOLI IT BIG CAP | -1.28 | -8.71 | -18.33 | -8.6 | Ribasso in rallentamento | Riduci | Medio | 30 | VIX Elevato
 ASML | ASML Holding | SELL | 2026-10-30 | NO | 1329.4600 | 2026-12-16 | TITOLI USA | 1.25 | -5.50 | -18.42 | -16.4 | ↘ Pressione ribassista | Riduci | Debole | 30 | VIX Elevato
-^JKSE | Jakarta Composite | SELL | 2026-12-17 | SI | 5058.3911 | 2026-12-17 | INDICE AZIONARIO | -2.62 | -3.61 | -20.77 | -19.6 | Ribasso su tutti i periodi | Riduci | Medio | 29 | 
+^JKSE | Jakarta Composite | SELL | 2026-12-17 | SI | 5061.2808 | 2026-12-17 | INDICE AZIONARIO | -2.56 | -3.56 | -20.73 | -19.5 | Ribasso su tutti i periodi | Riduci | Medio | 30 | 
+HG=F | Rame (Copper) | SELL | 2026-11-17 | NO | 5.4620 | 2026-12-17 | MATERIA PRIMA | 1.35 | -4.37 | -13.99 | -8.1 | ↘ Pressione ribassista | Riduci | Debole | 29 | 
+RBOT.L | iSh. Automation & Robotics | SELL | 2026-11-16 | NO | 18.1650 | 2026-12-17 | ETF MEGATREND | 2.02 | -2.13 | -16.35 | -8.3 | ↘ Pressione ribassista | Riduci | Debole | 29 | VIX Elevato
+PGHN.SW | Partners Group | SELL | 2026-12-07 | NO | 563.8000 | 2026-12-17 | SVIZZERA | -3.62 | -11.96 | -8.80 | -21.5 | Ribasso su tutti i periodi | Riduci | Medio | 29 | VIX Elevato
+CPXJ.L | iSh. MSCI Pacific ex Japan | SELL | 2026-12-15 | SI | 220.9500 | 2026-12-17 | ETF INDICI | -3.89 | -5.61 | -10.57 | -8.2 | Ribasso su tutti i periodi | Riduci | Medio | 29 | 
+WNRG.L | SPDR MSCI World Energy | SELL | 2026-12-11 | SI | 71.5600 | 2026-12-17 | ETF INDICI | -2.03 | -5.61 | -7.82 | -4.4 | Ribasso su tutti i periodi | Riduci | Medio | 29 | 
+BNK.PA | AMU STOXX 600 Banks | SELL | 2026-12-15 | SI | 63.7000 | 2026-12-17 | ETF SETTORIALE | -2.69 | -6.46 | -15.12 | -5.7 | Ribasso su tutti i periodi | Riduci | Medio | 29 | 
 INTC | Intel | SELL | 2026-12-04 | NO | 53.6500 | 2026-12-16 | TITOLI USA | -1.83 | -3.28 | -50.69 | -39.3 | Ribasso su tutti i periodi | Riduci | Medio | 28 | VIX Elevato
-HG=F | Rame (Copper) | SELL | 2026-11-17 | NO | 5.4155 | 2026-12-16 | MATERIA PRIMA | 0.49 | -5.54 | -14.34 | -8.9 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
+ALAT.PA | Amundi MSCI Latin America | SELL | 2026-12-04 | NO | 19.4320 | 2026-12-17 | ETF AZ. MASTER | -0.97 | -0.36 | -10.43 | -7.6 | Ribasso su tutti i periodi | Riduci | Medio | 28 | VIX Elevato
+NUCL.L | VanEck Uranium & Nuclear | SELL | 2026-10-12 | NO | 38.3500 | 2026-12-17 | ETF MEGATREND | 1.41 | 2.13 | -26.55 | -26.4 | → Laterale | Riduci | Debole | 28 | VIX Elevato
+BRES.PA | AMU STOXX 600 Basic Resources | SELL | 2026-12-07 | NO | 116.1600 | 2026-12-17 | ETF SETTORIALE | -2.70 | -0.50 | -16.79 | -12.6 | Ribasso su tutti i periodi | Riduci | Medio | 28 | 
+XLES.L | Invesco US Energy Sector | SELL | 2026-12-11 | SI | 818.7000 | 2026-12-17 | ETF SETTORIALE | -2.09 | -6.34 | -8.03 | -3.5 | Ribasso su tutti i periodi | Riduci | Medio | 28 | 
+XLKS.L | Invesco US Technology Sector | SELL | 2026-11-24 | NO | 915.9000 | 2026-12-17 | ETF SETTORIALE | 1.53 | -3.39 | -16.58 | -7.5 | ↘ Pressione ribassista | Riduci | Debole | 28 | 
+INGA.AS | ING Groep | SELL | 2026-12-04 | NO | 25.9400 | 2026-12-17 | TITOLI EUROPA | -3.12 | -8.57 | -19.38 | -6.5 | Ribasso su tutti i periodi | Riduci | Medio | 27 | VIX Elevato
 CVX | Chevron | SELL | 2026-12-11 | SI | 192.8100 | 2026-12-16 | TITOLI USA | -2.85 | -11.20 | -8.87 | -2.9 | Ribasso su tutti i periodi | Riduci | Medio | 27 | VIX Elevato
 GS | Goldman Sachs | SELL | 2026-11-16 | NO | 792.9400 | 2026-12-16 | TITOLI USA | 0.05 | -11.06 | -16.66 | -16.1 | ↘ Pressione ribassista | Riduci | Debole | 27 | VIX Elevato
-GC=F | Oro | SELL | 2026-12-04 | NO | 3697.8000 | 2026-12-16 | MATERIA PRIMA | -1.23 | -4.72 | -16.49 | -15.0 | Ribasso su tutti i periodi | Riduci | Medio | 26 | 
+XMBR.DE | Xtrackers MSCI Brazil | SELL | 2026-12-03 | NO | 52.0500 | 2026-12-17 | ETF SINGLE COUNTRY | -0.72 | 1.52 | -14.85 | -10.8 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
+GC=F | Oro | SELL | 2026-12-04 | NO | 3703.7000 | 2026-12-17 | MATERIA PRIMA | -1.07 | -4.85 | -16.83 | -14.8 | Ribasso in rallentamento | Riduci | Medio | 26 | 
+IBZL.L | iSh. MSCI Brazil | SELL | 2026-12-03 | NO | 1878.5000 | 2026-12-17 | ETF INDICI | -0.38 | 1.53 | -17.16 | -13.7 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
+ZC=F | Mais (Corn) | SELL | 2026-12-10 | SI | 439.2500 | 2026-12-17 | MATERIA PRIMA | -1.46 | -5.59 | -19.55 | -7.9 | Ribasso su tutti i periodi | Riduci | Medio | 25 | 
 GOOGL | Alphabet | SELL | 2026-12-04 | NO | 266.0000 | 2026-12-16 | TITOLI USA | -1.06 | -6.25 | -23.42 | -20.5 | Ribasso in rallentamento | Riduci | Medio | 25 | VIX Elevato
+^TWII | Taiwan Weighted | SELL | 2026-12-07 | NO | 38267.2305 | 2026-12-17 | INDICE AZIONARIO | 3.95 | -4.80 | -16.56 | -9.2 | ↘ Pressione ribassista | Riduci | Debole | 25 | 
 ^BVSP | BOVESPA | SELL | 2026-12-08 | NO | 163610.0000 | 2026-12-16 | INDICE AZIONARIO | -0.95 | -3.36 | -12.27 | -8.9 | Ribasso su tutti i periodi | Riduci | Medio | 24 | 
 PFE | Pfizer | SELL | 2026-12-15 | SI | 25.5000 | 2026-12-16 | TITOLI USA | -8.34 | -11.64 | -7.74 | -5.9 | Ribasso su tutti i periodi | Riduci | Medio | 24 | VIX Elevato
 WFC | Wells Fargo | SELL | 2026-12-03 | NO | 74.2400 | 2026-12-16 | TITOLI USA | -1.81 | -12.49 | -14.56 | -10.0 | Ribasso in rallentamento | Riduci | Medio | 24 | VIX Elevato
-ZC=F | Mais (Corn) | SELL | 2026-12-10 | SI | 438.7500 | 2026-12-16 | MATERIA PRIMA | -1.57 | -6.10 | -20.08 | -8.0 | Ribasso su tutti i periodi | Riduci | Medio | 23 | 
+VACN.SW | VAT Group | SELL | 2026-10-30 | NO | 481.7000 | 2026-12-17 | SVIZZERA | 2.01 | -8.25 | -24.14 | -18.7 | ↘ Pressione ribassista | Riduci | Debole | 24 | VIX Elevato
+BAER.SW | Julius Baer | SELL | 2026-11-19 | NO | 60.1000 | 2026-12-17 | SVIZZERA | 0.23 | -11.85 | -16.87 | -11.3 | ↘ Pressione ribassista | Riduci | Debole | 24 | VIX Elevato
 BAC | Bank of America | SELL | 2026-09-28 | NO | 44.7800 | 2026-12-16 | TITOLI USA | -1.21 | -10.58 | -23.03 | -17.4 | Ribasso in rallentamento | Riduci | Medio | 23 | VIX Elevato
 XOM | Exxon Mobil | SELL | 2026-12-11 | SI | 146.9000 | 2026-12-16 | TITOLI USA | -3.70 | -11.97 | -10.03 | -6.7 | Ribasso su tutti i periodi | Riduci | Medio | 23 | VIX Elevato
-^TWII | Taiwan Weighted | SELL | 2026-12-07 | NO | 38037.4609 | 2026-12-17 | INDICE AZIONARIO | 3.32 | -5.37 | -17.06 | -9.7 | ↘ Pressione ribassista | Riduci | Debole | 23 | 
-^STI | Straits Times (Singap.) | SELL | 2026-12-09 | NO | 4693.3901 | 2026-12-17 | INDICE AZIONARIO | -1.76 | -7.15 | -17.02 | -10.7 | Ribasso in rallentamento | Riduci | Medio | 23 | 
 MS | Morgan Stanley | SELL | 2026-11-16 | NO | 161.3600 | 2026-12-16 | TITOLI USA | -0.49 | -13.05 | -20.72 | -16.8 | Ribasso in rallentamento | Riduci | Medio | 22 | VIX Elevato
+OERL.SW | OC Oerlikon | SELL | 2026-12-10 | SI | 4.5500 | 2026-12-17 | SVIZZERA | -5.41 | -8.08 | -18.89 | 0.5 | Ribasso su tutti i periodi | Riduci | Debole | 22 | VIX Elevato
+^STI | Straits Times (Singap.) | SELL | 2026-12-09 | NO | 4687.8501 | 2026-12-17 | INDICE AZIONARIO | -1.87 | -7.26 | -17.12 | -10.8 | Ribasso su tutti i periodi | Riduci | Medio | 22 | 
+COPX.MI | Gl.X Copper Miners UCITS | SELL | 2026-11-12 | NO | 44.2350 | 2026-12-17 | INFRASTRUTTURA ENERGETICA AI | -0.17 | 2.41 | -25.85 | -18.8 | ↘ Pressione ribassista | Riduci | Debole | 22 | 
+CL=F | Petrolio WTI | SELL | 2026-12-07 | NO | 79.7500 | 2026-12-17 | MATERIA PRIMA | 4.09 | -6.65 | -20.03 | -10.5 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
 TSM | Taiwan Semiconductor | SELL | 2026-11-16 | NO | 333.4000 | 2026-12-16 | TITOLI USA | 0.73 | -10.72 | -22.51 | -17.0 | ↘ Pressione ribassista | Riduci | Debole | 21 | VIX Elevato
+URNU.L | Global X Uranium | SELL | 2026-10-07 | NO | 17.0640 | 2026-12-17 | ETF MEGATREND | 2.10 | -2.00 | -34.30 | -34.5 | ↘ Pressione ribassista | Riduci | Debole | 21 | VIX Elevato
+BZ=F | Petrolio Brent | SELL | 2026-12-07 | NO | 86.4400 | 2026-12-17 | MATERIA PRIMA | 1.97 | -7.19 | -16.78 | -10.2 | ↘ Pressione ribassista | Riduci | Debole | 20 | 
 BABA | Alibaba Group | SELL | 2026-11-09 | NO | 82.9200 | 2026-12-16 | TITOLI USA | -4.93 | -8.50 | -23.60 | -27.9 | Ribasso su tutti i periodi | Riduci | Medio | 20 | VIX Elevato
 JPM | JP Morgan | SELL | 2026-12-03 | NO | 292.0100 | 2026-12-16 | TITOLI USA | -3.60 | -13.66 | -16.40 | -10.3 | Ribasso su tutti i periodi | Riduci | Medio | 20 | VIX Elevato
-BZ=F | Petrolio Brent | SELL | 2026-12-07 | NO | 85.8600 | 2026-12-16 | MATERIA PRIMA | 1.29 | -7.12 | -18.09 | -10.8 | ↘ Pressione ribassista | Riduci | Debole | 19 | 
-ZW=F | Grano (Wheat) | SELL | 2026-10-20 | NO | 549.5000 | 2026-12-16 | MATERIA PRIMA | 2.76 | -6.39 | -24.42 | -12.7 | ↘ Pressione ribassista | Riduci | Debole | 19 | 
+PHAG.AS | WisdomTree Phys. Silver | SELL | 2026-10-22 | NO | 36.8350 | 2026-12-17 | ETF COMM. MASTER | 1.10 | -0.95 | -29.73 | -27.1 | ↘ Pressione ribassista | Riduci | Debole | 20 | 
+ZW=F | Grano (Wheat) | SELL | 2026-10-20 | NO | 548.0000 | 2026-12-17 | MATERIA PRIMA | 2.48 | -7.94 | -23.28 | -12.9 | ↘ Pressione ribassista | Riduci | Debole | 19 | 
 BA | Boeing | SELL | 2026-12-04 | NO | 150.5200 | 2026-12-16 | TITOLI USA | -5.85 | -8.90 | -23.59 | -26.7 | Ribasso su tutti i periodi | Riduci | Medio | 19 | VIX Elevato
 C | Citigroup | SELL | 2026-12-03 | NO | 105.4600 | 2026-12-16 | TITOLI USA | -2.06 | -13.07 | -20.53 | -16.8 | Ribasso in rallentamento | Riduci | Medio | 19 | VIX Elevato
 UNH | UnitedHealth Group | SELL | 2026-11-18 | NO | 338.8800 | 2026-12-16 | TITOLI USA | -0.82 | -17.75 | -9.68 | -9.4 | Ribasso in rallentamento | Riduci | Medio | 19 | VIX Elevato
-CL=F | Petrolio WTI | SELL | 2026-12-07 | NO | 79.5600 | 2026-12-16 | MATERIA PRIMA | 3.06 | -7.19 | -21.93 | -11.3 | ↘ Pressione ribassista | Riduci | Debole | 18 | 
+BCHN.L | Invesco Global Blockchain | SELL | 2026-10-30 | NO | 134.2000 | 2026-12-17 | ETF MEGATREND | 0.98 | -5.59 | -33.61 | -21.5 | ↘ Pressione ribassista | Riduci | Debole | 16 | VIX Elevato
+PL=F | Platino | SELL | 2026-11-13 | NO | 1312.0000 | 2026-12-17 | MATERIA PRIMA | 1.85 | -8.01 | -24.01 | -22.4 | ↘ Pressione ribassista | Riduci | Debole | 15 | 
 ETN | Eaton Corporation | SELL | 2026-12-03 | NO | 315.2400 | 2026-12-16 | INFRASTRUTTURA ENERGETICA AI | -1.60 | -6.42 | -23.01 | -19.8 | Ribasso in rallentamento | Riduci | Medio | 15 | 
-SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 42.9500 | 2026-12-16 | MATERIA PRIMA | -0.79 | -8.20 | -34.40 | -33.1 | Ribasso in rallentamento | Riduci | Medio | 13 | 
+SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 43.6600 | 2026-12-17 | MATERIA PRIMA | 0.85 | -7.67 | -34.40 | -31.8 | ↘ Pressione ribassista | Riduci | Debole | 14 | 
+BANB.SW | Bachem | SELL | 2026-11-24 | NO | 64.3500 | 2026-12-17 | SVIZZERA | 4.46 | -18.90 | -20.36 | -12.3 | ↘ Pressione ribassista | Riduci | Debole | 14 | VIX Elevato
+MONC.MI | Moncler | SELL | 2026-11-17 | NO | 35.0000 | 2026-12-17 | TITOLI IT BIG CAP | -6.67 | -15.05 | -19.50 | -27.4 | Ribasso su tutti i periodi | Riduci | Medio | 13 | VIX Elevato
 OXY | Occidental | SELL | 2026-11-16 | NO | 48.3400 | 2026-12-16 | TITOLI USA | -3.53 | -15.73 | -18.47 | -15.7 | Ribasso in rallentamento | Riduci | Medio | 13 | VIX Elevato
-PL=F | Platino | SELL | 2026-11-13 | NO | 1292.7000 | 2026-12-16 | MATERIA PRIMA | 0.35 | -10.73 | -24.60 | -23.7 | ↘ Pressione ribassista | Riduci | Debole | 12 | 
 ADBE | Adobe Systems | SELL | 2026-11-17 | NO | 201.2800 | 2026-12-16 | TITOLI USA | -3.18 | -18.18 | -20.34 | -17.0 | Ribasso in rallentamento | Riduci | Medio | 12 | VIX Elevato
 MSFT | Microsoft | SELL | 2026-12-03 | NO | 422.2900 | 2026-12-16 | TITOLI USA | -4.01 | -18.48 | -15.16 | -6.0 | Ribasso in rallentamento | Riduci | Medio | 12 | VIX Elevato
+BC.MI | Brunello Cucinelli | SELL | 2026-12-15 | SI | 70.8400 | 2026-12-17 | TITOLI IT BIG CAP | -14.55 | -21.81 | -12.04 | -14.7 | Ribasso su tutti i periodi | Riduci | Medio | 10 | VIX Elevato
+KER.PA | Kering | SELL | 2026-09-01 | NO | 152.4400 | 2026-12-17 | TITOLI EUROPA | -9.00 | -14.29 | -33.33 | -34.8 | Ribasso su tutti i periodi | Riduci | Medio | 9 | VIX Elevato
 NVDA | Nvidia | SELL | 2026-10-30 | NO | 123.2800 | 2026-12-16 | TITOLI USA | -3.33 | -21.05 | -43.80 | -38.2 | Ribasso in rallentamento | Riduci | Medio | 6 | VIX Elevato
 EWY | iSh. MSCI Korea | SELL | 2026-12-10 | SI | 123.5300 | 2026-12-16 | ETF SINGLE COUNTRY | -13.25 | -9.53 | -32.27 | -25.0 | Ribasso su tutti i periodi | Riduci | Medio | 6 | 
+BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 45710.1406 | 2026-12-17 | VALUTA | -3.94 | -24.44 | -44.35 | -33.9 | Ribasso in rallentamento | Riduci | Medio | 5 | 
+STLAM.MI | Stellantis | SELL | 2026-11-05 | NO | 2.5760 | 2026-12-17 | TITOLI IT BIG CAP | -17.09 | -21.52 | -39.05 | -48.4 | Ribasso su tutti i periodi | Riduci | Medio | 3 | VIX Elevato
 CRM | Salesforce | SELL | 2026-11-16 | NO | 156.7700 | 2026-12-16 | TITOLI USA | -4.73 | -27.03 | -35.45 | -20.4 | Ribasso in rallentamento | Riduci | Medio | 3 | VIX Elevato
-BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 44826.2891 | 2026-12-17 | VALUTA | -5.80 | -25.76 | -45.04 | -35.3 | Ribasso in rallentamento | Riduci | Medio | 3 | 
