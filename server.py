@@ -7057,6 +7057,19 @@ def _specchio_startup_load():
             _specchio_cache_data = data
             _specchio_cache_ts   = 0.0  # forza ricalcolo alla prima iterazione del loop
         print('[specchio] snapshot caricato da dati-segnali (cold-start OK)')
+        # Ripristina _de10y_sync salvato dall'ultimo calcolo (evita fallback al
+        # Bund live dopo riavvio serale, finché il bond-refresh non cattura nuova sincronia)
+        _bs = data.get('_bund_sync')
+        if _bs and _bs.get('yield'):
+            try:
+                _ts = None
+                if _bs.get('ts'):
+                    _ts = datetime.datetime.fromisoformat(_bs['ts'])
+                with _bond_state_lock:
+                    _bond_state['de10y_at_btp_sync'] = {'yield': _bs['yield'], 'ts': _ts}
+                print(f'[specchio] de10y_sync ripristinato: {_bs["yield"]} (ts={_bs.get("ts","?")})')
+            except Exception as _e2:
+                print(f'[specchio] de10y_sync ripristino fallito: {_e2}')
     except Exception as e:
         print(f'[specchio] startup load fallito: {e}')
 
@@ -7961,6 +7974,18 @@ def _handle_specchio_api(_force=False):
     except Exception:
         pass
 
+    # Serializza _de10y_sync per ripristino al cold start (il bond-refresh
+    # lo salva solo durante le ore di mercato; persisterlo qui evita il fallback
+    # al Bund live dopo ogni riavvio serale).
+    _bund_sync_serialized = None
+    if _bund_for_spread and _spread_sinc:
+        try:
+            _ts_iso = (_bund_for_spread_ts.isoformat()
+                       if hasattr(_bund_for_spread_ts, 'isoformat') else str(_bund_for_spread_ts))
+            _bund_sync_serialized = {'yield': _bund_for_spread, 'ts': _ts_iso}
+        except Exception:
+            pass
+
     out = {
         'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00',
         'italia':       _italia,
@@ -7972,6 +7997,7 @@ def _handle_specchio_api(_force=False):
         'materie_prime': blocco('materie_prime'),
         'vol_cripto':   blocco('vol_cripto'),
         'clima':        clima,
+        '_bund_sync':   _bund_sync_serialized,  # Bund all'ora del BTP (cold-start restore)
     }
 
     ttl = _SPECCHIO_TTL_OPEN if _is_market_hours() else _SPECCHIO_TTL_CLOSED
