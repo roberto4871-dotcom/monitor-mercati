@@ -4021,7 +4021,9 @@ def _snap_ytd_drawdown(prices, dates):
 
 
 def _snap_download_hist(sym):
-    """Download max history for one symbol, auto_adjust=False. Returns (dates[], prices[])."""
+    """Download max history for one symbol, auto_adjust=False. Returns (dates[], prices[]).
+    For futures (sym.endswith('=F')), only returns bars from before today (settlement-only
+    rule: never an intraday tick — if today's settlement isn't posted yet, use yesterday's)."""
     import yfinance as yf
     try:
         hist = yf.Ticker(sym).history(period='max', auto_adjust=False)
@@ -4031,6 +4033,13 @@ def _snap_download_hist(sym):
         dates  = [d.date() if hasattr(d, 'date') else d for d in hist.index]
         pairs  = [(d, c) for d, c in zip(dates, closes) if c is not None and c == c and c > 0]
         pairs.sort(key=lambda x: x[0])
+        # Futures: use only settled bars (d < today); intraday ticks in the last bar
+        # can differ from the official exchange settlement by several percent.
+        if sym.endswith('=F') and pairs:
+            today = datetime.date.today()
+            settled = [(d, c) for d, c in pairs if d < today]
+            if settled:
+                pairs = settled
         if not pairs:
             return [], []
         return [p[0] for p in pairs], [p[1] for p in pairs]
@@ -4526,10 +4535,14 @@ def _handle_serie_6mesi_api():
             close_col = 'Close'
             if close_col not in hist.columns:
                 return None
+            today_iso = datetime.date.today().isoformat()
             punti = []
             for d, row in hist.iterrows():
                 date_s = d.date().isoformat() if hasattr(d, 'date') else str(d)[:10]
                 c = row[close_col]
+                # Futures: skip today's bar (may be intraday, not official settlement)
+                if sym.endswith('=F') and date_s >= today_iso:
+                    continue
                 if c == c and c is not None and c > 0:
                     punti.append([date_s, round(float(c), 4)])
             if len(punti) < 5:
@@ -5483,6 +5496,157 @@ def _handle_titoli_azioni_api():
     return result
 
 
+# ── /api/titoli/dividendi ────────────────────────────────────────────────────
+import math as _math
+
+_dividendi_cache      = {'data': None, 'ts': 0}
+_dividendi_cache_lock = threading.Lock()
+DIVIDENDI_TTL = 3600
+
+def _safe_div(v, digits=4):
+    try:
+        return round(float(v), digits) if v is not None and not (isinstance(v, float) and _math.isnan(v)) else None
+    except Exception:
+        return None
+
+def _div_tipo(amount, regular_pool):
+    if not regular_pool or amount is None:
+        return 'ordinario'
+    med = sorted(regular_pool)[len(regular_pool) // 2]
+    return 'straordinario' if med > 0 and amount > med * 1.6 else 'ordinario'
+
+def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
+    today = datetime.date.today()
+    cutoff = today - datetime.timedelta(days=365)
+    today_str  = str(today)
+    try:
+        tk  = yf.Ticker(sym)
+        inf = tk.info or {}
+        raw = tk.dividends
+        pence = sym.endswith('.L') and valuta in ('GBp', 'GBP')
+        scale = 0.01 if pence else 1.0
+
+        hist = []
+        if raw is not None and not raw.empty:
+            for ts, v in raw.items():
+                d = ts.date() if hasattr(ts, 'date') else datetime.date.fromisoformat(str(ts)[:10])
+                a = _safe_div(v * scale)
+                if a and a > 0:
+                    hist.append((d, a))
+        hist.sort(key=lambda x: x[0])
+
+        last_12m = [(d, v) for d, v in hist if d >= cutoff]
+        total_12m = _safe_div(sum(v for _, v in last_12m))
+        rend_12m  = _safe_div(total_12m / chiusura_eur * 100, 2) if chiusura_eur and total_12m else None
+
+        recent_v = [v for d, v in hist[-8:]]
+        if recent_v:
+            med_v = sorted(recent_v)[len(recent_v) // 2]
+            regular_pool = [v for v in recent_v if v <= med_v * 1.4]
+        else:
+            regular_pool = []
+
+        ultimi = [{'data': str(d), 'lordo': v, 'tipo': _div_tipo(v, regular_pool)} for d, v in last_12m]
+
+        # Next ex-date from yfinance
+        ex_ts = inf.get('exDividendDate')
+        ex_date = None
+        if ex_ts:
+            try:
+                ex_date = datetime.date.fromtimestamp(ex_ts)
+            except Exception:
+                pass
+
+        prossimo = None
+        suffix = sym.split('.')[-1] if '.' in sym else ''
+        pay_offset = 28 if suffix in ('MI', 'PA', 'DE', 'AS', 'MC', 'L', 'BR', 'HE') else 14
+
+        if ex_date and ex_date > today:
+            last_div_v = inf.get('lastDividendValue')
+            next_a = _safe_div(float(last_div_v) * scale) if last_div_v else (hist[-1][1] if hist else None)
+            days_ahead = (ex_date - today).days
+            stato = 'stimato' if (suffix in ('MI',) and days_ahead > 60) or days_ahead > 90 else 'deliberato'
+            prossimo = {
+                'stacco': str(ex_date), 'pagamento': str(ex_date + datetime.timedelta(days=pay_offset)),
+                'lordo': next_a, 'tipo': _div_tipo(next_a, regular_pool),
+                'stato': stato, 'fonte': 'yfinance',
+            }
+        elif hist:
+            ord_hist = [(d, v) for d, v in hist if _div_tipo(v, regular_pool) == 'ordinario']
+            proj_h   = ord_hist if ord_hist else hist
+            proj_a   = proj_h[-1][1]
+            freq_h   = ord_hist if len(ord_hist) >= 2 else hist
+            if len(freq_h) >= 2:
+                gaps = [(freq_h[i][0] - freq_h[i-1][0]).days for i in range(1, len(freq_h))]
+                avg_g = sum(gaps[-4:]) / len(gaps[-4:])
+                freq  = round(365 / avg_g) if avg_g > 0 else 1
+            else:
+                freq = 1
+            interval = 91 if freq >= 4 else (182 if freq >= 2 else 365)
+            next_d = proj_h[-1][0] + datetime.timedelta(days=interval)
+            if next_d > today:
+                prossimo = {
+                    'stacco': str(next_d), 'pagamento': str(next_d + datetime.timedelta(days=pay_offset)),
+                    'lordo': proj_a, 'tipo': 'ordinario', 'stato': 'stimato', 'fonte': 'proiezione',
+                }
+
+        if prossimo and prossimo.get('stacco') and prossimo['stacco'] <= today_str:
+            prossimo = None
+
+        return {'simbolo': sym, 'nome': nome, 'isin': isin, 'valuta': valuta,
+                'prossimo': prossimo, 'ultimi': ultimi,
+                'totale_12m': total_12m, 'rendimento_12m': rend_12m}
+    except Exception as e:
+        print(f'[dividendi] ERRORE {sym}: {e}', flush=True)
+        return {'simbolo': sym, 'nome': nome, 'isin': isin, 'valuta': valuta,
+                'prossimo': None, 'ultimi': [], 'totale_12m': None, 'rendimento_12m': None}
+
+def _handle_titoli_dividendi_api():
+    with _dividendi_cache_lock:
+        if _dividendi_cache['data'] and (time.time() - _dividendi_cache['ts']) < DIVIDENDI_TTL:
+            return _dividendi_cache['data']
+
+    az = _handle_titoli_azioni_api()
+    stocks = [(t['simbolo'], t['nome'], t.get('isin',''), t.get('valuta','EUR'), t.get('chiusura', 1))
+              for t in az.get('titoli', [])]
+
+    titoli_out = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(_fetch_one_dividend, *s): s[0] for s in stocks}
+        for f in concurrent.futures.as_completed(futs):
+            try:
+                titoli_out.append(f.result())
+            except Exception as e:
+                print(f'[dividendi] skip: {e}', flush=True)
+    titoli_out.sort(key=lambda t: t.get('simbolo', ''))
+
+    today = datetime.date.today()
+    now   = datetime.datetime.utcnow()
+    off_h = 2 if 3 < now.month < 10 else 1
+    gen_il = (now + datetime.timedelta(hours=off_h)).strftime('%Y-%m-%dT%H:%M:%S') + f'+0{off_h}:00'
+
+    az_map = {t['simbolo']: t for t in az.get('titoli', [])}
+    avvisi = []
+    for t in titoli_out:
+        rend_az  = az_map.get(t['simbolo'], {}).get('rendimento_dividendo')
+        rend_div = t.get('rendimento_12m')
+        if rend_az and rend_div and abs(rend_az - rend_div) > 1.0:
+            avvisi.append(f"{t['simbolo']}: azioni.json={rend_az}% vs dividendi={rend_div}% (diff {abs(rend_az-rend_div):.1f}pt)")
+
+    result = {
+        'generato_il': gen_il,
+        'dati_al':     str(today),
+        'n':           len(titoli_out),
+        'avvisi':      avvisi if avvisi else None,
+        'titoli':      titoli_out,
+    }
+    with _dividendi_cache_lock:
+        _dividendi_cache['data'] = result
+        _dividendi_cache['ts']   = time.time()
+    print(f'[titoli/dividendi] ok — {len(titoli_out)} titoli', flush=True)
+    return result
+
+
 # ── /api/portafogli/rendimenti ───────────────────────────────────────────────
 _PORTAFOGLI_SYMS = [
     'IUSQ.DE','EUNH.DE','EUN5.DE','4GLD.DE','SXR8.DE','SXRV.DE',
@@ -6046,8 +6210,11 @@ def _movimenti_impl():
     is_multi = (mkt_raw is not None and not mkt_raw.empty and
                 isinstance(mkt_raw.columns, pd.MultiIndex))
 
-    def _two_rows(sym):
-        """Return (current, prev_close, last_date, prev_date) or (None,)*4."""
+    _today_str = str(today)
+
+    def _two_rows(sym, settlement_only=False):
+        """Return (current, prev_close, last_date, prev_date) or (None,)*4.
+        settlement_only=True (used for futures): exclude today's intraday bar."""
         try:
             df = (mkt_raw[sym] if is_multi else mkt_raw) if mkt_raw is not None and not mkt_raw.empty else None
             if df is None or df.empty:
@@ -6056,6 +6223,8 @@ def _movimenti_impl():
             rows = sorted((str(r.name.date()), float(r['Close']))
                           for _, r in df.iterrows()
                           if float(r['Close']) == float(r['Close']) and float(r['Close']) > 0)
+            if settlement_only:
+                rows = [(d, c) for d, c in rows if d < _today_str]
             if len(rows) < 2:
                 return None, None, None, None
             return rows[-1][1], rows[-2][1], rows[-1][0], rows[-2][0]
@@ -6093,7 +6262,7 @@ def _movimenti_impl():
         level, prev, dt, prev_dt = None, None, None, None
         used = None
         for sym in ([pri] + ([fb] if fb else [])):
-            level, prev, dt, prev_dt = _two_rows(sym)
+            level, prev, dt, prev_dt = _two_rows(sym, settlement_only=sym.endswith('=F'))
             if level is not None:
                 used = sym
                 break
@@ -7588,6 +7757,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_mercato_api())
         elif self.path.startswith('/api/titoli/azioni'):
             self._json(_handle_titoli_azioni_api())
+        elif self.path.startswith('/api/titoli/dividendi'):
+            self._json(_handle_titoli_dividendi_api())
         elif self.path.startswith('/api/portafogli/rendimenti'):
             self._json(_handle_portafogli_rendimenti())
         elif self.path.startswith('/api/settori'):
