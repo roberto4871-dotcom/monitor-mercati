@@ -1,9 +1,8 @@
 {
-  "generato_il": "2026-12-17T08:23:23+01:00",
+  "generato_il": "2026-12-17T08:40:20+01:00",
   "dati_al": "2026-12-17",
   "n": 142,
   "avvisi": [
-    "IBE.MC: azioni.json=2.95% vs div_ord=1.12% (diff 1.8pt)",
     "ITX.MC: azioni.json=1.12% vs div_ord=3.03% (diff 1.9pt)",
     "MB.MI: azioni.json=4.98% vs div_ord=2.51% (diff 2.5pt)",
     "PIRC.MI: azioni.json=3.79% vs div_ord=5.43% (diff 1.6pt)",
@@ -44,7 +43,7 @@
       "prossimo": {
         "stacco": "2027-02-08",
         "pagamento": "2027-02-22",
-        "lordo": 0.26,
+        "lordo": 0.27,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -112,10 +111,10 @@
       "isin": "NL0011794037",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-02-05",
-        "pagamento": "2027-03-05",
+        "stacco": "2027-08-06",
+        "pagamento": "2027-09-03",
         "lordo": 0.51,
-        "tipo": "saldo",
+        "tipo": "acconto",
         "stato": "stimato",
         "importo_da_deliberare": true,
         "fonte": "proiezione-yoy"
@@ -354,7 +353,7 @@
         "stacco": "2027-01-13",
         "pagamento": "2027-02-10",
         "lordo": 0.57,
-        "tipo": "saldo",
+        "tipo": "acconto",
         "stato": "annunciato",
         "importo_da_deliberare": false,
         "fonte": "yfinance"
@@ -363,12 +362,12 @@
         {
           "data": "2026-01-14",
           "lordo": 0.53,
-          "tipo": "saldo"
+          "tipo": "acconto"
         },
         {
           "data": "2026-07-01",
           "lordo": 1.01,
-          "tipo": "acconto"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 1.54,
@@ -394,7 +393,7 @@
       "prossimo": {
         "stacco": "2027-02-09",
         "pagamento": "2027-02-23",
-        "lordo": 1.883,
+        "lordo": 2.096,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -507,7 +506,15 @@
       "nome": "Alibaba Group",
       "isin": "US01609W1027",
       "valuta": "USD",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-06-10",
+        "pagamento": "2027-06-24",
+        "lordo": 1.05,
+        "tipo": "ordinario",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-06-11",
@@ -527,7 +534,7 @@
       "prossimo": {
         "stacco": "2027-03-05",
         "pagamento": "2027-03-19",
-        "lordo": 0.28,
+        "lordo": 0.32,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -845,7 +852,15 @@
       "nome": "Buzzi",
       "isin": "IT0001347308",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 0.7,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-05-18",
@@ -865,7 +880,7 @@
       "prossimo": {
         "stacco": "2027-02-01",
         "pagamento": "2027-02-15",
-        "lordo": 0.6,
+        "lordo": 0.67,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -945,7 +960,7 @@
       "prossimo": {
         "stacco": "2027-01-29",
         "pagamento": "2027-02-12",
-        "lordo": 1.3,
+        "lordo": 1.47,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -1015,7 +1030,7 @@
       "prossimo": {
         "stacco": "2027-03-18",
         "pagamento": "2027-04-01",
-        "lordo": 0.416,
+        "lordo": 0.44,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -1208,7 +1223,15 @@
       "nome": "DiaSorin",
       "isin": "IT0003492391",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 1.3,
+        "tipo": "ordinario",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-05-18",
@@ -1280,7 +1303,15 @@
       "nome": "EssilorLuxottica",
       "isin": "FR0000121667",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-05-04",
+        "pagamento": "2027-06-01",
+        "lordo": 4.0,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-05-05",
@@ -1301,7 +1332,7 @@
         "stacco": "2027-01-18",
         "pagamento": "2027-02-15",
         "lordo": 0.245,
-        "tipo": "saldo",
+        "tipo": "acconto",
         "stato": "annunciato",
         "importo_da_deliberare": false,
         "fonte": "yfinance"
@@ -1310,12 +1341,12 @@
         {
           "data": "2026-01-19",
           "lordo": 0.23,
-          "tipo": "saldo"
+          "tipo": "acconto"
         },
         {
           "data": "2026-07-20",
           "lordo": 0.26,
-          "tipo": "acconto"
+          "tipo": "saldo"
         }
       ],
       "totale_12m": 0.49,
@@ -1327,7 +1358,15 @@
       "nome": "Engie",
       "isin": "FR0010208488",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-04-29",
+        "pagamento": "2027-05-27",
+        "lordo": 1.35,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-04-30",
@@ -1347,11 +1386,11 @@
       "prossimo": {
         "stacco": "2027-03-22",
         "pagamento": "2027-04-19",
-        "lordo": 0.26,
+        "lordo": 0.28,
         "tipo": "ordinario",
-        "stato": "stimato",
-        "importo_da_deliberare": true,
-        "fonte": "proiezione-yoy"
+        "stato": "annunciato",
+        "importo_da_deliberare": false,
+        "fonte": "eni-calendar"
       },
       "ultimi": [
         {
@@ -1389,7 +1428,15 @@
       "nome": "FinecoBank",
       "isin": "IT0000072170",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 0.79,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-05-18",
@@ -1406,7 +1453,15 @@
       "nome": "Generali Ass.",
       "isin": "IT0000062072",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 1.64,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-05-18",
@@ -1437,7 +1492,7 @@
       "prossimo": {
         "stacco": "2027-03-08",
         "pagamento": "2027-03-22",
-        "lordo": 0.21,
+        "lordo": 0.22,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -1477,7 +1532,7 @@
       "prossimo": {
         "stacco": "2027-03-01",
         "pagamento": "2027-03-15",
-        "lordo": 4.5,
+        "lordo": 5.0,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -1582,32 +1637,27 @@
       "prossimo": {
         "stacco": "2027-01-12",
         "pagamento": "2027-02-09",
-        "lordo": 0.253,
-        "tipo": "ordinario",
+        "lordo": 0.275,
+        "tipo": "acconto",
         "stato": "annunciato",
-        "importo_da_deliberare": true,
+        "importo_da_deliberare": false,
         "fonte": "yfinance"
       },
       "ultimi": [
         {
           "data": "2026-01-12",
           "lordo": 0.253,
-          "tipo": "ordinario"
-        },
-        {
-          "data": "2026-05-21",
-          "lordo": 0.005,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         },
         {
           "data": "2026-07-06",
           "lordo": 0.427,
-          "tipo": "straordinario"
+          "tipo": "saldo"
         }
       ],
-      "totale_12m": 0.685,
-      "rendimento_12m": 2.97,
-      "rendimento_ordinario_12m": 1.12
+      "totale_12m": 0.68,
+      "rendimento_12m": 2.95,
+      "rendimento_ordinario_12m": 2.95
     },
     {
       "simbolo": "IG.MI",
@@ -1643,7 +1693,7 @@
         "stacco": "2027-01-06",
         "pagamento": "2027-02-03",
         "lordo": 0.172,
-        "tipo": "ordinario",
+        "tipo": "acconto",
         "stato": "stimato",
         "importo_da_deliberare": true,
         "fonte": "proiezione-yoy"
@@ -1652,17 +1702,17 @@
         {
           "data": "2026-01-07",
           "lordo": 0.172,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         },
         {
           "data": "2026-04-16",
           "lordo": 0.736,
-          "tipo": "ordinario"
+          "tipo": "saldo"
         },
         {
           "data": "2026-08-03",
           "lordo": 0.4,
-          "tipo": "ordinario"
+          "tipo": "acconto"
         }
       ],
       "totale_12m": 1.308,
@@ -1686,9 +1736,9 @@
       "isin": "IT0005090300",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.2147,
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 0.5543,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -1823,7 +1873,7 @@
       "prossimo": {
         "stacco": "2027-02-23",
         "pagamento": "2027-03-09",
-        "lordo": 1.3,
+        "lordo": 1.34,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -1904,7 +1954,7 @@
         "stacco": "2027-01-12",
         "pagamento": "2027-02-09",
         "lordo": 1.25,
-        "tipo": "saldo",
+        "tipo": "acconto",
         "stato": "stimato",
         "importo_da_deliberare": true,
         "fonte": "proiezione-yoy"
@@ -1913,7 +1963,7 @@
         {
           "data": "2026-01-13",
           "lordo": 1.25,
-          "tipo": "saldo"
+          "tipo": "acconto"
         },
         {
           "data": "2026-06-02",
@@ -2048,7 +2098,7 @@
       "prossimo": {
         "stacco": "2027-03-10",
         "pagamento": "2027-04-07",
-        "lordo": 1.4976,
+        "lordo": 1.4981,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2057,26 +2107,26 @@
       "ultimi": [
         {
           "data": "2026-03-11",
-          "lordo": 1.4976,
+          "lordo": 1.4981,
           "tipo": "ordinario"
         },
         {
           "data": "2026-06-04",
-          "lordo": 1.4976,
+          "lordo": 1.4981,
           "tipo": "ordinario"
         },
         {
           "data": "2026-09-03",
-          "lordo": 1.4976,
+          "lordo": 1.4981,
           "tipo": "ordinario"
         },
         {
           "data": "2026-12-03",
-          "lordo": 1.4976,
+          "lordo": 1.4981,
           "tipo": "ordinario"
         }
       ],
-      "totale_12m": 5.9904,
+      "totale_12m": 5.9924,
       "rendimento_12m": 1.3,
       "rendimento_ordinario_12m": 1.3
     },
@@ -2166,9 +2216,9 @@
       "isin": "IT0000062957",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-05-24",
-        "pagamento": "2027-06-21",
-        "lordo": 0.59,
+        "stacco": "2027-04-19",
+        "pagamento": "2027-05-17",
+        "lordo": 0.63,
         "tipo": "saldo",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2248,7 +2298,7 @@
       "prossimo": {
         "stacco": "2027-03-02",
         "pagamento": "2027-03-16",
-        "lordo": 1.86,
+        "lordo": 1.93,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2393,7 +2443,7 @@
       "prossimo": {
         "stacco": "2027-03-15",
         "pagamento": "2027-03-29",
-        "lordo": 0.85,
+        "lordo": 0.88,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2433,7 +2483,7 @@
       "prossimo": {
         "stacco": "2027-01-29",
         "pagamento": "2027-02-12",
-        "lordo": 1.0,
+        "lordo": 1.15,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2513,7 +2563,7 @@
       "prossimo": {
         "stacco": "2026-12-28",
         "pagamento": "2027-01-11",
-        "lordo": 0.115,
+        "lordo": 0.15,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2654,7 +2704,7 @@
       "prossimo": {
         "stacco": "2027-03-10",
         "pagamento": "2027-03-24",
-        "lordo": 0.01,
+        "lordo": 0.25,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2719,7 +2769,7 @@
       "prossimo": {
         "stacco": "2027-03-09",
         "pagamento": "2027-03-23",
-        "lordo": 0.26,
+        "lordo": 0.28,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2770,7 +2820,7 @@
       "prossimo": {
         "stacco": "2027-03-05",
         "pagamento": "2027-03-19",
-        "lordo": 1.423,
+        "lordo": 1.48,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -2850,7 +2900,7 @@
       "prossimo": {
         "stacco": "2027-01-22",
         "pagamento": "2027-02-05",
-        "lordo": 1.057,
+        "lordo": 1.089,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -3060,7 +3110,7 @@
       "prossimo": {
         "stacco": "2027-03-04",
         "pagamento": "2027-03-18",
-        "lordo": 0.89,
+        "lordo": 0.92,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -3100,7 +3150,7 @@
       "prossimo": {
         "stacco": "2026-12-21",
         "pagamento": "2027-01-04",
-        "lordo": 0.794,
+        "lordo": 0.751,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -3163,8 +3213,8 @@
       "isin": "FR0000120693",
       "valuta": "EUR",
       "prossimo": {
-        "stacco": "2027-07-21",
-        "pagamento": "2027-08-18",
+        "stacco": "2027-11-24",
+        "pagamento": "2027-12-22",
         "lordo": 2.35,
         "tipo": "acconto",
         "stato": "stimato",
@@ -3175,7 +3225,7 @@
         {
           "data": "2026-07-22",
           "lordo": 2.35,
-          "tipo": "acconto"
+          "tipo": "saldo"
         },
         {
           "data": "2026-11-25",
@@ -3362,7 +3412,7 @@
         "stacco": "2027-01-18",
         "pagamento": "2027-02-15",
         "lordo": 0.1257,
-        "tipo": "saldo",
+        "tipo": "acconto",
         "stato": "annunciato",
         "importo_da_deliberare": false,
         "fonte": "yfinance"
@@ -3371,7 +3421,7 @@
         {
           "data": "2026-01-19",
           "lordo": 0.1208,
-          "tipo": "saldo"
+          "tipo": "acconto"
         },
         {
           "data": "2026-06-22",
@@ -3507,7 +3557,7 @@
       "prossimo": {
         "stacco": "2027-05-17",
         "pagamento": "2027-06-14",
-        "lordo": 0.5616,
+        "lordo": 0.5618,
         "tipo": "saldo",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -3516,16 +3566,16 @@
       "ultimi": [
         {
           "data": "2026-05-18",
-          "lordo": 0.5616,
+          "lordo": 0.5618,
           "tipo": "saldo"
         },
         {
           "data": "2026-11-23",
-          "lordo": 0.5522,
+          "lordo": 0.5524,
           "tipo": "acconto"
         }
       ],
-      "totale_12m": 1.1138,
+      "totale_12m": 1.1142,
       "rendimento_12m": 4.22,
       "rendimento_ordinario_12m": 4.22
     },
@@ -3694,7 +3744,7 @@
       "prossimo": {
         "stacco": "2027-01-29",
         "pagamento": "2027-02-12",
-        "lordo": 1.42,
+        "lordo": 1.52,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -3804,7 +3854,7 @@
       "prossimo": {
         "stacco": "2027-03-08",
         "pagamento": "2027-03-22",
-        "lordo": 2.21,
+        "lordo": 2.32,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -3841,7 +3891,15 @@
       "nome": "Unipol",
       "isin": "IT0004810054",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-05-17",
+        "pagamento": "2027-06-14",
+        "lordo": 1.0891,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-05-18",
@@ -3861,7 +3919,7 @@
       "prossimo": {
         "stacco": "2027-02-09",
         "pagamento": "2027-02-23",
-        "lordo": 0.67,
+        "lordo": 0.78,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -3948,7 +4006,15 @@
       "nome": "Volkswagen",
       "isin": "DE0007664039",
       "valuta": "EUR",
-      "prossimo": null,
+      "prossimo": {
+        "stacco": "2027-06-18",
+        "pagamento": "2027-07-16",
+        "lordo": 5.26,
+        "tipo": "saldo",
+        "stato": "stimato",
+        "importo_da_deliberare": true,
+        "fonte": "proiezione-yoy"
+      },
       "ultimi": [
         {
           "data": "2026-06-19",
@@ -4008,7 +4074,7 @@
       "prossimo": {
         "stacco": "2027-02-05",
         "pagamento": "2027-02-19",
-        "lordo": 0.45,
+        "lordo": 0.5,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
@@ -4088,7 +4154,7 @@
       "prossimo": {
         "stacco": "2027-02-11",
         "pagamento": "2027-02-25",
-        "lordo": 1.03,
+        "lordo": 1.07,
         "tipo": "ordinario",
         "stato": "stimato",
         "importo_da_deliberare": true,
