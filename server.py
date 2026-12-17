@@ -2711,7 +2711,6 @@ _AUTO_SYMBOLS_PLACEHOLDER = [
     ('AZM.MI','TITOLI IT BIG CAP','Azimut'),
     ('BMED.MI','TITOLI IT BIG CAP','Banca Mediolanum'),
     ('BMPS.MI','TITOLI IT BIG CAP','Monte Paschi Siena'),
-    ('BPSO.MI','TITOLI IT BIG CAP','Banca Pop. Sondrio'),
     ('BAMI.MI','TITOLI IT BIG CAP','Banco BPM'),
     ('BPE.MI','TITOLI IT BIG CAP','BPER Banca'),
     ('BC.MI','TITOLI IT BIG CAP','Brunello Cucinelli'),
@@ -4959,11 +4958,11 @@ _AZIONI_ISIN_MAP = {
     'V': 'US92826C8394', 'WMT': 'US9311421039', 'DIS': 'US2546871060',
     'WFC': 'US9497461015',
     'NOKIA.HE': 'FI0009000681', 'IBE.MC': 'ES0144580Y14', 'ENGI.PA': 'FR0010208488',
-    'TTE.PA': 'FR0014000MR3', 'AD.AS': 'NL0011794037', 'BAS.DE': 'DE000BASF111',
+    'TTE.PA': 'FR0000120271', 'AD.AS': 'NL0011794037', 'BAS.DE': 'DE000BASF111',
     'DTE.DE': 'DE0005557508', 'DG.PA': 'FR0000125486', 'LIN.DE': 'IE000S9YS762',
     'ABI.BR': 'BE0974293251', 'DB1.DE': 'DE0005810055', 'AI.PA': 'FR0000120073',
     'BNP.PA': 'FR0000131104', 'MUV2.DE': 'DE0008430026', 'SU.PA': 'FR0000121972',
-    'UNA.AS': 'GB00B10RZP18', 'CS.PA': 'FR0000120628', 'BAYN.DE': 'DE000BAY0017',
+    'UNA.AS': 'GB00B10RZP78', 'CS.PA': 'FR0000120628', 'BAYN.DE': 'DE000BAY0017',
     'DHL.DE': 'DE0005552004', 'INGA.AS': 'NL0011821202', 'SAN.MC': 'ES0113900J37',
     'PHIA.AS': 'NL0000009538', 'ALV.DE': 'DE0008404005', 'BN.PA': 'FR0000120644',
     'SAF.PA': 'FR0000073272', 'ITX.MC': 'ES0148396007', 'SAN.PA': 'FR0000120578',
@@ -4975,19 +4974,20 @@ _AZIONI_ISIN_MAP = {
     'PRX.AS': 'NL0013654783', 'SAP.DE': 'DE0007164600', 'RI.PA': 'FR0000120693',
     'ADYEN.AS': 'NL0012969182', 'VIV.PA': 'FR0000127771', 'DHER.DE': 'DE000A2E4K43',
     'EL.PA': 'FR0000121667',
+    'ASML': 'USN070592100',
     'A2A.MI': 'IT0001233417', 'AMP.MI': 'IT0004056880', 'AZM.MI': 'IT0003261697',
-    'BMED.MI': 'IT0001279501', 'BPSO.MI': 'IT0000784196', 'BPE.MI': 'IT0000066123',
-    'BC.MI': 'IT0001764670', 'BZU.MI': 'IT0001347308', 'CPR.MI': 'IT0004832113',
-    'DIA.MI': 'IT0003492391', 'ENEL.MI': 'IT0003128367', 'ENI.MI': 'IT0003132476',
-    'RACE.MI': 'NL0011585146', 'FBK.MI': 'IT0000072170', 'G.MI': 'IT0000062072',
-    'HER.MI': 'IT0001250932', 'IP.MI': 'IT0003210235', 'ISP.MI': 'IT0000072618',
-    'INW.MI': 'IT0005090300', 'IG.MI': 'IT0005211237', 'IVG.MI': 'NL0015000IY2',
-    'LDO.MI': 'IT0003856405', 'MB.MI': 'IT0000062957', 'MONC.MI': 'IT0004965148',
-    'NEXI.MI': 'IT0014013187', 'PIRC.MI': 'IT0005278236', 'PST.MI': 'IT0003796171',
-    'PRY.MI': 'IT0004176001', 'REC.MI': 'IT0003828271', 'SPM.MI': 'IT0000068525',
-    'SRG.MI': 'IT0003153415', 'STLAM.MI': 'NL00150001Q9', 'STM': 'NL0000226223',
-    'TIT.MI': 'IT0003497168', 'TEN.MI': 'LU0156801721', 'TRN.MI': 'IT0003242622',
-    'UCG.MI': 'IT0005239360', 'UNI.MI': 'IT0004827447',
+    'BAMI.MI': 'IT0005218380', 'BMED.MI': 'IT0004776628', 'BMPS.MI': 'IT0005508921',
+    'BPE.MI': 'IT0000066123', 'BC.MI': 'IT0004764699', 'BZU.MI': 'IT0001347308',
+    'CPR.MI': 'NL0015435975', 'DIA.MI': 'IT0003492391', 'ENEL.MI': 'IT0003128367',
+    'ENI.MI': 'IT0003132476', 'RACE.MI': 'NL0011585146', 'FBK.MI': 'IT0000072170',
+    'G.MI': 'IT0000062072', 'HER.MI': 'IT0001250932', 'IP.MI': 'IT0001078911',
+    'ISP.MI': 'IT0000072618', 'INW.MI': 'IT0005090300', 'IG.MI': 'IT0005211237',
+    'IVG.MI': 'NL0015000LU4', 'LDO.MI': 'IT0003856405', 'MB.MI': 'IT0000062957',
+    'MONC.MI': 'IT0004965148', 'NEXI.MI': 'IT0005366767', 'PIRC.MI': 'IT0005278236',
+    'PST.MI': 'IT0003796171', 'PRY.MI': 'IT0004176001', 'REC.MI': 'IT0003828271',
+    'SPM.MI': 'IT0005495657', 'SRG.MI': 'IT0003153415', 'STLAM.MI': 'NL00150001Q9',
+    'STM': 'NL0000226223', 'TIT.MI': 'IT0003497168', 'TEN.MI': 'LU0156801721',
+    'TRN.MI': 'IT0003242622', 'UCG.MI': 'IT0005239360', 'UNI.MI': 'IT0004810054',
 }
 
 _AZIONI_ETF_SYMS = {'QQQ', 'GLD'}
@@ -4997,6 +4997,30 @@ _AZIONI_SECTOR_OVERRIDES = {
     'QQQ': 'ETF Nasdaq 100',
     'GLD': 'ETF oro',
 }
+
+
+def _azioni_isin_valid(isin: str) -> bool:
+    """Verifica la cifra di controllo ISIN con l'algoritmo Luhn standard."""
+    if not isin or len(isin) != 12:
+        return False
+    digits = ''
+    for c in isin.upper():
+        if c.isdigit():
+            digits += c
+        elif c.isalpha():
+            digits += str(ord(c) - ord('A') + 10)
+        else:
+            return False
+    total, parity = 0, len(digits) % 2
+    for i, d in enumerate(digits):
+        n = int(d)
+        if i % 2 == parity:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return total % 10 == 0
+
 
 _AZIONI_FX_SYM = {
     'USD': 'EURUSD=X', 'GBP': 'EURGBP=X', 'CHF': 'EURCHF=X',
@@ -5358,6 +5382,9 @@ def _handle_titoli_azioni_api():
             isin = info.get('isin')
 
         isin      = _AZIONI_ISIN_MAP.get(sym, isin)
+        if isin and not _azioni_isin_valid(isin):
+            print(f'[azioni] WARN ISIN check digit errato {sym}: {isin}', flush=True)
+            isin = None
         sector_it = _AZIONI_SECTOR_OVERRIDES.get(sym, sector_it)
         tipo      = 'ETF' if sym in _AZIONI_ETF_SYMS else 'azione'
 
