@@ -5973,6 +5973,34 @@ def _heavy_get(name, fn, cache, lock, ttl, wait=280):
         return data, None
     return None, st.get('last_error') or 'calcolo ancora in corso, riprovare'
 
+
+_ricalcolo_ultimo = {'ts': 0.0}
+_EU_SUFFIX = ('.MI', '.PA', '.DE', '.AS', '.SW', '.L', '.MC', '.BR', '.HE', '.CO', '.ST', '.OL', '.LS', '.VI', '.IR')
+
+def _is_eu_us_sym(sym):
+    if sym.startswith('^') or sym.endswith(('=F', '=X')) or '-USD' in sym:
+        return False
+    return sym.endswith(_EU_SUFFIX) or '.' not in sym
+
+def _handle_signals_ricalcola(atteso):
+    """Ricalcolo forzato dei segnali (max 1 ogni 30 min) con riepilogo della freschezza dei prezzi."""
+    now = time.time()
+    if now - _ricalcolo_ultimo['ts'] < 1800:
+        return {'error': 'ricalcolo gia eseguito meno di 30 minuti fa', 'ok': False}
+    _ricalcolo_ultimo['ts'] = now
+    _trigger_auto_compute_and_wait(timeout=280)
+    with _signals_lock:
+        sg = list(_signals_store.get('segnali', []))
+        gen = _signals_store.get('generato_il')
+    eu_us = [x for x in sg if _is_eu_us_sym(x.get('simbolo', ''))]
+    ok_eu_us = [x for x in eu_us if (x.get('data_prezzo') or '') >= atteso and x.get('prezzo') is not None]
+    pct = round(100 * len(ok_eu_us) / len(eu_us), 1) if eu_us else 0.0
+    from collections import Counter as _C
+    return {'ok': True, 'generato_il': gen, 'atteso': atteso, 'n_segnali': len(sg),
+            'n_eu_us': len(eu_us), 'eu_us_con_data_attesa': len(ok_eu_us), 'pct_eu_us': pct,
+            'prezzi_nulli': sum(1 for x in sg if x.get('prezzo') is None),
+            'date_prezzo': dict(_C(x.get('data_prezzo') for x in sg))}
+
 def _handle_diag():
     mem = {}
     try:
@@ -8373,6 +8401,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             params   = urllib.parse.parse_qs(parsed.query)
             syms_p   = params.get('simboli', [''])[0]
             self._json(_handle_snapshot_api(syms_p))
+        elif self.path.startswith('/api/signals/ricalcola'):
+            _q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            self._json(_handle_signals_ricalcola(_q.get('atteso', [''])[0] or str(datetime.date.today() - datetime.timedelta(days=1))))
         elif self.path == '/api/signals' or self.path.startswith('/api/signals?'):
             self._json(_signals_json())
         elif self.path == '/api/signals.txt':

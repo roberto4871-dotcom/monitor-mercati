@@ -6,6 +6,11 @@ on:
     - cron: '30 22 * * *'   # 23:30 CET (22:30 UTC in inverno): cattura prezzi live
     - cron: '0 6 * * 2-6'   # 07:00 CET mar-sab: corregge con chiusure ufficiali del giorno prima
   workflow_dispatch:
+    inputs:
+      forza:
+        description: 'Salta il controllo di freschezza (festivi)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -70,6 +75,8 @@ jobs:
           done
 
       - name: Valida JSON
+        env:
+          FORZA: ${{ inputs.forza }}
         run: |
           python3 - <<'PYEOF'
           import json, sys, re
@@ -88,6 +95,20 @@ jobs:
               sys.exit(1)
           if null_price:
               print(f'ATTENZIONE: {len(null_price)} segnali senza prezzo (<=5%): {null_price}')
+          # Freschezza: prezzi piu' vecchi del dato di Borsa atteso
+          import datetime, os
+          now_u = datetime.datetime.utcnow()
+          exp = now_u.date()
+          if now_u.hour < 22 or exp.weekday() >= 5:
+              exp -= datetime.timedelta(days=1)
+          while exp.weekday() >= 5:
+              exp -= datetime.timedelta(days=1)
+          exp_s = exp.isoformat()
+          vecchi = [s['simbolo'] for s in segnali if (s.get('data_prezzo') or '') < exp_s]
+          print(f'Freschezza: atteso {exp_s}, {len(vecchi)}/{len(segnali)} segnali con prezzo piu vecchio')
+          if len(vecchi) > 0.20 * len(segnali) and os.environ.get('FORZA') != 'true':
+              print(f'ERRORE: >20% dei prezzi e\' anteriore a {exp_s} — file rifiutati, restano quelli precedenti.')
+              sys.exit(1)
           data = d.get('aggiornato_al', '')
           if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(data)):
               print(f'ERRORE: aggiornato_al non è una data valida: {data!r}')
