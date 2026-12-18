@@ -1,55 +1,57 @@
 {
-  "generato_il": "2026-12-17T13:41:42+01:00",
+  "generato_il": "2026-12-18T06:26:55+01:00",
   "ok": false,
   "rollover_mancante": [
     "CL=F 21/12/2026"
   ],
+  "rollover_errore": {},
+  "rollover_rilevato": {},
   "files": {
     "segnali/ultimo.json": {
-      "aggiornato_il": "2026-12-17+01:00",
-      "dati_al": "2026-12-17",
-      "righe": 134,
+      "aggiornato_il": "2026-12-18+01:00",
+      "dati_al": "2026-12-16",
+      "righe": 155,
       "ok": true,
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2026-12-17T12:41:07.414969+00:00",
-      "dati_al": "2026-12-17",
+      "aggiornato_il": "2026-12-18T05:26:44.005817+00:00",
+      "dati_al": "2026-12-18",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2026-12-17T12:41:05.715962+00:00",
-      "dati_al": "2026-12-17",
+      "aggiornato_il": "2026-12-18T05:26:42.766197+00:00",
+      "dati_al": "2026-12-18",
       "righe": 7,
       "ok": true,
       "errore": null
     },
     "segnali/mercato.json": {
       "aggiornato_il": null,
-      "dati_al": "2026-12-17",
+      "dati_al": "2026-12-18",
       "righe": 1,
       "ok": true,
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2026-12-17T12:41:41.326810+00:00",
+      "aggiornato_il": "2026-12-18T05:24:43.386211+00:00",
       "dati_al": "2026-12-17",
       "righe": 1,
       "ok": true,
       "errore": null
     },
     "segnali/movimenti.json": {
-      "aggiornato_il": "2026-12-17T00:14:27.043766+01:00",
+      "aggiornato_il": "2026-12-17T21:45:39.792397+01:00",
       "dati_al": "2026-12-17",
       "righe": 1,
       "ok": true,
       "errore": null
     },
     "portafogli/rendimenti.json": {
-      "aggiornato_il": "2026-12-17T12:41:36.759828+00:00",
-      "dati_al": "2026-12-17",
+      "aggiornato_il": "2026-12-18T05:26:53.804140+00:00",
+      "dati_al": "2026-12-18",
       "righe": 20,
       "ok": true,
       "errore": null
@@ -62,30 +64,30 @@
       "errore": null
     },
     "serie/6mesi.json": {
-      "aggiornato_il": "2026-12-17T12:41:15.293744+00:00",
-      "dati_al": "2026-12-17",
-      "righe": 432,
+      "aggiornato_il": "2026-12-18T05:26:49.298954+00:00",
+      "dati_al": "2026-12-18",
+      "righe": 436,
       "ok": true,
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2026-12-17T12:41:15.836940+00:00",
-      "dati_al": "2026-12-17",
-      "righe": 437,
+      "aggiornato_il": "2026-12-18T05:26:49.739100+00:00",
+      "dati_al": "2026-12-18",
+      "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2026-12-17T12:30:47.902819+01:00",
-      "dati_al": "2026-12-17",
-      "righe": 1272,
+      "aggiornato_il": "2026-12-18T05:24:26.385666+01:00",
+      "dati_al": "2026-12-18",
+      "righe": 1264,
       "ok": true,
       "errore": null
     },
     "bond/storico_10a.json": {
       "aggiornato_il": null,
-      "dati_al": "2026-12-16",
-      "righe": 1,
+      "dati_al": "2026-12-17",
+      "righe": 2,
       "ok": true,
       "errore": null
     }
@@ -93,12 +95,7 @@
   "mancanti": {
     "segnali/ultimo.json": [
       "MERV.BA",
-      "PHAU.AS",
-      "PSEI.PS",
-      "ROG.SW",
-      "SMH.DE",
-      "TWN.PA",
-      "WTAI.DE"
+      "PHAU.AS"
     ],
     "storico/etf.json": []
   }
