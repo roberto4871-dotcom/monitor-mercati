@@ -1,0 +1,13 @@
+name: Controllo codice
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  controllo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyflakes pyyaml
+      - run: python3 scripts/controlla.py

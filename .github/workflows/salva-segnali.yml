@@ -82,10 +82,12 @@ jobs:
               print(f'ERRORE: solo {len(segnali)} segnali (minimo 100)')
               sys.exit(1)
           null_price = [s['simbolo'] for s in segnali if s.get('prezzo') is None]
-          if null_price:
-              print(f'ERRORE: {len(null_price)} segnali con prezzo null: {null_price[:5]}...')
-              print('Probabilmente cold-start Railway senza prezzi caricati — file rifiutato.')
+          if len(null_price) > 0.05 * len(segnali):
+              print(f'ERRORE: {len(null_price)}/{len(segnali)} segnali senza prezzo (>5%): {null_price[:5]}...')
+              print('Probabilmente cold-start Railway o Yahoo limitato — file rifiutati, restano quelli precedenti.')
               sys.exit(1)
+          if null_price:
+              print(f'ATTENZIONE: {len(null_price)} segnali senza prezzo (<=5%): {null_price}')
           data = d.get('aggiornato_al', '')
           if not re.match(r'^\d{4}-\d{2}-\d{2}$', str(data)):
               print(f'ERRORE: aggiornato_al non è una data valida: {data!r}')

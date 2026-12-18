@@ -1,0 +1,2 @@
+#!/bin/sh
+python3 "$(git rev-parse --show-toplevel)/scripts/controlla.py" || { echo "push bloccato dal controllo"; exit 1; }

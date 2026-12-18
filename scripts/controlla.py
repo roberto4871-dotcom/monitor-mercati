@@ -1,0 +1,39 @@
+import glob, os, subprocess, sys, venv
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(ROOT)
+errori = []
+
+import yaml
+for f in sorted(glob.glob('.github/workflows/*.y*ml')):
+    try:
+        yaml.safe_load(open(f))
+    except Exception as e:
+        errori.append(f'YAML non valido {f}: {str(e)[:150]}')
+
+try:
+    import pyflakes  # noqa
+    py = sys.executable
+except ImportError:
+    vdir = os.path.join(ROOT, '.check-venv')
+    py = os.path.join(vdir, 'bin', 'python')
+    if not os.path.exists(py):
+        venv.create(vdir, with_pip=True)
+        subprocess.run([py, '-m', 'pip', 'install', '-q', 'pyflakes'], check=True)
+r = subprocess.run([py, '-m', 'pyflakes', 'server.py'], capture_output=True, text=True)
+for line in (r.stdout + r.stderr).splitlines():
+    if 'undefined name' in line or 'syntax' in line.lower() or 'invalid' in line.lower():
+        errori.append(line)
+
+for f in glob.glob('.github/scripts/*.py'):
+    try:
+        compile(open(f).read(), f, 'exec')
+    except SyntaxError as e:
+        errori.append(f'{f}: {e}')
+
+if errori:
+    print('CONTROLLO FALLITO:')
+    for e in errori:
+        print('  ', e)
+    sys.exit(1)
+print('controllo OK: workflow YAML + pyflakes server.py')
