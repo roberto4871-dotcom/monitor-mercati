@@ -6902,7 +6902,11 @@ def _needs_auto_compute():
     try:
         gen_dt = datetime.datetime.fromisoformat(ts.replace('+00:00', '').replace('Z', ''))
         age_h  = (datetime.datetime.utcnow() - gen_dt).total_seconds() / 3600
-        return age_h > 12
+        if age_h > 12:
+            return True
+        sg_l = s.get('segnali', [])
+        n_null = sum(1 for x in sg_l if x.get('prezzo') is None)
+        return n_null > 0.1 * len(sg_l) and age_h > 10 / 60
     except Exception:
         return True
 
