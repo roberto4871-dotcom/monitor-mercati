@@ -5213,7 +5213,7 @@ def _azioni_safe(v, digits=2):
         return None
 
 
-def _handle_titoli_azioni_api():
+def _compute_titoli_azioni():
     with _azioni_cache_lock:
         if _azioni_cache['data'] and (time.time() - _azioni_cache['ts']) < AZIONI_TTL:
             return _azioni_cache['data']
@@ -5876,12 +5876,12 @@ def _fetch_one_dividend(sym, nome, isin, valuta, chiusura_eur):
                 'prossimo': None, 'ultimi': [], 'totale_12m': None,
                 'rendimento_12m': None, 'rendimento_ordinario_12m': None}
 
-def _handle_titoli_dividendi_api():
+def _compute_titoli_dividendi():
     with _dividendi_cache_lock:
         if _dividendi_cache['data'] and (time.time() - _dividendi_cache['ts']) < DIVIDENDI_TTL:
             return _dividendi_cache['data']
 
-    az = _handle_titoli_azioni_api()
+    az = _compute_titoli_azioni()
     stocks = [(t['simbolo'], t['nome'], t.get('isin',''), t.get('valuta','EUR'), t.get('chiusura', 1))
               for t in az.get('titoli', [])]
 
@@ -5921,6 +5921,96 @@ def _handle_titoli_dividendi_api():
     print(f'[titoli/dividendi] ok — {len(titoli_out)} titoli', flush=True)
     return result
 
+
+
+# ── Calcoli pesanti in sottofondo (azioni/dividendi) + diagnostica ───────────
+import traceback as _traceback
+
+_heavy_jobs      = {}
+_heavy_jobs_lock = threading.Lock()
+
+def _heavy_run(name, fn):
+    st = _heavy_jobs[name]
+    st.update(running=True, started=time.time())
+    try:
+        res = fn()
+        if isinstance(res, dict) and res.get('error') and not res.get('titoli'):
+            raise RuntimeError(str(res.get('error')))
+        st.update(last_ok=time.time(), last_error=None, last_trace=None, result=res)
+    except BaseException as e:
+        st.update(last_error=f'{type(e).__name__}: {e}', last_error_ts=time.time(),
+                  last_trace=_traceback.format_exc()[-3000:])
+        print(f'[heavy:{name}] ERRORE {type(e).__name__}: {e}', flush=True)
+    finally:
+        st.update(running=False, duration=round(time.time() - st['started'], 1))
+        st['event'].set()
+
+def _heavy_get(name, fn, cache, lock, ttl, wait=280):
+    """Ritorna (dati, errore). Serve la cache anche se scaduta e ricalcola in sottofondo."""
+    with lock:
+        data, ts = cache.get('data'), cache.get('ts', 0)
+    fresh = bool(data) and (time.time() - ts) < ttl
+    if fresh:
+        return data, None
+    with _heavy_jobs_lock:
+        st = _heavy_jobs.setdefault(name, {'running': False, 'event': threading.Event(),
+                                           'last_ok': None, 'last_error': None, 'last_trace': None})
+        if not st['running']:
+            st['event'] = threading.Event()
+            st['running'] = True
+            threading.Thread(target=_heavy_run, args=(name, fn), daemon=True,
+                             name=f'heavy-{name}').start()
+    if data:
+        return data, None
+    st['event'].wait(wait)
+    with lock:
+        data = cache.get('data')
+    if data:
+        return data, None
+    return None, st.get('last_error') or 'calcolo ancora in corso, riprovare'
+
+def _handle_diag():
+    mem = {}
+    try:
+        with open('/proc/self/status') as f:
+            for line in f:
+                if line.startswith(('VmRSS', 'VmHWM', 'VmSize')):
+                    k, v = line.split(':'); mem[k] = v.strip()
+    except Exception:
+        try:
+            import resource
+            mem['maxrss_kb'] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        except Exception:
+            pass
+    try:
+        with open('/sys/fs/cgroup/memory.max') as f: mem['cgroup_max'] = f.read().strip()
+        with open('/sys/fs/cgroup/memory.current') as f: mem['cgroup_current'] = f.read().strip()
+    except Exception:
+        pass
+    jobs = {}
+    for n, st in list(_heavy_jobs.items()):
+        jobs[n] = {k: st.get(k) for k in ('running', 'last_ok', 'last_error', 'last_error_ts',
+                                          'last_trace', 'duration', 'started')}
+    return {
+        'ora_utc': datetime.datetime.utcnow().isoformat(),
+        'avvio_utc': _SERVER_START_UTC,
+        'memoria': mem,
+        'thread_attivi': threading.active_count(),
+        'thread_nomi': sorted({t.name.split('_')[0].split('-')[0] + ('-' + t.name.split('-')[1] if t.name.startswith('heavy-') else '') for t in threading.enumerate()})[:40],
+        'job_pesanti': jobs,
+        'cache': {'azioni': bool(_azioni_cache.get('data')), 'dividendi': bool(_dividendi_cache.get('data'))},
+    }
+
+_SERVER_START_UTC = datetime.datetime.utcnow().isoformat()
+
+
+def _handle_titoli_azioni_api():
+    d, err = _heavy_get('azioni', _compute_titoli_azioni, _azioni_cache, _azioni_cache_lock, AZIONI_TTL)
+    return d if d else {'error': err}
+
+def _handle_titoli_dividendi_api():
+    d, err = _heavy_get('dividendi', _compute_titoli_dividendi, _dividendi_cache, _dividendi_cache_lock, DIVIDENDI_TTL)
+    return d if d else {'error': err}
 
 # ── /api/portafogli/rendimenti ───────────────────────────────────────────────
 _PORTAFOGLI_SYMS = [
@@ -8122,6 +8212,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path[4:] if self.path.startswith('/yf/') else self.path
         print(f'  {args[1]}  {path}')
 
+    def _json_or_503(self, data):
+        if isinstance(data, dict) and data.get('error') and not data.get('titoli'):
+            body = json.dumps(data, default=str).encode()
+            self.send_response(503)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self._json(data)
+
     def _json(self, data):
         def _sanitize(obj):
             if isinstance(obj, float):
@@ -8243,10 +8344,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(_handle_specchio_api())
         elif self.path.startswith('/api/mercato'):
             self._json(_handle_mercato_api())
+        elif self.path.startswith('/api/diag'):
+            self._json(_handle_diag())
         elif self.path.startswith('/api/titoli/azioni'):
-            self._json(_handle_titoli_azioni_api())
+            self._json_or_503(_handle_titoli_azioni_api())
         elif self.path.startswith('/api/titoli/dividendi'):
-            self._json(_handle_titoli_dividendi_api())
+            self._json_or_503(_handle_titoli_dividendi_api())
         elif self.path.startswith('/api/portafogli/rendimenti'):
             self._json(_handle_portafogli_rendimenti())
         elif self.path.startswith('/api/settori'):
