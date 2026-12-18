@@ -5999,6 +5999,10 @@ def _handle_diag():
         'thread_attivi': threading.active_count(),
         'thread_nomi': sorted({t.name.split('_')[0].split('-')[0] + ('-' + t.name.split('-')[1] if t.name.startswith('heavy-') else '') for t in threading.enumerate()})[:40],
         'job_pesanti': jobs,
+        'yahoo_cooldown_sec': max(0, round(_yf_cooldown_until - time.time(), 1)),
+        'segnali_calcolo_in_corso': bool(globals().get('_AUTO_COMPUTING')),
+        'segnali_generato_il': _signals_store.get('generato_il'),
+        'segnali_prezzi_nulli': sum(1 for x in _signals_store.get('segnali', []) if x.get('prezzo') is None),
         'cache': {'azioni': bool(_azioni_cache.get('data')), 'dividendi': bool(_dividendi_cache.get('data'))},
     }
 
