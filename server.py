@@ -12,6 +12,7 @@ import os
 import time
 import threading
 import datetime
+import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 try:
@@ -5348,8 +5349,8 @@ def _compute_titoli_azioni():
     fund_data = {}
 
     def _one_info(sym):
-        # Uses existing _get_fundamentals which has its own cache
-        return sym, _get_fundamentals(sym)
+        # fetch_fundamentals ha già la sua cache
+        return sym, fetch_fundamentals(sym)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         for sym, info in ex.map(_one_info, all_syms):
