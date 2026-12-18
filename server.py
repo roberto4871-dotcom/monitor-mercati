@@ -3401,7 +3401,10 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
         start_dl = (today - datetime.timedelta(days=420)).isoformat()
         end_dl   = (today + datetime.timedelta(days=1)).isoformat()
         hist = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
-        if hist is None or hist.empty or len(hist) < 15:
+        if hist is None or hist.empty:
+            return None
+        hist = hist.dropna(subset=['Close'])  # barra odierna NaN delle borse EU prima dell'apertura
+        if hist.empty or len(hist) < 15:
             return None
         closes = hist['Close'].tolist()
         dates  = [d.date().isoformat() for d in hist.index]
