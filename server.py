@@ -6001,6 +6001,27 @@ def _handle_signals_ricalcola(atteso):
             'prezzi_nulli': sum(1 for x in sg if x.get('prezzo') is None),
             'date_prezzo': dict(_C(x.get('data_prezzo') for x in sg))}
 
+
+_attesi_cache = {'ts': 0.0, 'data': None}
+
+def _handle_signals_attesi():
+    """Ultima chiusura valida degli indici di riferimento (data reale dei mercati, non calendario feriale)."""
+    if _attesi_cache['data'] and time.time() - _attesi_cache['ts'] < 1800:
+        return _attesi_cache['data']
+    import yfinance as _yfa
+    idx = ['^GSPC', 'FTSEMIB.MI', '^STOXX50E', '^N225', '^HSI']
+    out = {}
+    for sym in idx:
+        try:
+            h = _yfa.Ticker(sym).history(period='15d', auto_adjust=False)['Close'].dropna()
+            out[sym] = h.index[-1].date().isoformat() if len(h) else None
+        except Exception:
+            out[sym] = None
+    res = {'ultime_chiusure': out, 'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
+    if any(out.values()):
+        _attesi_cache.update(ts=time.time(), data=res)
+    return res
+
 def _handle_diag():
     mem = {}
     try:
@@ -8401,6 +8422,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             params   = urllib.parse.parse_qs(parsed.query)
             syms_p   = params.get('simboli', [''])[0]
             self._json(_handle_snapshot_api(syms_p))
+        elif self.path.startswith('/api/signals/attesi'):
+            self._json(_handle_signals_attesi())
         elif self.path.startswith('/api/signals/ricalcola'):
             _q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             self._json(_handle_signals_ricalcola(_q.get('atteso', [''])[0] or str(datetime.date.today() - datetime.timedelta(days=1))))
