@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-18T06:28:32+01:00",
+  "generato_il": "2026-12-18T06:28:53+01:00",
   "ok": false,
   "rollover_mancante": [
     "CL=F 21/12/2026"
@@ -94,6 +94,13 @@
     "titoli/azioni.json": {
       "aggiornato_il": "2026-12-18T06:28:31+01:00",
       "dati_al": "2026-12-17",
+      "righe": 142,
+      "ok": true,
+      "errore": null
+    },
+    "titoli/dividendi.json": {
+      "aggiornato_il": "2026-12-18T06:28:53+01:00",
+      "dati_al": "2026-12-18",
       "righe": 142,
       "ok": true,
       "errore": null
