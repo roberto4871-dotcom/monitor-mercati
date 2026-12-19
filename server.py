@@ -4684,12 +4684,30 @@ def _handle_history_api(syms_param, anni=10):
             if r:
                 results.append(r)
 
+    # Simboli senza risultato (Yahoo ha limitato/scartato la richiesta): 2 giri di ripetizione
+    for _giro in range(2):
+        got = {r['simbolo'] for r in results}
+        mancanti_h = [s for s in syms if s not in got]
+        if not mancanti_h:
+            break
+        print(f'[history] riprovo {len(mancanti_h)} simboli mancanti (giro {_giro + 1}): {mancanti_h[:10]}', flush=True)
+        time.sleep(5)
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            for r in ex.map(_work, mancanti_h):
+                if r:
+                    results.append(r)
+    got = {r['simbolo'] for r in results}
+    mancanti_h = [s for s in syms if s not in got]
+    if mancanti_h:
+        print(f'[history] ATTENZIONE: {len(mancanti_h)} simboli senza dati: {mancanti_h}', flush=True)
+
     # Restore original order
     order = {s: i for i, s in enumerate(syms)}
     results.sort(key=lambda r: order.get(r['simbolo'], 9999))
 
-    with _history_cache_lock:
-        _history_cache[cache_key] = (time.time(), results)
+    if not mancanti_h:  # un risultato incompleto non va in cache
+        with _history_cache_lock:
+            _history_cache[cache_key] = (time.time(), results)
 
     return {'simboli': results,
             'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
@@ -6235,9 +6253,29 @@ def _handle_portafogli_rendimenti():
 
     for sym in _PORTAFOGLI_SYMS:
         try:
-            if raw is None or raw.empty:
-                ritardi.append(sym); continue
-            hist = (raw[sym] if is_multi else raw).copy()
+            hist = None
+            if raw is not None and not raw.empty:
+                try:
+                    hist = (raw[sym] if is_multi else raw).copy()
+                    if hist.dropna(subset=['Close']).empty:
+                        hist = None
+                except Exception:
+                    hist = None
+            if hist is None:  # download batch fallito/vuoto per questo simbolo: scarico da solo (2 tentativi)
+                for _try in range(2):
+                    try:
+                        hist = yf.Ticker(sym).history(start=str(start), end=str(today + datetime.timedelta(days=1)),
+                                                      auto_adjust=False)
+                    except Exception:
+                        hist = None
+                    if hist is not None and not hist.empty:
+                        break
+                    time.sleep(3)
+            if hist is None or hist.empty:
+                ritardi.append(sym)
+                dati.append({'s': sym, 'nome': sym, 'px': None, 'd': None, 'w': None, 'wd': None,
+                             'm': None, 'md': None, 'ytd': None, 'yd': None, 'a12': None, 'ad': None})
+                continue
             try:  # candela del giorno con close null o assente: usa meta.regularMarketPrice
                 _tk = yf.Ticker(sym)
                 _h5 = _tk.history(period='10d', auto_adjust=False)
@@ -6305,7 +6343,8 @@ def _handle_portafogli_rendimenti():
     }
     with _portafogli_cache_lock:
         _portafogli_cache['data'] = result
-        _portafogli_cache['ts']   = time.time()
+        # risultato incompleto: cache di soli 5 minuti (non 1 ora), cosi' si riprova presto
+        _portafogli_cache['ts']   = time.time() - (PORTAFOGLI_TTL - 300 if ritardi else 0)
     print(f'[portafogli] ok — {len(dati)} ETF, ritardi={ritardi}', flush=True)
     return result
 
