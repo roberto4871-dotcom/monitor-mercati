@@ -1,7 +1,7 @@
 {
   "aggiornato_al": "2026-12-19",
   "dati_al": "2026-12-18",
-  "generato_il": "2026-12-19T09:28:40.294619+00:00",
+  "generato_il": "2026-12-19T11:31:24.334732+00:00",
   "conteggio": {
     "BUY": 45,
     "SELL": 65
@@ -176,16 +176,16 @@
       "forza": null
     },
     {
-      "simbolo": "AD.AS",
-      "nome": "Ahold Delhaize",
-      "da": "BUY",
+      "simbolo": "BAS.DE",
+      "nome": "BASF",
+      "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "BAS.DE",
-      "nome": "BASF",
-      "da": "SELL",
+      "simbolo": "AD.AS",
+      "nome": "Ahold Delhaize",
+      "da": "BUY",
       "a": "NEUTRO",
       "forza": null
     },
@@ -225,15 +225,15 @@
       "forza": null
     },
     {
-      "simbolo": "SAP.DE",
-      "nome": "SAP",
+      "simbolo": "PRX.AS",
+      "nome": "Prosus",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "PRX.AS",
-      "nome": "Prosus",
+      "simbolo": "SAP.DE",
+      "nome": "SAP",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -274,13 +274,6 @@
       "forza": null
     },
     {
-      "simbolo": "PIRC.MI",
-      "nome": "Pirelli & C.",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "PST.MI",
       "nome": "Poste Italiane",
       "da": "SELL",
@@ -288,8 +281,8 @@
       "forza": null
     },
     {
-      "simbolo": "STM",
-      "nome": "STMicroelectronics",
+      "simbolo": "PIRC.MI",
+      "nome": "Pirelli & C.",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -297,6 +290,13 @@
     {
       "simbolo": "TIT.MI",
       "nome": "Telecom Italia",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "STM",
+      "nome": "STMicroelectronics",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -344,15 +344,15 @@
       "forza": null
     },
     {
-      "simbolo": "NFLX",
-      "nome": "Netflix",
+      "simbolo": "MU",
+      "nome": "Micron Technology",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "MU",
-      "nome": "Micron Technology",
+      "simbolo": "NFLX",
+      "nome": "Netflix",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -393,6 +393,13 @@
       "forza": null
     },
     {
+      "simbolo": "IWDE.AS",
+      "nome": "iSh. MSCI World EUR Hdg",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
       "simbolo": "IJPE.AS",
       "nome": "iSh. MSCI Japan EUR Hdg",
       "da": "SELL",
@@ -402,13 +409,6 @@
     {
       "simbolo": "ALAT.PA",
       "nome": "Amundi MSCI Latin America",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
-      "simbolo": "IWDE.AS",
-      "nome": "iSh. MSCI World EUR Hdg",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -449,8 +449,8 @@
       "forza": null
     },
     {
-      "simbolo": "INRG.L",
-      "nome": "iSh. Global Clean Energy",
+      "simbolo": "ECAR.AS",
+      "nome": "iSh. Electric Vehicles",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -463,8 +463,15 @@
       "forza": null
     },
     {
-      "simbolo": "ECAR.AS",
-      "nome": "iSh. Electric Vehicles",
+      "simbolo": "INRG.L",
+      "nome": "iSh. Global Clean Energy",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "ROBO.AS",
+      "nome": "L&G Global Robo & Auto",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -484,22 +491,15 @@
       "forza": null
     },
     {
-      "simbolo": "HTWO.L",
-      "nome": "L&G Hydrogen Economy",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
-      "simbolo": "ROBO.AS",
-      "nome": "L&G Global Robo & Auto",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "ELCR.PA",
       "nome": "Lyxor MSCI Future Mobility",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "HTWO.L",
+      "nome": "L&G Hydrogen Economy",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -512,15 +512,15 @@
       "forza": null
     },
     {
-      "simbolo": "NUCL.L",
-      "nome": "VanEck Uranium & Nuclear",
+      "simbolo": "WTAI.MI",
+      "nome": "WisdomTree Artif. Intel.",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "WTAI.MI",
-      "nome": "WisdomTree Artif. Intel.",
+      "simbolo": "NUCL.L",
+      "nome": "VanEck Uranium & Nuclear",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -582,13 +582,6 @@
       "forza": null
     },
     {
-      "simbolo": "IBZL.L",
-      "nome": "iSh. MSCI Brazil",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "ITWN.L",
       "nome": "iSh. MSCI Taiwan",
       "da": "SELL",
@@ -598,6 +591,13 @@
     {
       "simbolo": "ETFMIB.MI",
       "nome": "Amundi FTSE MIB",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "IBZL.L",
+      "nome": "iSh. MSCI Brazil",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -652,16 +652,16 @@
       "forza": null
     },
     {
-      "simbolo": "HLT.PA",
-      "nome": "AMU STOXX 600 Healthcare",
-      "da": "BUY",
+      "simbolo": "BNK.PA",
+      "nome": "AMU STOXX 600 Banks",
+      "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "BNK.PA",
-      "nome": "AMU STOXX 600 Banks",
-      "da": "SELL",
+      "simbolo": "HLT.PA",
+      "nome": "AMU STOXX 600 Healthcare",
+      "da": "BUY",
       "a": "NEUTRO",
       "forza": null
     },
@@ -694,15 +694,15 @@
       "forza": null
     },
     {
-      "simbolo": "GEV",
-      "nome": "GE Vernova",
+      "simbolo": "ENR.DE",
+      "nome": "Siemens Energy",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "ENR.DE",
-      "nome": "Siemens Energy",
+      "simbolo": "GEV",
+      "nome": "GE Vernova",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -3632,15 +3632,15 @@
       "simbolo": "BTC-USD",
       "nome": "Bitcoin (USD)",
       "segnale": "SELL",
-      "prezzo": 46992.3398,
+      "prezzo": 47244.4219,
       "data_prezzo": "2026-12-19",
       "fonte_prezzo": "barra_giornaliera",
       "categoria": "VALUTA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#BTC-USD",
-      "var_1s": -1.25,
-      "var_1m": -20.78,
-      "var_3m": -42.26,
-      "dist_mm200": -31.8,
+      "var_1s": -0.72,
+      "var_1m": -20.36,
+      "var_3m": -41.95,
+      "dist_mm200": -31.4,
       "trend": "Ribasso in rallentamento",
       "azione": "Riduci",
       "forza": "Medio",

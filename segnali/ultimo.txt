@@ -106,7 +106,7 @@ SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 42.7460 | 2026-12-18 | MATERI
 MONC.MI | Moncler | SELL | 2026-11-17 | NO | 35.6100 | 2026-12-18 | TITOLI IT BIG CAP | -5.04 | -13.57 | -18.72 | -26.0 | Ribasso su tutti i periodi | Riduci | Medio | 13 | 
 BANB.SW | Bachem | SELL | 2026-11-24 | NO | 64.6500 | 2026-12-18 | SVIZZERA | 4.95 | -18.88 | -22.57 | -12.0 | ↘ Pressione ribassista | Riduci | Debole | 10 | 
 EWY | iSh. MSCI Korea | SELL | 2026-12-10 | NO | 125.3800 | 2026-12-18 | ETF SINGLE COUNTRY | -11.95 | -8.30 | -33.72 | -23.8 | Ribasso su tutti i periodi | Riduci | Medio | 7 | 
-BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 46992.3398 | 2026-12-19 | VALUTA | -1.25 | -20.78 | -42.26 | -31.8 | Ribasso in rallentamento | Riduci | Medio | 7 | 
+BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 47244.4219 | 2026-12-19 | VALUTA | -0.72 | -20.36 | -41.95 | -31.4 | Ribasso in rallentamento | Riduci | Medio | 7 | 
 BC.MI | Brunello Cucinelli | SELL | 2026-12-15 | SI | 70.0000 | 2026-12-18 | TITOLI IT BIG CAP | -15.56 | -21.77 | -12.41 | -15.7 | Ribasso su tutti i periodi | Riduci | Medio | 6 | 
 CRM | Salesforce | SELL | 2026-11-16 | NO | 157.6600 | 2026-12-18 | TITOLI USA | -4.19 | -17.20 | -33.31 | -19.8 | Ribasso in rallentamento | Riduci | Medio | 5 | 
 KER.PA | Kering | SELL | 2026-09-01 | NO | 149.9600 | 2026-12-18 | TITOLI EUROPA | -10.48 | -16.37 | -35.36 | -35.7 | Ribasso su tutti i periodi | Riduci | Medio | 3 | 
