@@ -9,5 +9,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyflakes pyyaml
+      - run: pip install pyflakes pyyaml pandas
       - run: python3 scripts/controlla.py

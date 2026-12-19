@@ -80,6 +80,7 @@ jobs:
       - name: Valida JSON
         env:
           FORZA: ${{ inputs.forza }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BASE_URL: https://monitor-mercati-production.up.railway.app
         run: |
           python3 - <<'PYEOF'
@@ -227,6 +228,13 @@ jobs:
           PYEOF
           if [ "$FORZA" != "true" ]; then
             python3 "$GITHUB_WORKSPACE/codice/.github/scripts/freschezza.py" /tmp/ultimo.json "$BASE_URL/api/signals/attesi"
+          fi
+          # confronto con l'ultimo ultimo.json salvato: >5 simboli spariti senza motivo -> errore
+          if gh api "repos/${{ github.repository }}/contents/segnali/ultimo.json?ref=dati-segnali" \
+               -H "Accept: application/vnd.github.raw" > /tmp/ultimo_prec.json 2>/dev/null; then
+            python3 "$GITHUB_WORKSPACE/codice/.github/scripts/confronto_simboli.py" /tmp/ultimo.json /tmp/ultimo_prec.json 5
+          else
+            echo "ATTENZIONE: ultimo.json precedente non scaricabile, confronto simboli saltato"
           fi
 
       - name: Pubblica su ramo dati-segnali
