@@ -2,15 +2,30 @@ name: Salva movimenti del giorno
 
 on:
   schedule:
-    # 16:40 UTC = 17:40 CET (winter); in summer (CEST) = 18:40 Rome — adjust manually
-    - cron: '40 16 * * 1-5'
+    - cron: '40 16 * * 1-5'   # 17:40 Roma (inverno, UTC+1)
+    - cron: '40 15 * * 1-5'   # 17:40 Roma (estate, UTC+2)
   workflow_dispatch:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
+  porta:
+    # Cron doppi (inverno/estate): parte solo quello giusto per l'ora legale in vigore
+    runs-on: ubuntu-latest
+    outputs:
+      vai: ${{ steps.p.outputs.vai }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - id: p
+        run: python3 .github/scripts/porta_oraria.py "${{ github.event.schedule }}" '40 16 * * 1-5=+1' '40 15 * * 1-5=+2'
+
   salva:
+    needs: porta
+    if: needs.porta.outputs.vai == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout dati-segnali
@@ -106,3 +121,32 @@ jobs:
             git commit -m "aggiorna movimenti + storico_10a — $(date -u '+%Y-%m-%dT%H:%MZ')"
             git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" HEAD:dati-segnali
           fi
+
+      - name: Avviso se il salvataggio fallisce (apre una issue su GitHub)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TITOLO: "Salvataggio fallito: ${{ github.workflow }}"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create salvataggio-fallito --color B60205 --description "Un workflow Salva non e' riuscito" --repo "$REPO" 2>/dev/null || true
+          N=$(gh issue list --repo "$REPO" --label salvataggio-fallito --state open --search "in:title \"$TITOLO\"" --json number --jq '.[0].number // empty')
+          CORPO="Run fallito: $RUN_URL\n\nI file su dati-segnali NON sono stati sovrascritti (restano quelli precedenti). Apri il log del run per il motivo."
+          if [ -n "$N" ]; then
+            gh issue comment "$N" --repo "$REPO" --body "$(printf "$CORPO")"
+          else
+            gh issue create --repo "$REPO" --title "$TITOLO" --label salvataggio-fallito --body "$(printf "$CORPO")"
+          fi
+
+      - name: Chiudi l'avviso se il salvataggio e' riuscito
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TITOLO: "Salvataggio fallito: ${{ github.workflow }}"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for N in $(gh issue list --repo "$REPO" --label salvataggio-fallito --state open --search "in:title \"$TITOLO\"" --json number --jq '.[].number'); do
+            gh issue close "$N" --repo "$REPO" --comment "Risolto: run riuscito $RUN_URL"
+          done

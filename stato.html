@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stato dati — Monitor Mercati</title>
+<style>
+  :root { --ok:#1a7f37; --warn:#b26a00; --ko:#c62828; --bg:#f6f7f9; --card:#fff; --tx:#1c2430; --mu:#6b7684; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12161c; --card:#1b212a; --tx:#e6e9ee; --mu:#8d97a5; } }
+  body { margin:0; font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--tx); }
+  header { padding:14px 18px; display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; } a { color:inherit; }
+  main { padding:0 18px 30px; display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); }
+  section { background:var(--card); border-radius:10px; padding:12px 14px; box-shadow:0 1px 3px #0002; }
+  h2 { font-size:14px; margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; } td,th { padding:3px 6px; text-align:left; border-bottom:1px solid #8883; }
+  .ok { color:var(--ok); font-weight:600 } .warn { color:var(--warn); font-weight:600 } .ko { color:var(--ko); font-weight:600 }
+  .mu { color:var(--mu); font-size:12px } .tag { display:inline-block; padding:0 6px; border-radius:8px; background:#8882; margin:1px; }
+</style>
+</head>
+<body>
+<header><h1>Stato dei dati</h1><span class="mu" id="agg">caricamento…</span><a href="/monitor-mercati.html">Dashboard</a></header>
+<main>
+  <section><h2>Salvataggi su GitHub (ramo dati-segnali)</h2><div id="salvataggi">…</div></section>
+  <section><h2>Prezzi dei segnali</h2><div id="prezzi">…</div></section>
+  <section><h2>Server</h2><div id="server">…</div></section>
+  <section><h2>Avvisi aperti</h2><div id="avvisi">…</div></section>
+  <section style="grid-column:1/-1"><h2>Ultime variazioni dei segnali</h2><div id="variazioni">…</div></section>
+</main>
+<script>
+const RAW = 'https://raw.githubusercontent.com/roberto4871-dotcom/monitor-mercati/dati-segnali/';
+const $ = id => document.getElementById(id);
+const get = async u => { const r = await fetch(u, {cache:'no-store'}); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+const el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+function tabella(righe, intest) {
+  const t = el('table'); const h = el('tr'); intest.forEach(x => h.append(el('th', x))); t.append(h);
+  righe.forEach(r => { const tr = el('tr'); r.forEach(c => tr.append(c instanceof Node ? c : el('td', c))); t.append(tr); });
+  return t;
+}
+const cella = (txt, cls) => el('td', txt, cls);
+function eta(iso) {
+  if (!iso) return null; const m = (Date.now() - new Date(iso).getTime()) / 60000;
+  if (isNaN(m)) return null; return m < 90 ? Math.round(m) + ' min fa' : m < 2880 ? Math.round(m / 60) + ' h fa' : Math.round(m / 1440) + ' g fa';
+}
+const msg = (box, e) => { $(box).replaceChildren(el('span', 'Non disponibile: ' + e.message, 'ko')); };
+
+async function salvataggi() {
+  try {
+    const s = await get(RAW + 'stato.json');
+    const box = $('salvataggi'); box.replaceChildren();
+    box.append(el('div', 'stato.json: ' + (s.ok ? 'tutto OK' : 'ATTENZIONE'), s.ok ? 'ok' : 'warn'));
+    if ((s.rollover_mancante || []).length) box.append(el('div', 'Rollover mancante: ' + s.rollover_mancante.join(', '), 'warn'));
+    if (Object.keys(s.rollover_errore || {}).length) box.append(el('div', 'Errori rollover: ' + Object.keys(s.rollover_errore).join(', '), 'ko'));
+    const righe = Object.entries(s.files).map(([f, i]) => [f, cella(i.dati_al || '—', i.ok ? '' : 'ko'), cella(eta(i.aggiornato_il) || '—'), String(i.righe)]);
+    box.append(tabella(righe, ['File', 'Dati al', 'Salvato', 'Righe']));
+    box.append(el('div', 'Generato: ' + s.generato_il, 'mu'));
+    $('agg').textContent = 'ultimo salvataggio ' + (eta(s.generato_il) || s.generato_il);
+  } catch (e) { msg('salvataggi', e); }
+}
+
+async function prezzi() {
+  try {
+    const d = await get(RAW + 'segnali/ultimo.json');
+    const conta = {}; (d.segnali || []).forEach(x => { const k = x.data_prezzo || 'senza data'; (conta[k] = conta[k] || []).push(x.simbolo); });
+    const date = Object.keys(conta).sort(); const ultima = date.filter(k => k !== 'senza data').sort((a, b) => conta[b].length - conta[a].length)[0];
+    const box = $('prezzi'); box.replaceChildren();
+    box.append(el('div', (d.segnali || []).length + ' segnali, dati al ' + d.dati_al + ' (calcolo ' + (eta(d.generato_il) || d.generato_il) + ')'));
+    const righe = date.map(k => [k, cella(String(conta[k].length), k === ultima ? 'ok' : (k > ultima ? '' : 'warn'))]);
+    box.append(tabella(righe, ['Data prezzo', 'Segnali']));
+    const ritardo = date.filter(k => k < ultima || k === 'senza data').flatMap(k => conta[k]);
+    if (ritardo.length) { box.append(el('div', 'In ritardo rispetto alla data piu\' comune (' + ritardo.length + '):', 'warn'));
+      const w = el('div'); ritardo.slice(0, 60).forEach(s => w.append(el('span', s, 'tag'))); box.append(w);
+      box.append(el('div', 'Puo\' essere normale: festivo locale o titolo senza scambi.', 'mu')); }
+    if ((d.mancanti || []).length) box.append(el('div', 'Mancanti (download o calcolo falliti): ' + d.mancanti.join(', '), 'ko'));
+  } catch (e) { msg('prezzi', e); }
+}
+
+async function server() {
+  try {
+    const d = await get('/api/diag'); const box = $('server'); box.replaceChildren();
+    const cd = d.yahoo_cooldown_sec || 0, y = d.yahoo_chiamate || {};
+    const righe = [
+      ['Avvio server', d.avvio_utc], ['Segnali calcolati', d.segnali_generato_il || 'non ancora'],
+      ['Calcolo in corso', d.segnali_calcolo_in_corso ? 'si' : 'no'],
+      ['Prezzi nulli', cella(String(d.segnali_prezzi_nulli), d.segnali_prezzi_nulli ? 'warn' : 'ok')],
+      ['Pausa Yahoo (429)', cella(cd ? cd + ' s' : 'nessuna', cd ? 'warn' : 'ok')],
+      ['Chiamate Yahoo attive/in coda', (y.hist_attive ?? '—') + ' / ' + (y.hist_in_attesa ?? '—') + ' (totale ' + (y.hist_totali ?? '—') + ')'],
+      ['Memoria', (d.memoria && (d.memoria.VmRSS || d.memoria.cgroup_current)) || '—'],
+    ];
+    box.append(tabella(righe, ['Voce', 'Valore']));
+    const jobs = Object.entries(d.job_pesanti || {});
+    if (jobs.length) box.append(tabella(jobs.map(([n, j]) => [n, cella(j.running ? 'in corso' : (j.last_error ? 'errore' : 'ok'), j.last_error ? 'ko' : ''), j.last_error ? String(j.last_error).slice(0, 80) : '']), ['Job', 'Stato', 'Ultimo errore']));
+  } catch (e) { msg('server', e); }
+}
+
+async function avvisi() {
+  try {
+    const r = await fetch('https://api.github.com/repos/roberto4871-dotcom/monitor-mercati/issues?labels=salvataggio-fallito&state=open');
+    if (!r.ok) throw new Error('GitHub ' + r.status);
+    const l = await r.json(); const box = $('avvisi'); box.replaceChildren();
+    if (!l.length) { box.append(el('div', 'Nessun salvataggio fallito in sospeso', 'ok')); return; }
+    l.forEach(i => { const d = el('div'); const a = el('a', i.title); a.href = i.html_url; a.target = '_blank'; a.rel = 'noopener'; d.append(a, el('span', ' — ' + (eta(i.created_at) || ''), 'mu')); d.className = 'ko'; box.append(d); });
+  } catch (e) { msg('avvisi', e); }
+}
+
+async function variazioni() {
+  try {
+    const v = await get(RAW + 'segnali/variazioni.json'); const box = $('variazioni'); box.replaceChildren();
+    const ev = (v.eventi || []).slice(0, 80);
+    if (!ev.length) { box.append(el('div', 'Nessuna variazione registrata', 'mu')); return; }
+    box.append(tabella(ev.map(e => [e.dati_al, e.simbolo, e.nome || '', e.tipo + (e.motivo ? ' (' + e.motivo + ')' : ''), cella(e.da + ' → ' + e.a, e.a === 'MANCANTE' ? 'ko' : '')]), ['Data', 'Simbolo', 'Nome', 'Tipo', 'Variazione']));
+  } catch (e) { $('variazioni').replaceChildren(el('span', 'Registro non ancora creato: parte dal prossimo salvataggio dei segnali.', 'mu')); }
+}
+
+[salvataggi, prezzi, server, avvisi, variazioni].forEach(f => f());
+setInterval(() => [salvataggi, prezzi, server, avvisi, variazioni].forEach(f => f()), 60000);
+</script>
+</body>
+</html>

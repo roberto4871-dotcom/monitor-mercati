@@ -2,9 +2,12 @@ name: Salva Segnali
 
 on:
   schedule:
-    - cron: '40 15 * * 1-5'  # 17:40 CET (15:40 UTC in inverno): cattura chiusure europee
-    - cron: '30 22 * * *'   # 23:30 CET (22:30 UTC in inverno): cattura prezzi live
-    - cron: '0 6 * * 2-6'   # 07:00 CET mar-sab: corregge con chiusure ufficiali del giorno prima
+    - cron: '40 16 * * 1-5'   # 17:40 Roma (inverno, UTC+1)
+    - cron: '40 15 * * 1-5'   # 17:40 Roma (estate, UTC+2)
+    - cron: '30 22 * * *'   # 23:30 Roma (inverno, UTC+1)
+    - cron: '30 21 * * *'   # 23:30 Roma (estate, UTC+2)
+    - cron: '0 6 * * 2-6'   # 07:00 Roma (inverno, UTC+1)
+    - cron: '0 5 * * 2-6'   # 07:00 Roma (estate, UTC+2)
   workflow_dispatch:
     inputs:
       forza:
@@ -14,9 +17,24 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
+  porta:
+    # Cron doppi (inverno/estate): parte solo quello giusto per l'ora legale in vigore
+    runs-on: ubuntu-latest
+    outputs:
+      vai: ${{ steps.p.outputs.vai }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - id: p
+        run: python3 .github/scripts/porta_oraria.py "${{ github.event.schedule }}" '40 16 * * 1-5=+1' '40 15 * * 1-5=+2' '30 22 * * *=+1' '30 21 * * *=+2' '0 6 * * 2-6=+1' '0 5 * * 2-6=+2'
+
   salva:
+    needs: porta
+    if: needs.porta.outputs.vai == 'true'
     runs-on: ubuntu-latest
 
     steps:
@@ -527,6 +545,13 @@ jobs:
           print(f'stato.json: ultimo dati_al={u["dati_al"]}, righe={u["righe"]}, mancanti={mancanti_ultimo}')
           PYEOF
 
+          # Registro delle variazioni (entrate/uscite/cambi) rispetto all'ultimo salvataggio
+          if [ -s /tmp/ultimo_prec.json ]; then
+            python3 "$GITHUB_WORKSPACE/codice/.github/scripts/registro_variazioni.py" \
+              /tmp/ultimo_prec.json /tmp/ultimo.json segnali/variazioni.json 120 \
+              || echo "ATTENZIONE: registro variazioni non aggiornato"
+          fi
+
           git add segnali/ serie/ bond/ portafogli/ specchio/ stato.json
           # Includi roll_basis.json se aggiornato
           [ -f bond/roll_basis.json ] && git add bond/roll_basis.json || true
@@ -538,3 +563,32 @@ jobs:
             git push
             echo "Commit e push completati."
           fi
+
+      - name: Avviso se il salvataggio fallisce (apre una issue su GitHub)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TITOLO: "Salvataggio fallito: ${{ github.workflow }}"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create salvataggio-fallito --color B60205 --description "Un workflow Salva non e' riuscito" --repo "$REPO" 2>/dev/null || true
+          N=$(gh issue list --repo "$REPO" --label salvataggio-fallito --state open --search "in:title \"$TITOLO\"" --json number --jq '.[0].number // empty')
+          CORPO="Run fallito: $RUN_URL\n\nI file su dati-segnali NON sono stati sovrascritti (restano quelli precedenti). Apri il log del run per il motivo."
+          if [ -n "$N" ]; then
+            gh issue comment "$N" --repo "$REPO" --body "$(printf "$CORPO")"
+          else
+            gh issue create --repo "$REPO" --title "$TITOLO" --label salvataggio-fallito --body "$(printf "$CORPO")"
+          fi
+
+      - name: Chiudi l'avviso se il salvataggio e' riuscito
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TITOLO: "Salvataggio fallito: ${{ github.workflow }}"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for N in $(gh issue list --repo "$REPO" --label salvataggio-fallito --state open --search "in:title \"$TITOLO\"" --json number --jq '.[].number'); do
+            gh issue close "$N" --repo "$REPO" --comment "Risolto: run riuscito $RUN_URL"
+          done

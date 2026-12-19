@@ -35,6 +35,52 @@ PORT = int(os.environ.get('PORT', 8080))
 # ── Semaforo globale: max 2 richieste Yahoo Finance in parallelo ──────────
 _yf_semaphore = threading.Semaphore(2)
 
+# ── Tetto globale alle chiamate Yahoo (storico e download) ──────────────────
+# Molti job pesanti in parallelo facevano scattare il rate-limit di Yahoo e
+# davano file vuoti o parziali. Qui il limite vale per OGNI chiamata a
+# Ticker.history() e yf.download(), ovunque sia scritta nel codice: chi supera
+# il tetto aspetta il suo turno (e rispetta il cooldown dopo un 429).
+_YF_MAX_PARALLEL = int(os.environ.get('YF_MAX_PARALLEL', '6'))
+_YF_MAX_DOWNLOAD = int(os.environ.get('YF_MAX_DOWNLOAD', '2'))
+_yf_stats = {'hist_attive': 0, 'hist_in_attesa': 0, 'hist_totali': 0,
+             'dl_attivi': 0, 'dl_in_attesa': 0, 'dl_totali': 0}
+_yf_stats_lock = threading.Lock()
+
+
+def _yf_limita(fn, sem, att, wait, tot):
+    """Avvolge fn con un semaforo e le statistiche; riusabile nei test."""
+    def _w(*a, **k):
+        with _yf_stats_lock:
+            _yf_stats[wait] += 1
+        sem.acquire()
+        with _yf_stats_lock:
+            _yf_stats[wait] -= 1
+            _yf_stats[att] += 1
+            _yf_stats[tot] += 1
+        try:
+            try:
+                _yf_wait_cooldown()
+            except NameError:
+                pass
+            return fn(*a, **k)
+        finally:
+            with _yf_stats_lock:
+                _yf_stats[att] -= 1
+            sem.release()
+    _w.__wrapped__ = fn
+    return _w
+
+
+try:
+    if not getattr(yf.Ticker.history, '__wrapped__', None):
+        yf.Ticker.history = _yf_limita(yf.Ticker.history, threading.BoundedSemaphore(_YF_MAX_PARALLEL),
+                                       'hist_attive', 'hist_in_attesa', 'hist_totali')
+    if not getattr(yf.download, '__wrapped__', None):
+        yf.download = _yf_limita(yf.download, threading.BoundedSemaphore(_YF_MAX_DOWNLOAD),
+                                 'dl_attivi', 'dl_in_attesa', 'dl_totali')
+except Exception as _e:
+    print(f'  [yf] tetto chiamate non attivato: {_e}')
+
 def _yf_call(fn, timeout=10, default=None):
     """Esegue fn() in un thread daemon con timeout — non blocca mai il thread chiamante."""
     result = [default]
@@ -6131,6 +6177,7 @@ def _handle_diag():
         'thread_nomi': sorted({t.name.split('_')[0].split('-')[0] + ('-' + t.name.split('-')[1] if t.name.startswith('heavy-') else '') for t in threading.enumerate()})[:40],
         'job_pesanti': jobs,
         'yahoo_cooldown_sec': max(0, round(_yf_cooldown_until - time.time(), 1)),
+        'yahoo_chiamate': dict(_yf_stats),
         'segnali_calcolo_in_corso': bool(globals().get('_AUTO_COMPUTING')),
         'segnali_generato_il': _signals_store.get('generato_il'),
         'segnali_prezzi_nulli': sum(1 for x in _signals_store.get('segnali', []) if x.get('prezzo') is None),
