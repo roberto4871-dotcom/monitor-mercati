@@ -2,7 +2,7 @@ name: Salva Storico ETF
 
 on:
   schedule:
-    - cron: '30 22 * * 1-5'  # 23:30 Roma (inverno): dopo le chiusure USA
+    - cron: '0 22 * * 1-5'   # 23:00 Roma (inverno): mezz'ora prima degli altri salvataggi (22:30 UTC)
     - cron: '30 8 * * 6'     # 09:30 Roma sabato: dati finali della settimana
   workflow_dispatch:
 
