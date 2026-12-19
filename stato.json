@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-19T09:47:53+01:00",
+  "generato_il": "2026-12-19T10:08:24+01:00",
   "ok": false,
   "rollover_mancante": [
     "CL=F 21/12/2026"
@@ -15,14 +15,14 @@
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2026-12-19T08:47:38.054228+00:00",
+      "aggiornato_il": "2026-12-19T09:08:10.854384+00:00",
       "dati_al": "2026-12-19",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2026-12-19T08:47:35.943687+00:00",
+      "aggiornato_il": "2026-12-19T09:08:09.233944+00:00",
       "dati_al": "2026-12-19",
       "righe": 7,
       "ok": true,
@@ -36,7 +36,7 @@
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2026-12-19T08:38:01.161728+00:00",
+      "aggiornato_il": "2026-12-19T08:59:13.688291+00:00",
       "dati_al": "2026-12-18",
       "righe": 1,
       "ok": true,
@@ -50,7 +50,7 @@
       "errore": null
     },
     "portafogli/rendimenti.json": {
-      "aggiornato_il": "2026-12-19T08:47:51.835393+00:00",
+      "aggiornato_il": "2026-12-19T09:08:22.276923+00:00",
       "dati_al": "2026-12-19",
       "righe": 20,
       "ok": true,
@@ -64,21 +64,21 @@
       "errore": null
     },
     "serie/6mesi.json": {
-      "aggiornato_il": "2026-12-19T08:47:47.207758+00:00",
+      "aggiornato_il": "2026-12-19T09:08:18.147157+00:00",
       "dati_al": "2026-12-19",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2026-12-19T08:47:47.477838+00:00",
+      "aggiornato_il": "2026-12-19T09:08:18.395782+00:00",
       "dati_al": "2026-12-19",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2026-12-19T08:37:31.545267+01:00",
+      "aggiornato_il": "2026-12-19T08:58:52.482828+01:00",
       "dati_al": "2026-12-19",
       "righe": 1272,
       "ok": true,
