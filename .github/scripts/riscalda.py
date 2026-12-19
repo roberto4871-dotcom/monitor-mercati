@@ -36,6 +36,15 @@ def pronto(diag, bond, modo):
     return (not motivi), '; '.join(motivi) or 'pronto'
 
 
+def da_avviare(diag):
+    """True se in modo 'segnali' nessuno ha ancora avviato il calcolo dopo il riavvio:
+    segnali_generato_il assente o anteriore all'avvio, e nessun calcolo in corso."""
+    if not diag or diag.get('segnali_calcolo_in_corso'):
+        return False
+    gen, avvio = diag.get('segnali_generato_il'), diag.get('avvio_utc')
+    return (not gen) or bool(avvio and gen[:19] <= avvio[:19])
+
+
 def get(url, timeout=60):
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:
@@ -49,6 +58,10 @@ def main(base, modo):
     t0 = time.time()
     while True:
         diag = get(base + '/api/diag')
+        if modo == 'segnali' and da_avviare(diag):
+            print('  segnali non calcolati dopo il riavvio: avvio il calcolo con /api/signals', flush=True)
+            get(base + '/api/signals', timeout=300)  # lo avvia e attende fino a ~180 s
+            diag = get(base + '/api/diag')
         bond = get(base + '/api/b/titoli') if modo == 'segnali' and diag else None
         ok, motivo = pronto(diag, bond, modo)
         print(f'[{int(time.time() - t0):>3}s] {"PRONTO" if ok else "attesa"}: {motivo}', flush=True)

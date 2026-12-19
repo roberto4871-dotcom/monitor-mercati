@@ -3391,6 +3391,34 @@ _AUTO_COMPUTE_EVENT.set()   # SET = nessun calcolo in corso
 _last_regime_score   = 0    # updated by _auto_compute_signals; used by /api/trend
 _last_breadthPt      = 0    # updated by _auto_compute_signals; used by /api/trend for fresh reg_score
 
+def _fill_nan_close_from_quote(tk, hist, now_ts=None):
+    """Se l'ultima barra giornaliera ha Close NaN (Yahoo non l'ha ancora consolidata),
+    usa regularMarketPrice dalla quote del grafico, ma solo se: mercato chiuso
+    (ora >= fine sessione regolare) e regularMarketTime cade nel giorno della barra
+    (fuso della borsa). Ritorna (hist, fonte) con fonte 'barra_giornaliera' o 'quote_yahoo'."""
+    fonte = 'barra_giornaliera'
+    try:
+        if hist is None or hist.empty or not hist['Close'].isna().iloc[-1]:
+            return hist, fonte
+        meta = getattr(tk, 'history_metadata', None) or {}
+        px, rmt = meta.get('regularMarketPrice'), meta.get('regularMarketTime')
+        fine = (meta.get('currentTradingPeriod') or {}).get('regular', {}).get('end')
+        tzn = meta.get('exchangeTimezoneName')
+        if not px or not rmt or not fine or not tzn or px != px:
+            return hist, fonte
+        if (now_ts if now_ts is not None else time.time()) < fine or rmt < fine - 900:
+            return hist, fonte  # sessione ancora aperta o quote non di chiusura
+        import pytz as _pz
+        giorno = datetime.datetime.fromtimestamp(rmt, _pz.timezone(tzn)).date()
+        if hist.index[-1].date() != giorno:
+            return hist, fonte
+        hist = hist.copy()
+        hist.iloc[-1, hist.columns.get_loc('Close')] = float(px)
+        return hist, 'quote_yahoo'
+    except Exception:
+        return hist, fonte
+
+
 def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_str=None):
     """Scarica 420gg di prezzi e calcola il segnale completo.
     Usa le stesse formule della dashboard: priceAtWeekStart per p7,
@@ -3400,9 +3428,11 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
         today    = datetime.date.today()
         start_dl = (today - datetime.timedelta(days=420)).isoformat()
         end_dl   = (today + datetime.timedelta(days=1)).isoformat()
-        hist = yf.Ticker(sym).history(start=start_dl, end=end_dl, auto_adjust=False)
+        _tk = yf.Ticker(sym)
+        hist = _tk.history(start=start_dl, end=end_dl, auto_adjust=False)
         if hist is None or hist.empty:
             return None
+        hist, fonte_prezzo = _fill_nan_close_from_quote(_tk, hist)
         hist = hist.dropna(subset=['Close'])  # barra odierna NaN delle borse EU prima dell'apertura
         if hist.empty or len(hist) < 15:
             return None
@@ -3754,6 +3784,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
             'segnale':     segnale,
             'prezzo':      round(price, 4),
             'data_prezzo': price_date,
+            'fonte_prezzo': fonte_prezzo,
             'categoria':   cat,
             'link':        f'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#{sym}',
             'var_1s':      round(p7_v,  2) if p7_v  is not None else None,
