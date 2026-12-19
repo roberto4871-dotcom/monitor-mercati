@@ -3408,8 +3408,8 @@ def _fill_nan_close_from_quote(tk, hist, now_ts=None):
             return hist, fonte
         if (now_ts if now_ts is not None else time.time()) < fine or rmt < fine - 900:
             return hist, fonte  # sessione ancora aperta o quote non di chiusura
-        import pytz as _pz
-        giorno = datetime.datetime.fromtimestamp(rmt, _pz.timezone(tzn)).date()
+        import pandas as _pd
+        giorno = _pd.Timestamp(rmt, unit='s', tz='UTC').tz_convert(tzn).date()
         if hist.index[-1].date() != giorno:
             return hist, fonte
         hist = hist.copy()
