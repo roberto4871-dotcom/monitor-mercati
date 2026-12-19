@@ -1,7 +1,7 @@
 {
   "aggiornato_al": "2026-12-19",
   "dati_al": "2026-12-18",
-  "generato_il": "2026-12-19T09:10:45.746483+00:00",
+  "generato_il": "2026-12-19T09:28:40.294619+00:00",
   "conteggio": {
     "BUY": 45,
     "SELL": 65
@@ -120,6 +120,13 @@
       "forza": "Forte"
     },
     {
+      "simbolo": "^IXIC",
+      "nome": "Nasdaq Composite",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
       "simbolo": "^NDX",
       "nome": "Nasdaq 100",
       "da": "SELL",
@@ -127,8 +134,8 @@
       "forza": null
     },
     {
-      "simbolo": "^IXIC",
-      "nome": "Nasdaq Composite",
+      "simbolo": "^N225",
+      "nome": "Nikkei 225",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -143,13 +150,6 @@
     {
       "simbolo": "399001.SZ",
       "nome": "SZSE Component",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
-      "simbolo": "^N225",
-      "nome": "Nikkei 225",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -225,15 +225,15 @@
       "forza": null
     },
     {
-      "simbolo": "PRX.AS",
-      "nome": "Prosus",
+      "simbolo": "SAP.DE",
+      "nome": "SAP",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "SAP.DE",
-      "nome": "SAP",
+      "simbolo": "PRX.AS",
+      "nome": "Prosus",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -246,13 +246,6 @@
       "forza": null
     },
     {
-      "simbolo": "DIA.MI",
-      "nome": "DiaSorin",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "BZU.MI",
       "nome": "Buzzi",
       "da": "BUY",
@@ -260,8 +253,8 @@
       "forza": null
     },
     {
-      "simbolo": "FBK.MI",
-      "nome": "FinecoBank",
+      "simbolo": "DIA.MI",
+      "nome": "DiaSorin",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -269,6 +262,13 @@
     {
       "simbolo": "ENI.MI",
       "nome": "Eni",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "FBK.MI",
+      "nome": "FinecoBank",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -288,15 +288,15 @@
       "forza": null
     },
     {
-      "simbolo": "TIT.MI",
-      "nome": "Telecom Italia",
+      "simbolo": "STM",
+      "nome": "STMicroelectronics",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "STM",
-      "nome": "STMicroelectronics",
+      "simbolo": "TIT.MI",
+      "nome": "Telecom Italia",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -344,15 +344,15 @@
       "forza": null
     },
     {
-      "simbolo": "MU",
-      "nome": "Micron Technology",
+      "simbolo": "NFLX",
+      "nome": "Netflix",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "NFLX",
-      "nome": "Netflix",
+      "simbolo": "MU",
+      "nome": "Micron Technology",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -379,13 +379,6 @@
       "forza": null
     },
     {
-      "simbolo": "IUSE.L",
-      "nome": "iSh. S&P500 EUR Hedged",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "NDXH.PA",
       "nome": "Amundi Nasdaq-100 Hed.",
       "da": "SELL",
@@ -393,8 +386,8 @@
       "forza": null
     },
     {
-      "simbolo": "IWDE.AS",
-      "nome": "iSh. MSCI World EUR Hdg",
+      "simbolo": "IUSE.L",
+      "nome": "iSh. S&P500 EUR Hedged",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -409,6 +402,13 @@
     {
       "simbolo": "ALAT.PA",
       "nome": "Amundi MSCI Latin America",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "IWDE.AS",
+      "nome": "iSh. MSCI World EUR Hdg",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -449,6 +449,13 @@
       "forza": null
     },
     {
+      "simbolo": "INRG.L",
+      "nome": "iSh. Global Clean Energy",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
       "simbolo": "RBOT.L",
       "nome": "iSh. Automation & Robotics",
       "da": "SELL",
@@ -458,13 +465,6 @@
     {
       "simbolo": "ECAR.AS",
       "nome": "iSh. Electric Vehicles",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
-      "simbolo": "INRG.L",
-      "nome": "iSh. Global Clean Energy",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -484,13 +484,6 @@
       "forza": null
     },
     {
-      "simbolo": "ROBO.AS",
-      "nome": "L&G Global Robo & Auto",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "HTWO.L",
       "nome": "L&G Hydrogen Economy",
       "da": "SELL",
@@ -498,8 +491,8 @@
       "forza": null
     },
     {
-      "simbolo": "SMH.MI",
-      "nome": "VanEck Semiconductor",
+      "simbolo": "ROBO.AS",
+      "nome": "L&G Global Robo & Auto",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -512,8 +505,8 @@
       "forza": null
     },
     {
-      "simbolo": "WTAI.MI",
-      "nome": "WisdomTree Artif. Intel.",
+      "simbolo": "SMH.MI",
+      "nome": "VanEck Semiconductor",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -526,8 +519,8 @@
       "forza": null
     },
     {
-      "simbolo": "ITWN.MI",
-      "nome": "iShares MSCI Taiwan",
+      "simbolo": "WTAI.MI",
+      "nome": "WisdomTree Artif. Intel.",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -542,6 +535,13 @@
     {
       "simbolo": "XMBR.DE",
       "nome": "Xtrackers MSCI Brazil",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "ITWN.MI",
+      "nome": "iShares MSCI Taiwan",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -582,15 +582,15 @@
       "forza": null
     },
     {
-      "simbolo": "ITWN.L",
-      "nome": "iSh. MSCI Taiwan",
+      "simbolo": "IBZL.L",
+      "nome": "iSh. MSCI Brazil",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "IBZL.L",
-      "nome": "iSh. MSCI Brazil",
+      "simbolo": "ITWN.L",
+      "nome": "iSh. MSCI Taiwan",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -652,16 +652,16 @@
       "forza": null
     },
     {
-      "simbolo": "BNK.PA",
-      "nome": "AMU STOXX 600 Banks",
-      "da": "SELL",
+      "simbolo": "HLT.PA",
+      "nome": "AMU STOXX 600 Healthcare",
+      "da": "BUY",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "HLT.PA",
-      "nome": "AMU STOXX 600 Healthcare",
-      "da": "BUY",
+      "simbolo": "BNK.PA",
+      "nome": "AMU STOXX 600 Banks",
+      "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
@@ -3632,14 +3632,14 @@
       "simbolo": "BTC-USD",
       "nome": "Bitcoin (USD)",
       "segnale": "SELL",
-      "prezzo": 46978.0703,
+      "prezzo": 46992.3398,
       "data_prezzo": "2026-12-19",
       "fonte_prezzo": "barra_giornaliera",
       "categoria": "VALUTA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#BTC-USD",
-      "var_1s": -1.28,
-      "var_1m": -20.81,
-      "var_3m": -42.27,
+      "var_1s": -1.25,
+      "var_1m": -20.78,
+      "var_3m": -42.26,
       "dist_mm200": -31.8,
       "trend": "Ribasso in rallentamento",
       "azione": "Riduci",
