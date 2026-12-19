@@ -4789,6 +4789,16 @@ def _handle_serie_6mesi_api():
             if r:
                 results_map[r['simbolo']] = r
 
+    # Simboli senza risultato (Yahoo ha limitato la richiesta): un giro di ripetizione, piu' piano
+    mancano = [t for t in unique_syms if t[0] not in results_map]
+    if mancano:
+        print(f'[serie/6mesi] riprovo {len(mancano)} simboli mancanti', flush=True)
+        time.sleep(5)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+            for r in ex.map(_dl, mancano):
+                if r:
+                    results_map[r['simbolo']] = r
+
     # Restore dashboard order
     ordered = [results_map[s] for s, _, _ in unique_syms if s in results_map]
 
@@ -4796,7 +4806,8 @@ def _handle_serie_6mesi_api():
         'generato_il': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'simboli':     ordered,
     }
-    _serie_6mesi_cache['ts']   = now
+    # risultato incompleto (>5% mancante): cache di soli 5 minuti
+    _serie_6mesi_cache['ts']   = now - (3300 if len(ordered) < 0.95 * len(unique_syms) else 0)
     _serie_6mesi_cache['data'] = out
     return out
 
