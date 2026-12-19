@@ -67,15 +67,15 @@ def _yf_limita(fn, sem, att, wait, tot):
             with _yf_stats_lock:
                 _yf_stats[att] -= 1
             sem.release()
-    _w.__wrapped__ = fn
+    _w._yf_limitata = True
     return _w
 
 
 try:
-    if not getattr(yf.Ticker.history, '__wrapped__', None):
+    if not getattr(yf.Ticker.history, '_yf_limitata', False):
         yf.Ticker.history = _yf_limita(yf.Ticker.history, threading.BoundedSemaphore(_YF_MAX_PARALLEL),
                                        'hist_attive', 'hist_in_attesa', 'hist_totali')
-    if not getattr(yf.download, '__wrapped__', None):
+    if not getattr(yf.download, '_yf_limitata', False):
         yf.download = _yf_limita(yf.download, threading.BoundedSemaphore(_YF_MAX_DOWNLOAD),
                                  'dl_attivi', 'dl_in_attesa', 'dl_totali')
 except Exception as _e:
