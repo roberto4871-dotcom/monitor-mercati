@@ -3392,13 +3392,15 @@ _last_regime_score   = 0    # updated by _auto_compute_signals; used by /api/tre
 _last_breadthPt      = 0    # updated by _auto_compute_signals; used by /api/trend for fresh reg_score
 
 def _fill_nan_close_from_quote(tk, hist, now_ts=None):
-    """Se l'ultima barra giornaliera ha Close NaN (Yahoo non l'ha ancora consolidata),
-    usa regularMarketPrice dalla quote del grafico, ma solo se: mercato chiuso
-    (ora >= fine sessione regolare) e regularMarketTime cade nel giorno della barra
-    (fuso della borsa). Ritorna (hist, fonte) con fonte 'barra_giornaliera' o 'quote_yahoo'."""
+    """Se l'ultima barra giornaliera ha Close NaN, oppure manca del tutto, usa
+    regularMarketPrice dalla quote del grafico (meta). Solo se: mercato chiuso
+    (ora >= fine sessione regolare), quote di chiusura (regularMarketTime vicino alla fine
+    sessione) e giorno di regularMarketTime (fuso della borsa) piu' recente dell'ultima
+    chiusura valida. Adj Close = prezzo * (Adj/Close dell'ultima barra valida).
+    Ritorna (hist, fonte) con fonte 'barra_giornaliera' o 'quote_yahoo'."""
     fonte = 'barra_giornaliera'
     try:
-        if hist is None or hist.empty or not hist['Close'].isna().iloc[-1]:
+        if hist is None or hist.empty:
             return hist, fonte
         meta = getattr(tk, 'history_metadata', None) or {}
         px, rmt = meta.get('regularMarketPrice'), meta.get('regularMarketTime')
@@ -3410,10 +3412,24 @@ def _fill_nan_close_from_quote(tk, hist, now_ts=None):
             return hist, fonte  # sessione ancora aperta o quote non di chiusura
         import pandas as _pd
         giorno = _pd.Timestamp(rmt, unit='s', tz='UTC').tz_convert(tzn).date()
-        if hist.index[-1].date() != giorno:
+        valide = hist['Close'].dropna()
+        if not valide.empty and valide.index[-1].date() >= giorno:
+            return hist, fonte  # chiusura gia' presente
+        if hist.index[-1].date() > giorno:
             return hist, fonte
         hist = hist.copy()
+        if hist.index[-1].date() != giorno:  # candela mancante: la aggiungo
+            nuovo = hist.index[-1] + (_pd.Timestamp(giorno, tz=hist.index.tz) - _pd.Timestamp(hist.index[-1].date(), tz=hist.index.tz))
+            hist.loc[nuovo] = float('nan')
+            hist = hist.sort_index()
         hist.iloc[-1, hist.columns.get_loc('Close')] = float(px)
+        if 'Adj Close' in hist.columns:
+            fattore = 1.0
+            if not valide.empty:
+                a_prec = hist['Adj Close'].reindex(valide.index).iloc[-1]
+                if a_prec == a_prec and valide.iloc[-1]:
+                    fattore = float(a_prec) / float(valide.iloc[-1])
+            hist.iloc[-1, hist.columns.get_loc('Adj Close')] = float(px) * fattore
         return hist, 'quote_yahoo'
     except Exception:
         return hist, fonte
@@ -4465,6 +4481,7 @@ def _hist_download(sym):
         hist = tk.history(period='max', auto_adjust=False)
         if hist is None or hist.empty:
             return [], [], [], 'USD', sym
+        hist, _fonte = _fill_nan_close_from_quote(tk, hist)  # ultima candela con Close null
         close_col = 'Close'
         adj_col   = 'Adj Close' if 'Adj Close' in hist.columns else 'Close'
         dates     = [d.date() if hasattr(d, 'date') else d for d in hist.index]
@@ -6219,6 +6236,26 @@ def _handle_portafogli_rendimenti():
             if raw is None or raw.empty:
                 ritardi.append(sym); continue
             hist = (raw[sym] if is_multi else raw).copy()
+            try:  # candela del giorno con close null o assente: usa meta.regularMarketPrice
+                _tk = yf.Ticker(sym)
+                _h5 = _tk.history(period='10d', auto_adjust=False)
+                _h5, _fonte = _fill_nan_close_from_quote(_tk, _h5)
+                if _fonte == 'quote_yahoo':
+                    _ult = _h5.index[-1]
+                    _ult_d = _ult.date()
+                    _ok = hist.dropna(subset=['Close'])
+                    if _ok.empty or _ok.index[-1].date() < _ult_d:
+                        _riga = _h5.iloc[-1]
+                        _idx = _ult.tz_localize(None) if (hist.index.tz is None and _ult.tzinfo) else _ult
+                        hist = hist.copy()
+                        hist.loc[_idx] = float('nan')
+                        for _c in ('Close', 'Adj Close'):
+                            if _c in hist.columns and _c in _h5.columns:
+                                hist.loc[_idx, _c] = _riga[_c]
+                        hist = hist.sort_index()
+                        print(f'[portafogli] {sym}: chiusura {_ult_d} da quote Yahoo', flush=True)
+            except Exception as _e:
+                print(f'[portafogli] {sym} fallback quote: {_e}', flush=True)
             row, ritardo = _compute_etf(sym, hist)
             if ritardo:
                 # Try fetching name separately

@@ -2,7 +2,8 @@ name: Salva Storico ETF
 
 on:
   schedule:
-    - cron: '0 8 * * 6'   # ogni sabato alle 8:00 UTC (filtro primo sabato nello script)
+    - cron: '30 22 * * 1-5'  # 23:30 Roma (inverno): dopo le chiusure USA
+    - cron: '30 8 * * 6'     # 09:30 Roma sabato: dati finali della settimana
   workflow_dispatch:
 
 permissions:
@@ -13,19 +14,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Controlla se è il primo sabato del mese
-        id: check
-        run: |
-          DAY=$(date +%d)
-          if [ "$DAY" -gt 7 ] && [ "${{ github.event_name }}" = "schedule" ]; then
-            echo "Non è il primo sabato del mese (giorno $DAY), skip."
-            echo "skip=true" >> $GITHUB_OUTPUT
-          else
-            echo "skip=false" >> $GITHUB_OUTPUT
-          fi
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          path: codice
+
+      - name: Riscalda server (attendi dati pronti)
+        run: python3 "$GITHUB_WORKSPACE/codice"/.github/scripts/riscalda.py "https://monitor-mercati-production.up.railway.app" base
 
       - name: Scarica storico ETF con retry
-        if: steps.check.outputs.skip != 'true'
         run: |
           set -e
           BASE="https://monitor-mercati-production.up.railway.app"
@@ -47,7 +44,6 @@ jobs:
           done
 
       - name: Valida storico
-        if: steps.check.outputs.skip != 'true'
         run: |
           python3 - <<'PYEOF'
           import json, sys
@@ -60,12 +56,20 @@ jobs:
               print(f'ERRORE: solo {len(simboli)} simboli (minimo 50)')
               sys.exit(1)
 
-          required = {'IWRD.AS', 'AGGH.MI', 'SXR8.DE', 'EXSA.DE'}
+          required = {'IWRD.AS', 'AGGH.MI', 'SXR8.DE', 'EXSA.DE', 'IUSQ.DE', 'EUNH.DE', 'EUN5.DE', '4GLD.DE'}
           found    = {s['simbolo'] for s in simboli}
           missing  = required - found
           if missing:
               print(f'ERRORE: simboli mancanti: {missing}')
               sys.exit(1)
+
+          # i quattro ETF dei portafogli tipo devono avere la stessa data in «ultimo»
+          date4 = {s['simbolo']: (s.get('ultimo') or {}).get('data') for s in simboli
+                   if s['simbolo'] in ('IUSQ.DE', 'EUNH.DE', 'EUN5.DE', '4GLD.DE')}
+          if len(set(date4.values())) != 1:
+              print(f'ERRORE: ultima data diversa tra gli ETF dei portafogli: {date4}')
+              sys.exit(1)
+          print(f'Ultima data ETF portafogli: {date4}')
 
           for s in simboli:
               if not s.get('mesi') or s['mesi'][0].get('chiusura') is None:
@@ -79,7 +83,6 @@ jobs:
           PYEOF
 
       - name: Pubblica su ramo dati-segnali
-        if: steps.check.outputs.skip != 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

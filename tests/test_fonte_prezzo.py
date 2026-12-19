@@ -29,6 +29,26 @@ def test_mercato_aperto_non_usa_quote():
 def test_quote_di_altro_giorno_ignorata():
     assert f(tk(rmt=FINE - 86400 + 300), hist(float('nan')), now_ts=FINE + 3600)[1] == 'barra_giornaliera'
 
+def hist_adj(last_close, last_adj):
+    idx = pd.to_datetime(['2026-12-16', '2026-12-17']).tz_localize('Europe/Rome')
+    return pd.DataFrame({'Close': [100.0, 102.0], 'Adj Close': [98.0, 99.96]}, index=idx)
+
+def test_candela_mancante_aggiunta_con_adj():  # ultima candela assente: 18/12 non c'e' nel grafico
+    h, fonte = f(tk(px=104.0), hist_adj(None, None), now_ts=FINE + 3600)
+    assert fonte == 'quote_yahoo' and str(h.index[-1].date()) == '2026-12-18'
+    assert h['Close'].iloc[-1] == 104.0 and abs(h['Adj Close'].iloc[-1] - 104.0 * 99.96 / 102.0) < 1e-9
+
+def test_nan_con_adj_nan():
+    idx = pd.to_datetime(['2026-12-17', '2026-12-18']).tz_localize('Europe/Rome')
+    h0 = pd.DataFrame({'Close': [102.0, float('nan')], 'Adj Close': [99.96, float('nan')]}, index=idx)
+    h, fonte = f(tk(px=104.0), h0, now_ts=FINE + 3600)
+    assert fonte == 'quote_yahoo' and abs(h['Adj Close'].iloc[-1] - 104.0 * 99.96 / 102.0) < 1e-9
+
+def test_chiusura_gia_presente_non_toccata():
+    h, fonte = f(tk(px=999.0), hist(23.5), now_ts=FINE + 3600)
+    assert fonte == 'barra_giornaliera' and h['Close'].iloc[-1] == 23.5
+
+
 if __name__ == '__main__':
     for n, fn in list(globals().items()):
         if n.startswith('test_'): fn()
