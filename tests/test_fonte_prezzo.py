@@ -13,7 +13,7 @@ def hist(last):
     return pd.DataFrame({'Close': [23.2, last]}, index=idx)
 def tk(px=23.63, rmt=FINE + 300, tz='Europe/Rome'):
     return types.SimpleNamespace(history_metadata={'regularMarketPrice': px, 'regularMarketTime': rmt,
-        'exchangeTimezoneName': tz, 'currentTradingPeriod': {'regular': {'end': FINE}}})
+        'exchangeTimezoneName': tz, 'currentTradingPeriod': {'regular': {'start': FINE - 30600, 'end': FINE}}})
 
 def test_nan_riempito_da_quote():
     h, fonte = f(tk(), hist(float('nan')), now_ts=FINE + 3600)
@@ -47,6 +47,14 @@ def test_nan_con_adj_nan():
 def test_chiusura_gia_presente_non_toccata():
     h, fonte = f(tk(px=999.0), hist(23.5), now_ts=FINE + 3600)
     assert fonte == 'barra_giornaliera' and h['Close'].iloc[-1] == 23.5
+
+
+def test_etf_poco_liquido_ultimo_scambio_prima_della_fine():  # IWRD.AS: ultimo scambio 15:59 UTC, fine 16:30
+    h, fonte = f(tk(px=92.8, rmt=FINE - 3600), hist(float('nan')), now_ts=FINE + 3600)
+    assert fonte == 'quote_yahoo' and h['Close'].iloc[-1] == 92.8
+
+def test_scambio_prima_dell_apertura_ignorato():
+    assert f(tk(rmt=FINE - 40000), hist(float('nan')), now_ts=FINE + 3600)[1] == 'barra_giornaliera'
 
 
 if __name__ == '__main__':

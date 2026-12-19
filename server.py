@@ -3394,8 +3394,7 @@ _last_breadthPt      = 0    # updated by _auto_compute_signals; used by /api/tre
 def _fill_nan_close_from_quote(tk, hist, now_ts=None):
     """Se l'ultima barra giornaliera ha Close NaN, oppure manca del tutto, usa
     regularMarketPrice dalla quote del grafico (meta). Solo se: mercato chiuso
-    (ora >= fine sessione regolare), quote di chiusura (regularMarketTime vicino alla fine
-    sessione) e giorno di regularMarketTime (fuso della borsa) piu' recente dell'ultima
+    (ora >= fine sessione regolare), ultimo scambio dentro la sessione regolare del giorno e giorno di regularMarketTime (fuso della borsa) piu' recente dell'ultima
     chiusura valida. Adj Close = prezzo * (Adj/Close dell'ultima barra valida).
     Ritorna (hist, fonte) con fonte 'barra_giornaliera' o 'quote_yahoo'."""
     fonte = 'barra_giornaliera'
@@ -3404,12 +3403,15 @@ def _fill_nan_close_from_quote(tk, hist, now_ts=None):
             return hist, fonte
         meta = getattr(tk, 'history_metadata', None) or {}
         px, rmt = meta.get('regularMarketPrice'), meta.get('regularMarketTime')
-        fine = (meta.get('currentTradingPeriod') or {}).get('regular', {}).get('end')
+        reg = (meta.get('currentTradingPeriod') or {}).get('regular', {})
+        fine, inizio = reg.get('end'), reg.get('start')
         tzn = meta.get('exchangeTimezoneName')
         if not px or not rmt or not fine or not tzn or px != px:
             return hist, fonte
-        if (now_ts if now_ts is not None else time.time()) < fine or rmt < fine - 900:
-            return hist, fonte  # sessione ancora aperta o quote non di chiusura
+        # sessione ancora aperta, oppure ultimo scambio fuori dalla sessione regolare del giorno
+        # (gli ETF poco liquidi possono avere l'ultimo scambio ben prima della fine sessione)
+        if (now_ts if now_ts is not None else time.time()) < fine or rmt < (inizio or fine - 86400 * 0.5):
+            return hist, fonte
         import pandas as _pd
         giorno = _pd.Timestamp(rmt, unit='s', tz='UTC').tz_convert(tzn).date()
         valide = hist['Close'].dropna()
