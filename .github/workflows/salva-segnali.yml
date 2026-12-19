@@ -25,6 +25,9 @@ jobs:
           sparse-checkout: .github/scripts
           path: codice
 
+      - name: Riscalda server (attendi dati pronti)
+        run: python3 "$GITHUB_WORKSPACE/codice"/.github/scripts/riscalda.py "https://monitor-mercati-production.up.railway.app" segnali
+
       - name: Scarica segnali con retry
         run: |
           set -e

@@ -31,9 +31,10 @@ for f in glob.glob('.github/scripts/*.py'):
     except SyntaxError as e:
         errori.append(f'{f}: {e}')
 
-r = subprocess.run([sys.executable, 'tests/test_freschezza.py'], capture_output=True, text=True)
-if r.returncode != 0:
-    errori.append('test freschezza falliti: ' + (r.stdout + r.stderr)[-300:])
+for t in ('test_freschezza', 'test_riscalda'):
+    r = subprocess.run([sys.executable, f'tests/{t}.py'], capture_output=True, text=True)
+    if r.returncode != 0:
+        errori.append(f'{t} falliti: ' + (r.stdout + r.stderr)[-300:])
 
 if errori:
     print('CONTROLLO FALLITO:')
