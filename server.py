@@ -3483,6 +3483,54 @@ def _fill_nan_close_from_quote(tk, hist, now_ts=None):
         return hist, fonte
 
 
+# Strumenti con storico Yahoo troppo corto per il segnale (servono 65+ barre, 200 per la MM200):
+# lo storico mancante viene preso da uno strumento "proxy" e riportato al livello dello strumento
+# vero con il rapporto dei prezzi nel punto di giunzione. E' un'approssimazione, per questo il
+# segnale porta il campo fonte_storico (es. "proxy GC=F"). Si disattiva da solo quando lo
+# storico vero supera _PROXY_BARRE_MIN barre.
+# MERV.BA non c'e': l'unico proxy possibile (^MERV) su Yahoo ha 1 barra (ferma al 16/10), inutile.
+_PROXY_STORICO = {'PHAU.AS': 'GC=F'}
+_PROXY_BARRE_MIN = 260
+
+
+def _estendi_storico_proxy(sym, hist, proxy_hist):
+    """Antepone a hist (storico breve) le barre di proxy_hist precedenti alla prima di hist,
+    scalate sul rapporto Close(hist)/Close(proxy) alla giunzione. Ritorna (hist, usato: bool)."""
+    import pandas as pd
+    if hist is None or hist.empty or proxy_hist is None or proxy_hist.empty:
+        return hist, False
+    if len(hist) >= _PROXY_BARRE_MIN:
+        return hist, False
+    tz = hist.index.tz
+    px = proxy_hist.dropna(subset=['Close']).copy()
+    if px.empty:
+        return hist, False
+    px.index = pd.DatetimeIndex([d.date() for d in px.index])      # solo la data di calendario
+    primo = pd.Timestamp(hist.index[0].date())
+    try:
+        base = px['Close'][px.index <= primo]
+        if base.empty:
+            return hist, False
+        ratio = float(hist['Close'].dropna().iloc[0]) / float(base.iloc[-1])
+    except Exception:
+        return hist, False
+    if not (ratio > 0) or ratio != ratio:
+        return hist, False
+    prima = px[px.index < primo]
+    if prima.empty:
+        return hist, False
+    cols = [c for c in ('Open', 'High', 'Low', 'Close', 'Adj Close') if c in prima.columns and c in hist.columns]
+    ext = prima[cols].astype(float) * ratio
+    for c in hist.columns:
+        if c not in ext.columns:
+            ext[c] = 0.0 if c in ('Volume', 'Dividends', 'Stock Splits') else float('nan')
+    ext = ext[list(hist.columns)]
+    ext.index = ext.index.tz_localize(tz) if tz is not None else ext.index
+    out = pd.concat([ext, hist])
+    out = out[~out.index.duplicated(keep='last')].sort_index()
+    return out, True
+
+
 def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_str=None):
     """Scarica 420gg di prezzi e calcola il segnale completo.
     Usa le stesse formule della dashboard: priceAtWeekStart per p7,
@@ -3498,6 +3546,17 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
             return None
         hist, fonte_prezzo = _fill_nan_close_from_quote(_tk, hist)
         hist = hist.dropna(subset=['Close'])  # barra odierna NaN delle borse EU prima dell'apertura
+        fonte_storico = None
+        if sym in _PROXY_STORICO and len(hist) < _PROXY_BARRE_MIN:
+            _psym = _PROXY_STORICO[sym]
+            try:
+                _ph = yf.Ticker(_psym).history(start=start_dl, end=end_dl, auto_adjust=False)
+                hist, _usato = _estendi_storico_proxy(sym, hist, _ph)
+                if _usato:
+                    fonte_storico = f'proxy {_psym}'
+                    print(f'  [signals] {sym}: storico breve, esteso con {_psym} ({len(hist)} barre)', flush=True)
+            except Exception as _e:
+                print(f'  [signals] {sym}: estensione proxy fallita: {_e}', flush=True)
         if hist.empty or len(hist) < 15:
             return None
         closes = hist['Close'].tolist()
@@ -3849,6 +3908,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
             'prezzo':      round(price, 4),
             'data_prezzo': price_date,
             'fonte_prezzo': fonte_prezzo,
+            'fonte_storico': fonte_storico,
             'categoria':   cat,
             'link':        f'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#{sym}',
             'var_1s':      round(p7_v,  2) if p7_v  is not None else None,
