@@ -2121,7 +2121,7 @@ let yfCrumb = '';
 
 // Usa il proxy locale /yf/ (server.py) per evitare blocchi CORS di Yahoo Finance
 function yfUrl(symbol) {
-  return `/yf/${encodeURIComponent(symbol)}?period=6mo&interval=1d`;
+  return `/yf/${encodeURIComponent(symbol)}?period=1y&interval=1d`;
 }
 
 async function getYFCrumb() {} // non serve con il proxy
@@ -2476,7 +2476,7 @@ async function loadYields() {
   // Fetch parallele — usa endpoint individuale che chiama ticker.info
   await Promise.all(unique.map(async ({inst}) => {
     try {
-      const r = await fetch(`/yf/${encodeURIComponent(inst.s)}?period=6mo&interval=1d`);
+      const r = await fetch(`/yf/${encodeURIComponent(inst.s)}?period=1y&interval=1d`);
       const data = await r.json();
       if (data.error || data.yield_pct == null) return;
       // Aggiorna TUTTE le righe con questo simbolo
