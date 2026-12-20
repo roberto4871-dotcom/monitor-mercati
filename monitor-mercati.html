@@ -6434,7 +6434,24 @@ async function loadAndDraw(row, period) {
     } catch(e) {}
   }
 
-  drawModalChart(pairs, period);
+  const dailyMA = await loadDailyForMA(row.s, period);
+  drawModalChart(pairs, period, dailyMA);
+}
+
+// Storico giornaliero per le medie a 50 e 200 giorni (anche quando il grafico e' settimanale/mensile)
+async function loadDailyForMA(sym, period) {
+  const per = period === 'MAX' ? 'max' : '5y';
+  const key = `${sym}|ma|${per}|1d`;
+  if (extCache[key]) return extCache[key];
+  try {
+    const res = await fetch(`/yf/${encodeURIComponent(sym)}?period=${per}&interval=1d`);
+    const j = await res.json();
+    if (j.error) return null;
+    const ts = j.timestamp || [], cl = j.closes || [];
+    const d = ts.map((t, i) => ({ t, c: cl[i] })).filter(p => p.c !== null && p.c !== undefined);
+    if (d.length) extCache[key] = d;
+    return d.length ? d : null;
+  } catch (e) { return null; }
 }
 
 function dateLabelFor(ts, period) {
@@ -6447,7 +6464,7 @@ function dateLabelFor(ts, period) {
 }
 
 
-function drawModalChart(pairs, period) {
+function drawModalChart(pairs, period, dailyMA) {
   if (modalChart) { modalChart.remove(); modalChart = null; }
   if (modalRsiChart) { modalRsiChart.remove(); modalRsiChart = null; }
   if (!pairs.length) return;
@@ -6523,15 +6540,21 @@ function drawModalChart(pairs, period) {
     ma20.setData(calcSMA(pairs, 20));
   }
 
-  // MA 50 (azzurro)
-  if (pairs.length >= 50) {
-    const ma50 = chart.addLineSeries({
-      color:'#64b5f6', lineWidth:1,
-      priceLineVisible:false, lastValueVisible:true,
-      crosshairMarkerVisible:false, title:'MA50',
+  // MA 50 (azzurro) e MA 200 (arancio): medie a GIORNI, calcolate sullo storico giornaliero
+  // e mostrate solo nel periodo del grafico (se manca il giornaliero, si ricade sulle barre del grafico)
+  const _base = (dailyMA && dailyMA.length) ? dailyMA : pairs;
+  const _t0 = pairs[0].t;
+  [[50, '#64b5f6', 'MA50'], [200, '#ff9800', 'MA200']].forEach(([n, col, tit]) => {
+    if (_base.length < n) return;
+    const dati = calcSMA(_base, n).filter(d => d.time >= _t0);
+    if (!dati.length) return;
+    const s = chart.addLineSeries({
+      color: col, lineWidth: 1.5,
+      priceLineVisible: false, lastValueVisible: true,
+      crosshairMarkerVisible: false, title: tit,
     });
-    ma50.setData(calcSMA(pairs, 50));
-  }
+    s.setData(dati);
+  });
 
   // Volume (istogramma in basso)
   const hasVol = pairs.some(p => p.v && p.v > 0);
