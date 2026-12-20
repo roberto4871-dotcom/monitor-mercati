@@ -97,12 +97,23 @@ _FRONT_CFG = {
     'ZS=F': dict(base='ZS', suf='CBT', mesi=[1, 3, 5, 7, 8, 9, 11], regola='giorno_prima_15'),
 }
 _FRONT_UFFICIALE = set(_FRONT_CFG)
+# simboli le cui letture storiche vengono corrette: contratto di riferimento e/o settlement ufficiale
+_SIMBOLI_CORRETTI = set(_FRONT_CFG)
 # Settlement ufficiali (ICE/CME, fonte Reuters o comunicati di Borsa), con la precedenza su Yahoo.
 # Si aggiunge una riga per ogni venerdi' quando il settlement ufficiale differisce dal dato Yahoo.
 _SETTLEMENT_UFFICIALI = {
-    'BZ=F': {'2026-12-11': 84.77, '2026-12-18': 90.01},     # ICE Brent febbraio 2027
+    'BZ=F': {'2026-12-11': 84.77, '2026-12-18': 90.01},     # ICE Brent febbraio 2027 (BZG27)
     'CL=F': {'2026-12-18': 81.25},                          # NYMEX WTI gennaio 2027 (CLF27)
+    'GC=F': {'2026-12-18': 3677.90},                        # COMEX oro febbraio 2027 (GCG27)
+    'PL=F': {'2026-12-18': 1320.60},                        # NYMEX platino gennaio 2027 (PLF27)
+    'NG=F': {'2026-12-18': 3.571},                          # NYMEX gas naturale gennaio 2027 (NGF27)
+    'ZC=F': {'2026-12-18': 441.25},                         # CBOT mais marzo 2027 (ZCH27)
+    'ZW=F': {'2026-12-18': 550.50},                         # CBOT frumento marzo 2027 (ZWH27)
+    'ZS=F': {'2026-12-18': 1271.25},                        # CBOT soia gennaio 2027 (ZSF27)
+    # HG=F (HGZ26), SI=F (SIZ26), PA=F (PAZ26): settlement ufficiale del dicembre non trovato:
+    # vale la barra Yahoo del contratto di riferimento (rif.: marzo SIH27 43,139, PAH27 918,30).
 }
+_SIMBOLI_CORRETTI |= set(_SETTLEMENT_UFFICIALI)   # es. GC=F: solo settlement ufficiale (il suo continuo e' coerente)
 # Giorni di chiusura CME/ICE usati dalle regole di scadenza (solo 2026-12 .. 2027-12)
 _FESTIVI_FUTURES = {
     '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18',
@@ -242,7 +253,7 @@ def _correggi_front_ufficiale(sym, hist):
     """Corregge lo storico di sym con i contratti di riferimento (corrente e precedente) e i
     settlement ufficiali; in caso di problemi restituisce lo storico originale."""
     try:
-        if hist is None or len(hist) == 0 or sym not in _FRONT_CFG:
+        if hist is None or len(hist) == 0 or sym not in _SIMBOLI_CORRETTI:
             return hist
         out = hist
         for contratto, inizio, fine in _segmenti_front(sym, datetime.date.today(), 2):
@@ -262,7 +273,7 @@ def _correggi_download_front(df):
         if df is None or len(df) == 0 or not isinstance(df.columns, pd.MultiIndex):
             return df
         df = df.copy()
-        for sym in _FRONT_CFG:
+        for sym in _SIMBOLI_CORRETTI:
             for lv in (0, 1):
                 if sym not in set(df.columns.get_level_values(lv)):
                     continue
@@ -308,13 +319,13 @@ def _yf_limita(fn, sem, att, wait, tot):
                 _sym_h = str(getattr(a[0], 'ticker', ''))
                 if _sym_h.startswith(_SIMBOLI_SENZA_WEEKEND):
                     res = _senza_weekend(res)
-                elif _sym_h in _FRONT_UFFICIALE:
+                elif _sym_h in _SIMBOLI_CORRETTI:
                     res = _correggi_front_ufficiale(_sym_h, res)
             elif att == 'dl_attivi':
                 _lista = (a[0].replace(',', ' ').split() if a and isinstance(a[0], str) else (list(a[0]) if a and isinstance(a[0], (list, tuple)) else []))
                 if any(str(s).startswith(_SIMBOLI_SENZA_WEEKEND) for s in _lista):
                     res = _senza_weekend(res, simboli=True)
-                if any(str(s) in _FRONT_CFG for s in _lista):
+                if any(str(s) in _SIMBOLI_CORRETTI for s in _lista):
                     res = _correggi_download_front(res)
         except Exception:
             pass

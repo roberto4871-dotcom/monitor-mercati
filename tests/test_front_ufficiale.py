@@ -56,6 +56,16 @@ def test():
     assert applica(feb, 'X', D(2026, 12, 1), {'2026-12-18': 9.0}, feb)['Close'].iloc[-1] == 90.02
     dom = df(['2026-12-20'], [88.0]); assert len(applica(cont, 'X', D(2026, 12, 1), {}, dom)) == 4
     assert applica(cont, 'X', D(2026, 12, 1), {}, None)['Close'].iloc[-1] == 87.80
+    # settlement ufficiali del 18/12: coincidono con le barre Yahoo dei contratti di riferimento (nessun cambiamento)
+    uff = ns['_SETTLEMENT_UFFICIALI']
+    attesi = {'BZ=F': 90.01, 'CL=F': 81.25, 'GC=F': 3677.90, 'PL=F': 1320.60, 'NG=F': 3.571,
+              'ZC=F': 441.25, 'ZW=F': 550.50, 'ZS=F': 1271.25}
+    for s, px in attesi.items():
+        assert uff[s]['2026-12-18'] == px, s
+    assert 'HG=F' not in uff and 'SI=F' not in uff and 'PA=F' not in uff      # dicembre: barra Yahoo
+    for s, px in attesi.items():
+        h = df(['2026-12-17', '2026-12-18'], [px * 0.99, px])
+        assert applica(h, None, D(2000, 1, 1), uff[s], None)['Close'].iloc[-1] == px
     print('test_front_ufficiale OK')
 
 if __name__ == '__main__':
