@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-20T10:33:55+01:00",
+  "generato_il": "2026-12-20T10:51:35+01:00",
   "ok": true,
   "rollover_mancante": [],
   "rollover_errore": {},
@@ -8,19 +8,19 @@
     "segnali/ultimo.json": {
       "aggiornato_il": "2026-12-20+01:00",
       "dati_al": "2026-12-18",
-      "righe": 109,
+      "righe": 110,
       "ok": true,
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2026-12-20T09:33:32.018026+00:00",
+      "aggiornato_il": "2026-12-20T09:51:18.953319+00:00",
       "dati_al": "2026-12-18",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2026-12-20T09:33:30.145802+00:00",
+      "aggiornato_il": "2026-12-20T09:51:17.928748+00:00",
       "dati_al": "2026-12-18",
       "righe": 7,
       "ok": true,
@@ -34,7 +34,7 @@
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2026-12-20T09:26:36.388096+00:00",
+      "aggiornato_il": "2026-12-20T09:49:43.538520+00:00",
       "dati_al": "2026-12-18",
       "righe": 1,
       "ok": true,
@@ -48,7 +48,7 @@
       "errore": null
     },
     "portafogli/rendimenti.json": {
-      "aggiornato_il": "2026-12-20T09:33:50.649142+00:00",
+      "aggiornato_il": "2026-12-20T09:51:31.841120+00:00",
       "dati_al": "2026-12-18",
       "righe": 20,
       "ok": true,
@@ -62,21 +62,21 @@
       "errore": null
     },
     "serie/6mesi.json": {
-      "aggiornato_il": "2026-12-20T09:33:41.986093+00:00",
+      "aggiornato_il": "2026-12-20T09:51:25.123153+00:00",
       "dati_al": "2026-12-18",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2026-12-20T09:33:42.527309+00:00",
+      "aggiornato_il": "2026-12-20T09:51:25.342072+00:00",
       "dati_al": "2026-12-18",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2026-12-20T09:26:01.224112+01:00",
+      "aggiornato_il": "2026-12-20T09:49:02.366065+01:00",
       "dati_al": "2026-12-18",
       "righe": 1272,
       "ok": true,

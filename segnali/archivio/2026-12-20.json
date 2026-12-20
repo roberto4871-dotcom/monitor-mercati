@@ -1,10 +1,10 @@
 {
   "aggiornato_al": "2026-12-20",
   "dati_al": "2026-12-18",
-  "generato_il": "2026-12-20T09:32:54.524654+00:00",
+  "generato_il": "2026-12-20T09:50:38.802041+00:00",
   "conteggio": {
     "BUY": 45,
-    "SELL": 64
+    "SELL": 65
   },
   "cambi_venerdi": [
     {
@@ -141,13 +141,6 @@
       "forza": null
     },
     {
-      "simbolo": "^BSESN",
-      "nome": "BSE Sensex",
-      "da": "BUY",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "399001.SZ",
       "nome": "SZSE Component",
       "da": "SELL",
@@ -155,15 +148,15 @@
       "forza": null
     },
     {
-      "simbolo": "BZ=F",
-      "nome": "Petrolio Brent",
-      "da": "SELL",
+      "simbolo": "^BSESN",
+      "nome": "BSE Sensex",
+      "da": "BUY",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "HG=F",
-      "nome": "Rame (Copper)",
+      "simbolo": "BZ=F",
+      "nome": "Petrolio Brent",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -176,16 +169,16 @@
       "forza": null
     },
     {
-      "simbolo": "TTE.PA",
-      "nome": "TotalEnergies",
-      "da": "SELL",
+      "simbolo": "AD.AS",
+      "nome": "Ahold Delhaize",
+      "da": "BUY",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "AD.AS",
-      "nome": "Ahold Delhaize",
-      "da": "BUY",
+      "simbolo": "TTE.PA",
+      "nome": "TotalEnergies",
+      "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
@@ -218,15 +211,15 @@
       "forza": null
     },
     {
-      "simbolo": "TUI1.DE",
-      "nome": "TUI",
+      "simbolo": "AMS.MC",
+      "nome": "Amadeus IT",
       "da": "BUY",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "AMS.MC",
-      "nome": "Amadeus IT",
+      "simbolo": "TUI1.DE",
+      "nome": "TUI",
       "da": "BUY",
       "a": "NEUTRO",
       "forza": null
@@ -239,6 +232,13 @@
       "forza": null
     },
     {
+      "simbolo": "ADYEN.AS",
+      "nome": "Adyen",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
       "simbolo": "SAP.DE",
       "nome": "SAP",
       "da": "SELL",
@@ -246,8 +246,8 @@
       "forza": null
     },
     {
-      "simbolo": "ADYEN.AS",
-      "nome": "Adyen",
+      "simbolo": "DIA.MI",
+      "nome": "DiaSorin",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -256,13 +256,6 @@
       "simbolo": "BZU.MI",
       "nome": "Buzzi",
       "da": "BUY",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
-      "simbolo": "DIA.MI",
-      "nome": "DiaSorin",
-      "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
@@ -281,13 +274,6 @@
       "forza": null
     },
     {
-      "simbolo": "PST.MI",
-      "nome": "Poste Italiane",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
       "simbolo": "PIRC.MI",
       "nome": "Pirelli & C.",
       "da": "SELL",
@@ -295,8 +281,8 @@
       "forza": null
     },
     {
-      "simbolo": "STM",
-      "nome": "STMicroelectronics",
+      "simbolo": "PST.MI",
+      "nome": "Poste Italiane",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -304,6 +290,13 @@
     {
       "simbolo": "TIT.MI",
       "nome": "Telecom Italia",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "STM",
+      "nome": "STMicroelectronics",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -337,15 +330,15 @@
       "forza": null
     },
     {
-      "simbolo": "INTC",
-      "nome": "Intel",
+      "simbolo": "QQQ",
+      "nome": "Invesco QQQ Trust",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "QQQ",
-      "nome": "Invesco QQQ Trust",
+      "simbolo": "INTC",
+      "nome": "Intel",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -400,15 +393,15 @@
       "forza": null
     },
     {
-      "simbolo": "IWDE.AS",
-      "nome": "iSh. MSCI World EUR Hdg",
+      "simbolo": "IJPE.AS",
+      "nome": "iSh. MSCI Japan EUR Hdg",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "IJPE.AS",
-      "nome": "iSh. MSCI Japan EUR Hdg",
+      "simbolo": "IWDE.AS",
+      "nome": "iSh. MSCI World EUR Hdg",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -428,15 +421,15 @@
       "forza": null
     },
     {
-      "simbolo": "BRNT.L",
-      "nome": "WisdomTree Brent Crude",
+      "simbolo": "COMO.PA",
+      "nome": "Amundi Bloom. Cmd Ex Agr",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "COMO.PA",
-      "nome": "Amundi Bloom. Cmd Ex Agr",
+      "simbolo": "BRNT.L",
+      "nome": "WisdomTree Brent Crude",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -470,15 +463,15 @@
       "forza": null
     },
     {
-      "simbolo": "INRG.L",
-      "nome": "iSh. Global Clean Energy",
+      "simbolo": "ECAR.AS",
+      "nome": "iSh. Electric Vehicles",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "ECAR.AS",
-      "nome": "iSh. Electric Vehicles",
+      "simbolo": "INRG.L",
+      "nome": "iSh. Global Clean Energy",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -491,8 +484,8 @@
       "forza": null
     },
     {
-      "simbolo": "BATT.AS",
-      "nome": "L&G Battery Value Chain",
+      "simbolo": "ROBO.AS",
+      "nome": "L&G Global Robo & Auto",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -505,22 +498,8 @@
       "forza": null
     },
     {
-      "simbolo": "ELCR.PA",
-      "nome": "Lyxor MSCI Future Mobility",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
-      "simbolo": "ROBO.AS",
-      "nome": "L&G Global Robo & Auto",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "forza": null
-    },
-    {
-      "simbolo": "NUCL.L",
-      "nome": "VanEck Uranium & Nuclear",
+      "simbolo": "BATT.AS",
+      "nome": "L&G Battery Value Chain",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -528,6 +507,13 @@
     {
       "simbolo": "SMH.MI",
       "nome": "VanEck Semiconductor",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
+      "simbolo": "ELCR.PA",
+      "nome": "Lyxor MSCI Future Mobility",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -547,15 +533,15 @@
       "forza": null
     },
     {
-      "simbolo": "ITWN.MI",
-      "nome": "iShares MSCI Taiwan",
+      "simbolo": "XMBR.DE",
+      "nome": "Xtrackers MSCI Brazil",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "XMBR.DE",
-      "nome": "Xtrackers MSCI Brazil",
+      "simbolo": "ITWN.MI",
+      "nome": "iShares MSCI Taiwan",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -575,6 +561,13 @@
       "forza": null
     },
     {
+      "simbolo": "CLN.SW",
+      "nome": "Clariant",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
       "simbolo": "ABBN.SW",
       "nome": "ABB",
       "da": "SELL",
@@ -582,8 +575,8 @@
       "forza": null
     },
     {
-      "simbolo": "CLN.SW",
-      "nome": "Clariant",
+      "simbolo": "NUCL.L",
+      "nome": "VanEck Uranium & Nuclear",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -3050,6 +3043,32 @@
       "segnale_venerdi_prec": "SELL"
     },
     {
+      "simbolo": "HG=F",
+      "nome": "Rame (Copper)",
+      "segnale": "SELL",
+      "prezzo": 5.383,
+      "data_prezzo": "2026-12-18",
+      "fonte_prezzo": "barra_giornaliera",
+      "fonte_storico": null,
+      "categoria": "MATERIA PRIMA",
+      "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#HG=F",
+      "var_1s": -0.11,
+      "var_1m": -0.38,
+      "var_3m": -16.17,
+      "dist_mm200": -9.5,
+      "trend": "Ribasso su tutti i periodi",
+      "azione": "Riduci",
+      "forza": "Medio",
+      "forza_punti": 29,
+      "avviso": "",
+      "data_segnale": "2026-11-17",
+      "segnale_dal": "2026-11-17",
+      "segnale_prec": "NEUTRO",
+      "sedute": 23,
+      "nuovo": false,
+      "segnale_venerdi_prec": "SELL"
+    },
+    {
       "simbolo": "GC=F",
       "nome": "Oro",
       "segnale": "SELL",
@@ -3079,16 +3098,16 @@
       "simbolo": "CL=F",
       "nome": "Petrolio WTI",
       "segnale": "SELL",
-      "prezzo": 80.69,
+      "prezzo": 81.25,
       "data_prezzo": "2026-12-18",
       "fonte_prezzo": "barra_giornaliera",
       "fonte_storico": null,
       "categoria": "MATERIA PRIMA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#CL=F",
-      "var_1s": 5.28,
-      "var_1m": -2.43,
-      "var_3m": -15.26,
-      "dist_mm200": -9.5,
+      "var_1s": 5.25,
+      "var_1m": -2.41,
+      "var_3m": -15.17,
+      "dist_mm200": -9.4,
       "trend": "↘ Pressione ribassista",
       "azione": "Riduci",
       "forza": "Debole",
@@ -3475,8 +3494,8 @@
       "fonte_storico": null,
       "categoria": "MATERIA PRIMA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#PL=F",
-      "var_1s": 2.52,
-      "var_1m": -2.9,
+      "var_1s": 2.55,
+      "var_1m": -2.97,
       "var_3m": -23.29,
       "dist_mm200": -21.7,
       "trend": "↘ Pressione ribassista",
@@ -3625,20 +3644,20 @@
       "simbolo": "SI=F",
       "nome": "Argento (Silver)",
       "segnale": "SELL",
-      "prezzo": 43.139,
+      "prezzo": 42.746,
       "data_prezzo": "2026-12-18",
       "fonte_prezzo": "barra_giornaliera",
       "fonte_storico": null,
       "categoria": "MATERIA PRIMA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#SI=F",
-      "var_1s": -0.35,
-      "var_1m": -4.13,
-      "var_3m": -34.46,
-      "dist_mm200": -32.4,
+      "var_1s": -1.26,
+      "var_1m": -5.13,
+      "var_3m": -35.06,
+      "dist_mm200": -33.0,
       "trend": "Ribasso in rallentamento",
       "azione": "Riduci",
       "forza": "Medio",
-      "forza_punti": 16,
+      "forza_punti": 15,
       "avviso": "",
       "data_segnale": "2026-10-14",
       "segnale_dal": "2026-10-14",
@@ -3755,16 +3774,16 @@
       "simbolo": "BTC-USD",
       "nome": "Bitcoin (USD)",
       "segnale": "SELL",
-      "prezzo": 46476.0391,
+      "prezzo": 46483.3398,
       "data_prezzo": "2026-12-20",
       "fonte_prezzo": "barra_giornaliera",
       "fonte_storico": null,
       "categoria": "VALUTA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#BTC-USD",
-      "var_1s": -2.33,
-      "var_1m": -22.49,
+      "var_1s": -2.32,
+      "var_1m": -22.48,
       "var_3m": -43.33,
-      "dist_mm200": -32.5,
+      "dist_mm200": -32.4,
       "trend": "Ribasso in rallentamento",
       "azione": "Riduci",
       "forza": "Medio",
