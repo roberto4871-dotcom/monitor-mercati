@@ -1,4 +1,26 @@
 {
- "aggiornato_il": "2026-12-20T01:17:24Z",
- "eventi": []
+ "aggiornato_il": "2026-12-20T08:52:17Z",
+ "eventi": [
+  {
+   "simbolo": "BZ=F",
+   "nome": "Petrolio Brent",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-20T08:52:17Z"
+  },
+  {
+   "simbolo": "HG=F",
+   "nome": "Rame (Copper)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-20T08:52:17Z"
+  }
+ ]
 }

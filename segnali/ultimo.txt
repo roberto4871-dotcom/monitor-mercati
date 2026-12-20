@@ -1,4 +1,4 @@
-aggiornato_al: 2026-12-19
+aggiornato_al: 2026-12-20
 conteggio: BUY 45, SELL 65
 simbolo | nome | segnale | data_segnale | nuovo | prezzo | data_prezzo | categoria | var_1s | var_1m | var_3m | dist_mm200 | trend | azione | forza | forza_punti | avviso
 ISPY.AS | L&G Cyber Security | BUY | 2026-11-30 | NO | 56.4900 | 2026-12-18 | ETF MEGATREND | 10.44 | 26.74 | 32.67 | 49.8 | Rialzo su tutti i periodi | Accumula | Forte | 100 | 
@@ -79,13 +79,13 @@ EL.PA | EssilorLuxottica | SELL | 2026-12-17 | SI | 157.4000 | 2026-12-18 | TITO
 ISP.MI | Intesa Sanpaolo | SELL | 2026-11-19 | NO | 5.6110 | 2026-12-18 | TITOLI IT BIG CAP | 0.04 | -7.21 | -16.65 | -7.4 | ↘ Pressione ribassista | Riduci | Debole | 30 | 
 ^KS11 | KOSPI (Corea) | SELL | 2026-12-18 | SI | 5150.4800 | 2026-12-18 | INDICE AZIONARIO | 1.70 | 0.25 | -23.33 | -20.6 | → Laterale | Riduci | Debole | 30 | 
 ETN | Eaton Corporation | SELL | 2026-12-03 | NO | 335.3400 | 2026-12-18 | INFRASTRUTTURA ENERGETICA AI | 4.67 | -0.89 | -22.99 | -14.6 | ↘ Pressione ribassista | Riduci | Debole | 30 | 
-HG=F | Rame (Copper) | SELL | 2026-11-17 | NO | 5.3830 | 2026-12-18 | MATERIA PRIMA | -0.11 | -0.22 | -16.18 | -9.5 | Ribasso su tutti i periodi | Riduci | Medio | 29 | 
 GC=F | Oro | SELL | 2026-12-04 | NO | 3677.8999 | 2026-12-18 | MATERIA PRIMA | -1.76 | -2.44 | -16.64 | -15.2 | Ribasso su tutti i periodi | Riduci | Medio | 28 | 
-CL=F | Petrolio WTI | SELL | 2026-12-07 | NO | 81.2500 | 2026-12-18 | MATERIA PRIMA | 5.25 | -2.41 | -15.17 | -9.4 | ↘ Pressione ribassista | Riduci | Debole | 28 | 
+CL=F | Petrolio WTI | SELL | 2026-12-07 | NO | 80.6900 | 2026-12-18 | MATERIA PRIMA | 5.28 | -2.43 | -15.26 | -9.5 | ↘ Pressione ribassista | Riduci | Debole | 28 | 
 ZC=F | Mais (Corn) | SELL | 2026-12-10 | NO | 441.2500 | 2026-12-18 | MATERIA PRIMA | -1.01 | -2.81 | -21.42 | -7.5 | Ribasso su tutti i periodi | Riduci | Medio | 28 | 
 INGA.AS | ING Groep | SELL | 2026-12-04 | NO | 26.3750 | 2026-12-18 | TITOLI EUROPA | -1.49 | -6.47 | -16.80 | -5.0 | Ribasso in rallentamento | Riduci | Medio | 28 | 
 URNU.L | Global X Uranium | SELL | 2026-10-07 | NO | 17.5680 | 2026-12-18 | ETF MEGATREND | 5.12 | 2.25 | -33.28 | -32.4 | → Laterale | Riduci | Debole | 28 | 
 ^BVSP | BOVESPA | SELL | 2026-12-08 | NO | 165061.0000 | 2026-12-18 | INDICE AZIONARIO | -0.07 | -1.48 | -11.25 | -7.9 | Ribasso in rallentamento | Riduci | Medio | 27 | 
+BZ=F | Petrolio Brent | SELL | 2026-12-07 | NO | 87.8000 | 2026-12-18 | MATERIA PRIMA | 3.57 | -4.51 | -12.50 | -8.8 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
 BAER.SW | Julius Baer | SELL | 2026-11-19 | NO | 61.5000 | 2026-12-18 | SVIZZERA | 2.57 | -9.56 | -14.25 | -9.2 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
 BABA | Alibaba Group | SELL | 2026-11-09 | NO | 83.6400 | 2026-12-18 | TITOLI USA | -4.10 | -0.87 | -27.74 | -27.0 | Ribasso su tutti i periodi | Riduci | Medio | 26 | 
 NVDA | Nvidia | SELL | 2026-10-30 | NO | 141.2200 | 2026-12-18 | TITOLI USA | 10.73 | -6.45 | -37.89 | -29.0 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
@@ -96,18 +96,18 @@ MSFT | Microsoft | SELL | 2026-12-03 | NO | 452.1500 | 2026-12-18 | TITOLI USA |
 PFE | Pfizer | SELL | 2026-12-15 | SI | 25.7900 | 2026-12-18 | TITOLI USA | -7.30 | -8.09 | -7.03 | -4.8 | Ribasso su tutti i periodi | Riduci | Medio | 25 | 
 ZW=F | Grano (Wheat) | SELL | 2026-10-20 | NO | 550.5000 | 2026-12-18 | MATERIA PRIMA | 2.95 | -3.42 | -24.25 | -12.5 | ↘ Pressione ribassista | Riduci | Debole | 24 | 
 ^STI | Straits Times (Singap.) | SELL | 2026-12-09 | NO | 4705.4302 | 2026-12-18 | INDICE AZIONARIO | -1.50 | -7.36 | -17.09 | -10.5 | Ribasso in rallentamento | Riduci | Medio | 23 | 
-PL=F | Platino | SELL | 2026-11-13 | NO | 1321.1000 | 2026-12-18 | MATERIA PRIMA | 2.55 | -2.87 | -23.26 | -21.6 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
+PL=F | Platino | SELL | 2026-11-13 | NO | 1320.6000 | 2026-12-18 | MATERIA PRIMA | 2.52 | -2.90 | -23.29 | -21.7 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
 BCHN.L | Invesco Global Blockchain | SELL | 2026-10-30 | NO | 137.7700 | 2026-12-18 | ETF MEGATREND | 3.66 | -3.45 | -32.10 | -19.4 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
 VACN.SW | VAT Group | SELL | 2026-10-30 | NO | 486.0000 | 2026-12-18 | SVIZZERA | 2.92 | -7.15 | -26.32 | -18.0 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
 OERL.SW | OC Oerlikon | SELL | 2026-12-10 | NO | 4.6450 | 2026-12-18 | SVIZZERA | -3.43 | -6.07 | -21.54 | 2.5 | Ribasso su tutti i periodi | Riduci | Debole | 21 | 
 ADBE | Adobe Systems | SELL | 2026-11-17 | NO | 205.0900 | 2026-12-18 | TITOLI USA | -1.35 | -9.33 | -17.81 | -15.2 | Ribasso in rallentamento | Riduci | Medio | 19 | 
 PHAG.AS | WisdomTree Phys. Silver | SELL | 2026-10-22 | NO | 36.1950 | 2026-12-18 | ETF COMM. MASTER | -0.66 | -2.18 | -30.91 | -28.1 | Ribasso su tutti i periodi | Riduci | Medio | 18 | 
-SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 42.7460 | 2026-12-18 | MATERIA PRIMA | -1.26 | -5.01 | -35.06 | -33.0 | Ribasso su tutti i periodi | Riduci | Medio | 15 | 
+SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 43.1390 | 2026-12-18 | MATERIA PRIMA | -0.35 | -4.13 | -34.46 | -32.4 | Ribasso in rallentamento | Riduci | Medio | 16 | 
 MONC.MI | Moncler | SELL | 2026-11-17 | NO | 35.6100 | 2026-12-18 | TITOLI IT BIG CAP | -5.04 | -13.57 | -18.72 | -26.0 | Ribasso su tutti i periodi | Riduci | Medio | 13 | 
 BANB.SW | Bachem | SELL | 2026-11-24 | NO | 64.6500 | 2026-12-18 | SVIZZERA | 4.95 | -18.88 | -22.57 | -12.0 | ↘ Pressione ribassista | Riduci | Debole | 10 | 
 EWY | iSh. MSCI Korea | SELL | 2026-12-10 | NO | 125.3800 | 2026-12-18 | ETF SINGLE COUNTRY | -11.95 | -8.30 | -33.72 | -23.8 | Ribasso su tutti i periodi | Riduci | Medio | 7 | 
 BC.MI | Brunello Cucinelli | SELL | 2026-12-15 | SI | 70.0000 | 2026-12-18 | TITOLI IT BIG CAP | -15.56 | -21.77 | -12.41 | -15.7 | Ribasso su tutti i periodi | Riduci | Medio | 6 | 
-BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 46868.8906 | 2026-12-19 | VALUTA | -1.51 | -20.99 | -42.41 | -32.0 | Ribasso in rallentamento | Riduci | Medio | 6 | 
+BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 46525.8203 | 2026-12-20 | VALUTA | -2.23 | -22.40 | -43.27 | -32.4 | Ribasso in rallentamento | Riduci | Medio | 6 | 
 CRM | Salesforce | SELL | 2026-11-16 | NO | 157.6600 | 2026-12-18 | TITOLI USA | -4.19 | -17.20 | -33.31 | -19.8 | Ribasso in rallentamento | Riduci | Medio | 5 | 
 KER.PA | Kering | SELL | 2026-09-01 | NO | 149.9600 | 2026-12-18 | TITOLI EUROPA | -10.48 | -16.37 | -35.36 | -35.7 | Ribasso su tutti i periodi | Riduci | Medio | 3 | 
 STLAM.MI | Stellantis | SELL | 2026-11-05 | NO | 2.6970 | 2026-12-18 | TITOLI IT BIG CAP | -13.20 | -16.82 | -36.04 | -45.8 | Ribasso su tutti i periodi | Riduci | Medio | 3 | 
