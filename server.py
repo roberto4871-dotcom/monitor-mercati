@@ -75,6 +75,106 @@ def _senza_weekend(df, simboli=None):
         return df
 
 
+# ── Brent: front month ICE ufficiale ────────────────────────────────────────────
+# Il continuo di Yahoo (BZ=F) puo' puntare a un contratto diverso dal front month ICE
+# (18/12/2026: ultima barra sul marzo, 87,80, mentre il febbraio ha fatto 90,01). Per i simboli
+# elencati si sostituiscono le barre dall'inizio del front month in poi con quelle del contratto
+# specifico (BZG27.NYM ecc.) e, per le date note, con il settlement ufficiale ICE.
+_FRONT_UFFICIALE = {'BZ=F'}
+# Settlement ufficiali ICE (fonte: Reuters «Brent futures settled at …»), hanno la precedenza su Yahoo.
+_SETTLEMENT_UFFICIALI = {
+    'BZ=F': {'2026-12-11': 84.77, '2026-12-18': 90.01},
+}
+_BRENT_COD_MESE = {1: 'F', 2: 'G', 3: 'H', 4: 'J', 5: 'K', 6: 'M', 7: 'N', 8: 'Q', 9: 'U', 10: 'V', 11: 'X', 12: 'Z'}
+_front_cache = {}
+
+
+def _ultimo_lavorativo(anno, mese):
+    import calendar as _c
+    d = datetime.date(anno, mese, _c.monthrange(anno, mese)[1])
+    while d.weekday() >= 5:
+        d -= datetime.timedelta(days=1)
+    return d
+
+
+def _brent_front(oggi):
+    """(ticker Yahoo del front month ICE, primo giorno in cui e' front month).
+    Il contratto del mese M scade l'ultimo giorno lavorativo del mese M-2."""
+    for k in range(1, 15):
+        mm = oggi.month + k
+        yy = oggi.year + (mm - 1) // 12
+        mm = (mm - 1) % 12 + 1
+        sm, sy = (mm - 2, yy) if mm > 2 else (mm + 10, yy - 1)
+        if _ultimo_lavorativo(sy, sm) >= oggi:
+            pm, py = (mm - 1, yy) if mm > 1 else (12, yy - 1)
+            pm2, py2 = (pm - 2, py) if pm > 2 else (pm + 10, py - 1)
+            inizio = _ultimo_lavorativo(py2, pm2) + datetime.timedelta(days=1)
+            return f'BZ{_BRENT_COD_MESE[mm]}{str(yy)[2:]}.NYM', inizio
+    return None, None
+
+
+def _applica_front(hist, contratto, inizio, ufficiali, contratto_hist):
+    """Pura (testabile): sostituisce Close dalle date >= inizio con quelle del contratto e poi con i
+    settlement ufficiali; aggiunge le barre mancanti. Ritorna un nuovo DataFrame."""
+    import pandas as pd
+    if hist is None or len(hist) == 0:
+        return hist
+    out = hist.copy()
+    tz = out.index.tz
+    giorni = {d.date().isoformat(): i for i, d in enumerate(out.index)}
+    nuove = []
+    if contratto_hist is not None and len(contratto_hist):
+        ch = contratto_hist.dropna(subset=['Close'])
+        for d, riga in ch.iterrows():
+            ds = d.date().isoformat()
+            if ds < inizio.isoformat():
+                continue
+            if ds in giorni:
+                i = giorni[ds]
+                out.iloc[i, out.columns.get_loc('Close')] = float(riga['Close'])
+                if 'Adj Close' in out.columns:
+                    out.iloc[i, out.columns.get_loc('Adj Close')] = float(riga['Close'])
+            elif ds > max(giorni):
+                nuove.append((ds, riga))
+    for ds, riga in nuove:
+        idx = pd.Timestamp(ds)
+        idx = idx.tz_localize(tz) if tz is not None else idx
+        r = {c: (float(riga[c]) if c in riga.index else float('nan')) for c in out.columns}
+        out.loc[idx] = pd.Series(r)
+    giorni = {d.date().isoformat(): i for i, d in enumerate(out.index)}
+    for ds, px in (ufficiali or {}).items():
+        if ds in giorni:
+            i = giorni[ds]
+            vecchio = float(out.iloc[i, out.columns.get_loc('Close')])
+            if vecchio and abs(px / vecchio - 1) < 0.03:      # tolleranza anti-errore di battitura
+                out.iloc[i, out.columns.get_loc('Close')] = px
+                if 'Adj Close' in out.columns:
+                    out.iloc[i, out.columns.get_loc('Adj Close')] = px
+    return out.sort_index()
+
+
+def _correggi_front_ufficiale(sym, hist):
+    """Corregge lo storico di sym (es. BZ=F) con il front month ICE; in caso di problemi
+    restituisce lo storico originale."""
+    try:
+        if hist is None or len(hist) == 0 or sym != 'BZ=F':
+            return hist
+        contratto, inizio = _brent_front(datetime.date.today())
+        if not contratto:
+            return hist
+        ent = _front_cache.get(contratto)
+        if ent is None or time.time() - ent[0] > 300:
+            ch = yf.Ticker(contratto).history(period='4mo', auto_adjust=False)
+            if ch is not None and len(ch):
+                _front_cache[contratto] = (time.time(), ch)
+                ent = _front_cache[contratto]
+        ch = ent[1] if ent else None
+        return _applica_front(hist, contratto, inizio, _SETTLEMENT_UFFICIALI.get(sym), ch)
+    except Exception as e:
+        print(f'  [front] correzione {sym} non applicata: {e}', flush=True)
+        return hist
+
+
 def _yf_limita(fn, sem, att, wait, tot):
     """Avvolge fn con un semaforo e le statistiche; riusabile nei test."""
     def _w(*a, **k):
@@ -91,19 +191,24 @@ def _yf_limita(fn, sem, att, wait, tot):
             except NameError:
                 pass
             res = fn(*a, **k)
-            try:
-                if att == 'hist_attive' and a and str(getattr(a[0], 'ticker', '')).startswith(_SIMBOLI_SENZA_WEEKEND):
-                    res = _senza_weekend(res)
-                elif att == 'dl_attivi' and any(str(s).startswith(_SIMBOLI_SENZA_WEEKEND) for s in
-                                                (a[0].split() if a and isinstance(a[0], str) else (a[0] if a and isinstance(a[0], (list, tuple)) else []))):
-                    res = _senza_weekend(res, simboli=True)
-            except Exception:
-                pass
-            return res
         finally:
             with _yf_stats_lock:
                 _yf_stats[att] -= 1
             sem.release()
+        # Correzioni dei dati: FUORI dal semaforo (possono fare altre chiamate a Yahoo)
+        try:
+            if att == 'hist_attive' and a:
+                _sym_h = str(getattr(a[0], 'ticker', ''))
+                if _sym_h.startswith(_SIMBOLI_SENZA_WEEKEND):
+                    res = _senza_weekend(res)
+                elif _sym_h in _FRONT_UFFICIALE:
+                    res = _correggi_front_ufficiale(_sym_h, res)
+            elif att == 'dl_attivi' and any(str(s).startswith(_SIMBOLI_SENZA_WEEKEND) for s in
+                                            (a[0].split() if a and isinstance(a[0], str) else (a[0] if a and isinstance(a[0], (list, tuple)) else []))):
+                res = _senza_weekend(res, simboli=True)
+        except Exception:
+            pass
+        return res
     _w._yf_limitata = True
     return _w
 
@@ -7717,9 +7822,21 @@ def _fetch_specchio_one(args):
         import math as _m, datetime as _dt
         today = _dt.date.today()
         tk    = yf.Ticker(sym)
+        # Brent: prezzo e timestamp live dal front month ICE (il continuo di Yahoo puo' essere sul mese dopo)
+        _tk_live = tk
+        if sym in _FRONT_UFFICIALE:
+            try:
+                _fc, _ = _brent_front(today)
+                if _fc:
+                    _tk_live = yf.Ticker(_fc)
+                    _fl = getattr(_tk_live.fast_info, 'last_price', None)
+                    if _fl is None or (isinstance(_fl, float) and _m.isnan(_fl)):
+                        _tk_live = tk
+            except Exception:
+                _tk_live = tk
 
         # 1. Prezzo attuale (fast_info = 1 chiamata veloce)
-        fi = tk.fast_info
+        fi = _tk_live.fast_info
         last_price = getattr(fi, 'last_price', None)
         if last_price is None or (isinstance(last_price, float) and _m.isnan(last_price)):
             return None
@@ -7735,7 +7852,7 @@ def _fetch_specchio_one(args):
         trade_date  = today.isoformat()
         _rmt_dt_utc = None   # datetime UTC dell'ultimo tick (per calcolo età)
         try:
-            info_d  = tk.info or {}
+            info_d  = _tk_live.info or {}
             rmt     = info_d.get('regularMarketTime')
             if rmt:
                 dt_utc      = _dt.datetime.fromtimestamp(rmt, tz=_dt.timezone.utc)
