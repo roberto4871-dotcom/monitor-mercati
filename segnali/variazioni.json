@@ -1,6 +1,17 @@
 {
- "aggiornato_il": "2026-12-20T08:52:17Z",
+ "aggiornato_il": "2026-12-20T09:33:55Z",
  "eventi": [
+  {
+   "simbolo": "BZ=F",
+   "nome": "Petrolio Brent",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-20T09:33:55Z"
+  },
   {
    "simbolo": "BZ=F",
    "nome": "Petrolio Brent",

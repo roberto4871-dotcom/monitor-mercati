@@ -1,10 +1,10 @@
 {
   "aggiornato_al": "2026-12-20",
   "dati_al": "2026-12-18",
-  "generato_il": "2026-12-20T08:50:48.998956+00:00",
+  "generato_il": "2026-12-20T09:32:54.524654+00:00",
   "conteggio": {
     "BUY": 45,
-    "SELL": 65
+    "SELL": 64
   },
   "cambi_venerdi": [
     {
@@ -141,6 +141,13 @@
       "forza": null
     },
     {
+      "simbolo": "^BSESN",
+      "nome": "BSE Sensex",
+      "da": "BUY",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
       "simbolo": "399001.SZ",
       "nome": "SZSE Component",
       "da": "SELL",
@@ -148,9 +155,9 @@
       "forza": null
     },
     {
-      "simbolo": "^BSESN",
-      "nome": "BSE Sensex",
-      "da": "BUY",
+      "simbolo": "BZ=F",
+      "nome": "Petrolio Brent",
+      "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
@@ -211,15 +218,15 @@
       "forza": null
     },
     {
-      "simbolo": "AMS.MC",
-      "nome": "Amadeus IT",
+      "simbolo": "TUI1.DE",
+      "nome": "TUI",
       "da": "BUY",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "TUI1.DE",
-      "nome": "TUI",
+      "simbolo": "AMS.MC",
+      "nome": "Amadeus IT",
       "da": "BUY",
       "a": "NEUTRO",
       "forza": null
@@ -232,15 +239,15 @@
       "forza": null
     },
     {
-      "simbolo": "ADYEN.AS",
-      "nome": "Adyen",
+      "simbolo": "SAP.DE",
+      "nome": "SAP",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "SAP.DE",
-      "nome": "SAP",
+      "simbolo": "ADYEN.AS",
+      "nome": "Adyen",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -274,15 +281,15 @@
       "forza": null
     },
     {
-      "simbolo": "PIRC.MI",
-      "nome": "Pirelli & C.",
+      "simbolo": "PST.MI",
+      "nome": "Poste Italiane",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "PST.MI",
-      "nome": "Poste Italiane",
+      "simbolo": "PIRC.MI",
+      "nome": "Pirelli & C.",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -393,15 +400,15 @@
       "forza": null
     },
     {
-      "simbolo": "IJPE.AS",
-      "nome": "iSh. MSCI Japan EUR Hdg",
+      "simbolo": "IWDE.AS",
+      "nome": "iSh. MSCI World EUR Hdg",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "IWDE.AS",
-      "nome": "iSh. MSCI World EUR Hdg",
+      "simbolo": "IJPE.AS",
+      "nome": "iSh. MSCI Japan EUR Hdg",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -421,15 +428,15 @@
       "forza": null
     },
     {
-      "simbolo": "COMO.PA",
-      "nome": "Amundi Bloom. Cmd Ex Agr",
+      "simbolo": "BRNT.L",
+      "nome": "WisdomTree Brent Crude",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "BRNT.L",
-      "nome": "WisdomTree Brent Crude",
+      "simbolo": "COMO.PA",
+      "nome": "Amundi Bloom. Cmd Ex Agr",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -442,15 +449,15 @@
       "forza": null
     },
     {
-      "simbolo": "GOAI.PA",
-      "nome": "Amundi Stx Glob AI",
+      "simbolo": "FSKY.L",
+      "nome": "First Trust Cloud Computing",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "FSKY.L",
-      "nome": "First Trust Cloud Computing",
+      "simbolo": "GOAI.PA",
+      "nome": "Amundi Stx Glob AI",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -463,15 +470,15 @@
       "forza": null
     },
     {
-      "simbolo": "ECAR.AS",
-      "nome": "iSh. Electric Vehicles",
+      "simbolo": "INRG.L",
+      "nome": "iSh. Global Clean Energy",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "INRG.L",
-      "nome": "iSh. Global Clean Energy",
+      "simbolo": "ECAR.AS",
+      "nome": "iSh. Electric Vehicles",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -512,15 +519,15 @@
       "forza": null
     },
     {
-      "simbolo": "SMH.MI",
-      "nome": "VanEck Semiconductor",
+      "simbolo": "NUCL.L",
+      "nome": "VanEck Uranium & Nuclear",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "NUCL.L",
-      "nome": "VanEck Uranium & Nuclear",
+      "simbolo": "SMH.MI",
+      "nome": "VanEck Semiconductor",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -568,15 +575,15 @@
       "forza": null
     },
     {
-      "simbolo": "CLN.SW",
-      "nome": "Clariant",
+      "simbolo": "ABBN.SW",
+      "nome": "ABB",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "ABBN.SW",
-      "nome": "ABB",
+      "simbolo": "CLN.SW",
+      "nome": "Clariant",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -708,15 +715,15 @@
       "forza": null
     },
     {
-      "simbolo": "ENR.DE",
-      "nome": "Siemens Energy",
+      "simbolo": "GEV",
+      "nome": "GE Vernova",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
     },
     {
-      "simbolo": "GEV",
-      "nome": "GE Vernova",
+      "simbolo": "ENR.DE",
+      "nome": "Siemens Energy",
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
@@ -3199,32 +3206,6 @@
       "segnale_venerdi_prec": "SELL"
     },
     {
-      "simbolo": "BZ=F",
-      "nome": "Petrolio Brent",
-      "segnale": "SELL",
-      "prezzo": 87.8,
-      "data_prezzo": "2026-12-18",
-      "fonte_prezzo": "barra_giornaliera",
-      "fonte_storico": null,
-      "categoria": "MATERIA PRIMA",
-      "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#BZ=F",
-      "var_1s": 3.57,
-      "var_1m": -4.51,
-      "var_3m": -12.5,
-      "dist_mm200": -8.8,
-      "trend": "↘ Pressione ribassista",
-      "azione": "Riduci",
-      "forza": "Debole",
-      "forza_punti": 27,
-      "avviso": "",
-      "data_segnale": "2026-12-07",
-      "segnale_dal": "2026-12-07",
-      "segnale_prec": "NEUTRO",
-      "sedute": 10,
-      "nuovo": false,
-      "segnale_venerdi_prec": "SELL"
-    },
-    {
       "simbolo": "BAER.SW",
       "nome": "Julius Baer",
       "segnale": "SELL",
@@ -3774,16 +3755,16 @@
       "simbolo": "BTC-USD",
       "nome": "Bitcoin (USD)",
       "segnale": "SELL",
-      "prezzo": 46525.8203,
+      "prezzo": 46476.0391,
       "data_prezzo": "2026-12-20",
       "fonte_prezzo": "barra_giornaliera",
       "fonte_storico": null,
       "categoria": "VALUTA",
       "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#BTC-USD",
-      "var_1s": -2.23,
-      "var_1m": -22.4,
-      "var_3m": -43.27,
-      "dist_mm200": -32.4,
+      "var_1s": -2.33,
+      "var_1m": -22.49,
+      "var_3m": -43.33,
+      "dist_mm200": -32.5,
       "trend": "Ribasso in rallentamento",
       "azione": "Riduci",
       "forza": "Medio",
@@ -4223,6 +4204,14 @@
     {
       "simbolo": "NUCL.L",
       "nome": "VanEck Uranium & Nuclear",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-18",
+      "forza": null
+    },
+    {
+      "simbolo": "BZ=F",
+      "nome": "Petrolio Brent",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-18",
