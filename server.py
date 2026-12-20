@@ -2457,8 +2457,10 @@ def fetch_monthly(symbol):
     except Exception as e:
         result = {'error': str(e)}
 
+    # Gli errori (Yahoo momentaneamente lento o vuoto) restano in cache solo 20 secondi
+    _ts = time.time() - (MONTHLY_TTL - 20 if 'error' in result else 0)
     with _monthly_lock:
-        _monthly_cache[symbol] = {'data': result, 'ts': time.time()}
+        _monthly_cache[symbol] = {'data': result, 'ts': _ts}
     return result
 
 
@@ -2517,8 +2519,10 @@ def fetch_weekly(symbol):
     except Exception as e:
         result = {'error': str(e)}
 
+    # Gli errori (Yahoo momentaneamente lento o vuoto) restano in cache solo 20 secondi
+    _ts = time.time() - (WEEKLY_TTL - 20 if 'error' in result else 0)
     with _weekly_lock:
-        _weekly_cache[symbol] = {'data': result, 'ts': time.time()}
+        _weekly_cache[symbol] = {'data': result, 'ts': _ts}
     return result
 
 
