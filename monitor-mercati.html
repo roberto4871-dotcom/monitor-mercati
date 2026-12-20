@@ -5564,7 +5564,7 @@ async function loadEtfTab(force = false) {
   const parseRaw = raw => Object.entries(raw).map(([sym, d]) => {
     if (!d || !d.closes || d.closes.length < 5) return null;
     // Filtra pairs validi (closes e timestamps allineati)
-    const pairs = (d.timestamps||[]).map((t,i) => [t, d.closes[i]]).filter(([t,c]) => c != null && c > 0);
+    const pairs = (d.timestamp||d.timestamps||[]).map((t,i) => [t, d.closes[i]]).filter(([t,c]) => c != null && c > 0);
     if (pairs.length < 5) return null;
     const cl = pairs.map(p => p[1]);
     const ts = pairs.map(p => p[0]);
@@ -5579,7 +5579,7 @@ async function loadEtfTab(force = false) {
     // Se non trovato (tutti i ts < yrStart), usa il primo disponibile
     if (ytdRef == null && cl.length > 0) ytdRef = cl[0];
     if (ytdRef) ytd = Math.round((last/ytdRef-1)*10000)/100;
-    return { symbol:sym, price:last, currency:d.currency||'', change1d:chg(1), change1w:chg(5), change1m:chg(21), changeYTD:ytd, change1y:chg(252) };
+    return { symbol:sym, price:last, currency:d.currency||(d.meta&&d.meta.currency)||'', change1d:chg(1), change1w:chg(5), change1m:chg(21), changeYTD:ytd, change1y:chg(252) };
   }).filter(Boolean);
   try {
     const raws = await Promise.all(chunks.map(ch =>
@@ -5587,6 +5587,7 @@ async function loadEtfTab(force = false) {
     ));
     _etfData = raws.flatMap(parseRaw);
   } catch(e) { _etfData = []; }
+  if (!_etfData.length) _etfLoaded = false;   // nessun dato: al prossimo ingresso nella scheda riprova
 
   document.getElementById('etf-loading').style.display = 'none';
   document.getElementById('etf-table-wrap').style.display = 'block';
