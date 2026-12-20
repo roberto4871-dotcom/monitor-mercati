@@ -47,6 +47,34 @@ _yf_stats = {'hist_attive': 0, 'hist_in_attesa': 0, 'hist_totali': 0,
 _yf_stats_lock = threading.Lock()
 
 
+# Indici che Yahoo pubblica anche con una barra nel weekend (copia della chiusura del venerdi'):
+# le barre di sabato/domenica vanno scartate, altrimenti il dato risulta "di domenica".
+_SIMBOLI_SENZA_WEEKEND = ('^768692-',)
+
+
+def _senza_weekend(df, simboli=None):
+    """Toglie le barre di sabato/domenica da uno storico (o, in un download multiplo, le azzera per i
+    soli simboli elencati in _SIMBOLI_SENZA_WEEKEND). Non tocca cripto, cambi e altri strumenti."""
+    try:
+        if df is None or len(df) == 0 or not hasattr(df, 'index'):
+            return df
+        we = [d.weekday() >= 5 for d in df.index]
+        if not any(we):
+            return df
+        if simboli is not None:           # download multiplo: colonne MultiIndex
+            import pandas as _pd
+            if not isinstance(df.columns, _pd.MultiIndex):
+                return df
+            df = df.copy()
+            for ci, col in enumerate(df.columns):
+                if any(str(x).startswith(_SIMBOLI_SENZA_WEEKEND) for x in col):
+                    df.iloc[[i for i, w in enumerate(we) if w], ci] = float('nan')
+            return df
+        return df[[not w for w in we]]
+    except Exception:
+        return df
+
+
 def _yf_limita(fn, sem, att, wait, tot):
     """Avvolge fn con un semaforo e le statistiche; riusabile nei test."""
     def _w(*a, **k):
@@ -62,7 +90,16 @@ def _yf_limita(fn, sem, att, wait, tot):
                 _yf_wait_cooldown()
             except NameError:
                 pass
-            return fn(*a, **k)
+            res = fn(*a, **k)
+            try:
+                if att == 'hist_attive' and a and str(getattr(a[0], 'ticker', '')).startswith(_SIMBOLI_SENZA_WEEKEND):
+                    res = _senza_weekend(res)
+                elif att == 'dl_attivi' and any(str(s).startswith(_SIMBOLI_SENZA_WEEKEND) for s in
+                                                (a[0].split() if a and isinstance(a[0], str) else (a[0] if a and isinstance(a[0], (list, tuple)) else []))):
+                    res = _senza_weekend(res, simboli=True)
+            except Exception:
+                pass
+            return res
         finally:
             with _yf_stats_lock:
                 _yf_stats[att] -= 1
@@ -2384,6 +2421,26 @@ _mkt_hist        = {}   # {'vix': {date_str: float}, 'sp500': {date_str: float}}
 _mkt_hist_lock   = _threading.Lock()
 _mkt_hist_date   = None
 
+def _ultimo_giorno_borsa(d=None):
+    """Ultimo giorno di Borsa (lun-ven) fino a d (default oggi): nel weekend e' il venerdi'.
+    Serve per i campi «dati al»: i dati non sono mai «di sabato o domenica»."""
+    d = d or datetime.date.today()
+    while d.weekday() >= 5:
+        d -= datetime.timedelta(days=1)
+    return d
+
+
+def _venerdi_riferimento(data_ref):
+    """Venerdi' di riferimento per le variazioni della settimana: il venerdi' PRECEDENTE alla
+    settimana dell'ultima seduta. Se data_ref cade nel weekend si parte dal venerdi' che ha
+    chiuso la settimana (es. domenica 20/12 -> ultima seduta ven 18/12 -> riferimento ven 11/12),
+    cosi' la variazione e' venerdi' contro venerdi' anche con il file generato nel fine settimana."""
+    d = data_ref
+    while d.weekday() >= 5:
+        d -= datetime.timedelta(days=1)
+    return d - datetime.timedelta(days=((d.weekday() - 4) % 7) or 7)
+
+
 def _prev_friday_str():
     """ISO date of the Friday ending the PREVIOUS calendar week."""
     today = datetime.date.today()
@@ -3027,7 +3084,7 @@ _AUTO_SYMBOLS_PLACEHOLDER = [
     ('^RUT','INDICE AZIONARIO','Russell 2000'),
     ('^KS11','INDICE AZIONARIO','KOSPI (Corea)'),
     ('^AEX','INDICE AZIONARIO','AEX Amsterdam'),
-    ('MERV.BA','INDICE AZIONARIO','Merval (Argentina)'),
+    ('^768692-ARS-STRD','INDICE AZIONARIO','MSCI Merval (Argentina)'),
     ('^STI','INDICE AZIONARIO','Straits Times (Singap.)'),
     ('^GSPTSE','INDICE AZIONARIO','TSX Composite (Canada)'),
     ('^JKSE','INDICE AZIONARIO','Jakarta Composite'),
@@ -3174,9 +3231,17 @@ _ROLL_BASIS_TABLE = {
     'ZC=F': [
         ('2026-12-14', 20.25),    # 13/12: Yahoo ZC=F già su ZCH27 dal 14/12 (445,75); spread +20,25
     ],
-    # CL=F: LTD 21/12/2026; switch_date attesa 22/12. Misurare spread CLF27-CLG27 il 21/12 e aggiungere:
-    # 'CL=F': [('2026-12-22', <basis>)],   # 21/12: CLF27=???, CLG27=??? → diff ???
+    # CL=F: LTD 21/12/2026, switch attesa 22/12. Basis PROVVISORIO dai settlement del 18/12
+    # (CLF27=81,25, CLG27=80,69 → −0,56): e' elencato in _ROLL_PROVVISORI, quindi dal 22/12 il
+    # rilevamento automatico lo sostituisce con la misura sul settlement del 21/12 (roll_basis.json).
+    # Finche' lo switch e' nel futuro la voce non viene applicata (vedi _get_effective_roll_entries).
+    'CL=F': [
+        ('2026-12-22', -0.56),
+    ],
 }
+
+# Voci della tabella fissa che sono stime: il rilevamento automatico le sostituisce con la misura vera.
+_ROLL_PROVVISORI = {('CL=F', '2026-12-22')}
 
 # Calendario prossime scadenze futures (aggiornare man mano che si aggiungono righe a _ROLL_BASIS_TABLE)
 # switch_date = prima seduta Yahoo con il contratto nuovo; label = LTD nel formato «SYM GG/MM/AAAA»
@@ -3217,15 +3282,29 @@ def _load_roll_basis_file():
 _load_roll_basis_file()
 
 
-def _get_effective_roll_entries(sym):
-    """Voci di rollover combinate: tabella fissa + file dinamico (dati-segnali)."""
-    seen = set()
-    result = []
-    for _sw, _bas in sorted(list(_ROLL_BASIS_TABLE.get(sym, [])) + list(_roll_basis_file.get(sym, []))):
-        if _sw not in seen:
-            seen.add(_sw)
-            result.append((_sw, _bas))
-    return result
+def _get_effective_roll_entries(sym, oggi=None):
+    """Voci di rollover combinate: tabella fissa + file dinamico (dati-segnali).
+    - una voce con switch_date nel futuro NON si applica (Yahoo mostra ancora il contratto vecchio:
+      correggere lo storico prima dello switch sfalserebbe i prezzi di oggi);
+    - a parita' di switch_date la misura del file dinamico vince sulla tabella fissa."""
+    oggi_s = (oggi or datetime.date.today()).isoformat()
+    per_data = {}
+    for _sw, _bas in _ROLL_BASIS_TABLE.get(sym, []):
+        per_data[_sw] = _bas
+    for _sw, _bas in _roll_basis_file.get(sym, []):
+        per_data[_sw] = _bas
+    return [(_sw, per_data[_sw]) for _sw in sorted(per_data) if _sw <= oggi_s]
+
+
+def _roll_registrato(sym, switch_date_str, definitivo=False):
+    """True se lo switch ha una voce (tabella fissa o file dinamico, anche se nel futuro).
+    definitivo=True: solo voci misurate (file) o fisse non provvisorie."""
+    if any(d == switch_date_str for d, _ in _roll_basis_file.get(sym, [])):
+        return True
+    in_tab = any(d == switch_date_str for d, _ in _ROLL_BASIS_TABLE.get(sym, []))
+    if definitivo:
+        return in_tab and (sym, switch_date_str) not in _ROLL_PROVVISORI
+    return in_tab
 
 
 def _auto_detect_roll_basis(sym, switch_date_str, label):
@@ -3326,7 +3405,7 @@ def _handle_roll_detect():
             days_since  = (today - switch_date).days
             # Rileva solo se il switch è avvenuto negli ultimi 3 giorni di calendario
             if 0 <= days_since <= 3:
-                in_eff = any(d == switch_date_str for d, _ in _get_effective_roll_entries(sym))
+                in_eff = _roll_registrato(sym, switch_date_str, definitivo=True)
                 if not in_eff:
                     basis, meta, err = _auto_detect_roll_basis(sym, switch_date_str, label)
                     if basis is not None:
@@ -3334,6 +3413,12 @@ def _handle_roll_detect():
                         detected[sym] = [switch_date_str, basis, meta or {}]
                     else:
                         errors[sym] = err or 'errore sconosciuto'
+
+    # Usa subito la misura appena fatta (il file su dati-segnali viene riletto solo al riavvio)
+    for _sym, _e in detected.items():
+        _lst = [x for x in _roll_basis_file.get(_sym, []) if x[0] != _e[0]]
+        _lst.append((_e[0], float(_e[1])))
+        _roll_basis_file[_sym] = sorted(_lst)
 
     return {'detected': detected, 'errors': errors}
 
@@ -3346,7 +3431,7 @@ def _roll_warnings():
         for switch_date_str, label in entries:
             switch_date = datetime.date.fromisoformat(switch_date_str)
             if abs((switch_date - today).days) <= 5:
-                in_eff = any(d == switch_date_str for d, _ in _get_effective_roll_entries(sym))
+                in_eff = _roll_registrato(sym, switch_date_str)
                 if not in_eff:
                     missing.append(label)
     return missing
@@ -3488,7 +3573,7 @@ def _fill_nan_close_from_quote(tk, hist, now_ts=None):
 # vero con il rapporto dei prezzi nel punto di giunzione. E' un'approssimazione, per questo il
 # segnale porta il campo fonte_storico (es. "proxy GC=F"). Si disattiva da solo quando lo
 # storico vero supera _PROXY_BARRE_MIN barre.
-# MERV.BA non c'e': l'unico proxy possibile (^MERV) su Yahoo ha 1 barra (ferma al 16/10), inutile.
+# (MERV.BA su Yahoo e' un titolo, Galicia Asset Management, NON l'indice; ^MERV e' fermo al 16/10/2026)
 _PROXY_STORICO = {'PHAU.AS': 'GC=F'}
 _PROXY_BARRE_MIN = 260
 
@@ -5202,7 +5287,7 @@ def _handle_mercato_api():
         regime_txt = '—'
 
     result = {
-        'data': today.isoformat(),
+        'data': (vix_date or _ultimo_giorno_borsa(today).isoformat()),   # ultimo giorno di Borsa, mai sabato/domenica
         'vix': {
             'livello':       vix_level,
             'data':          vix_date,
@@ -6099,7 +6184,7 @@ def _compute_titoli_dividendi():
 
     result = {
         'generato_il': gen_il,
-        'dati_al':     str(today),
+        'dati_al':     str(_ultimo_giorno_borsa(today)),
         'n':           len(titoli_out),
         'avvisi':      avvisi if avvisi else None,
         'titoli':      titoli_out,
@@ -7542,16 +7627,17 @@ _BOND_HIST_SEED = {
     #   Banque de France (FR10Y), TradingView Dec 29 (IT2Y/5Y/30Y), ECB AAA YC (DE2Y)
     # Nov 30 2026 & Dec 11 2026: ANSA (IT10Y/DE10Y/spread), Tradeweb (FR10Y),
     #   btpanalisi.it + ECB YC (IT2Y/5Y/30Y/DE2Y), Advisor Perspectives (US Treasury Dec 11)
+    # 18/12/2026: ultimi valori CNBC (18:00) / Yahoo ^TNX dello Specchio del 18/12: riferimento per la settimana dal 21/12
     # 17/12/2026: chiusure ufficiali MTS/ANSA verificate (IT10Y=4.20%, DE10Y=3.19%, spread=100.8pb)
-    'IT10Y-IT': {'2025-12-30': 3.52, '2026-11-30': 4.26, '2026-12-11': 4.13, '2026-12-17': 4.20},
-    'IT2Y-IT':  {'2025-12-30': 2.30, '2026-11-30': 3.32, '2026-12-11': 3.19, '2026-12-17': 3.44},
-    'IT5Y-IT':  {'2025-12-30': 2.89, '2026-11-30': 3.74, '2026-12-11': 3.61, '2026-12-17': 3.74},
-    'IT30Y-IT': {'2025-12-30': 4.42, '2026-11-30': 4.88, '2026-12-11': 4.75, '2026-12-17': 4.89},
-    'DE10Y-DE': {'2025-12-30': 2.86, '2026-11-30': 3.25, '2026-12-11': 3.12, '2026-12-17': 3.19},
-    'DE2Y-DE':  {'2025-12-30': 2.05, '2026-11-30': 2.97, '2026-12-11': 2.88, '2026-12-17': 3.08},
-    'FR10Y-FR': {'2025-12-30': 3.57, '2026-11-30': 4.64, '2026-12-11': 4.41, '2026-12-17': 4.53},
+    'IT10Y-IT': {'2025-12-30': 3.52, '2026-11-30': 4.26, '2026-12-11': 4.13, '2026-12-17': 4.20, '2026-12-18': 4.1907},
+    'IT2Y-IT':  {'2025-12-30': 2.30, '2026-11-30': 3.32, '2026-12-11': 3.19, '2026-12-17': 3.44, '2026-12-18': 3.2921},
+    'IT5Y-IT':  {'2025-12-30': 2.89, '2026-11-30': 3.74, '2026-12-11': 3.61, '2026-12-17': 3.74, '2026-12-18': 3.6894},
+    'IT30Y-IT': {'2025-12-30': 4.42, '2026-11-30': 4.88, '2026-12-11': 4.75, '2026-12-17': 4.89, '2026-12-18': 4.8977},
+    'DE10Y-DE': {'2025-12-30': 2.86, '2026-11-30': 3.25, '2026-12-11': 3.12, '2026-12-17': 3.19, '2026-12-18': 3.1737},
+    'DE2Y-DE':  {'2025-12-30': 2.05, '2026-11-30': 2.97, '2026-12-11': 2.88, '2026-12-17': 3.08, '2026-12-18': 3.0493},
+    'FR10Y-FR': {'2025-12-30': 3.57, '2026-11-30': 4.64, '2026-12-11': 4.41, '2026-12-17': 4.53, '2026-12-18': 4.5172},
     # US Treasury ^TNX (from yfinance / Briefing.com / Advisor Perspectives)
-    'TNX':      {'2025-12-30': 4.13, '2026-11-30': 4.93, '2026-12-11': 4.88},
+    'TNX':      {'2025-12-30': 4.13, '2026-11-30': 4.93, '2026-12-11': 4.88, '2026-12-18': 4.979},
 }
 # Prime the history with all seeds
 for _bsym, _dates in _BOND_HIST_SEED.items():
@@ -7765,9 +7851,15 @@ def _fetch_specchio_one(args):
 
         # 4. Date di riferimento
         yr_start      = _dt.date(today.year - 1, 12, 31)   # 31 dic anno precedente
-        wd            = today.weekday()                      # 0=lun
-        days_to_fri   = (wd + 3) % 7 or 7                  # lun=3 … ven=7
-        last_friday   = today - _dt.timedelta(days=days_to_fri)
+        # Venerdi' di riferimento: venerdi' contro venerdi' precedente anche nel weekend.
+        # Si parte dalla data dell'ultimo dato (non da oggi) tranne che per le cripto (24/7).
+        _ref_day = today
+        if exchange != 'crypto':
+            try:
+                _ref_day = min(today, _dt.date.fromisoformat(trade_date))
+            except Exception:
+                pass
+        last_friday   = _venerdi_riferimento(_ref_day)
         prev_month_end = today.replace(day=1) - _dt.timedelta(days=1)
 
         yr_p    = _spx_bisect(dates_all, closes_raw,  yr_start.isoformat())  # raw: no rollover adj per YTD
@@ -8128,9 +8220,11 @@ def _handle_specchio_api(_force=False):
         _snap_vo = _snap_var_oggi(cur_yld, cnbc_sym)
         var_oggi = _snap_vo if _snap_vo is not None else (round(float(chg) * 100, 1) if chg is not None else None)
         today_dt      = _today_obj
-        wd            = today_dt.weekday()
-        days_back_fri = (wd - 4) % 7 or 7
-        last_fri_str  = (today_dt - datetime.timedelta(days=days_back_fri)).isoformat()
+        try:
+            _ref_bond = min(_today_obj, datetime.date.fromisoformat(_bond_data_dato))
+        except Exception:
+            _ref_bond = _today_obj
+        last_fri_str  = _venerdi_riferimento(_ref_bond).isoformat()
         last_mend_str = (today_dt.replace(day=1) - datetime.timedelta(days=1)).isoformat()
         ytd_ref_str   = '2025-12-30'
         ref_fri  = _bond_hist_lookup(cnbc_sym, last_fri_str)
@@ -8373,7 +8467,15 @@ def _handle_specchio_api(_force=False):
             ytd_ref_str   = '2025-12-30'
             _tnx_ytd  = _tnx_seed.get(ytd_ref_str)
             _tnx_mend = _tnx_seed.get('2026-11-30')
-            _tnx_fri  = _tnx_seed.get('2026-12-11')
+            _tnx_fri  = None
+            try:
+                _rf = _venerdi_riferimento(min(_today_obj2, datetime.date.fromisoformat(r.get('data_dato'))))
+                for _back in range(0, 5):   # cerca il venerdi' (o il giorno utile precedente)
+                    _k = (_rf - datetime.timedelta(days=_back)).isoformat()
+                    if _k in _tnx_seed:
+                        _tnx_fri = _tnx_seed[_k]; break
+            except Exception:
+                pass
             r['ref_ytd']  = _tnx_ytd
             r['ref_mese'] = _tnx_mend
             r['ref_fri']  = _tnx_fri

@@ -155,7 +155,15 @@ jobs:
               return s + f'+0{off_h}:00'
 
           def _date_only(s):
-              return str(s)[:10] if s else s
+              # «dati al»: ultimo giorno di Borsa (sabato/domenica -> venerdi')
+              if not s: return s
+              s = str(s)[:10]
+              try:
+                  d = datetime.date.fromisoformat(s)
+                  while d.weekday() >= 5: d -= datetime.timedelta(days=1)
+                  return d.isoformat()
+              except ValueError:
+                  return s
 
           with open('/tmp/azioni.json') as f:
               az = json.load(f)

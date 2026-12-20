@@ -420,9 +420,15 @@ jobs:
           # Specchio: salva solo se completo; se incompleto mantiene il precedente
           python3 "$GITHUB_WORKSPACE/codice/.github/scripts/valida_specchio.py"
 
+          # dati_al nei file che non lo hanno (snapshot, trend, mercato, rendimenti, 6mesi, nomi, bond):
+          # ultimo giorno di Borsa, mai sabato/domenica
+          python3 "$GITHUB_WORKSPACE/codice/.github/scripts/dati_al.py" inietta /tmp/repo-dati
+
           # Genera stato.json
           python3 - <<'PYEOF'
-          import json, datetime, os
+          import json, datetime, os, sys
+          sys.path.insert(0, os.path.join(os.environ['GITHUB_WORKSPACE'], 'codice', '.github', 'scripts'))
+          from dati_al import ultimo_giorno_borsa
 
           REPO = '/tmp/repo-dati'
 
@@ -470,6 +476,10 @@ jobs:
                   dti_raw = (d.get('dati_al') or d.get('data') or
                              d.get('aggiornato_al', '') or d.get('generato_il', ''))
                   dti = _date_only(dti_raw)
+                  try:    # «dati al» e' sempre un giorno di Borsa: sabato/domenica -> venerdi'
+                      dti = ultimo_giorno_borsa(datetime.date.fromisoformat(dti)).isoformat()
+                  except Exception:
+                      pass
                   agi_raw = d.get('aggiornato_al') or d.get('generato_il', '')
                   agi = _add_tz(agi_raw) if agi_raw else None
                   return {'aggiornato_il': agi, 'dati_al': dti, 'righe': _righe(d), 'ok': True, 'errore': None}
