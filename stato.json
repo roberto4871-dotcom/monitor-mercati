@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-19T19:22:46+01:00",
+  "generato_il": "2026-12-20T02:17:24+01:00",
   "ok": false,
   "rollover_mancante": [
     "CL=F 21/12/2026"
@@ -15,28 +15,28 @@
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2026-12-19T18:22:27.468787+00:00",
-      "dati_al": "2026-12-19",
+      "aggiornato_il": "2026-12-20T01:17:08.940977+00:00",
+      "dati_al": "2026-12-20",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2026-12-19T18:22:21.514244+00:00",
-      "dati_al": "2026-12-19",
+      "aggiornato_il": "2026-12-20T01:17:07.593807+00:00",
+      "dati_al": "2026-12-20",
       "righe": 7,
       "ok": true,
       "errore": null
     },
     "segnali/mercato.json": {
       "aggiornato_il": null,
-      "dati_al": "2026-12-19",
+      "dati_al": "2026-12-20",
       "righe": 1,
       "ok": true,
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2026-12-19T18:22:28.614845+00:00",
+      "aggiornato_il": "2026-12-20T00:43:11.578493+00:00",
       "dati_al": "2026-12-18",
       "righe": 1,
       "ok": true,
@@ -50,8 +50,8 @@
       "errore": null
     },
     "portafogli/rendimenti.json": {
-      "aggiornato_il": "2026-12-19T18:22:43.586138+00:00",
-      "dati_al": "2026-12-19",
+      "aggiornato_il": "2026-12-20T01:17:21.973026+00:00",
+      "dati_al": "2026-12-20",
       "righe": 20,
       "ok": true,
       "errore": null
@@ -64,22 +64,22 @@
       "errore": null
     },
     "serie/6mesi.json": {
-      "aggiornato_il": "2026-12-19T18:22:35.771236+00:00",
-      "dati_al": "2026-12-19",
+      "aggiornato_il": "2026-12-20T01:17:14.958180+00:00",
+      "dati_al": "2026-12-20",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2026-12-19T18:22:36.133525+00:00",
-      "dati_al": "2026-12-19",
+      "aggiornato_il": "2026-12-20T01:17:15.162693+00:00",
+      "dati_al": "2026-12-20",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2026-12-19T18:22:02.186563+01:00",
-      "dati_al": "2026-12-19",
+      "aggiornato_il": "2026-12-20T01:09:15.966811+01:00",
+      "dati_al": "2026-12-20",
       "righe": 1272,
       "ok": true,
       "errore": null
@@ -94,8 +94,7 @@
   },
   "mancanti": {
     "segnali/ultimo.json": [
-      "MERV.BA",
-      "PHAU.AS"
+      "MERV.BA"
     ],
     "storico/etf.json": []
   }
