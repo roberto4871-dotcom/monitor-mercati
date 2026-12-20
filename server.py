@@ -502,7 +502,7 @@ _macro_live_cache = None; _macro_live_ts = 0.0; MACRO_LIVE_TTL = 7200   # 2h (er
 
 def fetch_symbol(symbol, period='3mo', interval='1d'):
     cache_key = f'{symbol}|{period}|{interval}'
-    ttl = CACHE_TTL if period in ('3mo', '6mo', '1mo', '1y') else CACHE_TTL_LONG
+    ttl = CACHE_TTL if period in ('3mo', '6mo', '1mo') else CACHE_TTL_LONG
 
     with _cache_lock:
         cached = _cache.get(cache_key)
@@ -588,7 +588,7 @@ def fetch_batch_bulk(symbols, period='3mo', interval='1d'):
     """Scarica tutti i simboli con una sola chiamata yf.download() — molto più veloce."""
     results = {}
     to_fetch = []
-    ttl = CACHE_TTL if period in ('3mo', '6mo', '1mo', '1y') else CACHE_TTL_LONG
+    ttl = CACHE_TTL if period in ('3mo', '6mo', '1mo') else CACHE_TTL_LONG
 
     with _cache_lock:
         for sym in symbols:
