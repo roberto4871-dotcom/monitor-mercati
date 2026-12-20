@@ -6530,21 +6530,11 @@ function drawModalChart(pairs, period, dailyMA) {
     chart.priceScale('right').applyOptions({ scaleMargins:{top:0.05, bottom:0.22} });
   }
 
-  // MA 20 (oro)
-  if (pairs.length >= 20) {
-    const ma20 = chart.addLineSeries({
-      color:'#ffd700', lineWidth:1,
-      priceLineVisible:false, lastValueVisible:true,
-      crosshairMarkerVisible:false, title:'MA20',
-    });
-    ma20.setData(calcSMA(pairs, 20));
-  }
-
-  // MA 50 (azzurro) e MA 200 (arancio): medie a GIORNI, calcolate sullo storico giornaliero
+  // MA 50 (azzurro) e MA 300 (arancio): medie a GIORNI, calcolate sullo storico giornaliero
   // e mostrate solo nel periodo del grafico (se manca il giornaliero, si ricade sulle barre del grafico)
   const _base = (dailyMA && dailyMA.length) ? dailyMA : pairs;
   const _t0 = pairs[0].t;
-  [[50, '#64b5f6', 'MA50'], [200, '#ff9800', 'MA200']].forEach(([n, col, tit]) => {
+  [[50, '#64b5f6', 'MA50'], [300, '#ff9800', 'MA300']].forEach(([n, col, tit]) => {
     if (_base.length < n) return;
     const dati = calcSMA(_base, n).filter(d => d.time >= _t0);
     if (!dati.length) return;
