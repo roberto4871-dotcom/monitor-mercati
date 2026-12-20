@@ -75,46 +75,116 @@ def _senza_weekend(df, simboli=None):
         return df
 
 
-# ── Brent: front month ICE ufficiale ────────────────────────────────────────────
-# Il continuo di Yahoo (BZ=F) puo' puntare a un contratto diverso dal front month ICE
-# (18/12/2026: ultima barra sul marzo, 87,80, mentre il febbraio ha fatto 90,01). Per i simboli
-# elencati si sostituiscono le barre dall'inizio del front month in poi con quelle del contratto
-# specifico (BZG27.NYM ecc.) e, per le date note, con il settlement ufficiale ICE.
-_FRONT_UFFICIALE = {'BZ=F'}
-# Settlement ufficiali ICE (fonte: Reuters «Brent futures settled at …»), hanno la precedenza su Yahoo.
-_SETTLEMENT_UFFICIALI = {
-    'BZ=F': {'2026-12-11': 84.77, '2026-12-18': 90.01},
+# ── Future: contratto di riferimento (front month) calcolato dal server ───────────────
+# Il continuo di Yahoo (BZ=F, CL=F, HG=F ...) puo' puntare, anche solo sull'ultima barra, a un contratto
+# diverso dal front month di riferimento (es. 18/12/2026: BZ=F sul marzo 87,80 invece del febbraio 90,01;
+# HG=F sul marzo 5,45 invece del dicembre 5,38; CL=F su CLG27 80,69 invece di CLF27 81,25).
+# Per i simboli di _FRONT_CFG: il server calcola quale contratto e' il front month a ogni data (con le
+# regole di scadenza ufficiali), sostituisce le barre del contratto corrente e del precedente con quelle
+# del contratto specifico e, per le date note, usa il settlement ufficiale (con la precedenza su Yahoo).
+# GC=F e' escluso: il suo continuo segue il febbraio dal 30/11 con basis gia' misurato in _ROLL_BASIS_TABLE.
+_FRONT_CFG = {
+    #            radice, borsa, mesi di consegna,          regola di scadenza
+    'BZ=F': dict(base='BZ', suf='NYM', mesi=list(range(1, 13)),    regola='brent'),
+    'CL=F': dict(base='CL', suf='NYM', mesi=list(range(1, 13)),    regola='wti'),
+    'NG=F': dict(base='NG', suf='NYM', mesi=list(range(1, 13)),    regola='ng'),
+    'HG=F': dict(base='HG', suf='CMX', mesi=[3, 5, 7, 9, 12],      regola='terzultimo'),
+    'SI=F': dict(base='SI', suf='CMX', mesi=[3, 5, 7, 9, 12],      regola='terzultimo'),
+    'PL=F': dict(base='PL', suf='NYM', mesi=[1, 4, 7, 10],         regola='terzultimo'),
+    'PA=F': dict(base='PA', suf='NYM', mesi=[3, 6, 9, 12],         regola='terzultimo'),
+    'ZC=F': dict(base='ZC', suf='CBT', mesi=[3, 5, 7, 9, 12],      regola='giorno_prima_15'),
+    'ZW=F': dict(base='ZW', suf='CBT', mesi=[3, 5, 7, 9, 12],      regola='giorno_prima_15'),
+    'ZS=F': dict(base='ZS', suf='CBT', mesi=[1, 3, 5, 7, 8, 9, 11], regola='giorno_prima_15'),
 }
-_BRENT_COD_MESE = {1: 'F', 2: 'G', 3: 'H', 4: 'J', 5: 'K', 6: 'M', 7: 'N', 8: 'Q', 9: 'U', 10: 'V', 11: 'X', 12: 'Z'}
+_FRONT_UFFICIALE = set(_FRONT_CFG)
+# Settlement ufficiali (ICE/CME, fonte Reuters o comunicati di Borsa), con la precedenza su Yahoo.
+# Si aggiunge una riga per ogni venerdi' quando il settlement ufficiale differisce dal dato Yahoo.
+_SETTLEMENT_UFFICIALI = {
+    'BZ=F': {'2026-12-11': 84.77, '2026-12-18': 90.01},     # ICE Brent febbraio 2027
+    'CL=F': {'2026-12-18': 81.25},                          # NYMEX WTI gennaio 2027 (CLF27)
+}
+# Giorni di chiusura CME/ICE usati dalle regole di scadenza (solo 2026-12 .. 2027-12)
+_FESTIVI_FUTURES = {
+    '2026-12-25', '2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18',
+    '2027-07-05', '2027-09-06', '2027-11-25', '2027-12-24',
+}
+_MESE_FUTURES = {1: 'F', 2: 'G', 3: 'H', 4: 'J', 5: 'K', 6: 'M', 7: 'N', 8: 'Q', 9: 'U', 10: 'V', 11: 'X', 12: 'Z'}
+_BRENT_COD_MESE = _MESE_FUTURES
 _front_cache = {}
+
+
+def _giorno_lavorativo(d):
+    return d.weekday() < 5 and d.isoformat() not in _FESTIVI_FUTURES
+
+
+def _lavorativi_indietro(d, n):
+    """Il giorno lavorativo che precede d (escluso) di n giorni lavorativi."""
+    while n > 0:
+        d -= datetime.timedelta(days=1)
+        if _giorno_lavorativo(d):
+            n -= 1
+    return d
 
 
 def _ultimo_lavorativo(anno, mese):
     import calendar as _c
     d = datetime.date(anno, mese, _c.monthrange(anno, mese)[1])
-    while d.weekday() >= 5:
+    while not _giorno_lavorativo(d):
         d -= datetime.timedelta(days=1)
     return d
 
 
+def _scadenza_future(regola, anno, mese):
+    """Ultimo giorno di negoziazione del contratto con consegna nel mese (anno, mese)."""
+    pm, pa = (mese - 1, anno) if mese > 1 else (12, anno - 1)           # mese precedente
+    if regola == 'brent':          # ICE Brent: ultimo giorno lavorativo del mese M-2
+        sm, sa = (mese - 2, anno) if mese > 2 else (mese + 10, anno - 1)
+        return _ultimo_lavorativo(sa, sm)
+    if regola == 'wti':            # NYMEX WTI: 3 giorni lavorativi prima del 25 del mese M-1
+        d = datetime.date(pa, pm, 25)
+        while not _giorno_lavorativo(d):
+            d -= datetime.timedelta(days=1)
+        return _lavorativi_indietro(d, 3)
+    if regola == 'ng':             # NYMEX Henry Hub: 3 giorni lavorativi prima del 1 del mese di consegna
+        return _lavorativi_indietro(datetime.date(anno, mese, 1), 3)
+    if regola == 'terzultimo':     # COMEX/NYMEX metalli: terzultimo giorno lavorativo del mese di consegna
+        d = _ultimo_lavorativo(anno, mese)
+        return _lavorativi_indietro(d + datetime.timedelta(days=1), 3)
+    if regola == 'giorno_prima_15':    # CBOT cereali: giorno lavorativo prima del 15 del mese di consegna
+        d = datetime.date(anno, mese, 15)
+        return _lavorativi_indietro(d, 1)
+    raise ValueError(regola)
+
+
+def _segmenti_front(sym, oggi, n=2):
+    """Ultimi n contratti di riferimento (cronologici): [(ticker Yahoo, primo giorno, ultimo giorno)].
+    L'ultimo e' il front month a oggi (primo contratto non ancora scaduto)."""
+    cfg = _FRONT_CFG.get(sym)
+    if not cfg:
+        return []
+    contratti = []
+    for a in range(oggi.year - 1, oggi.year + 3):
+        for m in cfg['mesi']:
+            contratti.append((_scadenza_future(cfg['regola'], a, m), a, m))
+    contratti.sort()
+    fi = next((i for i, c in enumerate(contratti) if c[0] >= oggi), None)
+    if fi is None or fi == 0:
+        return []
+    out = []
+    for i in range(max(1, fi - (n - 1)), fi + 1):
+        scad, a, m = contratti[i]
+        inizio = contratti[i - 1][0] + datetime.timedelta(days=1)
+        out.append((f"{cfg['base']}{_MESE_FUTURES[m]}{str(a)[2:]}.{cfg['suf']}", inizio, scad))
+    return out
+
+
 def _brent_front(oggi):
-    """(ticker Yahoo del front month ICE, primo giorno in cui e' front month).
-    Il contratto del mese M scade l'ultimo giorno lavorativo del mese M-2."""
-    for k in range(1, 15):
-        mm = oggi.month + k
-        yy = oggi.year + (mm - 1) // 12
-        mm = (mm - 1) % 12 + 1
-        sm, sy = (mm - 2, yy) if mm > 2 else (mm + 10, yy - 1)
-        if _ultimo_lavorativo(sy, sm) >= oggi:
-            pm, py = (mm - 1, yy) if mm > 1 else (12, yy - 1)
-            pm2, py2 = (pm - 2, py) if pm > 2 else (pm + 10, py - 1)
-            inizio = _ultimo_lavorativo(py2, pm2) + datetime.timedelta(days=1)
-            return f'BZ{_BRENT_COD_MESE[mm]}{str(yy)[2:]}.NYM', inizio
-    return None, None
+    s = _segmenti_front('BZ=F', oggi, 1)
+    return (s[0][0], s[0][1]) if s else (None, None)
 
 
-def _applica_front(hist, contratto, inizio, ufficiali, contratto_hist):
-    """Pura (testabile): sostituisce Close dalle date >= inizio con quelle del contratto e poi con i
+def _applica_front(hist, contratto, inizio, ufficiali, contratto_hist, fine=None):
+    """Pura (testabile): sostituisce Close dalle date inizio..fine con quelle del contratto e poi con i
     settlement ufficiali; aggiunge le barre mancanti. Ritorna un nuovo DataFrame."""
     import pandas as pd
     if hist is None or len(hist) == 0:
@@ -127,7 +197,7 @@ def _applica_front(hist, contratto, inizio, ufficiali, contratto_hist):
         ch = contratto_hist.dropna(subset=['Close'])
         for d, riga in ch.iterrows():
             ds = d.date().isoformat()
-            if ds < inizio.isoformat():
+            if ds < inizio.isoformat() or (fine is not None and ds > fine.isoformat()) or d.weekday() >= 5:
                 continue
             if ds in giorni:
                 i = giorni[ds]
@@ -153,26 +223,63 @@ def _applica_front(hist, contratto, inizio, ufficiali, contratto_hist):
     return out.sort_index()
 
 
+def _storico_contratto(ticker):
+    ent = _front_cache.get(ticker)
+    if ent is None or time.time() - ent[0] > 300:
+        try:
+            ch = yf.Ticker(ticker).history(period='4mo', auto_adjust=False)
+        except Exception:
+            ch = None
+        if ch is not None and len(ch):
+            _front_cache[ticker] = (time.time(), ch)
+            ent = _front_cache[ticker]
+        elif ent is None:
+            return None            # contratto scaduto o non disponibile su Yahoo
+    return ent[1]
+
+
 def _correggi_front_ufficiale(sym, hist):
-    """Corregge lo storico di sym (es. BZ=F) con il front month ICE; in caso di problemi
-    restituisce lo storico originale."""
+    """Corregge lo storico di sym con i contratti di riferimento (corrente e precedente) e i
+    settlement ufficiali; in caso di problemi restituisce lo storico originale."""
     try:
-        if hist is None or len(hist) == 0 or sym != 'BZ=F':
+        if hist is None or len(hist) == 0 or sym not in _FRONT_CFG:
             return hist
-        contratto, inizio = _brent_front(datetime.date.today())
-        if not contratto:
-            return hist
-        ent = _front_cache.get(contratto)
-        if ent is None or time.time() - ent[0] > 300:
-            ch = yf.Ticker(contratto).history(period='4mo', auto_adjust=False)
-            if ch is not None and len(ch):
-                _front_cache[contratto] = (time.time(), ch)
-                ent = _front_cache[contratto]
-        ch = ent[1] if ent else None
-        return _applica_front(hist, contratto, inizio, _SETTLEMENT_UFFICIALI.get(sym), ch)
+        out = hist
+        for contratto, inizio, fine in _segmenti_front(sym, datetime.date.today(), 2):
+            ch = _storico_contratto(contratto)
+            if ch is not None:
+                out = _applica_front(out, contratto, inizio, None, ch, fine)
+        return _applica_front(out, None, datetime.date(2000, 1, 1), _SETTLEMENT_UFFICIALI.get(sym), None)
     except Exception as e:
         print(f'  [front] correzione {sym} non applicata: {e}', flush=True)
         return hist
+
+
+def _correggi_download_front(df):
+    """Download multiplo: applica la correzione ai simboli di _FRONT_CFG presenti (best effort)."""
+    try:
+        import pandas as pd
+        if df is None or len(df) == 0 or not isinstance(df.columns, pd.MultiIndex):
+            return df
+        df = df.copy()
+        for sym in _FRONT_CFG:
+            for lv in (0, 1):
+                if sym not in set(df.columns.get_level_values(lv)):
+                    continue
+                campi = [c for c in df.columns if c[lv] == sym]
+                sub = pd.DataFrame({c[1 - lv]: df[c] for c in campi})
+                if 'Close' not in sub.columns:
+                    continue
+                sub = sub.dropna(subset=['Close'])
+                fix = _correggi_front_ufficiale(sym, sub)
+                for c in campi:
+                    if c[1 - lv] in ('Close', 'Adj Close'):
+                        for d in fix.index:
+                            if d in df.index:
+                                df.loc[d, c] = fix.loc[d, 'Close']
+        return df
+    except Exception:
+        return df
 
 
 def _yf_limita(fn, sem, att, wait, tot):
@@ -203,9 +310,12 @@ def _yf_limita(fn, sem, att, wait, tot):
                     res = _senza_weekend(res)
                 elif _sym_h in _FRONT_UFFICIALE:
                     res = _correggi_front_ufficiale(_sym_h, res)
-            elif att == 'dl_attivi' and any(str(s).startswith(_SIMBOLI_SENZA_WEEKEND) for s in
-                                            (a[0].split() if a and isinstance(a[0], str) else (a[0] if a and isinstance(a[0], (list, tuple)) else []))):
-                res = _senza_weekend(res, simboli=True)
+            elif att == 'dl_attivi':
+                _lista = (a[0].replace(',', ' ').split() if a and isinstance(a[0], str) else (list(a[0]) if a and isinstance(a[0], (list, tuple)) else []))
+                if any(str(s).startswith(_SIMBOLI_SENZA_WEEKEND) for s in _lista):
+                    res = _senza_weekend(res, simboli=True)
+                if any(str(s) in _FRONT_CFG for s in _lista):
+                    res = _correggi_download_front(res)
         except Exception:
             pass
         return res
@@ -7822,11 +7932,12 @@ def _fetch_specchio_one(args):
         import math as _m, datetime as _dt
         today = _dt.date.today()
         tk    = yf.Ticker(sym)
-        # Brent: prezzo e timestamp live dal front month ICE (il continuo di Yahoo puo' essere sul mese dopo)
+        # Future: prezzo e timestamp live dal contratto di riferimento (il continuo di Yahoo puo' essere sul mese dopo)
         _tk_live = tk
         if sym in _FRONT_UFFICIALE:
             try:
-                _fc, _ = _brent_front(today)
+                _seg = _segmenti_front(sym, today, 1)
+                _fc = _seg[0][0] if _seg else None
                 if _fc:
                     _tk_live = yf.Ticker(_fc)
                     _fl = getattr(_tk_live.fast_info, 'last_price', None)
