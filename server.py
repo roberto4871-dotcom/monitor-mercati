@@ -3769,12 +3769,22 @@ def _fill_nan_close_from_quote(tk, hist, now_ts=None):
         tzn = meta.get('exchangeTimezoneName')
         if not px or not rmt or not fine or not tzn or px != px:
             return hist, fonte
-        # sessione ancora aperta, oppure ultimo scambio fuori dalla sessione regolare del giorno
-        # (gli ETF poco liquidi possono avere l'ultimo scambio ben prima della fine sessione)
-        if (now_ts if now_ts is not None else time.time()) < fine or rmt < (inizio or fine - 86400 * 0.5):
-            return hist, fonte
         import pandas as _pd
+        _now = now_ts if now_ts is not None else time.time()
         giorno = _pd.Timestamp(rmt, unit='s', tz='UTC').tz_convert(tzn).date()
+        oggi_borsa = _pd.Timestamp(_now, unit='s', tz='UTC').tz_convert(tzn).date()
+        if giorno >= oggi_borsa:
+            # ultimo scambio di oggi: la sessione deve essere finita e lo scambio dentro la sessione regolare
+            # (gli ETF poco liquidi possono avere l'ultimo scambio ben prima della fine sessione)
+            if _now < fine or rmt < (inizio or fine - 86400 * 0.5):
+                return hist, fonte
+        else:
+            # ultimo scambio di un giorno passato (weekend, festivi, prima dell'apertura): la sessione di quel
+            # giorno e' chiusa. currentTradingPeriod indica la PROSSIMA sessione, quindi si confronta solo
+            # l'orario: lo scambio non deve essere precedente all'apertura regolare.
+            _tod = lambda ts: (_pd.Timestamp(ts, unit='s', tz='UTC').tz_convert(tzn).time())
+            if inizio and _tod(rmt) < _tod(inizio):
+                return hist, fonte
         valide = hist['Close'].dropna()
         if not valide.empty and valide.index[-1].date() >= giorno:
             return hist, fonte  # chiusura gia' presente

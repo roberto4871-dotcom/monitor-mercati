@@ -57,6 +57,20 @@ def test_scambio_prima_dell_apertura_ignorato():
     assert f(tk(rmt=FINE - 40000), hist(float('nan')), now_ts=FINE + 3600)[1] == 'barra_giornaliera'
 
 
+def tk_prossima_sessione(px=56.49, rmt=FINE + 300, giorni=3):
+    # weekend: currentTradingPeriod indica la sessione di LUNEDI' (giorni dopo), non quella dell'ultimo scambio
+    d = 86400 * giorni
+    return types.SimpleNamespace(history_metadata={'regularMarketPrice': px, 'regularMarketTime': rmt,
+        'exchangeTimezoneName': 'Europe/Rome', 'currentTradingPeriod': {'regular': {'start': FINE + d - 30600, 'end': FINE + d}}})
+
+def test_weekend_nan_riempito_con_sessione_successiva_nei_meta():  # ISPY.AS, COPX.MI, XSPS.L del 21/12
+    h, fonte = f(tk_prossima_sessione(), hist(float('nan')), now_ts=FINE + 86400 * 2.5)
+    assert fonte == 'quote_yahoo' and h['Close'].iloc[-1] == 56.49
+
+def test_weekend_scambio_prima_dell_apertura_ignorato():
+    assert f(tk_prossima_sessione(rmt=FINE - 40000), hist(float('nan')), now_ts=FINE + 86400 * 2.5)[1] == 'barra_giornaliera'
+
+
 if __name__ == '__main__':
     for n, fn in list(globals().items()):
         if n.startswith('test_'): fn()
