@@ -1,6 +1,149 @@
 {
- "aggiornato_il": "2026-12-20T09:51:35Z",
+ "aggiornato_il": "2026-12-21T05:40:40Z",
  "eventi": [
+  {
+   "simbolo": "ALAT.PA",
+   "nome": "Amundi MSCI Latin America",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "BNK.PA",
+   "nome": "AMU STOXX 600 Banks",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "BRES.PA",
+   "nome": "AMU STOXX 600 Basic Resources",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "CPXJ.L",
+   "nome": "iSh. MSCI Pacific ex Japan",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "GC=F",
+   "nome": "Oro",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "HYLE.DE",
+   "nome": "EUR High Yield (ETF)",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "IBZL.L",
+   "nome": "iSh. MSCI Brazil",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "IHYU.L",
+   "nome": "iSh. $ High Yield",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "NUCL.L",
+   "nome": "VanEck Uranium & Nuclear",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "RBOT.L",
+   "nome": "iSh. Automation & Robotics",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "XMBR.DE",
+   "nome": "Xtrackers MSCI Brazil",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "XSPS.L",
+   "nome": "Xtrackers S&P500 Inv Short",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "ZC=F",
+   "nome": "Mais (Corn)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
+  {
+   "simbolo": "^KS11",
+   "nome": "KOSPI (Corea)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T05:40:40Z"
+  },
   {
    "simbolo": "HG=F",
    "nome": "Rame (Copper)",
