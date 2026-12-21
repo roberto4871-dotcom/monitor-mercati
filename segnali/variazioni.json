@@ -1,6 +1,127 @@
 {
- "aggiornato_il": "2026-12-21T05:40:40Z",
+ "aggiornato_il": "2026-12-21T06:06:34Z",
  "eventi": [
+  {
+   "simbolo": "ALAT.PA",
+   "nome": "Amundi MSCI Latin America",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "BNK.PA",
+   "nome": "AMU STOXX 600 Banks",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "BRES.PA",
+   "nome": "AMU STOXX 600 Basic Resources",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "CPXJ.L",
+   "nome": "iSh. MSCI Pacific ex Japan",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "HYLE.DE",
+   "nome": "EUR High Yield (ETF)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "IBZL.L",
+   "nome": "iSh. MSCI Brazil",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "IHYU.L",
+   "nome": "iSh. $ High Yield",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "NUCL.L",
+   "nome": "VanEck Uranium & Nuclear",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "RBOT.L",
+   "nome": "iSh. Automation & Robotics",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "XMBR.DE",
+   "nome": "Xtrackers MSCI Brazil",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
+  {
+   "simbolo": "XSPS.L",
+   "nome": "Xtrackers S&P500 Inv Short",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-18",
+   "registrato_il": "2026-12-21T06:06:34Z"
+  },
   {
    "simbolo": "ALAT.PA",
    "nome": "Amundi MSCI Latin America",
