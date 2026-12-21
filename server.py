@@ -7453,6 +7453,7 @@ def _auto_compute_signals():
         mancanti   = sorted(all_active - found_syms)
 
         payload = {
+            'origine':           'server',   # calcolati dal server (autorevoli): i POST del browser non li sovrascrivono
             'aggiornato_al':     today,
             'dati_al':           dati_al,
             'generato_il':       datetime.datetime.utcnow().isoformat() + '+00:00',
@@ -9050,6 +9051,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     return
                 with _signals_lock:
                     old_ts = _signals_store.get('generato_il', '')
+                    # I segnali calcolati dal server sono la fonte autorevole: il browser calcola le date
+                    # delle borse europee con un giorno di ritardo (fuso orario) e non ha fonte_prezzo.
+                    # Un POST del browser li sostituisce solo se il server non ne ha di propri o sono vecchi (>20 h).
+                    if _signals_store.get('origine') == 'server' and data.get('origine') != 'server':
+                        try:
+                            _eta = (datetime.datetime.utcnow() - datetime.datetime.fromisoformat(old_ts.replace('+00:00', ''))).total_seconds()
+                        except Exception:
+                            _eta = 1e9
+                        if _eta < 20 * 3600:
+                            self._json({'ok': True, 'skipped': True, 'motivo': 'segnali del server piu recenti'})
+                            return
                     if new_ts and old_ts and new_ts < old_ts:
                         # Discard out-of-order POST (first batch arrived after second)
                         self._json({'ok': True, 'skipped': True})
