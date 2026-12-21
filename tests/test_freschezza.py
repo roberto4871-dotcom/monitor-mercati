@@ -49,6 +49,22 @@ def test_un_solo_indice_in_ritardo():
     assert att['EU'] == '2026-12-17'
 
 
+def test_illiquidi_esclusi():
+    att = attesi({'^GSPC': '2026-12-18', 'FTSEMIB.MI': '2026-12-18', '^STOXX50E': '2026-12-18', '^N225': '2026-12-21', '^HSI': '2026-12-21'})
+    # 8 titoli EU regolari al 18/12 + 6 ETF illiquidi (prezzo e ultimo scambio al 17/12): non contano
+    s = [sig(f'T{i}.MI', '2026-12-18') for i in range(8)]
+    s += [dict(sig(f'E{i}.L', '2026-12-17'), data_ultimo_scambio='2026-12-17') for i in range(6)]
+    r = valuta(s, att)
+    assert r['ok'] and r['vecchi'] == 0 and r['illiquidi_esclusi'] == 6 and r['valutati'] == 8, r
+    # guasto vero: Yahoo ha uno scambio del 18/12 ma il nostro prezzo e' del 17/12 -> conta come vecchio
+    s = [sig(f'T{i}.MI', '2026-12-18') for i in range(4)]
+    s += [dict(sig(f'G{i}.PA', '2026-12-17'), data_ultimo_scambio='2026-12-18') for i in range(4)]
+    r = valuta(s, att)
+    assert not r['ok'] and r['vecchi'] == 4 and r['illiquidi_esclusi'] == 0, r
+    # senza il campo (file vecchi) si comporta come prima
+    assert not valuta([sig('A.MI', '2026-12-17')] * 5, att)['ok']
+
+
 if __name__ == '__main__':
     for n, f in list(globals().items()):
         if n.startswith('test_'):

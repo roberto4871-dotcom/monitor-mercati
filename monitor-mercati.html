@@ -2259,6 +2259,7 @@ function processChart(inst, res) {
     ...inst,
     ora:      formatTS(meta.regularMarketTime, meta.exchangeTimezoneName),
     _priceTs: meta.regularMarketTime || null,
+    _priceTz: meta.exchangeTimezoneName || null,
     valore:   cur,
     varAtt,
     fine2025,
@@ -3010,9 +3011,12 @@ function pushSignalsToServer() {
     const segnali = rows
       .filter(r => !r._loading && !r._err && (r._action === 3 || r._action === 1))
       .map(r => {
-        const priceDate = r._priceTs
-          ? new Date(r._priceTs * 1000).toISOString().slice(0, 10)
-          : today;
+        // data nel fuso della borsa (in UTC le borse europee risultavano al giorno prima)
+        let priceDate = today;
+        if (r._priceTs) {
+          try { priceDate = new Date(r._priceTs * 1000).toLocaleDateString('en-CA', { timeZone: r._priceTz || 'UTC' }); }
+          catch (e) { priceDate = new Date(r._priceTs * 1000).toISOString().slice(0, 10); }
+        }
         const tc    = computeTrendConsistency(r);
         const trend = tc ? stripArrow(tc.label) : null;
         return {

@@ -3846,6 +3846,19 @@ def _estendi_storico_proxy(sym, hist, proxy_hist):
     return out, True
 
 
+def _data_ultimo_scambio(tk):
+    """Data (fuso della borsa) dell'ultimo scambio secondo Yahoo (meta regularMarketTime), o None."""
+    try:
+        meta = getattr(tk, 'history_metadata', None) or {}
+        rmt, tzn = meta.get('regularMarketTime'), meta.get('exchangeTimezoneName')
+        if not rmt or not tzn:
+            return None
+        import pandas as _pd
+        return _pd.Timestamp(rmt, unit='s', tz='UTC').tz_convert(tzn).date().isoformat()
+    except Exception:
+        return None
+
+
 def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_str=None):
     """Scarica 420gg di prezzi e calcola il segnale completo.
     Usa le stesse formule della dashboard: priceAtWeekStart per p7,
@@ -3859,6 +3872,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
         hist = _tk.history(start=start_dl, end=end_dl, auto_adjust=False)
         if hist is None or hist.empty:
             return None
+        data_ultimo_scambio = _data_ultimo_scambio(_tk)
         hist, fonte_prezzo = _fill_nan_close_from_quote(_tk, hist)
         hist = hist.dropna(subset=['Close'])  # barra odierna NaN delle borse EU prima dell'apertura
         fonte_storico = None
@@ -4223,6 +4237,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
             'prezzo':      round(price, 4),
             'data_prezzo': price_date,
             'fonte_prezzo': fonte_prezzo,
+            'data_ultimo_scambio': data_ultimo_scambio,
             'fonte_storico': fonte_storico,
             'categoria':   cat,
             'link':        f'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#{sym}',
@@ -7453,7 +7468,6 @@ def _auto_compute_signals():
         mancanti   = sorted(all_active - found_syms)
 
         payload = {
-            'origine':           'server',   # calcolati dal server (autorevoli): i POST del browser non li sovrascrivono
             'aggiornato_al':     today,
             'dati_al':           dati_al,
             'generato_il':       datetime.datetime.utcnow().isoformat() + '+00:00',
@@ -9034,49 +9048,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == '/api/signals':
+            # I segnali sono calcolati SOLO dal server (fonte autorevole: fonte_prezzo, date nel fuso della
+            # borsa). I POST del browser vengono sempre ignorati, anche dopo un riavvio o con segnali vecchi:
+            # il browser calcolava le date delle borse europee con un giorno di ritardo.
             try:
                 length = int(self.headers.get('Content-Length', 0))
-                body   = self.rfile.read(length)
-                data   = json.loads(body) if body else {}
-                new_ts = data.get('generato_il', '')
-                segnali_in = data.get('segnali', [])
-                # Reject push if any signal lacks a price (cold-start / data-not-ready)
-                null_price_syms = [s.get('simbolo','?') for s in segnali_in
-                                   if s.get('prezzo') is None]
-                if null_price_syms:
-                    print(f'[signals] POST rifiutato: {len(null_price_syms)} segnali senza prezzo '
-                          f'({null_price_syms[:3]}...) — cold-start?', flush=True)
-                    self._json({'ok': False,
-                                'error': f'{len(null_price_syms)} segnali senza prezzo'})
-                    return
-                with _signals_lock:
-                    old_ts = _signals_store.get('generato_il', '')
-                    # I segnali calcolati dal server sono la fonte autorevole: il browser calcola le date
-                    # delle borse europee con un giorno di ritardo (fuso orario) e non ha fonte_prezzo.
-                    # Un POST del browser li sostituisce solo se il server non ne ha di propri o sono vecchi (>20 h).
-                    if _signals_store.get('origine') == 'server' and data.get('origine') != 'server':
-                        try:
-                            _eta = (datetime.datetime.utcnow() - datetime.datetime.fromisoformat(old_ts.replace('+00:00', ''))).total_seconds()
-                        except Exception:
-                            _eta = 1e9
-                        if _eta < 20 * 3600:
-                            self._json({'ok': True, 'skipped': True, 'motivo': 'segnali del server piu recenti'})
-                            return
-                    if new_ts and old_ts and new_ts < old_ts:
-                        # Discard out-of-order POST (first batch arrived after second)
-                        self._json({'ok': True, 'skipped': True})
-                        return
-                    segnali = segnali_in
-                    _signals_store.clear()
-                    _signals_store.update(data)
-                _threading.Thread(
-                    target=_compute_all_start_dates,
-                    args=(segnali,),
-                    daemon=True
-                ).start()
-                self._json({'ok': True})
-            except Exception as e:
-                self._json({'error': str(e)})
+                if length:
+                    self.rfile.read(length)
+            except Exception:
+                pass
+            self._json({'ok': True, 'skipped': True, 'motivo': 'segnali calcolati solo dal server'})
             return
         if self.path.startswith('/api/b/'):
             try:
