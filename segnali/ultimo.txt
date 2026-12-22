@@ -1,109 +1,104 @@
 aggiornato_al: 2026-12-21
-conteggio: BUY 45, SELL 61
+conteggio: BUY 48, SELL 53
 simbolo | nome | segnale | data_segnale | nuovo | prezzo | data_prezzo | categoria | var_1s | var_1m | var_3m | dist_mm200 | trend | azione | forza | forza_punti | avviso
-ISPY.AS | L&G Cyber Security | BUY | 2026-11-30 | NO | 56.4900 | 2026-12-18 | ETF MEGATREND | 10.44 | 26.74 | 32.67 | 49.8 | Rialzo su tutti i periodi | Accumula | Forte | 100 | 
-KUD.SW | Kudelski | BUY | 2026-12-07 | NO | 1.8950 | 2026-12-18 | SVIZZERA | 16.26 | 38.83 | 51.60 | 45.3 | Rialzo su tutti i periodi | Accumula | Forte | 100 | 
-SPM.MI | Saipem | BUY | 2026-12-01 | NO | 5.1700 | 2026-12-18 | TITOLI IT BIG CAP | 3.50 | 22.51 | 19.18 | 18.8 | Rialzo in rallentamento | Accumula | Forte | 92 | 
-NG=F | Gas Naturale | BUY | 2026-11-24 | NO | 3.5070 | 2026-12-21 | MATERIA PRIMA | -1.79 | 17.76 | 31.10 | 28.2 | ↗ Recupero in corso | Accumula | Medio | 91 | 
-SAN.PA | Sanofi | BUY | 2026-10-30 | NO | 96.9200 | 2026-12-18 | TITOLI EUROPA | -1.43 | 15.67 | 30.29 | 22.9 | ↗ Recupero in corso | Accumula | Medio | 91 | 
-LDO.MI | Leonardo | BUY | 2026-12-02 | NO | 56.9400 | 2026-12-18 | TITOLI IT BIG CAP | 0.14 | 16.54 | 14.11 | 7.5 | Rialzo in rallentamento | Accumula | Forte | 87 | 
-TECN.SW | Tecan Group | BUY | 2026-12-16 | SI | 270.2000 | 2026-12-18 | SVIZZERA | 11.38 | 10.83 | 23.72 | 43.9 | Rialzo su tutti i periodi | Accumula | Forte | 85 | 
-BION.SW | BB Biotech | BUY | 2026-11-26 | NO | 59.6000 | 2026-12-18 | SVIZZERA | 1.36 | 13.31 | 14.18 | 19.7 | Rialzo in rallentamento | Accumula | Forte | 84 | 
-AVGO | Broadcom | BUY | 2026-12-17 | SI | 391.0500 | 2026-12-18 | TITOLI USA | 11.47 | 10.45 | 7.83 | 6.2 | Rialzo su tutti i periodi | Accumula | Forte | 82 | 
-SHOP | Shopify | BUY | 2026-12-11 | NO | 165.7100 | 2026-12-18 | TITOLI USA | 2.75 | 18.86 | 20.15 | 24.3 | ↗ Recupero in corso | Accumula | Medio | 81 | 
-STMN.SW | Straumann | BUY | 2026-11-02 | NO | 116.7500 | 2026-12-18 | SVIZZERA | 3.05 | 7.50 | 19.30 | 21.3 | Rialzo su tutti i periodi | Accumula | Forte | 80 | 
-AF.PA | Air France-KLM | BUY | 2026-11-05 | NO | 15.7350 | 2026-12-18 | TITOLI EUROPA | -3.14 | 7.08 | 29.93 | 34.4 | ↗ Recupero in corso | Accumula | Medio | 79 | 
-UHRN.SW | Swatch Group | BUY | 2026-11-25 | NO | 40.5500 | 2026-12-18 | SVIZZERA | -1.58 | 9.89 | 16.86 | 8.6 | ↗ Recupero in corso | Accumula | Medio | 78 | 
-SOON.SW | Sonova | BUY | 2026-09-21 | NO | 312.8000 | 2026-12-18 | SVIZZERA | 3.23 | 6.61 | 30.55 | 36.7 | Rialzo su tutti i periodi | Accumula | Forte | 78 | 
-ADEN.SW | Adecco | BUY | 2026-12-16 | SI | 26.5200 | 2026-12-18 | SVIZZERA | 6.51 | 7.89 | 11.34 | 26.8 | Rialzo su tutti i periodi | Accumula | Forte | 77 | 
-LONN.SW | Lonza | BUY | 2026-11-26 | NO | 705.0000 | 2026-12-18 | SVIZZERA | 1.73 | 5.70 | 25.27 | 25.2 | Rialzo su tutti i periodi | Accumula | Forte | 76 | 
-AMP.MI | Amplifon | BUY | 2026-12-11 | NO | 12.8150 | 2026-12-18 | TITOLI IT BIG CAP | 2.64 | 14.22 | 10.05 | 15.5 | Rialzo in rallentamento | Accumula | Forte | 75 | 
-CPR.MI | Campari | BUY | 2026-11-26 | NO | 7.1400 | 2026-12-18 | TITOLI IT BIG CAP | -1.73 | 9.95 | 17.51 | 17.4 | ↗ Recupero in corso | Accumula | Medio | 75 | 
-CMCSA | Comcast | BUY | 2026-12-18 | SI | 26.6200 | 2026-12-18 | TITOLI USA | 0.91 | 5.47 | 16.09 | 5.6 | Rialzo in rallentamento | Accumula | Forte | 75 | 
-DIS | Walt Disney | BUY | 2026-11-23 | NO | 129.1200 | 2026-12-18 | TITOLI USA | -1.96 | 5.52 | 23.88 | 21.5 | ↗ Recupero in corso | Accumula | Medio | 75 | 
-SBIO.AS | Invesco Nasdaq Biotech | BUY | 2026-12-17 | SI | 73.4500 | 2026-12-18 | ETF MEGATREND | 1.02 | 10.90 | 12.07 | 21.6 | Rialzo in rallentamento | Accumula | Forte | 75 | 
-ALC.SW | Alcon | BUY | 2026-10-30 | NO | 65.5200 | 2026-12-18 | SVIZZERA | 2.99 | 3.47 | 21.87 | 14.1 | Rialzo su tutti i periodi | Accumula | Forte | 75 | 
-PWR | Quanta Services | BUY | 2026-12-17 | SI | 658.0100 | 2026-12-18 | INFRASTRUTTURA ENERGETICA AI | 10.39 | 9.20 | 2.40 | 2.5 | Rialzo su tutti i periodi | Accumula | Forte | 74 | 
-AMGN | Amgen | BUY | 2026-12-17 | SI | 475.5400 | 2026-12-18 | TITOLI USA | 0.68 | 7.13 | 20.95 | 21.1 | Rialzo in rallentamento | Accumula | Forte | 73 | 
-PDD | PDD Holdings | BUY | 2026-12-18 | SI | 87.5100 | 2026-12-18 | TITOLI USA | -4.38 | 12.99 | 10.35 | -0.3 | ↗ Recupero in corso | Accumula | Debole | 73 | 
-VZ | Verizon | BUY | 2026-12-18 | SI | 50.1100 | 2026-12-18 | TITOLI USA | 4.55 | 8.63 | 5.10 | 6.5 | Rialzo su tutti i periodi | Accumula | Forte | 73 | 
-INW.MI | INWIT | BUY | 2026-12-18 | SI | 7.8350 | 2026-12-18 | TITOLI IT BIG CAP | 1.62 | 7.26 | 16.94 | 14.2 | Rialzo in rallentamento | Accumula | Forte | 72 | 
-UNI.MI | Unipol | BUY | 2026-12-18 | SI | 27.4500 | 2026-12-18 | TITOLI IT BIG CAP | 6.81 | 10.95 | -1.08 | 10.9 | ↗ Recupero in corso | Accumula | Medio | 72 | 
-META | Meta Platforms | BUY | 2026-12-17 | SI | 712.4600 | 2026-12-18 | TITOLI USA | 3.65 | 15.59 | -3.88 | 13.4 | ↗ Recupero in corso | Accumula | Medio | 72 | 
-BARN.SW | Barry Callebaut | BUY | 2026-11-24 | NO | 1306.0000 | 2026-12-18 | SVIZZERA | -0.53 | 7.31 | 14.46 | 10.3 | ↗ Recupero in corso | Accumula | Medio | 72 | 
-IP.MI | Interpump Group | BUY | 2026-12-17 | SI | 40.3800 | 2026-12-18 | TITOLI IT BIG CAP | 1.05 | 7.97 | 12.10 | 12.1 | Rialzo in rallentamento | Accumula | Forte | 71 | 
-TEN.MI | Tenaris | BUY | 2026-12-18 | SI | 27.9500 | 2026-12-18 | TITOLI IT BIG CAP | 5.51 | 5.31 | 13.85 | 10.3 | Rialzo su tutti i periodi | Accumula | Forte | 70 | 
-AMS.SW | AMS-Osram | BUY | 2026-12-17 | SI | 18.0900 | 2026-12-18 | SVIZZERA | 15.00 | 31.37 | -14.99 | 10.2 | → Laterale | Accumula | Medio | 70 | 
-ZURN.SW | Zurich Insurance | BUY | 2026-12-18 | SI | 673.0000 | 2026-12-18 | SVIZZERA | 3.16 | 5.95 | 14.34 | 13.6 | Rialzo su tutti i periodi | Accumula | Forte | 70 | 
-PHIA.AS | Philips | BUY | 2026-12-18 | SI | 26.7900 | 2026-12-18 | TITOLI EUROPA | 2.13 | 0.07 | 22.61 | 12.8 | Rialzo su tutti i periodi | Accumula | Forte | 69 | 
-IBE.MC | Iberdrola | BUY | 2026-12-18 | SI | 23.4800 | 2026-12-18 | TITOLI EUROPA | 2.00 | 3.94 | 15.27 | 12.5 | Rialzo su tutti i periodi | Accumula | Forte | 68 | 
-DTE.DE | Deutsche Telekom | BUY | 2026-12-18 | SI | 27.9500 | 2026-12-18 | TITOLI EUROPA | 3.67 | 7.33 | 3.10 | 0.7 | Rialzo su tutti i periodi | Accumula | Forte | 68 | 
-MCD | McDonald's | BUY | 2026-12-18 | SI | 282.6000 | 2026-12-18 | TITOLI USA | -0.42 | 3.13 | 14.01 | 2.5 | ↗ Recupero in corso | Accumula | Medio | 68 | 
-GIVN.SW | Givaudan | BUY | 2026-12-18 | SI | 4220.0000 | 2026-12-18 | SVIZZERA | -1.12 | 4.09 | 21.82 | 26.2 | ↗ Recupero in corso | Accumula | Medio | 68 | 
-SCHP.SW | Schindler PS | BUY | 2026-12-18 | SI | 300.4000 | 2026-12-18 | SVIZZERA | -0.27 | 4.16 | 14.39 | 10.6 | ↗ Recupero in corso | Accumula | Medio | 68 | 
-PG | Procter & Gamble | BUY | 2026-12-18 | SI | 174.2800 | 2026-12-18 | TITOLI USA | 0.70 | 2.34 | 19.30 | 15.0 | Rialzo su tutti i periodi | Accumula | Forte | 67 | 
-TXN | Texas Instruments | BUY | 2026-12-18 | SI | 299.9000 | 2026-12-18 | TITOLI USA | 8.72 | 2.55 | 10.72 | 10.1 | Rialzo su tutti i periodi | Accumula | Forte | 67 | 
-OR.PA | L'Oréal | BUY | 2026-12-18 | SI | 451.6500 | 2026-12-18 | TITOLI EUROPA | -2.08 | 3.46 | 15.96 | 15.8 | ↗ Recupero in corso | Accumula | Medio | 66 | 
-BAYN.DE | Bayer | BUY | 2026-12-18 | SI | 54.4000 | 2026-12-18 | TITOLI EUROPA | 1.95 | -0.51 | 9.79 | 19.6 | ↗ Recupero in corso | Accumula | Medio | 65 | 
-SIGN.SW | SIG Group | BUY | 2026-12-18 | SI | 15.6500 | 2026-12-18 | SVIZZERA | -0.06 | 0.71 | 16.18 | 16.3 | ↗ Recupero in corso | Accumula | Medio | 65 | 
-EMB | EM Bond USD (ETF) | SELL | 2026-12-18 | SI | 89.7200 | 2026-12-18 | INDICE OBBLIGAZIONARIO | -0.41 | -1.18 | -4.33 | -4.5 | Ribasso su tutti i periodi | Riduci | Medio | 45 | 
-BAMI.MI | Banco BPM | SELL | 2026-12-08 | NO | 13.8150 | 2026-12-18 | TITOLI IT BIG CAP | 2.37 | -5.18 | -14.14 | -3.6 | → Laterale | Riduci | Debole | 40 | 
-UBSG.SW | UBS Group | SELL | 2026-12-03 | NO | 37.2300 | 2026-12-18 | SVIZZERA | -0.16 | -3.07 | -7.69 | -3.4 | Ribasso in rallentamento | Riduci | Medio | 40 | 
-SIE.DE | Siemens | SELL | 2026-12-11 | NO | 255.7500 | 2026-12-18 | TITOLI EUROPA | -1.67 | -4.18 | -6.61 | -2.6 | Ribasso su tutti i periodi | Riduci | Medio | 39 | 
-CFR.SW | Richemont | SELL | 2026-12-15 | SI | 167.3500 | 2026-12-18 | SVIZZERA | -1.79 | -5.53 | -1.41 | -1.9 | Ribasso su tutti i periodi | Riduci | Medio | 39 | 
-PRY.MI | Prysmian | SELL | 2026-12-07 | NO | 104.4500 | 2026-12-18 | TITOLI IT BIG CAP | 2.75 | -2.61 | -19.22 | -14.9 | ↘ Pressione ribassista | Riduci | Debole | 38 | 
-XOM | Exxon Mobil | SELL | 2026-12-11 | NO | 154.3100 | 2026-12-18 | TITOLI USA | 1.16 | -3.90 | -2.52 | -2.0 | ↘ Pressione ribassista | Riduci | Debole | 38 | 
-UNH | UnitedHealth Group | SELL | 2026-11-18 | NO | 347.2800 | 2026-12-18 | TITOLI USA | 1.64 | -0.75 | -8.02 | -7.3 | ↘ Pressione ribassista | Riduci | Debole | 38 | 
-BCVN.SW | BC Vaudoise | SELL | 2026-12-15 | SI | 124.5000 | 2026-12-18 | SVIZZERA | -0.72 | -7.50 | -2.35 | -0.9 | Ribasso in rallentamento | Riduci | Medio | 37 | 
-SU.PA | Schneider Electric | SELL | 2026-12-04 | NO | 230.8000 | 2026-12-18 | TITOLI EUROPA | 2.12 | -1.89 | -21.76 | -12.9 | ↘ Pressione ribassista | Riduci | Debole | 36 | 
-TEMN.SW | Temenos | SELL | 2026-12-10 | NO | 69.9000 | 2026-12-18 | SVIZZERA | -0.71 | -9.28 | 2.49 | -2.4 | ↘ Pressione ribassista | Riduci | Debole | 36 | 
-BPE.MI | BPER Banca | SELL | 2026-11-18 | NO | 12.1800 | 2026-12-18 | TITOLI IT BIG CAP | 0.66 | -4.02 | -14.92 | -6.4 | ↘ Pressione ribassista | Riduci | Debole | 35 | 
-GOOGL | Alphabet | SELL | 2026-12-04 | NO | 282.4900 | 2026-12-18 | TITOLI USA | 5.07 | 0.02 | -20.42 | -15.5 | → Laterale | Riduci | Debole | 35 | 
-GS | Goldman Sachs | SELL | 2026-11-16 | NO | 822.9200 | 2026-12-18 | TITOLI USA | 3.83 | -5.76 | -14.22 | -12.9 | ↘ Pressione ribassista | Riduci | Debole | 35 | 
-PGHN.SW | Partners Group | SELL | 2026-12-07 | NO | 586.2000 | 2026-12-18 | SVIZZERA | 0.21 | -7.95 | -5.69 | -18.3 | ↘ Pressione ribassista | Riduci | Debole | 35 | 
-MBG.DE | Mercedes-Benz | SELL | 2026-11-16 | NO | 36.8650 | 2026-12-18 | TITOLI EUROPA | 0.39 | -3.66 | -15.19 | -19.1 | ↘ Pressione ribassista | Riduci | Debole | 34 | 
-A2A.MI | A2A | SELL | 2026-12-18 | SI | 2.1220 | 2026-12-18 | TITOLI IT BIG CAP | -2.30 | -3.59 | -9.04 | -8.4 | Ribasso su tutti i periodi | Riduci | Medio | 34 | 
-GLD | SPDR Gold Shares | SELL | 2026-11-11 | NO | 333.9900 | 2026-12-18 | TITOLI USA | -2.00 | -2.11 | -16.16 | -15.1 | Ribasso su tutti i periodi | Riduci | Medio | 34 | 
-TSM | Taiwan Semiconductor | SELL | 2026-11-16 | NO | 355.0600 | 2026-12-18 | TITOLI USA | 7.28 | -2.08 | -20.24 | -11.6 | ↘ Pressione ribassista | Riduci | Debole | 34 | 
-MC.PA | LVMH | SELL | 2026-12-14 | SI | 368.0500 | 2026-12-18 | TITOLI EUROPA | -5.14 | -6.09 | -8.43 | -17.1 | Ribasso su tutti i periodi | Riduci | Medio | 33 | 
-BMED.MI | Banca Mediolanum | SELL | 2026-12-03 | NO | 20.8500 | 2026-12-18 | TITOLI IT BIG CAP | 1.61 | -6.29 | -10.74 | -2.6 | ↘ Pressione ribassista | Riduci | Debole | 33 | 
-BAC | Bank of America | SELL | 2026-09-28 | NO | 46.5600 | 2026-12-18 | TITOLI USA | 2.71 | -4.80 | -19.67 | -14.1 | ↘ Pressione ribassista | Riduci | Debole | 33 | 
-VONN.SW | Vontobel | SELL | 2026-12-07 | NO | 84.0000 | 2026-12-18 | SVIZZERA | 0.84 | -7.79 | -8.70 | 4.1 | ↘ Pressione ribassista | Riduci | Debole | 33 | 
-KNIN.SW | Kuehne & Nagel | SELL | 2026-12-14 | SI | 215.5000 | 2026-12-18 | SVIZZERA | -3.36 | -6.63 | -6.79 | 5.4 | Ribasso su tutti i periodi | Riduci | Debole | 33 | 
-FORN.SW | Forbo Holding | SELL | 2026-12-04 | NO | 819.0000 | 2026-12-18 | SVIZZERA | -0.61 | -3.99 | -13.70 | -0.6 | Ribasso in rallentamento | Riduci | Medio | 33 | 
-JPM | JP Morgan | SELL | 2026-12-03 | NO | 304.2300 | 2026-12-18 | TITOLI USA | 0.44 | -6.13 | -13.58 | -6.6 | ↘ Pressione ribassista | Riduci | Debole | 32 | 
-C | Citigroup | SELL | 2026-12-03 | NO | 110.4400 | 2026-12-18 | TITOLI USA | 2.56 | -5.88 | -18.22 | -12.9 | ↘ Pressione ribassista | Riduci | Debole | 31 | 
-MS | Morgan Stanley | SELL | 2026-11-16 | NO | 168.2100 | 2026-12-18 | TITOLI USA | 3.73 | -7.15 | -18.39 | -13.3 | ↘ Pressione ribassista | Riduci | Debole | 31 | 
-SAN.MC | Banco Santander | SELL | 2026-12-03 | NO | 10.2520 | 2026-12-18 | TITOLI EUROPA | -0.87 | -2.90 | -19.26 | -9.3 | Ribasso su tutti i periodi | Riduci | Medio | 30 | 
-EL.PA | EssilorLuxottica | SELL | 2026-12-17 | SI | 157.4000 | 2026-12-18 | TITOLI EUROPA | -7.38 | -10.97 | 8.93 | -8.5 | ↘ Pressione ribassista | Riduci | Debole | 30 | 
-ISP.MI | Intesa Sanpaolo | SELL | 2026-11-19 | NO | 5.6110 | 2026-12-18 | TITOLI IT BIG CAP | 0.04 | -7.21 | -16.65 | -7.4 | ↘ Pressione ribassista | Riduci | Debole | 30 | 
-ETN | Eaton Corporation | SELL | 2026-12-03 | NO | 335.3400 | 2026-12-18 | INFRASTRUTTURA ENERGETICA AI | 4.67 | -0.89 | -22.99 | -14.6 | ↘ Pressione ribassista | Riduci | Debole | 30 | 
-INGA.AS | ING Groep | SELL | 2026-12-04 | NO | 26.3750 | 2026-12-18 | TITOLI EUROPA | -1.49 | -6.47 | -16.80 | -5.0 | Ribasso in rallentamento | Riduci | Medio | 28 | 
-URNU.L | Global X Uranium | SELL | 2026-10-07 | NO | 17.5680 | 2026-12-18 | ETF MEGATREND | 5.12 | 2.25 | -33.28 | -32.4 | → Laterale | Riduci | Debole | 28 | 
-^STI | Straits Times (Singap.) | SELL | 2026-12-09 | NO | 4767.5601 | 2026-12-21 | INDICE AZIONARIO | 1.32 | -4.17 | -16.71 | -9.3 | ↘ Pressione ribassista | Riduci | Debole | 28 | 
-^BVSP | BOVESPA | SELL | 2026-12-08 | NO | 165061.0000 | 2026-12-18 | INDICE AZIONARIO | -0.07 | -1.48 | -11.25 | -7.9 | Ribasso in rallentamento | Riduci | Medio | 27 | 
-ZW=F | Grano (Wheat) | SELL | 2026-10-20 | NO | 560.2500 | 2026-12-21 | MATERIA PRIMA | 1.77 | -3.11 | -21.89 | -10.9 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
-BAER.SW | Julius Baer | SELL | 2026-11-19 | NO | 61.5000 | 2026-12-18 | SVIZZERA | 2.57 | -9.56 | -14.25 | -9.2 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
-CL=F | Petrolio WTI | SELL | 2026-12-07 | NO | 80.9300 | 2026-12-21 | MATERIA PRIMA | -0.39 | -2.74 | -14.44 | -9.7 | Ribasso in rallentamento | Riduci | Medio | 26 | 
-BABA | Alibaba Group | SELL | 2026-11-09 | NO | 83.6400 | 2026-12-18 | TITOLI USA | -4.10 | -0.87 | -27.74 | -27.0 | Ribasso su tutti i periodi | Riduci | Medio | 26 | 
-NVDA | Nvidia | SELL | 2026-10-30 | NO | 141.2200 | 2026-12-18 | TITOLI USA | 10.73 | -6.45 | -37.89 | -29.0 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
-OXY | Occidental | SELL | 2026-11-16 | NO | 50.1400 | 2026-12-18 | TITOLI USA | 0.06 | -6.73 | -12.42 | -12.5 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
-COPX.MI | Gl.X Copper Miners UCITS | SELL | 2026-11-12 | NO | 44.7400 | 2026-12-18 | INFRASTRUTTURA ENERGETICA AI | 0.97 | 3.70 | -26.27 | -17.8 | → Laterale | Riduci | Debole | 26 | 
-BA | Boeing | SELL | 2026-12-04 | NO | 156.3400 | 2026-12-18 | TITOLI USA | -2.21 | -4.03 | -22.28 | -23.6 | Ribasso su tutti i periodi | Riduci | Medio | 25 | 
-MSFT | Microsoft | SELL | 2026-12-03 | NO | 452.1500 | 2026-12-18 | TITOLI USA | 2.78 | -11.04 | -9.86 | 0.6 | ↘ Pressione ribassista | Riduci | Debole | 25 | 
-PFE | Pfizer | SELL | 2026-12-15 | SI | 25.7900 | 2026-12-18 | TITOLI USA | -7.30 | -8.09 | -7.03 | -4.8 | Ribasso su tutti i periodi | Riduci | Medio | 25 | 
-BCHN.L | Invesco Global Blockchain | SELL | 2026-10-30 | NO | 137.7700 | 2026-12-18 | ETF MEGATREND | 3.66 | -3.45 | -32.10 | -19.4 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
-VACN.SW | VAT Group | SELL | 2026-10-30 | NO | 486.0000 | 2026-12-18 | SVIZZERA | 2.92 | -7.15 | -26.32 | -18.0 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
-OERL.SW | OC Oerlikon | SELL | 2026-12-10 | NO | 4.6450 | 2026-12-18 | SVIZZERA | -3.43 | -6.07 | -21.54 | 2.5 | Ribasso su tutti i periodi | Riduci | Debole | 21 | 
-PL=F | Platino | SELL | 2026-10-22 | NO | 1326.5000 | 2026-12-21 | MATERIA PRIMA | 0.00 | -1.99 | -27.45 | -23.8 | ↘ Pressione ribassista | Riduci | Debole | 19 | 
-ADBE | Adobe Systems | SELL | 2026-11-17 | NO | 205.0900 | 2026-12-18 | TITOLI USA | -1.35 | -9.33 | -17.81 | -15.2 | Ribasso in rallentamento | Riduci | Medio | 19 | 
-PHAG.AS | WisdomTree Phys. Silver | SELL | 2026-10-22 | NO | 36.1950 | 2026-12-18 | ETF COMM. MASTER | -0.66 | -2.18 | -30.91 | -28.1 | Ribasso su tutti i periodi | Riduci | Medio | 18 | 
-SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 42.7150 | 2026-12-21 | MATERIA PRIMA | -0.07 | -3.71 | -35.21 | -32.9 | Ribasso in rallentamento | Riduci | Medio | 17 | 
-MONC.MI | Moncler | SELL | 2026-11-17 | NO | 35.6100 | 2026-12-18 | TITOLI IT BIG CAP | -5.04 | -13.57 | -18.72 | -26.0 | Ribasso su tutti i periodi | Riduci | Medio | 13 | 
-BANB.SW | Bachem | SELL | 2026-11-24 | NO | 64.6500 | 2026-12-18 | SVIZZERA | 4.95 | -18.88 | -22.57 | -12.0 | ↘ Pressione ribassista | Riduci | Debole | 10 | 
-EWY | iSh. MSCI Korea | SELL | 2026-12-10 | NO | 125.3800 | 2026-12-18 | ETF SINGLE COUNTRY | -11.95 | -8.30 | -33.72 | -23.8 | Ribasso su tutti i periodi | Riduci | Medio | 7 | 
-BC.MI | Brunello Cucinelli | SELL | 2026-12-15 | SI | 70.0000 | 2026-12-18 | TITOLI IT BIG CAP | -15.56 | -21.77 | -12.41 | -15.7 | Ribasso su tutti i periodi | Riduci | Medio | 6 | 
-CRM | Salesforce | SELL | 2026-11-16 | NO | 157.6600 | 2026-12-18 | TITOLI USA | -4.19 | -17.20 | -33.31 | -19.8 | Ribasso in rallentamento | Riduci | Medio | 5 | 
-BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 45709.9805 | 2026-12-21 | VALUTA | -2.84 | -23.77 | -44.27 | -33.6 | Ribasso in rallentamento | Riduci | Medio | 5 | 
-KER.PA | Kering | SELL | 2026-09-01 | NO | 149.9600 | 2026-12-18 | TITOLI EUROPA | -10.48 | -16.37 | -35.36 | -35.7 | Ribasso su tutti i periodi | Riduci | Medio | 3 | 
-STLAM.MI | Stellantis | SELL | 2026-11-05 | NO | 2.6970 | 2026-12-18 | TITOLI IT BIG CAP | -13.20 | -16.82 | -36.04 | -45.8 | Ribasso su tutti i periodi | Riduci | Medio | 3 | 
+KUD.SW | Kudelski | BUY | 2026-12-07 | NO | 2.2000 | 2026-12-21 | SVIZZERA | 16.09 | 61.17 | 76.00 | 68.1 | Rialzo su tutti i periodi | Accumula | Forte | 100 | 
+ISPY.AS | L&G Cyber Security | BUY | 2026-11-30 | NO | 56.1900 | 2026-12-21 | ETF MEGATREND | 6.30 | 26.07 | 31.96 | 49.1 | Rialzo in rallentamento | Accumula | Forte | 97 | 
+SPM.MI | Saipem | BUY | 2026-12-01 | NO | 5.3080 | 2026-12-21 | TITOLI IT BIG CAP | 2.67 | 24.84 | 21.66 | 21.7 | Rialzo in rallentamento | Accumula | Forte | 95 | 
+LDO.MI | Leonardo | BUY | 2026-12-02 | NO | 59.6200 | 2026-12-21 | TITOLI IT BIG CAP | 4.71 | 24.65 | 18.18 | 12.6 | Rialzo in rallentamento | Accumula | Forte | 94 | 
+NG=F | Gas Naturale | BUY | 2026-11-24 | NO | 3.4950 | 2026-12-21 | MATERIA PRIMA | -2.13 | 17.36 | 30.65 | 27.8 | ↗ Recupero in corso | Accumula | Medio | 91 | 
+SAN.PA | Sanofi | BUY | 2026-10-30 | NO | 97.6200 | 2026-12-21 | TITOLI EUROPA | 0.72 | 14.96 | 33.52 | 23.6 | Rialzo in rallentamento | Accumula | Forte | 89 | 
+AF.PA | Air France-KLM | BUY | 2026-11-05 | NO | 15.8650 | 2026-12-21 | TITOLI EUROPA | 0.83 | 10.33 | 36.24 | 35.2 | Rialzo in rallentamento | Accumula | Forte | 83 | 
+AVGO | Broadcom | BUY | 2026-12-17 | SI | 399.7900 | 2026-12-21 | TITOLI USA | 2.24 | 15.33 | 9.67 | 8.5 | Rialzo in rallentamento | Accumula | Forte | 83 | 
+SHOP | Shopify | BUY | 2026-12-11 | NO | 173.6500 | 2026-12-21 | TITOLI USA | 4.79 | 31.58 | 17.54 | 30.1 | ↗ Recupero in corso | Accumula | Medio | 83 | 
+UHRN.SW | Swatch Group | BUY | 2026-11-25 | NO | 40.8500 | 2026-12-21 | SVIZZERA | 0.74 | 13.79 | 15.23 | 9.3 | Rialzo in rallentamento | Accumula | Forte | 83 | 
+IP.MI | Interpump Group | BUY | 2026-12-17 | SI | 41.2400 | 2026-12-21 | TITOLI IT BIG CAP | 2.13 | 13.73 | 15.91 | 14.4 | Rialzo in rallentamento | Accumula | Forte | 82 | 
+STMN.SW | Straumann | BUY | 2026-11-02 | NO | 117.9000 | 2026-12-21 | SVIZZERA | 0.99 | 10.44 | 21.27 | 22.3 | Rialzo in rallentamento | Accumula | Forte | 82 | 
+BION.SW | BB Biotech | BUY | 2026-11-26 | NO | 59.4000 | 2026-12-21 | SVIZZERA | -0.34 | 12.93 | 15.34 | 19.2 | ↗ Recupero in corso | Accumula | Medio | 81 | 
+DIS | Walt Disney | BUY | 2026-11-23 | NO | 130.7300 | 2026-12-21 | TITOLI USA | 1.25 | 8.72 | 25.92 | 22.8 | Rialzo in rallentamento | Accumula | Forte | 80 | 
+TEN.MI | Tenaris | BUY | 2026-12-18 | SI | 28.2800 | 2026-12-21 | TITOLI IT BIG CAP | 1.18 | 11.34 | 14.59 | 11.5 | Rialzo in rallentamento | Accumula | Forte | 77 | 
+UNI.MI | Unipol | BUY | 2026-12-18 | SI | 28.0800 | 2026-12-21 | TITOLI IT BIG CAP | 2.30 | 14.47 | 4.12 | 13.2 | Rialzo in rallentamento | Accumula | Forte | 77 | 
+LONN.SW | Lonza | BUY | 2026-11-26 | NO | 709.0000 | 2026-12-21 | SVIZZERA | 0.57 | 8.88 | 26.20 | 25.6 | Rialzo in rallentamento | Accumula | Forte | 77 | 
+ICOP.MI | iSh. Copper Miners UCITS | BUY | 2026-12-21 | SI | 28.2000 | 2026-12-21 | INFRASTRUTTURA ENERGETICA AI | 1.81 | 15.57 | -2.42 | 3.0 | ↗ Recupero in corso | Accumula | Medio | 77 | 
+TECN.SW | Tecan Group | BUY | 2026-12-16 | SI | 267.0000 | 2026-12-21 | SVIZZERA | -1.18 | 11.90 | 22.59 | 41.7 | ↗ Recupero in corso | Accumula | Medio | 76 | 
+ALC.SW | Alcon | BUY | 2026-10-30 | NO | 66.6000 | 2026-12-21 | SVIZZERA | 1.65 | 6.94 | 23.29 | 15.9 | Rialzo in rallentamento | Accumula | Forte | 76 | 
+SBIO.AS | Invesco Nasdaq Biotech | BUY | 2026-12-17 | SI | 73.5500 | 2026-12-21 | ETF MEGATREND | -0.10 | 11.05 | 12.22 | 21.8 | ↗ Recupero in corso | Accumula | Medio | 75 | 
+META | Meta Platforms | BUY | 2026-12-17 | SI | 722.4900 | 2026-12-21 | TITOLI USA | 1.41 | 21.18 | -1.92 | 15.0 | ↗ Recupero in corso | Accumula | Medio | 74 | 
+SOON.SW | Sonova | BUY | 2026-09-21 | NO | 313.0000 | 2026-12-21 | SVIZZERA | 0.06 | 7.27 | 29.34 | 36.4 | Rialzo in rallentamento | Accumula | Forte | 74 | 
+AMP.MI | Amplifon | BUY | 2026-12-11 | NO | 12.9600 | 2026-12-21 | TITOLI IT BIG CAP | 1.13 | 15.41 | 9.64 | 16.7 | Rialzo in rallentamento | Accumula | Forte | 73 | 
+DFNS.L | VanEck Defense | BUY | 2026-12-21 | SI | 61.0100 | 2026-12-21 | ETF MEGATREND | 5.17 | 15.05 | 2.01 | -0.9 | Rialzo su tutti i periodi | Accumula | Medio | 73 | 
+CMCSA | Comcast | BUY | 2026-12-18 | SI | 26.2300 | 2026-12-21 | TITOLI USA | -1.47 | 5.51 | 16.99 | 4.2 | ↗ Recupero in corso | Accumula | Medio | 72 | 
+VZ | Verizon | BUY | 2026-12-18 | SI | 50.1800 | 2026-12-21 | TITOLI USA | 0.14 | 9.71 | 8.03 | 6.7 | Rialzo in rallentamento | Accumula | Forte | 72 | 
+ADEN.SW | Adecco | BUY | 2026-12-16 | SI | 26.3600 | 2026-12-21 | SVIZZERA | -0.60 | 8.48 | 6.72 | 25.9 | ↗ Recupero in corso | Accumula | Medio | 71 | 
+PWR | Quanta Services | BUY | 2026-12-17 | SI | 662.6400 | 2026-12-21 | INFRASTRUTTURA ENERGETICA AI | 0.70 | 12.80 | 3.11 | 3.1 | Rialzo in rallentamento | Accumula | Forte | 71 | 
+INW.MI | INWIT | BUY | 2026-12-18 | SI | 7.8350 | 2026-12-21 | TITOLI IT BIG CAP | -0.00 | 7.85 | 18.89 | 14.2 | ↗ Recupero in corso | Accumula | Medio | 70 | 
+V | Visa | BUY | 2026-12-21 | SI | 432.7000 | 2026-12-21 | TITOLI USA | 1.05 | 7.57 | 19.52 | 20.2 | Rialzo in rallentamento | Accumula | Forte | 70 | 
+AMS.SW | AMS-Osram | BUY | 2026-12-17 | SI | 18.7500 | 2026-12-21 | SVIZZERA | 3.65 | 49.40 | -20.14 | 13.9 | ↗ Recupero in corso | Accumula | Medio | 70 | 
+ZURN.SW | Zurich Insurance | BUY | 2026-12-18 | SI | 678.2000 | 2026-12-21 | SVIZZERA | 0.77 | 7.07 | 16.17 | 14.4 | Rialzo in rallentamento | Accumula | Forte | 69 | 
+AIR.PA | Airbus | BUY | 2026-12-21 | SI | 207.2500 | 2026-12-21 | TITOLI EUROPA | 3.90 | 9.10 | 6.27 | 9.2 | Rialzo su tutti i periodi | Accumula | Forte | 68 | 
+BZU.MI | Buzzi | BUY | 2026-12-21 | SI | 43.7400 | 2026-12-21 | TITOLI IT BIG CAP | 1.16 | 3.60 | 17.93 | 2.0 | Rialzo su tutti i periodi | Accumula | Forte | 68 | 
+DTE.DE | Deutsche Telekom | BUY | 2026-12-18 | SI | 28.4700 | 2026-12-21 | TITOLI EUROPA | 1.86 | 8.09 | 6.11 | 2.6 | Rialzo in rallentamento | Accumula | Forte | 67 | 
+LHA.DE | Lufthansa | BUY | 2026-12-21 | SI | 8.8000 | 2026-12-21 | TITOLI EUROPA | 0.62 | 1.22 | 14.29 | 7.4 | Rialzo su tutti i periodi | Accumula | Forte | 67 | 
+AMGN | Amgen | BUY | 2026-12-17 | SI | 470.1300 | 2026-12-21 | TITOLI USA | -1.14 | 7.14 | 14.60 | 19.6 | ↗ Recupero in corso | Accumula | Medio | 67 | 
+BAYN.DE | Bayer | BUY | 2026-12-18 | SI | 54.6000 | 2026-12-21 | TITOLI EUROPA | 0.37 | 2.32 | 10.73 | 19.8 | Rialzo in rallentamento | Accumula | Forte | 66 | 
+PHIA.AS | Philips | BUY | 2026-12-18 | SI | 26.7600 | 2026-12-21 | TITOLI EUROPA | -0.11 | 1.40 | 23.72 | 12.6 | ↗ Recupero in corso | Accumula | Medio | 66 | 
+CPR.MI | Campari | BUY | 2026-11-26 | NO | 6.9960 | 2026-12-21 | TITOLI IT BIG CAP | -2.02 | 7.27 | 16.41 | 15.0 | ↗ Recupero in corso | Accumula | Medio | 66 | 
+ENEL.MI | Enel | BUY | 2026-12-21 | SI | 9.9380 | 2026-12-21 | TITOLI IT BIG CAP | 0.97 | 5.54 | 12.60 | 3.7 | Rialzo in rallentamento | Accumula | Forte | 66 | 
+MA | Mastercard | BUY | 2026-12-21 | SI | 658.9900 | 2026-12-21 | TITOLI USA | 0.64 | 5.19 | 18.55 | 18.1 | Rialzo in rallentamento | Accumula | Forte | 66 | 
+SUN.SW | Sulzer | BUY | 2026-12-21 | SI | 183.8000 | 2026-12-21 | SVIZZERA | 0.38 | 3.26 | 21.40 | 15.8 | Rialzo in rallentamento | Accumula | Forte | 66 | 
+BARN.SW | Barry Callebaut | BUY | 2026-11-24 | NO | 1300.0000 | 2026-12-21 | SVIZZERA | -0.46 | 4.33 | 16.49 | 9.8 | ↗ Recupero in corso | Accumula | Medio | 66 | 
+KNEBV.HE | KONE | BUY | 2026-12-21 | SI | 59.5800 | 2026-12-21 | TITOLI EUROPA | 0.91 | 5.19 | 15.55 | 11.6 | Rialzo in rallentamento | Accumula | Forte | 65 | 
+OR.PA | L'Oréal | BUY | 2026-12-18 | SI | 450.7500 | 2026-12-21 | TITOLI EUROPA | -0.20 | 3.62 | 18.46 | 15.5 | ↗ Recupero in corso | Accumula | Medio | 65 | 
+MCD | McDonald's | BUY | 2026-12-18 | SI | 281.5400 | 2026-12-21 | TITOLI USA | -0.38 | 3.37 | 12.46 | 2.2 | ↗ Recupero in corso | Accumula | Medio | 65 | 
+MC.PA | LVMH | SELL | 2026-12-14 | SI | 369.8000 | 2026-12-21 | TITOLI EUROPA | 0.48 | -3.18 | -6.83 | -16.6 | ↘ Pressione ribassista | Riduci | Debole | 39 | 
+A2A.MI | A2A | SELL | 2026-12-18 | SI | 2.1590 | 2026-12-21 | TITOLI IT BIG CAP | 1.74 | -1.60 | -5.93 | -6.8 | ↘ Pressione ribassista | Riduci | Debole | 39 | 
+XOM | Exxon Mobil | SELL | 2026-12-11 | NO | 155.9000 | 2026-12-21 | TITOLI USA | 1.03 | -1.91 | -1.77 | -1.0 | ↘ Pressione ribassista | Riduci | Debole | 39 | 
+QCOM | Qualcomm | SELL | 2026-12-21 | SI | 165.1500 | 2026-12-21 | TITOLI USA | -2.19 | 1.94 | -16.70 | -4.4 | ↘ Pressione ribassista | Riduci | Debole | 39 | 
+WFC | Wells Fargo | SELL | 2026-12-21 | SI | 78.2500 | 2026-12-21 | TITOLI USA | -0.19 | -2.93 | -5.89 | -5.1 | Ribasso in rallentamento | Riduci | Medio | 39 | 
+SAN.MC | Banco Santander | SELL | 2026-12-03 | NO | 10.4300 | 2026-12-21 | TITOLI EUROPA | 1.74 | 1.07 | -17.29 | -7.8 | → Laterale | Riduci | Debole | 38 | 
+PGHN.SW | Partners Group | SELL | 2026-12-07 | NO | 587.8000 | 2026-12-21 | SVIZZERA | 0.27 | -4.27 | -5.86 | -17.9 | ↘ Pressione ribassista | Riduci | Debole | 38 | 
+FORN.SW | Forbo Holding | SELL | 2026-12-04 | NO | 819.0000 | 2026-12-21 | SVIZZERA | 0.00 | -2.03 | -13.42 | -0.7 | ↘ Pressione ribassista | Riduci | Debole | 38 | 
+INGA.AS | ING Groep | SELL | 2026-12-04 | NO | 26.7900 | 2026-12-21 | TITOLI EUROPA | 1.57 | -1.49 | -15.68 | -3.6 | ↘ Pressione ribassista | Riduci | Debole | 37 | 
+BMED.MI | Banca Mediolanum | SELL | 2026-12-03 | NO | 20.9100 | 2026-12-21 | TITOLI IT BIG CAP | 0.29 | -2.74 | -11.10 | -2.4 | ↘ Pressione ribassista | Riduci | Debole | 37 | 
+ASML | ASML Holding | SELL | 2026-12-21 | SI | 1408.5601 | 2026-12-21 | TITOLI USA | -1.80 | 3.86 | -19.41 | -11.5 | ↘ Pressione ribassista | Riduci | Debole | 36 | 
+INTC | Intel | SELL | 2026-12-21 | SI | 59.2000 | 2026-12-21 | TITOLI USA | 0.68 | 6.25 | -52.20 | -33.2 | → Laterale | Riduci | Debole | 36 | 
+ISP.MI | Intesa Sanpaolo | SELL | 2026-11-19 | NO | 5.6610 | 2026-12-21 | TITOLI IT BIG CAP | 0.89 | -4.07 | -15.60 | -6.6 | ↘ Pressione ribassista | Riduci | Debole | 35 | 
+EMSN.SW | EMS-Chemie | SELL | 2026-12-21 | SI | 785.5000 | 2026-12-21 | SVIZZERA | -0.76 | -3.97 | -5.42 | 4.2 | Ribasso in rallentamento | Riduci | Debole | 35 | 
+BA | Boeing | SELL | 2026-12-04 | NO | 161.1800 | 2026-12-21 | TITOLI USA | 3.10 | 0.42 | -18.48 | -21.1 | → Laterale | Riduci | Debole | 34 | 
+JPM | JP Morgan | SELL | 2026-12-03 | NO | 305.9300 | 2026-12-21 | TITOLI USA | 0.56 | -4.46 | -10.02 | -6.1 | ↘ Pressione ribassista | Riduci | Debole | 34 | 
+BCVN.SW | BC Vaudoise | SELL | 2026-12-15 | SI | 123.5000 | 2026-12-21 | SVIZZERA | -0.80 | -6.72 | -4.49 | -1.7 | Ribasso in rallentamento | Riduci | Medio | 34 | 
+BAER.SW | Julius Baer | SELL | 2026-11-19 | NO | 62.5000 | 2026-12-21 | SVIZZERA | 1.63 | -4.41 | -12.19 | -7.7 | ↘ Pressione ribassista | Riduci | Debole | 34 | 
+BAC | Bank of America | SELL | 2026-09-28 | NO | 46.9000 | 2026-12-21 | TITOLI USA | 0.73 | -3.44 | -16.55 | -13.5 | ↘ Pressione ribassista | Riduci | Debole | 33 | 
+GS | Goldman Sachs | SELL | 2026-11-16 | NO | 820.7000 | 2026-12-21 | TITOLI USA | -0.27 | -3.17 | -13.56 | -13.2 | Ribasso in rallentamento | Riduci | Medio | 33 | 
+PFE | Pfizer | SELL | 2026-12-15 | SI | 26.1100 | 2026-12-21 | TITOLI USA | 1.24 | -5.19 | -6.52 | -3.6 | ↘ Pressione ribassista | Riduci | Debole | 33 | 
+TSM | Taiwan Semiconductor | SELL | 2026-11-16 | NO | 358.0400 | 2026-12-21 | TITOLI USA | 0.84 | 1.69 | -20.79 | -10.9 | → Laterale | Riduci | Debole | 33 | 
+GLD | SPDR Gold Shares | SELL | 2026-11-11 | NO | 331.2900 | 2026-12-21 | TITOLI USA | -0.81 | -1.16 | -17.19 | -15.6 | Ribasso su tutti i periodi | Riduci | Medio | 32 | 
+BABA | Alibaba Group | SELL | 2026-11-09 | NO | 84.7200 | 2026-12-21 | TITOLI USA | 1.29 | 1.69 | -27.16 | -25.9 | → Laterale | Riduci | Debole | 31 | 
+C | Citigroup | SELL | 2026-12-03 | NO | 110.6500 | 2026-12-21 | TITOLI USA | 0.19 | -4.02 | -16.47 | -12.7 | ↘ Pressione ribassista | Riduci | Debole | 31 | 
+MS | Morgan Stanley | SELL | 2026-11-16 | NO | 168.4000 | 2026-12-21 | TITOLI USA | 0.11 | -3.76 | -15.88 | -13.2 | ↘ Pressione ribassista | Riduci | Debole | 31 | 
+EL.PA | EssilorLuxottica | SELL | 2026-12-17 | SI | 156.2500 | 2026-12-21 | TITOLI EUROPA | -0.73 | -10.51 | 4.20 | -9.0 | ↘ Pressione ribassista | Riduci | Debole | 30 | 
+ITWN.MI | iShares MSCI Taiwan | SELL | 2026-12-21 | SI | 150.5900 | 2026-12-21 | ETF SINGLE COUNTRY | -1.17 | 3.48 | -19.30 | -5.5 | ↘ Pressione ribassista | Riduci | Debole | 29 | 
+^STI | Straits Times (Singap.) | SELL | 2026-12-09 | NO | 4774.3900 | 2026-12-21 | INDICE AZIONARIO | 1.47 | -4.04 | -16.59 | -9.2 | ↘ Pressione ribassista | Riduci | Debole | 29 | 
+MSFT | Microsoft | SELL | 2026-12-03 | NO | 458.7600 | 2026-12-21 | TITOLI USA | 1.46 | -7.93 | -7.88 | 2.0 | ↘ Pressione ribassista | Riduci | Debole | 28 | 
+OXY | Occidental | SELL | 2026-11-16 | NO | 50.9800 | 2026-12-21 | TITOLI USA | 1.68 | -5.26 | -9.47 | -11.0 | ↘ Pressione ribassista | Riduci | Debole | 28 | 
+URNU.L | Global X Uranium | SELL | 2026-10-07 | NO | 17.7000 | 2026-12-21 | ETF MEGATREND | 3.30 | 3.01 | -32.78 | -31.9 | → Laterale | Riduci | Debole | 28 | 
+GC=F | Oro | SELL | 2026-12-04 | NO | 3636.7000 | 2026-12-21 | MATERIA PRIMA | -1.12 | -2.07 | -17.43 | -16.0 | Ribasso su tutti i periodi | Riduci | Medio | 27 | 
+VACN.SW | VAT Group | SELL | 2026-10-30 | NO | 484.3000 | 2026-12-21 | SVIZZERA | -0.35 | -1.90 | -26.84 | -18.2 | Ribasso in rallentamento | Riduci | Medio | 27 | 
+OERL.SW | OC Oerlikon | SELL | 2026-12-10 | NO | 4.6500 | 2026-12-21 | SVIZZERA | 0.11 | -2.92 | -21.32 | 2.5 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
+ITWN.L | iSh. MSCI Taiwan | SELL | 2026-12-21 | SI | 12598.0000 | 2026-12-21 | ETF INDICI | -1.55 | 3.41 | -21.25 | -7.1 | ↘ Pressione ribassista | Riduci | Debole | 27 | 
+ETN | Eaton Corporation | SELL | 2026-12-03 | NO | 337.0400 | 2026-12-21 | INFRASTRUTTURA ENERGETICA AI | 0.51 | 1.96 | -23.83 | -14.2 | → Laterale | Riduci | Debole | 27 | 
+ZW=F | Grano (Wheat) | SELL | 2026-10-20 | NO | 557.2500 | 2026-12-21 | MATERIA PRIMA | 1.23 | -3.63 | -22.31 | -11.4 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
+COPX.MI | Gl.X Copper Miners UCITS | SELL | 2026-11-12 | NO | 44.3550 | 2026-12-21 | INFRASTRUTTURA ENERGETICA AI | 0.61 | 2.80 | -26.90 | -18.5 | → Laterale | Riduci | Debole | 24 | 
+NVDA | Nvidia | SELL | 2026-10-30 | NO | 141.4400 | 2026-12-21 | TITOLI USA | 0.16 | -3.11 | -38.20 | -28.8 | ↘ Pressione ribassista | Riduci | Debole | 23 | 
+BCHN.L | Invesco Global Blockchain | SELL | 2026-10-30 | NO | 138.6200 | 2026-12-21 | ETF MEGATREND | 1.57 | -2.85 | -31.68 | -18.9 | ↘ Pressione ribassista | Riduci | Debole | 20 | 
+PL=F | Platino | SELL | 2026-11-13 | NO | 1319.5000 | 2026-12-21 | MATERIA PRIMA | -0.08 | -2.08 | -24.41 | -21.6 | Ribasso in rallentamento | Riduci | Medio | 19 | 
+ADBE | Adobe Systems | SELL | 2026-11-17 | NO | 202.6100 | 2026-12-21 | TITOLI USA | -1.21 | -8.60 | -14.96 | -16.1 | Ribasso in rallentamento | Riduci | Medio | 19 | 
+MONC.MI | Moncler | SELL | 2026-11-17 | NO | 35.8000 | 2026-12-21 | TITOLI IT BIG CAP | 0.53 | -9.34 | -19.22 | -25.4 | ↘ Pressione ribassista | Riduci | Debole | 18 | 
+STLAM.MI | Stellantis | SELL | 2026-11-05 | NO | 2.8390 | 2026-12-21 | TITOLI IT BIG CAP | 5.27 | -9.31 | -31.46 | -42.8 | ↘ Pressione ribassista | Riduci | Debole | 18 | 
+EWY | iSh. MSCI Korea | SELL | 2026-12-10 | NO | 127.4100 | 2026-12-21 | ETF SINGLE COUNTRY | 1.62 | -5.33 | -33.85 | -22.6 | ↘ Pressione ribassista | Riduci | Debole | 18 | 
+PHAG.AS | WisdomTree Phys. Silver | SELL | 2026-10-22 | NO | 35.7500 | 2026-12-21 | ETF COMM. MASTER | -2.12 | -3.38 | -31.76 | -29.0 | Ribasso su tutti i periodi | Riduci | Medio | 16 | 
+KER.PA | Kering | SELL | 2026-09-01 | NO | 154.4000 | 2026-12-21 | TITOLI EUROPA | 2.96 | -10.40 | -32.07 | -33.6 | ↘ Pressione ribassista | Riduci | Debole | 15 | 
+SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 41.9900 | 2026-12-21 | MATERIA PRIMA | -1.77 | -5.34 | -36.31 | -34.0 | Ribasso su tutti i periodi | Riduci | Medio | 14 | 
+BC.MI | Brunello Cucinelli | SELL | 2026-12-15 | SI | 70.3200 | 2026-12-21 | TITOLI IT BIG CAP | 0.46 | -18.37 | -13.53 | -15.3 | ↘ Pressione ribassista | Riduci | Debole | 11 | 
+CRM | Salesforce | SELL | 2026-11-16 | NO | 155.3500 | 2026-12-21 | TITOLI USA | -1.47 | -15.25 | -33.41 | -20.9 | Ribasso in rallentamento | Riduci | Medio | 7 | 
+BANB.SW | Bachem | SELL | 2026-11-24 | NO | 64.2000 | 2026-12-21 | SVIZZERA | -0.70 | -15.75 | -22.98 | -12.6 | Ribasso in rallentamento | Riduci | Medio | 7 | 
+BTC-USD | Bitcoin (USD) | SELL | 2026-11-10 | NO | 45028.5000 | 2026-12-21 | VALUTA | -2.97 | -24.37 | -44.99 | -34.5 | Ribasso in rallentamento | Riduci | Medio | 5 | 
