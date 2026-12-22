@@ -102,7 +102,7 @@ jobs:
           BASE_URL: https://monitor-mercati-production.up.railway.app
         run: |
           python3 - <<'PYEOF'
-          import json, sys, re
+          import json, sys, re, os, time, urllib.request
 
           # Valida segnali
           with open('/tmp/ultimo.json') as f:
@@ -229,8 +229,26 @@ jobs:
           # Valida settori
           with open('/tmp/settori.json') as f:
               sd = json.load(f)
-          usa_ok = [r for r in sd.get('usa', []) if r.get('var_sett') is not None]
-          eur_ok = [r for r in sd.get('europa', []) if r.get('var_sett') is not None]
+          def conta(x):
+              return ([r for r in x.get('usa', []) if r.get('var_sett') is not None],
+                      [r for r in x.get('europa', []) if r.get('var_sett') is not None])
+          usa_ok, eur_ok = conta(sd)
+          # il server puo' essere a meta' ricalcolo: aspetta 90 s e riscarica, fino a 3 volte
+          for giro in range(1, 4):
+              if len(usa_ok) >= 8 and len(eur_ok) >= 10:
+                  break
+              print(f'settori incompleti (usa={len(usa_ok)}, eur={len(eur_ok)}): riprovo tra 90 s ({giro}/3)')
+              time.sleep(90)
+              try:
+                  with urllib.request.urlopen(os.environ['BASE_URL'] + '/api/settori', timeout=300) as r:
+                      grezzo = r.read()
+                  sd = json.loads(grezzo)
+              except Exception as e:
+                  print(f'settori: scaricamento fallito: {e}')
+                  continue
+              with open('/tmp/settori.json', 'wb') as f:   # e' il file che verra' salvato
+                  f.write(grezzo)
+              usa_ok, eur_ok = conta(sd)
           migliori = sd.get('titoli', {}).get('migliori', [])
           if len(usa_ok) < 8:
               print(f'ERRORE settori: solo {len(usa_ok)} settori USA (minimo 8)')

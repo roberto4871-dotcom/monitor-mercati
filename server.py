@@ -7079,7 +7079,11 @@ def _handle_settori_api():
     }
     with _settori_cache_lock:
         _settori_cache['data'] = result
-        _settori_cache['ts']   = time.time()
+        # risultato incompleto (Yahoo sta ricalcolando dopo la chiusura USA): cache di soli 60 s,
+        # cosi' il salvataggio che riprova dopo 90 s ottiene un ricalcolo
+        completo = (sum(r.get('var_sett') is not None for r in usa_rows) >= 8
+                    and sum(r.get('var_sett') is not None for r in eur_rows) >= 10)
+        _settori_cache['ts']   = time.time() - (0 if completo else SETTORI_TTL - 60)
     print(f'[settori] ok — usa={len(usa_rows)}, eur={len(eur_rows)}, '
           f'mancanti={len(mancanti)}, stocks={len(stock_rows)}', flush=True)
     return result
