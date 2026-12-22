@@ -5174,6 +5174,28 @@ def _serie_6m_name(sym, instruments_name):
 def _serie_6m_currency(sym):
     return _INSTRUMENTS_CURRENCY.get(sym) or 'EUR'
 
+def _riempi_chiusure_vuote(tk, hist, punti, oggi_iso):
+    """Riempie con l'ultima chiusura oraria i giorni recenti che Yahoo da' con chiusura vuota
+    (ETF europei il 18 e 21/12/2026). hist va chiesto con keepna=True, altrimenti yfinance
+    toglie le righe vuote e il buco non si vede. Il buco puo' essere anche in mezzo alla serie.
+    Yahoo si chiama una seconda volta solo se ci sono giorni vuoti negli ultimi 10."""
+    da = (datetime.date.fromisoformat(oggi_iso) - datetime.timedelta(days=10)).isoformat()
+    presenti = {p[0] for p in punti}
+    vuoti = {d.date().isoformat() for d in hist.index} - presenti
+    vuoti = {d for d in vuoti if da <= d < oggi_iso}
+    if not vuoti:
+        return punti
+    hh = tk.history(period='10d', interval='1h', auto_adjust=False)
+    extra = {}
+    if hh is not None and not hh.empty and 'Close' in hh.columns:
+        for d, row in hh.iterrows():
+            ds = d.date().isoformat()
+            c = row['Close']
+            if ds in vuoti and c == c and c is not None and c > 0:
+                extra[ds] = round(float(c), 4)   # resta l'ultima ora del giorno
+    return sorted(punti + [[ds, c] for ds, c in extra.items()])
+
+
 def _handle_serie_6mesi_api():
     import time as _time
     now = _time.time()
@@ -5195,7 +5217,7 @@ def _handle_serie_6mesi_api():
         sym, cat, iname = sym_cat_name
         try:
             tk = yf.Ticker(sym)
-            hist = tk.history(period='6mo', auto_adjust=False)
+            hist = tk.history(period='6mo', auto_adjust=False, keepna=not sym.endswith('=F'))
             if hist is None or hist.empty:
                 return None
             close_col = 'Close'
@@ -5211,6 +5233,11 @@ def _handle_serie_6mesi_api():
                     continue
                 if c == c and c is not None and c > 0:
                     punti.append([date_s, round(float(c), 4)])
+            if not sym.endswith('=F'):
+                try:
+                    punti = _riempi_chiusure_vuote(tk, hist, punti, today_iso)
+                except Exception as e:
+                    print(f'[serie/6mesi] {sym} orarie: {e}', flush=True)
             if len(punti) < 5:
                 return None
             var_6m = round((punti[-1][1] / punti[0][1] - 1) * 100, 2) if punti[0][1] > 0 else None
