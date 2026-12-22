@@ -15,6 +15,25 @@ import datetime
 import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+# 22/12/2026: il server arrivava a 5 GB di RAM (Railway fa pagare la memoria). Su Linux
+# l'allocatore crea molte "arene" per i thread e non restituisce lo spazio libero:
+# se ne tengono al massimo 2 e ogni 5 minuti si rende la memoria al sistema.
+# Va fatto qui, prima che partano i thread. Fuori da Linux non fa nulla.
+try:
+    import ctypes as _ctypes
+    import gc as _gc
+    _libc = _ctypes.CDLL('libc.so.6')
+    _libc.mallopt(-8, 2)   # M_ARENA_MAX
+
+    def _libera_memoria():
+        while True:
+            time.sleep(300)
+            _gc.collect()
+            _libc.malloc_trim(0)
+    threading.Thread(target=_libera_memoria, daemon=True, name='memoria').start()
+except (OSError, AttributeError):
+    pass
+
 try:
     import yfinance as yf
 except ImportError:
@@ -5223,6 +5242,9 @@ def _handle_serie_6mesi_api():
             close_col = 'Close'
             if close_col not in hist.columns:
                 return None
+            if not sym.endswith('=F'):
+                # ultimo giorno vuoto ma Borsa chiusa: prezzo ufficiale dalla quotazione
+                hist, _fonte = _fill_nan_close_from_quote(tk, hist)
             today_iso = datetime.date.today().isoformat()
             punti = []
             for d, row in hist.iterrows():
