@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-22T04:27:45+01:00",
+  "generato_il": "2026-12-22T04:28:12+01:00",
   "ok": true,
   "rollover_mancante": [],
   "rollover_errore": {},
@@ -97,6 +97,13 @@
       "aggiornato_il": null,
       "dati_al": "2026-12-21",
       "righe": 4,
+      "ok": true,
+      "errore": null
+    },
+    "titoli/azioni.json": {
+      "aggiornato_il": "2026-12-22T00:16:48+01:00",
+      "dati_al": "2026-12-21",
+      "righe": 142,
       "ok": true,
       "errore": null
     }
