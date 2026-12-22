@@ -1,6 +1,265 @@
 {
- "aggiornato_il": "2026-12-22T03:27:45Z",
+ "aggiornato_il": "2026-12-22T13:32:58Z",
  "eventi": [
+  {
+   "simbolo": "ADEN.SW",
+   "nome": "Adecco",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "AIR.PA",
+   "nome": "Airbus",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "BMW.DE",
+   "nome": "BMW",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "BZU.MI",
+   "nome": "Buzzi",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "CPR.MI",
+   "nome": "Campari",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "CS.PA",
+   "nome": "AXA",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "DGTL.AS",
+   "nome": "iSh. Digitalisation",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "EMSN.SW",
+   "nome": "EMS-Chemie",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "ENGI.PA",
+   "nome": "Engie",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "GC=F",
+   "nome": "Oro",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "HBAN.SW",
+   "nome": "Helvetia Baloise",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "HEAL.AS",
+   "nome": "iSh. Healthcare Innov.",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "LHA.DE",
+   "nome": "Lufthansa",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "OR.PA",
+   "nome": "L'Oréal",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "PHAU.AS",
+   "nome": "WisdomTree Phys. Gold",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "PRY.MI",
+   "nome": "Prysmian",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "RBOT.L",
+   "nome": "iSh. Automation & Robotics",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "SAF.PA",
+   "nome": "Safran",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "SIGN.SW",
+   "nome": "SIG Group",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "SMH.MI",
+   "nome": "VanEck Semiconductor",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "SU.PA",
+   "nome": "Schneider Electric",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "SUN.SW",
+   "nome": "Sulzer",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "TELE.PA",
+   "nome": "AMU STOXX 600 Telecom",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "XLKS.L",
+   "nome": "Invesco US Technology Sector",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
+  {
+   "simbolo": "^BVSP",
+   "nome": "BOVESPA",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T13:32:58Z"
+  },
   {
    "simbolo": "AIR.PA",
    "nome": "Airbus",
