@@ -6621,6 +6621,7 @@ def _handle_diag():
     return {
         'ora_utc': datetime.datetime.utcnow().isoformat(),
         'avvio_utc': _SERVER_START_UTC,
+        'avvio_salvataggi': _AVVIO_STATO,
         'memoria': mem,
         'thread_attivi': threading.active_count(),
         'thread_nomi': sorted({t.name.split('_')[0].split('-')[0] + ('-' + t.name.split('-')[1] if t.name.startswith('heavy-') else '') for t in threading.enumerate()})[:40],
@@ -8916,6 +8917,14 @@ def _specchio_start():
     threading.Thread(target=_loop, daemon=True, name='specchio-loop').start()
 
 _specchio_start()
+
+# Salvataggi puntuali alle 17:40, 23:30 e 07:00 di Roma (vedi orario_salvataggi.py)
+try:
+    import orario_salvataggi
+    _AVVIO_STATO = orario_salvataggi.parti()
+except Exception as _e:
+    _AVVIO_STATO = {'attivo': False, 'esito': f'errore: {_e}'}
+    print(f'[avvio] orologio non partito: {_e}')
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

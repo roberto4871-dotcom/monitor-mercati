@@ -35,9 +35,24 @@ def decidi(evento, tabella, offset_attuale):
     return False, f'cron pensato per UTC{atteso:+d}, ora Roma e\' UTC{offset_attuale:+d}: salto'
 
 
+def gia_salvato():
+    """True se il salvataggio dell'ultimo orario e' gia' riuscito (avvio da Railway)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+    import orario_salvataggi as o
+    slot = o.ultimo_orario(datetime.datetime.now(datetime.timezone.utc))
+    return o.salvato_dopo(slot, os.environ.get('GH_TOKEN')), slot
+
+
 def main(argv):
     evento = argv[1] if len(argv) > 1 else ''
     vai, motivo = decidi(evento, argv[2:], offset_roma())
+    if vai and evento and os.environ.get('SALTA_SE_SALVATO'):
+        try:
+            fatto, slot = gia_salvato()
+            if fatto:
+                vai, motivo = False, f'salvataggio delle {slot:%H:%M} del {slot:%d/%m} gia\' riuscito'
+        except Exception as e:      # nel dubbio si salva
+            print(f'controllo del salvataggio gia\' fatto non riuscito: {e}')
     print(('VAI: ' if vai else 'SALTO: ') + motivo)
     out = os.environ.get('GITHUB_OUTPUT')
     if out:
