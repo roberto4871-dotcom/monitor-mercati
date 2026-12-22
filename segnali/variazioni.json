@@ -1,6 +1,17 @@
 {
- "aggiornato_il": "2026-12-22T20:43:41Z",
+ "aggiornato_il": "2026-12-22T22:31:45Z",
  "eventi": [
+  {
+   "simbolo": "ETN",
+   "nome": "Eaton Corporation",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T22:31:45Z"
+  },
   {
    "simbolo": "AMGN",
    "nome": "Amgen",
