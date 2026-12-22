@@ -1,6 +1,184 @@
 {
- "aggiornato_il": "2026-12-22T13:32:58Z",
+ "aggiornato_il": "2026-12-22T20:43:41Z",
  "eventi": [
+  {
+   "simbolo": "AMGN",
+   "nome": "Amgen",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "AMZN",
+   "nome": "Amazon",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "CFR.SW",
+   "nome": "Richemont",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "EMSN.SW",
+   "nome": "EMS-Chemie",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "ENEL.MI",
+   "nome": "Enel",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "HBAN.SW",
+   "nome": "Helvetia Baloise",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "HEAL.AS",
+   "nome": "iSh. Healthcare Innov.",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "HLT.PA",
+   "nome": "AMU STOXX 600 Healthcare",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "JNJ",
+   "nome": "Johnson & Johnson",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "PDD",
+   "nome": "PDD Holdings",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "PHIA.AS",
+   "nome": "Philips",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "QCOM",
+   "nome": "Qualcomm",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "TSLA",
+   "nome": "Tesla",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "UNH",
+   "nome": "UnitedHealth Group",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "VIV.PA",
+   "nome": "Vivendi",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "WFC",
+   "nome": "Wells Fargo",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
+  {
+   "simbolo": "XOM",
+   "nome": "Exxon Mobil",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-22",
+   "registrato_il": "2026-12-22T20:43:41Z"
+  },
   {
    "simbolo": "ADEN.SW",
    "nome": "Adecco",
