@@ -6392,6 +6392,7 @@ def _handle_diag():
         'ora_utc': datetime.datetime.utcnow().isoformat(),
         'avvio_utc': _SERVER_START_UTC,
         'avvio_salvataggi': _AVVIO_STATO,
+        'segnali_da_ricalcolare': _needs_auto_compute(),
         'memoria': mem,
         'thread_attivi': threading.active_count(),
         'thread_nomi': sorted({t.name.split('_')[0].split('-')[0] + ('-' + t.name.split('-')[1] if t.name.startswith('heavy-') else '') for t in threading.enumerate()})[:40],
@@ -7316,6 +7317,7 @@ def _auto_compute_signals():
         with _signals_lock:
             _signals_store.clear()
             _signals_store.update(payload)
+            _signals_store.pop('ripristinato', None)
 
         with _start_dates_lock:
             for r in all_signals:
@@ -7341,7 +7343,7 @@ def _needs_auto_compute():
     """True se i segnali sono vuoti o più vecchi di 12 ore."""
     with _signals_lock:
         s = dict(_signals_store)
-    if not s or not s.get('segnali'):
+    if not s or not s.get('segnali') or s.get('ripristinato'):
         return True
     ts = s.get('generato_il', '')
     if not ts:
@@ -7387,9 +7389,12 @@ def _enrich_segnale(sg):
             'nuovo':        h.get('nuovo', True)}
 
 def _signals_json():
-    # Avvia auto-compute se i dati sono vuoti o più vecchi di 12 ore
+    # Segnali gia' pronti: si restituiscono subito e l'eventuale ricalcolo va in sottofondo.
+    # Si aspetta solo se non c'e' ancora niente da dare.
     if _needs_auto_compute():
-        _trigger_auto_compute_and_wait(timeout=180)
+        with _signals_lock:
+            pronti = bool(_signals_store.get('segnali'))
+        _trigger_auto_compute_and_wait(timeout=0 if pronti else 180)
 
     with _signals_lock:
         s = dict(_signals_store)
@@ -7403,7 +7408,8 @@ def _signals_json():
             fermo = days_old > 8
         except Exception:
             pass
-    segnali = [_enrich_segnale(sg) for sg in s.get('segnali', [])]
+    # quelli ripresi dall'ultimo salvataggio hanno gia' le loro date
+    segnali = s.get('segnali', []) if s.get('ripristinato') else [_enrich_segnale(sg) for sg in s.get('segnali', [])]
     out = {
         'aggiornato_al':     aggiornato,
         'dati_al':           s.get('dati_al', ''),
@@ -7417,7 +7423,40 @@ def _signals_json():
     }
     if fermo:
         out['fermo'] = True
+    if _AUTO_COMPUTING:
+        out['in_aggiornamento'] = True
     return out
+
+
+_URL_ULTIMO = ('https://raw.githubusercontent.com/roberto4871-dotcom/monitor-mercati/'
+               'dati-segnali/segnali/ultimo.json')
+
+def _ripristina_segnali():
+    """All'avvio riprende gli ultimi segnali salvati, cosi' /api/signals risponde subito."""
+    try:
+        with urllib.request.urlopen(_URL_ULTIMO, timeout=30) as r:
+            d = json.load(r)
+        with _signals_lock:
+            if not _signals_store.get('segnali') and d.get('segnali'):
+                _signals_store.update({**d, 'ripristinato': True})
+                print(f"[segnali] ripresi {len(d['segnali'])} segnali del {d.get('aggiornato_al')}", flush=True)
+    except Exception as e:
+        print(f'[segnali] ripristino non riuscito: {e}', flush=True)
+
+
+def _orologio_segnali():
+    """Calcola i segnali dopo l'avvio e dopo ogni chiusura, senza aspettare che qualcuno li chieda."""
+    _ripristina_segnali()
+    time.sleep(90)
+    ultimo = 0.0
+    while True:
+        try:
+            if time.time() - ultimo > 1800 and _needs_auto_compute():
+                ultimo = time.time()
+                _trigger_auto_compute_and_wait(timeout=0)
+        except Exception as e:
+            print(f'[segnali] orologio: {e}', flush=True)
+        time.sleep(300)
 
 _TXT_HDR = ('simbolo | nome | segnale | data_segnale | nuovo | prezzo | data_prezzo | categoria'
             ' | var_1s | var_1m | var_3m | dist_mm200 | trend | azione | forza | forza_punti | avviso')
@@ -10086,6 +10125,7 @@ if __name__ == '__main__':
         request_queue_size = 50        # Coda connessioni OS
         allow_reuse_address = True
 
+    threading.Thread(target=_orologio_segnali, daemon=True, name='segnali').start()
     with _Server(('', PORT), Handler) as srv:
         print(f'  Server avviato (daemon_threads=True, max queue={srv.request_queue_size})')
         srv.serve_forever()

@@ -28,6 +28,8 @@ def pronto(diag, bond, modo):
             motivi.append('curva BTP/Bund assente')
     if diag.get('segnali_calcolo_in_corso'):
         motivi.append('calcolo segnali in corso')
+    if diag.get('segnali_da_ricalcolare'):
+        motivi.append('segnali da ricalcolare')
     gen, avvio = diag.get('segnali_generato_il'), diag.get('avvio_utc')
     if not gen:
         motivi.append('segnali non ancora generati')
@@ -61,7 +63,8 @@ def main(base, modo):
         diag = get(base + '/api/diag')
         # la prima volta si chiede sempre /api/signals: il server li ricalcola se sono
         # anteriori all'ultima chiusura di Borsa
-        if modo == 'segnali' and diag and (not chiesti or da_avviare(diag)):
+        da_rifare = diag and diag.get('segnali_da_ricalcolare') and not diag.get('segnali_calcolo_in_corso')
+        if modo == 'segnali' and diag and (not chiesti or da_avviare(diag) or da_rifare):
             chiesti = True
             print('  chiedo /api/signals (il server ricalcola se servono)', flush=True)
             get(base + '/api/signals', timeout=300)  # lo avvia e attende fino a ~180 s
