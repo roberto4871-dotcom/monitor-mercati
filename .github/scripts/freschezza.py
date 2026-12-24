@@ -1,15 +1,22 @@
-import json, sys, urllib.request
+import json, sys, time, urllib.request
 
-AREE = {'US': ['^GSPC'], 'EU': ['FTSEMIB.MI', '^STOXX50E'], 'JP': ['^N225'], 'HK': ['^HSI'], 'ASIA': ['^N225', '^HSI']}
-_EU = ('.MI', '.PA', '.DE', '.AS', '.SW', '.L', '.MC', '.BR', '.HE', '.CO', '.ST', '.OL', '.LS', '.VI', '.IR')
+# un riferimento per mercato: nei festivi le Borse europee non chiudono tutte lo stesso giorno
+AREE = {'US': ['^GSPC'], 'IT': ['FTSEMIB.MI'], 'DE': ['^GDAXI'], 'FR': ['^FCHI'], 'UK': ['^FTSE'],
+        'CH': ['^SSMI'], 'ES': ['^IBEX'], 'EU': ['^STOXX50E'], 'JP': ['^N225'], 'HK': ['^HSI'],
+        'ASIA': ['^N225', '^HSI']}
+_EUROPA = ('IT', 'DE', 'FR', 'UK', 'CH', 'ES', 'EU')
+_SUFFISSI = {'.MI': 'IT', '.DE': 'DE', '.PA': 'FR', '.AS': 'FR', '.BR': 'FR', '.LS': 'FR',
+             '.L': 'UK', '.IR': 'UK', '.SW': 'CH', '.MC': 'ES',
+             '.HE': 'EU', '.CO': 'EU', '.ST': 'EU', '.OL': 'EU', '.VI': 'EU'}
 _ASIA = ('.T', '.HK', '.KS', '.SS', '.SZ', '.TW', '.AX', '.NS', '.BO', '.SI')
 
 
 def area(sym):
     if sym.startswith('^') or sym.endswith(('=F', '=X')) or '-USD' in sym:
         return None
-    if sym.endswith(_EU):
-        return 'EU'
+    for suffisso, mercato in _SUFFISSI.items():
+        if sym.endswith(suffisso):
+            return mercato
     if sym.endswith('.T'):
         return 'JP'
     if sym.endswith('.HK'):
@@ -20,12 +27,22 @@ def area(sym):
 
 
 def attesi(ultime_chiusure):
-    """Giorno atteso per area = ultima chiusura valida piu' recente tra gli indici dell'area."""
+    """Giorno atteso per mercato = ultima chiusura del suo indice. Se manca quello di un mercato
+    europeo vale il piu' vecchio degli altri europei (il piu' prudente a non rifiutare)."""
     out = {}
     for a, idxs in AREE.items():
         d = [ultime_chiusure.get(i) for i in idxs if ultime_chiusure.get(i)]
         out[a] = max(d) if d else None
+    europee = [out[a] for a in _EUROPA if out[a]]
+    for a in _EUROPA:
+        if not out[a] and europee:
+            out[a] = min(europee)
     return out
+
+
+def riferimenti_completi(att):
+    """Senza Wall Street o senza nessun indice europeo il controllo non si puo' fare."""
+    return bool(att.get('US') and att.get('IT'))
 
 
 def valuta(segnali, att, soglia=0.20):
@@ -51,16 +68,33 @@ def valuta(segnali, att, soglia=0.20):
     return {'valutati': tot, 'vecchi': vecchi, 'illiquidi_esclusi': illiquidi, 'ok': ok, 'attesi': att, 'per_area': per_area}
 
 
+def scarica_riferimenti(url, tentativi=3, pausa=90):
+    """Se Yahoo non risponde al server, aspetta e richiede di nuovo."""
+    att = {}
+    for giro in range(tentativi + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as r:
+                risposta = json.load(r)
+            att = attesi(risposta['ultime_chiusure'])
+            if riferimenti_completi(att):
+                return att
+            print(f'date di riferimento incomplete: {risposta.get("errori")}')
+        except Exception as e:
+            print(f'date di riferimento non scaricate: {e}')
+        if giro < tentativi:
+            print(f'riprovo tra {pausa} s ({giro + 1}/{tentativi})', flush=True)
+            time.sleep(pausa)
+    return att
+
+
 if __name__ == '__main__':
     path, url = sys.argv[1], sys.argv[2]
     segnali = json.load(open(path)).get('segnali', [])
-    try:
-        with urllib.request.urlopen(url, timeout=120) as r:
-            ult = json.load(r)['ultime_chiusure']
-    except Exception as e:
-        print(f'ERRORE: date di riferimento dei mercati non disponibili ({e}) — file rifiutati.')
+    att = scarica_riferimenti(url)
+    if not riferimenti_completi(att):
+        print('ERRORE: date di riferimento dei mercati non disponibili (Yahoo non risponde) — file rifiutati, restano quelli precedenti.')
         sys.exit(1)
-    res = valuta(segnali, attesi(ult))
+    res = valuta(segnali, att)
     print(f'Freschezza: attesi={res["attesi"]} valutati={res["valutati"]} vecchi={res["vecchi"]} illiquidi_esclusi={res["illiquidi_esclusi"]} per_area={res["per_area"]}')
     if not res['ok']:
         print("ERRORE: piu' del 20% dei prezzi e' anteriore all'ultima chiusura di mercato — file rifiutati, restano quelli precedenti.")

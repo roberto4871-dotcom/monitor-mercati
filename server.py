@@ -5220,6 +5220,11 @@ def _handle_serie_6mesi_api():
     now = _time.time()
     if _serie_6mesi_cache['data'] and now - _serie_6mesi_cache['ts'] < 3600:
         return _serie_6mesi_cache['data']
+    # risultato incompleto di meno di 15 minuti fa: si richiedono a Yahoo solo i mancanti
+    gia, inizio = {}, now
+    if _serie_6mesi_cache.get('parziale') and now - _serie_6mesi_cache['parziale'] < 900:
+        inizio = _serie_6mesi_cache['parziale']
+        gia = {x['simbolo']: x for x in _serie_6mesi_cache['data']['simboli']}
 
     import concurrent.futures
     import yfinance as yf
@@ -5276,9 +5281,9 @@ def _handle_serie_6mesi_api():
             print(f'[serie/6mesi] {sym}: {e}', flush=True)
             return None
 
-    results_map = {}
+    results_map = dict(gia)
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:
-        futs = {ex.submit(_dl, t): t[0] for t in unique_syms}
+        futs = {ex.submit(_dl, t): t[0] for t in unique_syms if t[0] not in results_map}
         for f in concurrent.futures.as_completed(futs):
             r = f.result()
             if r:
@@ -5301,8 +5306,10 @@ def _handle_serie_6mesi_api():
         'generato_il': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'simboli':     ordered,
     }
-    # risultato incompleto (>5% mancante): cache di soli 5 minuti
-    _serie_6mesi_cache['ts']   = now - (3300 if len(ordered) < 0.95 * len(unique_syms) else 0)
+    # risultato incompleto (>5% mancante): cache di soli 60 secondi
+    incompleto = len(ordered) < 0.95 * len(unique_syms)
+    _serie_6mesi_cache['ts']   = time.time() - 3540 if incompleto else now
+    _serie_6mesi_cache['parziale'] = inizio if incompleto else None
     _serie_6mesi_cache['data'] = out
     return out
 
@@ -6583,16 +6590,23 @@ def _handle_signals_attesi():
     if _attesi_cache['data'] and time.time() - _attesi_cache['ts'] < 1800:
         return _attesi_cache['data']
     import yfinance as _yfa
-    idx = ['^GSPC', 'FTSEMIB.MI', '^STOXX50E', '^N225', '^HSI']
-    out = {}
-    for sym in idx:
+    import chiusure_mercati as _cm
+    out, errori = {}, {}
+    for sym in _cm.INDICI:
         try:
             h = _yfa.Ticker(sym).history(period='15d', auto_adjust=False)['Close'].dropna()
-            out[sym] = h.index[-1].date().isoformat() if len(h) else None
-        except Exception:
+            out[sym] = _cm.ultima_seduta_chiusa([d.date() for d in h.index], sym,
+                                                datetime.datetime.now(datetime.timezone.utc))
+            if not out[sym]:
+                errori[sym] = 'nessuna barra'
+        except Exception as e:
             out[sym] = None
-    res = {'ultime_chiusure': out, 'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
-    if any(out.values()):
+            errori[sym] = f'{type(e).__name__}: {e}'[:120]
+    res = {'ultime_chiusure': out, 'errori': errori,
+           'generato_il': datetime.datetime.utcnow().isoformat() + '+00:00'}
+    if errori:
+        print(f'[attesi] {errori}', flush=True)
+    else:                       # un risultato con buchi non si tiene in cache
         _attesi_cache.update(ts=time.time(), data=res)
     return res
 
@@ -7580,6 +7594,11 @@ def _needs_auto_compute():
         gen_dt = datetime.datetime.fromisoformat(ts.replace('+00:00', '').replace('Z', ''))
         age_h  = (datetime.datetime.utcnow() - gen_dt).total_seconds() / 3600
         if age_h > 12:
+            return True
+        # calcolati prima dell'ultima chiusura di Borsa: rifarli (al massimo ogni 30 minuti)
+        import chiusure_mercati as _cm
+        chiusura = _cm.ultima_chiusura_prevista(datetime.datetime.now(datetime.timezone.utc))
+        if age_h > 0.5 and gen_dt < chiusura.replace(tzinfo=None):
             return True
         sg_l = s.get('segnali', [])
         n_null = sum(1 for x in sg_l if x.get('prezzo') is None)

@@ -1,6 +1,6 @@
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '.github', 'scripts'))
-from freschezza import attesi, valuta, area
+from freschezza import attesi, valuta, area, riferimenti_completi
 
 
 def sig(sym, d):
@@ -15,7 +15,7 @@ def mercato(us, eu, asia, d_us, d_eu, d_asia, stale_eu=0):
 
 
 def test_area():
-    assert area('AAPL') == 'US' and area('ENI.MI') == 'EU' and area('7203.T') == 'JP' and area('0700.HK') == 'HK'
+    assert area('AAPL') == 'US' and area('ENI.MI') == 'IT' and area('SAP.DE') == 'DE' and area('7203.T') == 'JP' and area('0700.HK') == 'HK'
     assert area('^GSPC') is None and area('GC=F') is None and area('BTC-USD') is None
 
 
@@ -46,7 +46,22 @@ def test_dati_vecchi_rifiutati():
 def test_un_solo_indice_in_ritardo():
     # se STOXX non ha ancora la chiusura ma FTSEMIB si': vale il piu' recente
     att = attesi({'FTSEMIB.MI': '2026-12-17', '^STOXX50E': '2026-12-16'})
-    assert att['EU'] == '2026-12-17'
+    assert att['IT'] == '2026-12-17' and att['EU'] == '2026-12-16' and att['DE'] == '2026-12-16'
+
+
+def test_24_dicembre_mezza_giornata():
+    # sera del 24/12: Parigi/Amsterdam/Londra hanno la chiusura del 24, Milano e Xetra sono ferme al 23
+    att = attesi({'^GSPC': '2026-12-24', 'FTSEMIB.MI': '2026-12-23', '^GDAXI': '2026-12-23',
+                  '^FCHI': '2026-12-24', '^FTSE': '2026-12-24', '^STOXX50E': '2026-12-24',
+                  '^SSMI': '2026-12-23', '^N225': '2026-12-24', '^HSI': '2026-12-24'})
+    s = [sig(f'M{i}.MI', '2026-12-23') for i in range(20)] + [sig(f'D{i}.DE', '2026-12-23') for i in range(20)]
+    s += [sig(f'P{i}.PA', '2026-12-24') for i in range(5)] + [sig('AAPL', '2026-12-24')] * 5
+    r = valuta(s, att)
+    assert r['ok'] and r['vecchi'] == 0, r
+
+
+def test_riferimenti_vuoti():
+    assert not riferimenti_completi(attesi({}))
 
 
 def test_illiquidi_esclusi():

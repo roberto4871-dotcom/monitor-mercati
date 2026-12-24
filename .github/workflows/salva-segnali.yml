@@ -168,6 +168,22 @@ jobs:
           with open('/tmp/serie6mesi.json') as f:
               s6 = json.load(f)
           simboli_6m = s6.get('simboli', [])
+          # Yahoo puo' rifiutare una parte delle richieste: il server richiede i mancanti
+          for giro in range(1, 4):
+              if len(simboli_6m) >= 400:
+                  break
+              print(f'serie/6mesi incompleta ({len(simboli_6m)} simboli): riprovo tra 90 s ({giro}/3)')
+              time.sleep(90)
+              try:
+                  with urllib.request.urlopen(os.environ['BASE_URL'] + '/api/serie/6mesi', timeout=600) as r:
+                      grezzo = r.read()
+                  s6 = json.loads(grezzo)
+              except Exception as e:
+                  print(f'serie/6mesi: scaricamento fallito: {e}')
+                  continue
+              with open('/tmp/serie6mesi.json', 'wb') as f:   # e' il file che verra' salvato
+                  f.write(grezzo)
+              simboli_6m = s6.get('simboli', [])
           if len(simboli_6m) < 400:
               print(f'ERRORE serie/6mesi: solo {len(simboli_6m)} simboli (minimo 400)')
               sys.exit(1)

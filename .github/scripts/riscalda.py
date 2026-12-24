@@ -56,10 +56,14 @@ def get(url, timeout=60):
 
 def main(base, modo):
     t0 = time.time()
+    chiesti = False
     while True:
         diag = get(base + '/api/diag')
-        if modo == 'segnali' and da_avviare(diag):
-            print('  segnali non calcolati dopo il riavvio: avvio il calcolo con /api/signals', flush=True)
+        # la prima volta si chiede sempre /api/signals: il server li ricalcola se sono
+        # anteriori all'ultima chiusura di Borsa
+        if modo == 'segnali' and diag and (not chiesti or da_avviare(diag)):
+            chiesti = True
+            print('  chiedo /api/signals (il server ricalcola se servono)', flush=True)
             get(base + '/api/signals', timeout=300)  # lo avvia e attende fino a ~180 s
             diag = get(base + '/api/diag')
         bond = get(base + '/api/b/titoli') if modo == 'segnali' and diag else None
