@@ -31,6 +31,15 @@ def passo(nome, ok, dettaglio=''):
     return ok
 
 
+def contatori():
+    try:
+        with urllib.request.urlopen(BASE + '/api/diag', timeout=30) as r:
+            d = json.load(r)
+        print('  Yahoo:', d.get('yahoo_rifiuti'), d.get('yahoo_chiamate'), flush=True)
+    except Exception as e:
+        print('  contatori non disponibili:', str(e)[:80])
+
+
 def scarica(url, dest, attesa=600):
     with urllib.request.urlopen(url, timeout=attesa) as r:
         corpo = r.read()
@@ -81,11 +90,14 @@ def main():
             if nome not in file:
                 continue
             try:
+                t = time.time()
                 scarica(BASE + percorso, os.path.join(d, file[nome]))
+                print(f'  {percorso}: {time.time() - t:.0f} s', flush=True)
             except Exception as e:
                 if nome in ('URL_ROLLDET', 'URL_SPECCHIO', 'URL_FONTI'):
                     open(os.path.join(d, file[nome]), 'w').write('{}')
                 else:
+                    contatori()
                     return 0 if passo(f'scarico {percorso}', False, str(e)[:120]) else 1
         passo('scarico di tutti i file', True, f'{len(file)} file')
 

@@ -84,6 +84,20 @@ def test_blocco_prolungato_non_si_insiste():
     assert len(r) == 3
 
 
+def test_durante_il_blocco_non_si_chiama_e_non_si_aspetta():
+    s, ora, attese = nuovo()
+    s.di_fila, s.pausa_fino = y.BLOCCO_DOPO, ora[0] + 60
+    r = [Dati(1)]
+    try:
+        s.chiedi('h', finta(r), (), {})
+        assert False
+    except RuntimeError:
+        pass
+    assert len(r) == 1 and attese == []
+    ora[0] += 61                                    # passata la pausa si riprova
+    assert s.chiedi('h', finta(r), (), {}).v == 1 and s.di_fila == 0
+
+
 def test_fred_senza_chiave_o_simbolo_non_coperto():
     import riserva_fred as f
     os.environ.pop('FRED_API_KEY', None)

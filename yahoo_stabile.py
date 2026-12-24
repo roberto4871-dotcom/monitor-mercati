@@ -78,6 +78,9 @@ class Yahoo:
 
     def _chiama(self, fn, args, kw):
         attesa = self.pausa_fino - self.adesso()
+        if attesa > 0 and self.di_fila >= BLOCCO_DOPO:
+            # blocco in corso: niente richiesta e niente attesa, si passa a memoria o riserva
+            raise RuntimeError('Too Many Requests (Yahoo in pausa)')
         if attesa > 0:
             self.dormi(attesa)
         if self.adesso() < self.prudente_fino:
