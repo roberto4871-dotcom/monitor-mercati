@@ -5613,7 +5613,7 @@ async function loadBondTab() {
   try {
     const [macro, vixRaw, wlRaw, bondsRaw] = await Promise.allSettled([
       fetch('/api/b/macro').then(r => r.json()),
-      fetch('/yf/%5EVIX/5d/1d').then(r => r.json()),
+      fetch('/yf/%5EVIX?period=5d&interval=1d').then(r => r.json()),
       fetch('/api/b/watchlists').then(r => r.json()),
       fetch('/api/b/bonds').then(r => r.json()),
     ]);

@@ -9027,6 +9027,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         period   = params.get('period', '3mo')
         interval = params.get('interval', '1d')
+        # forma /yf/SIMBOLO/periodo/intervallo (pagine gia' aperte)
+        if '/' in symbol:
+            symbol, period, interval = (symbol.split('/') + [interval])[:3]
 
         self._json(fetch_symbol(symbol, period=period, interval=interval))
 
@@ -9054,15 +9057,19 @@ def _start_cache_warmup():
             print('[warmup] news-feed OK')
         except Exception as e:
             print(f'[warmup] news-feed: {e}')
-        # Tutti i simboli della dashboard nella memoria quotazioni, a gruppi piccoli
+        print('[warmup] Pre-riscaldamento completato.')
+    def _quote():
+        # in un thread a parte: le fonti macro possono restare ferme per minuti
+        time.sleep(3)
         try:
             syms = list(dict.fromkeys([s for s, _, _ in _AUTO_SYMBOLS] + [s for s, _, _ in _FX_PAGINA]))
             _QUOTE.riscalda(syms)
-            print(f'[warmup] quotazioni OK ({len(syms)} simboli)')
+            print(f'[warmup] quotazioni OK ({len(syms)} simboli)', flush=True)
         except Exception as e:
-            print(f'[warmup] quotazioni: {e}')
-        print('[warmup] Pre-riscaldamento completato.')
+            print(f'[warmup] quotazioni: {e}', flush=True)
+
     threading.Thread(target=_run, daemon=True, name='cache-warmup').start()
+    threading.Thread(target=_quote, daemon=True, name='quote-warmup').start()
 
 _start_cache_warmup()
 
