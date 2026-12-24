@@ -137,6 +137,7 @@ class Quotazioni:
     def __init__(self, scarica, dopo_errore=None, pausa=time.sleep, adesso=time.time):
         self.scarica, self.dopo_errore, self.pausa, self.adesso = scarica, dopo_errore, pausa, adesso
         self.memoria = {}      # (sym, period, interval) -> (quando, dati): ultimo dato buono
+        self.ripiego = {}      # simbolo -> risposta leggera salvata prima del riavvio
         self.falliti = {}      # chiave -> (quando, messaggio)
         self.in_corso = {}     # chiave -> Future
         self.lock = threading.Lock()
@@ -179,21 +180,27 @@ class Quotazioni:
             f = self.in_corso[chiave] = self.coda.submit(self._lavoro, chiave)
             return f
 
-    def prendi(self, simboli, period, interval, attesa=None, subito=False):
+    def prendi(self, simboli, period, interval, attesa=None, subito=False, leggero=False):
         """{simbolo: dati}. `attesa`: secondi massimi di attesa. `subito`: chi ha gia' un dato in
-        memoria lo riceve all'istante (segnato _aggiorno) mentre il nuovo viene scaricato."""
+        memoria lo riceve all'istante (segnato _aggiorno) mentre il nuovo viene scaricato.
+        `leggero`: per la tabella vale anche il dato salvato prima del riavvio."""
         out, inattesa = {}, {}
         for sym in simboli:
             chiave = (sym, period, interval)
             with self.lock:
                 c = self.memoria.get(chiave)
+            salvato = self.ripiego.get(sym) if leggero and interval == '1d' and not c else None
+            if salvato and subito:
+                self._chiedi(chiave)
+                out[sym] = _con_meta(salvato, _aggiorno=True)
+                continue
             if c and valido(sym, c[0], c[1], self.adesso(), interval):
                 out[sym] = c[1]
             elif c and subito:
                 self._chiedi(chiave)
                 out[sym] = _con_meta(c[1], _aggiorno=True)
             else:
-                inattesa[sym] = (chiave, self._chiedi(chiave), c)
+                inattesa[sym] = (chiave, self._chiedi(chiave), c or (salvato and (0, salvato)))
         if inattesa:
             wait([v[1] for v in inattesa.values()], timeout=attesa)
         for sym, (chiave, f, c) in inattesa.items():
@@ -220,7 +227,7 @@ BARRE_CORTE = 64
 
 def compatta(dati, ora=None):
     """Solo cio' che serve alla tabella: prezzi di riferimento, medie 50/200 e 64 barre."""
-    if 'error' in dati:
+    if 'error' in dati or 'rif' in dati:      # gia' leggera (salvata prima del riavvio)
         return dati
     coppie = [(t, round(c, 6)) for t, c in zip(dati['timestamp'], dati['closes']) if c is not None]
     if not coppie:

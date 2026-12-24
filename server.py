@@ -15,6 +15,7 @@ import datetime
 import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import quotazioni as _quotazioni
+import ultimo_dato as _ultimo
 
 # 22/12/2026: il server arrivava a 5 GB di RAM (Railway fa pagare la memoria). Su Linux
 # l'allocatore crea molte "arene" per i thread e non restituisce lo spazio libero:
@@ -534,8 +535,8 @@ def _dopo_errore_quota(e):
 _QUOTE = _quotazioni.Quotazioni(_scarica_quota, dopo_errore=_dopo_errore_quota)
 
 
-def fetch_batch_bulk(symbols, period='3mo', interval='1d', attesa=None, subito=False):
-    return _QUOTE.prendi(symbols, period, interval, attesa=attesa, subito=subito)
+def fetch_batch_bulk(symbols, period='3mo', interval='1d', attesa=None, subito=False, leggero=False):
+    return _QUOTE.prendi(symbols, period, interval, attesa=attesa, subito=subito, leggero=leggero)
 
 
 def fetch_symbol(symbol, period='3mo', interval='1d'):
@@ -7489,7 +7490,30 @@ _SERIES_INTERVALS = {'3m': '1d', '6m': '1d', '1y': '1d', '5y': '1wk'}
 _SERIES_DAYS      = {'3m': 92,  '6m': 183,  '1y': 366,  '5y': 1827}
 _SERIES_EXTRA     = {'3m': 320, '6m': 320,  '1y': 320,  '5y': 1450}
 
+_series_memoria = {}      # (simbolo, periodo) -> (quando, risposta)
+_SERIES_MEMORIA_TTL = 600
+
 def _fetch_series(path):
+    """/api/series: risposta tenuta 10 minuti; se Yahoo rifiuta, 3 nuovi tentativi (1, 2, 4 s)
+    e in ultimo la risposta precedente, se c'e'."""
+    parsed = urllib.parse.urlparse(path)
+    sym = parsed.path.split('/api/series/')[-1].strip('/')
+    rng = urllib.parse.parse_qs(parsed.query).get('range', ['1y'])[0]
+    chiave = (urllib.parse.unquote(sym), rng if rng in _SERIES_INTERVALS else '1y')
+    c = _series_memoria.get(chiave)
+    if c and time.time() - c[0] < _SERIES_MEMORIA_TTL:
+        return c[1]
+    for attesa in (0, 1, 2, 4):
+        if attesa:
+            time.sleep(attesa)
+        res = _scarica_series(path)
+        if 'error' not in res:
+            _series_memoria[chiave] = (time.time(), res)
+            return res
+    return c[1] if c else res
+
+
+def _scarica_series(path):
     """
     GET /api/series/{symbol}?range=1y   (range: 3m | 6m | 1y | 5y)
     Ritorna: { symbol, name, currency, range, interval, series }
@@ -8817,7 +8841,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # ATTENZIONE: /macro-data e /macro- DEVONO stare PRIMA di /ma
         # perché '/macro-data'.startswith('/ma') == True!
         elif self.path.startswith('/macro-live'):
-            self._json(fetch_macro_live())
+            self._json(_ULTIMI['macro_live'].leggi(fresco='fresco=1' in self.path))
         elif self.path.startswith('/macro-data'):
             self._json(fetch_macro_data())
         elif self.path.startswith('/global-yields'):
@@ -8877,7 +8901,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         elif self.path.startswith('/api/specchio'):
             self._json(_handle_specchio_api())
         elif self.path.startswith('/api/mercato'):
-            self._json(_handle_mercato_api())
+            self._json(_ULTIMI['mercato'].leggi(fresco='fresco=1' in self.path))
+        elif self.path.startswith('/api/istantanea'):
+            self._json(_istantanea())
         elif self.path.startswith('/api/diag'):
             self._json(_handle_diag())
         elif self.path.startswith('/api/titoli/azioni'):
@@ -9009,9 +9035,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         interval = params.get('interval', ['1d'])[0]
         # compatto=1: solo i dati della tabella; fresco=1: niente dati in attesa di aggiornamento.
         # In ogni caso si risponde entro 8 secondi: cio' che manca resta in coda.
-        res = fetch_batch_bulk(symbols, period, interval, attesa=8,
+        leggero = params.get('compatto', ['0'])[0] == '1'
+        res = fetch_batch_bulk(symbols, period, interval, attesa=8, leggero=leggero,
                                subito=params.get('fresco', ['0'])[0] != '1')
-        if params.get('compatto', ['0'])[0] == '1':
+        if leggero:
             res = {s: _quotazioni.compatta(d) for s, d in res.items()}
         self._json(res)
 
@@ -9032,6 +9059,58 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             symbol, period, interval = (symbol.split('/') + [interval])[:3]
 
         self._json(fetch_symbol(symbol, period=period, interval=interval))
+
+
+def _unisci_voci(nuovo, vecchio):
+    """Una fonte che non risponde non cancella il dato che c'era."""
+    out = {**vecchio, **nuovo}
+    for k in ('rates', 'inflation'):
+        if k in out:
+            out[k] = {**vecchio.get(k, {}), **nuovo.get(k, {})}
+    return out
+
+
+def _calcola_bond_macro():
+    res = _bond_get_macro()
+    if 'ecbRate' not in res:
+        vecchio = (_ULTIMI['bond_macro'].valore or {}).get('ecbRate')
+        res['ecbRate'] = vecchio or {'value': 2.75, 'isStale': True}   # depositi dal 23/12/2026
+    return res
+
+
+_ULTIMI = {
+    'macro_live': _ultimo.UltimoDato('macro-live', lambda: fetch_macro_live(), MACRO_LIVE_TTL, _unisci_voci),
+    'mercato':    _ultimo.UltimoDato('mercato', lambda: _handle_mercato_api(), MERCATO_TTL),
+    'bond_macro': _ultimo.UltimoDato('bond-macro', _calcola_bond_macro, 120, _unisci_voci),
+}
+
+_URL_ISTANTANEA = ('https://raw.githubusercontent.com/roberto4871-dotcom/monitor-mercati/'
+                   'dati-cache/istantanea.json')
+
+
+def _ripristina_istantanea():
+    try:
+        with urllib.request.urlopen(_URL_ISTANTANEA, timeout=20) as r:
+            d = json.load(r)
+        _QUOTE.ripiego = d.get('quote', {})
+        for nome, voce in _ULTIMI.items():
+            voce.ripristina(d.get(nome))
+        print(f"[istantanea] ripresi {len(_QUOTE.ripiego)} simboli del {d.get('generato_il')}", flush=True)
+    except Exception as e:
+        print(f'[istantanea] non disponibile: {e}', flush=True)
+
+
+def _istantanea():
+    """Quello che il server ha in memoria, in forma leggera (lo salva il giro Salva Segnali)."""
+    quote = dict(_QUOTE.ripiego)
+    with _QUOTE.lock:
+        memoria = [(k[0], v[1]) for k, v in _QUOTE.memoria.items() if k[1:] == ('6mo', '1d')]
+    for sym, dati in memoria:
+        c = _quotazioni.compatta(dati)
+        if 'error' not in c:
+            quote[sym] = {**c, 'timestamp': c['timestamp'][-30:], 'closes': c['closes'][-30:]}
+    return {'generato_il': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'quote': quote,
+            **{nome: voce.valore for nome, voce in _ULTIMI.items()}}
 
 
 _FX_PAGINA = [(f'EUR{c}=X', 'FX', c) for c in ('USD', 'GBP', 'JPY', 'CHF', 'CNY', 'BRL', 'AUD', 'CAD',
@@ -9640,10 +9719,8 @@ def _bond_get_macro():
             obs = sv[0].get('observations', {})
             keys = sorted(obs.keys(), key=int)
             if keys: result['ecbRate'] = {'value': round(obs[keys[-1]][0], 2)}
-    except Exception:
-        result['ecbRate'] = {'value': 2.25, 'isStale': True}
-    if not result.get('ecbRate'):
-        result['ecbRate'] = {'value': 2.25, 'isStale': True}
+    except Exception as e:
+        print(f'  [bond macro] tasso BCE non scaricato: {e}', flush=True)
     try:
         r  = _req.get('https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=jsondata&lastNObservations=1', timeout=8)
         ds = r.json().get('dataSets', [{}])[0]
@@ -9675,7 +9752,7 @@ def _bond_get_macro_indicators():
     global _bond_macro_cache, _bond_macro_ts
     if _bond_macro_cache and time.time() - _bond_macro_ts < BOND_MACRO_TTL:
         return _bond_macro_cache
-    macro = _bond_get_macro(); ind = {}
+    macro = _ULTIMI['bond_macro'].leggi() or {}; ind = {}
     if macro.get('ita10y'):       ind['btp10y']       = {'value': str(macro['ita10y']['value']),      'label': 'BTP 10Y',         'unit': '%'}
     if macro.get('ger10y'):       ind['bund10y']       = {'value': str(macro['ger10y']['value']),      'label': 'Bund 10Y',        'unit': '%'}
     if macro.get('spreadBtpBund'):ind['spreadBtpBund'] = {'value': str(macro['spreadBtpBund']['value']),'label': 'Spread BTP-Bund','unit': 'bp'}
@@ -9986,7 +10063,7 @@ def _bond_handle(handler, method, path, body=None):
         elif p == '/alerts':      j(_bond_load('alerts.json', []))
         elif p == '/calendar':    j(_bond_load_calendar())
         elif p == '/macro':
-            try: j(_bond_get_macro())
+            try: j(_ULTIMI['bond_macro'].leggi() or {})
             except Exception as e: j({'error': str(e)}, 500)
         elif p == '/macro-indicators':
             try: j(_bond_get_macro_indicators())
@@ -10133,6 +10210,13 @@ if __name__ == '__main__':
         allow_reuse_address = True
 
     threading.Thread(target=_orologio_segnali, daemon=True, name='segnali').start()
+
+    def _prepara():
+        _ripristina_istantanea()
+        for voce in _ULTIMI.values():          # aggiorna subito in sottofondo
+            voce.leggi()
+
+    threading.Thread(target=_prepara, daemon=True, name='istantanea').start()
     with _Server(('', PORT), Handler) as srv:
         print(f'  Server avviato (daemon_threads=True, max queue={srv.request_queue_size})')
         srv.serve_forever()

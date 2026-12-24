@@ -2397,7 +2397,8 @@ async function _loadAllInner() {
   dopoCaricamento();
 
   // Aggiorna i dati che il server ha dato subito dalla memoria e quelli rimasti in coda
-  await aPacchetti([...daRifare], PACCHETTO, async p => applica(await chiediBatch(p, {fresco: true})));
+  for (let giro = 0; giro < 3 && daRifare.size; giro++)
+    await aPacchetti([...daRifare], PACCHETTO, async p => applica(await chiediBatch(p, {fresco: true})));
   // Recupero: i simboli ancora vuoti, uno per uno
   const vuoti = () => tutti.filter(s => !valide.has(s));
   for (let giro = 0; giro < 2 && vuoti().length; giro++)
@@ -5616,7 +5617,7 @@ async function loadBondTab() {
   _bondTabLoaded = true;
   try {
     const [macro, vixRaw, wlRaw, bondsRaw] = await Promise.allSettled([
-      fetch('/api/b/macro').then(r => r.json()),
+      bondMacro(),
       fetch('/yf/%5EVIX?period=5d&interval=1d').then(r => r.json()),
       fetch('/api/b/watchlists').then(r => r.json()),
       fetch('/api/b/bonds').then(r => r.json()),
@@ -6908,13 +6909,23 @@ updateMarkets();
 setInterval(updateMarkets, 60000);
 
 // ── Widget BTP-Bund (dati da Bond Monitor integrato) ──────────────
+// tassi: una sola lettura per la barra in alto e per la scheda Obbligazioni
+let _bm = null, _bmAlle = 0;
+function bondMacro() {
+  if (!_bm || Date.now() - _bmAlle > 60_000) {
+    _bmAlle = Date.now();
+    _bm = fetch('/api/b/macro').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    _bm.catch(() => { _bm = null; });
+  }
+  return _bm;
+}
+
 async function updateBondMacroBar() {
   const bar = document.getElementById('bond-macro-bar');
   if (!bar) return;
   try {
-    const r = await fetch('/api/b/macro');
-    if (!r.ok) return;
-    const d = await r.json();
+    const d = await bondMacro();
+    if (_bondTabLoaded) renderBondMacroCards(d);
     const chips = [];
 
     const ecb = d.ecbRate?.value;
@@ -8143,7 +8154,7 @@ loadAll();
 // Aggiornati al 28 giugno 2026
 const CB_RATES = [
   { key:'fed', flag:'🇺🇸', name:'Federal Reserve',    rate:3.75, trend:'hold', label:'Tre hold consecutivi — attesa dati macro' },
-  { key:'ecb', flag:'🇪🇺', name:'BCE',                rate:2.25, trend:'hike', label:'Rialzo a 2.25% il 17 giu — inflazione sopra target' },
+  { key:'ecb', flag:'🇪🇺', name:'BCE',                rate:2.75, trend:'hike', label:'Depositi 2,75% dal 23/12 (rif. princ. 2,90%, marginale 3,15%)' },
   { key:'boe', flag:'🇬🇧', name:'Bank of England',    rate:3.75, trend:'hold', label:'Tassi fermi — attesa dati inflazione UK' },
   { key:'boj', flag:'🇯🇵', name:'Banca del Giappone', rate:0.75, trend:'hike', label:'Ciclo di rialzi in pausa — incertezza geopolitica' },
   { key:'snb', flag:'🇨🇭', name:'SNB Svizzera',       rate:0.00, trend:'hold', label:'Tasso zero — inflazione sotto target' },

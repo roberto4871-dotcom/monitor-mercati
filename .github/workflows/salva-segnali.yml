@@ -63,7 +63,7 @@ jobs:
           URL_SERIE6M="$BASE/api/serie/6mesi"
           URL_NOMI="$BASE/api/serie/nomi"
           URL_BOND="$BASE/api/b/titoli"
-          URL_MERCATO="$BASE/api/mercato"
+          URL_MERCATO="$BASE/api/mercato?fresco=1"
           URL_PORTAFOGLI="$BASE/api/portafogli/rendimenti"
           URL_SETTORI="$BASE/api/settori"
           URL_ROLL="$BASE/api/roll_status"
@@ -613,6 +613,15 @@ jobs:
             git push
             echo "Commit e push completati."
           fi
+
+      - name: Salva l'ultimo dato buono del server (ramo dati-cache)
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 "$GITHUB_WORKSPACE/codice/.github/scripts/pubblica_istantanea.py" \
+            https://monitor-mercati-production.up.railway.app \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
 
       - name: Avviso se il salvataggio fallisce (apre una issue su GitHub)
         if: failure()
