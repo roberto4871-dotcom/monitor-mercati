@@ -208,6 +208,101 @@ def inflazione_usa():
     return out
 
 
+# ── Ultima decisione di ogni banca (dal suo sito) ────────────────────────────
+_VERSO = {'raise': 'hike', 'raises': 'hike', 'increase': 'hike', 'increases': 'hike', 'tighten': 'hike',
+          'lower': 'cut', 'lowers': 'cut', 'reduce': 'cut', 'reduces': 'cut', 'cut': 'cut', 'cuts': 'cut',
+          'maintain': 'hold', 'keep': 'hold', 'leaves': 'hold', 'unchanged': 'hold'}
+_FRASI = {
+    'FED': r'decided to (raise|lower|maintain) the target range',
+    'ECB': r'Governing Council (?:today )?decided to (raise|increase|lower|reduce|cut|keep) the three key ECB',
+    'BOE': r'voted[^.]{0,120}? to (increase|raise|reduce|lower|cut|maintain) Bank Rate',
+    'SNB': r'Swiss National Bank (raises|increases|lowers|reduces|cuts|leaves) (?:the )?SNB policy rate',
+}
+
+
+def verso(banca, testo):
+    """'hike', 'cut' o 'hold' dalla frase del comunicato; errore se la frase non c'e'."""
+    return _VERSO[re.search(_FRASI[banca], testo, re.I).group(1).lower()]
+
+
+def _decisione(banca, url, data):
+    return {'trend': verso(banca, _testo(_get(url, 20)).replace('\xa0', ' ')), 'date': data, 'url': url}
+
+
+def decisione_fed():
+    base = 'https://www.federalreserve.gov'
+    giorno = max(re.findall(r'monetary(\d{8})a\.htm', _get(base + '/monetarypolicy/fomccalendars.htm', 20)))
+    return _decisione('FED', f'{base}/newsevents/pressreleases/monetary{giorno}a.htm',
+                      f'{giorno[:4]}-{giorno[4:6]}-{giorno[6:]}')
+
+
+def decisione_bce():
+    base = 'https://www.ecb.europa.eu/press/'
+    anno = datetime.date.today().year
+    for a in (anno, anno - 1):      # a gennaio l'anno nuovo puo' essere ancora vuoto
+        try:
+            link = re.findall(r'/press/pr/date/\d{4}/html/(ecb\.mp(\d{6})~\w+\.en\.html)',
+                              _get(f'{base}govcdec/mopo/{a}/html/index_include.en.html', 20))
+            nome, g = max(link, key=lambda x: x[1])
+            return _decisione('ECB', f'{base}pr/date/{a}/html/{nome}', f'20{g[:2]}-{g[2:4]}-{g[4:]}')
+        except (ValueError, requests.HTTPError):
+            if a != anno:
+                raise
+
+
+def decisione_boe():
+    base = 'https://www.bankofengland.co.uk'
+    pagina = _get(base + '/monetary-policy/the-interest-rate-bank-rate', 20)
+    voci = re.findall(r'(/monetary-policy-summary-and-minutes/(\d{4})/([a-z]+)-\d{4})', pagina)
+    url = base + max(voci, key=lambda v: (v[1], _MESI[v[2][:3]]))[0]
+    testo = _testo(_get(url, 20))
+    data = _iso(*re.search(r'Published on:? (\d{1,2}) (\w+) (\d{4})', testo).groups())
+    return {'trend': verso('BOE', testo), 'date': data, 'url': url}
+
+
+def decisione_snb():
+    rss = _get('https://www.snb.ch/public/en/rss/pressrel', 20)
+    data, url = re.search(r'Monetary policy assessment of \d.*?<link>(https://[^<]*pre_(\d{8}))</link>',
+                          rss, re.S).group(2, 1)
+    return _decisione('SNB', url, f'{data[:4]}-{data[4:6]}-{data[6:]}')
+
+
+def verso_dal_tasso(giorno, serie):
+    """Confronta il tasso del giorno della riunione con l'ultimo dei giorni dopo. serie: [(AAAAMMGG, valore)]."""
+    prima = [v for d, v in serie if d <= giorno and v is not None]
+    dopo = [v for d, v in serie if d > giorno and v is not None]
+    if not prima or not dopo:
+        return None                 # decisione di oggi: resta quella salvata finche' non c'e' il tasso nuovo
+    scarto = dopo[-1] - prima[-1]
+    return 'hike' if scarto > 0.1 else 'cut' if scarto < -0.1 else 'hold'
+
+
+def decisione_boj():
+    """Data dalla pagina delle riunioni della BoJ, verso dal tasso overnight pubblicato dalla BoJ."""
+    import json
+    anno = datetime.date.today().year
+    date = []
+    for a in (anno, anno - 1):
+        try:
+            url = f'https://www.boj.or.jp/en/mopo/mpmdeci/state_{a}/index.htm'
+            testo = _testo(_get(url, 20)).replace('&nbsp;', ' ').replace('\xa0', ' ')
+            date = [_iso(g, m, y) for m, g, y in re.findall(
+                r'([A-Z][a-z]{2})[a-z]*\.? (\d{1,2}), (\d{4}) (?:Statement on Monetary Policy|Change in the Guideline)', testo)]
+        except requests.HTTPError:
+            date = []
+        if date:
+            break
+    data = max(date)
+    giorno = int(data.replace('-', ''))
+    da = (datetime.date.fromisoformat(data) - datetime.timedelta(days=40)).strftime('%Y%m')
+    s = json.loads(_get('https://www.stat-search.boj.or.jp/api/v1/getDataCode?db=FM01&code=STRDCLUCON'
+                        f'&format=json&lang=en&startDate={da}', 20))['RESULTSET'][0]['VALUES']
+    v = verso_dal_tasso(giorno, list(zip(s['SURVEY_DATES'], s['VALUES'])))
+    if v is None:
+        raise ValueError(f'tasso dopo il {data} non ancora pubblicato')
+    return {'trend': v, 'date': data, 'url': url}
+
+
 # ── Tutto insieme ────────────────────────────────────────────────────────────
 _PAESI = [('US', 'USA', '🇺🇸', 'CPI'), ('US_core', 'USA Core', '🇺🇸', 'CPI Core'),
           ('U2', 'Eurozona', '🇪🇺', 'HICP'), ('DE', 'Germania', '🇩🇪', 'HICP'),
@@ -225,12 +320,15 @@ def raccogli():
             print(f'  [macro] {f.__name__}: nessuna fonte risponde ({e})', flush=True)
             return None
 
-    with ThreadPoolExecutor(max_workers=7) as ex:
-        usa, eur, bce, fed, boe, boj, snb = ex.map(
-            sicuro, (inflazione_usa, inflazione_europa, tassi_bce, tasso_fed, tasso_boe, tasso_boj, tasso_snb))
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        usa, eur, bce, fed, boe, boj, snb, *dec = ex.map(
+            sicuro, (inflazione_usa, inflazione_europa, tassi_bce, tasso_fed, tasso_boe, tasso_boj, tasso_snb,
+                     decisione_fed, decisione_bce, decisione_boe, decisione_boj, decisione_snb))
     infl = {**(usa or {}), **(eur or {})}
     tassi = {**(bce or {}), **{k: v for k, v in (('FED', fed), ('BOE', boe), ('BOJ', boj), ('SNB', snb)) if v}}
     return {
         'inflation': {k: {'name': n, 'flag': f, 'label': l, **infl[k]} for k, n, f, l in _PAESI if k in infl},
         'rates': {k: {'name': n, 'flag': f, **tassi[k]} for k, n, f in _BANCHE if k in tassi},
+        # a parte, cosi' una decisione non letta lascia quella salvata anche se il tasso e' nuovo
+        'decisions': {k: d for k, d in zip(('fed', 'ecb', 'boe', 'boj', 'snb'), dec) if d},
     }

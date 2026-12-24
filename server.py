@@ -2220,8 +2220,12 @@ _EQUITY_CATS = frozenset([
     'TITOLI USA','TITOLI EUROPA','TITOLI IT BIG CAP','SVIZZERA','ULTRABIG',
     'INDICI USA','INDICI EUROPA','INDICI MONDO','SETTORI ETF','ETF AZ. MASTER','ETF MEGATREND',
 ])
-# CB_RATES: ECB hike + BOJ hike = 2 hikes, 0 cuts → hikes > cuts → bond adj = -15
-_BOND_ADJ = -15
+def _bond_adj():
+    """Come nella pagina: -15 se le banche in rialzo sono piu' di quelle in taglio, +10 al contrario."""
+    dec = ((_ULTIMI['macro_live'].leggi(attesa=40) or {}).get('decisions') or {}).values()
+    rialzi = sum(d['trend'] == 'hike' for d in dec)
+    tagli  = sum(d['trend'] == 'cut'  for d in dec)
+    return -15 if rialzi > tagli else 10 if tagli > rialzi else 0
 _COMMODITY_SEASONAL = {
     'GC=F': [4,4,-2,-3,-3,1,2,6,8,5,3,4],
     'SI=F': [3,3,4,2,-2,-2,-1,5,6,4,2,3],
@@ -2247,6 +2251,7 @@ def _momentum_score_py(p7, p30, p60, p90):
 
 def _compute_start_date(sg):
     """Downloads ~420 days; uses full momentumScore formula + VIX/MA/RS/bond/seasonal."""
+    bond_adj = _bond_adj()
     sym   = sg.get('simbolo', '')
     sig   = sg.get('segnale', '')
     cat   = sg.get('categoria', '')
@@ -2352,9 +2357,9 @@ def _compute_start_date(sg):
                 elif above50     and above200:     score = min(100.0, score + 5)
                 elif not above50 and above200:     score = max(0.0, score -  5)
 
-            # Bond adjustment (static from CB_RATES config)
+            # Bond adjustment (dall'ultima decisione delle banche centrali)
             if is_bond:
-                score = max(0.0, min(100.0, score + _BOND_ADJ))
+                score = max(0.0, min(100.0, score + bond_adj))
 
             # Commodity seasonality
             if is_comm and sym in _COMMODITY_SEASONAL:
@@ -3380,6 +3385,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
     """Scarica 420gg di prezzi e calcola il segnale completo.
     Usa le stesse formule della dashboard: priceAtWeekStart per p7,
     21/42/63 barre per p30/p60/p90, RS a 21 barre, soglia SELL < 30."""
+    bond_adj = _bond_adj()
     try:
         import yfinance as yf
         today    = datetime.date.today()
@@ -3608,7 +3614,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
                 elif above50     and above200:     s = min(100.0, s + 5)
                 elif not above50 and above200:     s = max(0.0, s -  5)
             if is_bond:
-                s = max(0.0, min(100.0, s + _BOND_ADJ))
+                s = max(0.0, min(100.0, s + bond_adj))
             if is_comm and sym in _COMMODITY_SEASONAL:
                 try:
                     m_ = datetime.date.fromisoformat(dates[i]).month - 1
@@ -3735,7 +3741,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
             if   not a50 and not a200: fs = max(0.0, fs - 10)
             elif a50     and a200:     fs = min(100.0, fs + 5)
             elif not a50 and a200:     fs = max(0.0, fs -  5)
-        if is_bond: fs = max(0.0, min(100.0, fs + _BOND_ADJ))
+        if is_bond: fs = max(0.0, min(100.0, fs + bond_adj))
         if is_comm and sym in _COMMODITY_SEASONAL:
             try:
                 m_fs = datetime.date.fromisoformat(price_date).month - 1
@@ -3790,6 +3796,7 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
     """Compute trend/MA/crossover data for /api/trend.
     Returns for ALL signals (5 levels), plus mm50, mm200, incrocio, max_12m, dist_max.
     reg_score: fresh regime score (0-3) passed by _handle_trend_api."""
+    bond_adj = _bond_adj()
     try:
         import yfinance as yf
         today    = datetime.date.today()
@@ -3872,7 +3879,7 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
                 if   not above50 and not above200: s = max(0.0, s - 10)
                 elif above50     and above200:     s = min(100.0, s + 5)
                 elif not above50 and above200:     s = max(0.0, s -  5)
-            if is_bond: s = max(0.0, min(100.0, s + _BOND_ADJ))
+            if is_bond: s = max(0.0, min(100.0, s + bond_adj))
             if is_comm and sym in _COMMODITY_SEASONAL:
                 try:
                     m_ = datetime.date.fromisoformat(dates[i]).month - 1
@@ -8795,7 +8802,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def _unisci_voci(nuovo, vecchio):
     """Una fonte che non risponde non cancella il dato che c'era."""
     out = {**vecchio, **nuovo}
-    for k in ('rates', 'inflation'):
+    for k in ('rates', 'inflation', 'decisions'):
         if k in out:
             out[k] = {**vecchio.get(k, {}), **nuovo.get(k, {})}
     return out

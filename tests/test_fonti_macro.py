@@ -25,6 +25,16 @@ def test_eurostat():
     assert r['U2']['v'] == 3.7 and r['IT'] == {'v': 5.6, 'date': '2026-10', 'src': 'Eurostat'}
 
 
+def test_ultima_decisione():
+    assert f.verso('FED', 'The Committee decided to raise the target range for') == 'hike'
+    assert f.verso('ECB', 'The Governing Council today decided to keep the three key ECB interest rates') == 'hold'
+    assert f.verso('BOE', 'the MPC voted by a majority of 5-4 to maintain Bank Rate at 4%. Four members voted to increase Bank Rate') == 'hold'
+    assert f.verso('SNB', 'Swiss National Bank leaves SNB policy rate unchanged at 0%') == 'hold'
+    serie = [(20261217, 1.228), (20261218, 1.227), (20261221, 1.477)]
+    assert f.verso_dal_tasso(20261218, serie) == 'hike'
+    assert f.verso_dal_tasso(20261221, serie) is None
+
+
 if __name__ == '__main__':
     for n, fn in list(globals().items()):
         if n.startswith('test_'):

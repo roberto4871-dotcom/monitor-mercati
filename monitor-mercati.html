@@ -8153,14 +8153,40 @@ loadAll();
 
 // ── Dati statici (aggiornati alle ultime letture ufficiali) ─
 // Aggiornati al 28 giugno 2026
-// Il tasso non e' scritto qui: arriva da /macro-live. `trend` serve solo al punteggio dei segnali.
+// Tasso e ultima decisione (Hold/Rialzo/Taglio) non sono scritti qui: arrivano da /macro-live.
 const CB_RATES = [
-  { key:'fed', flag:'🇺🇸', name:'Federal Reserve',    trend:'hold', label:'Obiettivo sui fed funds, limite superiore' },
-  { key:'ecb', flag:'🇪🇺', name:'BCE',                trend:'hike', label:'Tasso sui depositi' },
-  { key:'boe', flag:'🇬🇧', name:'Bank of England',    trend:'hold', label:'Bank Rate' },
-  { key:'boj', flag:'🇯🇵', name:'Banca del Giappone', trend:'hike', label:'Tasso overnight non garantito' },
-  { key:'snb', flag:'🇨🇭', name:'SNB Svizzera',       trend:'hold', label:'Tasso guida' },
+  { key:'fed', flag:'🇺🇸', name:'Federal Reserve',    label:'Obiettivo sui fed funds, limite superiore' },
+  { key:'ecb', flag:'🇪🇺', name:'BCE',                label:'Tasso sui depositi' },
+  { key:'boe', flag:'🇬🇧', name:'Bank of England',    label:'Bank Rate' },
+  { key:'boj', flag:'🇯🇵', name:'Banca del Giappone', label:'Tasso overnight non garantito' },
+  { key:'snb', flag:'🇨🇭', name:'SNB Svizzera',       label:'Tasso guida' },
 ];
+
+function applicaDecisioni(d) {
+  const dec = d?.decisions;
+  if (!dec) return;
+  let cambiato = false;
+  CB_RATES.forEach(c => {
+    const x = dec[c.key];
+    if (!x) return;
+    if (c.trend !== x.trend) cambiato = true;
+    Object.assign(c, { trend: x.trend, deciso: x.date, fonte: x.url });
+  });
+  try { localStorage.setItem('decisioni-bc', JSON.stringify(dec)); } catch (e) {}
+  if (!cambiato) return;
+  rows.forEach((row, idx) => {
+    if ((row.a === 'INDICE OBBLIGAZIONARIO' || row.a === 'ETF OBB. MASTER') && row._signal) {
+      row._signal = computeAssetSignal(row);
+      row._action = deriveAction(row._signal);
+      updateRow(idx);
+    }
+  });
+}
+// subito l'ultima decisione vista da questo browser, poi quella del server
+setTimeout(() => {
+  try { applicaDecisioni({ decisions: JSON.parse(localStorage.getItem('decisioni-bc')) }); } catch (e) {}
+  fetch('/macro-live').then(r => r.json()).then(applicaDecisioni).catch(() => {});
+}, 0);
 
 // Riunioni FOMC (date di pubblicazione decisione — giorno 2)
 const FOMC_DATES = [
@@ -8334,7 +8360,7 @@ async function loadMacroTab(force = false) {
   try {
     // tassi e inflazione compaiono appena arrivano, senza aspettare i rendimenti (piu' lenti a freddo)
     const macro = fetchWithTimeout('/macro-live', 60000).then(d => {
-      _macroLive = d; renderMacroCB(); renderMacroInflation(); renderMacroRates();
+      _macroLive = d; applicaDecisioni(d); renderMacroCB(); renderMacroInflation(); renderMacroRates();
     });
     [_globalYields] = await Promise.all([fetchWithTimeout('/global-yields', 60000), macro]);
     _macroLoaded = true;
@@ -8477,7 +8503,8 @@ function renderMacroCB() {
       <div style="text-align:right;flex-shrink:0">
         <div class="cb-rate">${live ? live.v.toFixed(2) + '%' : 'n.d.'}</div>
         ${vecchia ? `<div class="cb-next">al ${vecchia}</div>` : ''}
-        <div class="cb-trend ${cb.trend}">${cb.trend === 'hold' ? '⏸ Hold' : cb.trend === 'cut' ? '↓ Taglio' : '↑ Rialzo'}</div>
+        <div class="cb-trend ${cb.trend || ''}">${{hold:'⏸ Hold', cut:'↓ Taglio', hike:'↑ Rialzo'}[cb.trend] || 'n.d.'}</div>
+        ${cb.deciso ? `<div class="cb-next"><a href="${cb.fonte}" target="_blank" rel="noopener" style="color:inherit" title="Comunicato ufficiale">deciso il ${_fmtMacroDate(cb.deciso)}</a></div>` : ''}
       </div>
     </div>`;
   }).join('');
