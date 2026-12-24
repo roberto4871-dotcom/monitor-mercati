@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-24T22:33:57+01:00",
+  "generato_il": "2026-12-24T23:30:47+01:00",
   "ok": true,
   "rollover_mancante": [],
   "rollover_errore": {},
@@ -13,14 +13,14 @@
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2026-12-24T21:31:42.645700+00:00",
+      "aggiornato_il": "2026-12-24T22:30:42.545909+00:00",
       "dati_al": "2026-12-24",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2026-12-24T21:31:35.357805+00:00",
+      "aggiornato_il": "2026-12-24T22:30:42.405287+00:00",
       "dati_al": "2026-12-24",
       "righe": 7,
       "ok": true,
@@ -34,7 +34,7 @@
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2026-12-24T21:05:13.753479+00:00",
+      "aggiornato_il": "2026-12-24T22:14:39.240920+00:00",
       "dati_al": "2026-12-24",
       "righe": 1,
       "ok": true,
@@ -69,14 +69,14 @@
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2026-12-24T21:33:41.646120+00:00",
+      "aggiornato_il": "2026-12-24T22:30:42.993595+00:00",
       "dati_al": "2026-12-24",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2026-12-24T21:16:16.481803+01:00",
+      "aggiornato_il": "2026-12-24T22:17:40.856226+01:00",
       "dati_al": "2026-12-24",
       "righe": 1272,
       "ok": true,
