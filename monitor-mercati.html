@@ -1987,9 +1987,38 @@ function momentumColor(score) {
     : { fc:'#ff1744', bg:'rgba(255,23,68,.18)',  bar:'#ff1744'  };  // rosso vivo
 }
 
+// Perche' una cella e' vuota: [testo, spiegazione]
+function motivoVuoto(col, row) {
+  const k = col.key, na = (t, s) => [t, s];
+  if (k === 'yld') return ['INDICE OBBLIGAZIONARIO','ETF OBB. MASTER'].includes(row.a)
+    ? na('n.d.', 'Yahoo non fornisce il rendimento') : na('n.a.', 'solo per le obbligazioni');
+  if (!['num2','pct','numS'].includes(col.fmt)) return na('n.a.', 'non si calcola per questa riga');
+  if (row.noYTD && ['varYTD','ytdLocal','ytdEur'].includes(k)) return na('n.a.', 'indice di livello: nessun rendimento');
+  if (k === 'ytdEur' && row.noEur) return na('n.a.', 'cambio o indice: nessuna conversione in euro');
+  if (k === 'ytdEur' && row.ytdLocal != null) return na('cambio n.d.', 'manca il cambio di fine anno');
+  if (['fine2025','varYTD','ytdLocal','ytdEur'].includes(k))
+    return row._fineErrata ? na('dato errato', 'Yahoo ha un prezzo di fine anno non valido')
+      : na('storia corta', 'nessun prezzo di fine anno');
+  if (['p1y','p2y','p3y','p5y'].includes(k)) {
+    if (row._lungo === undefined) return na('…', 'in caricamento');
+    if (row._lungo === false) return na('n.d.', 'storico lungo non disponibile');
+  }
+  if (/^p\d/.test(k)) return na('storia corta', 'il titolo non ha abbastanza sedute');
+  return na('n.d.', 'non disponibile');
+}
+
 function fmtCell(col, row) {
   if (row._loading && !['a','m','i'].includes(col.key))
     return '<span class="loading-cell">…</span>';
+  if (row._err && !['a','m','i'].includes(col.key))
+    return `<span class="na" style="font-size:9px;line-height:1.2;display:inline-block" title="Yahoo non ha risposto">non disponibile<br>${row._ndOra || ''}</span>`;
+  const html = fmtCellBase(col, row);
+  if (html !== '<span class="na">—</span>') return html;
+  const [testo, perche] = motivoVuoto(col, row);
+  return `<span class="na" style="font-size:9px" title="${perche}">${testo}</span>`;
+}
+
+function fmtCellBase(col, row) {
   // Rendimento: mostra solo per obbligazionari
   const BOND_CLASSES = new Set(['INDICE OBBLIGAZIONARIO','ETF OBB. MASTER']);
   if (col.key === 'yld' && !BOND_CLASSES.has(row.a))
@@ -2223,13 +2252,15 @@ function processChart(inst, res) {
   const cur   = meta.regularMarketPrice;
   const prev  = meta.chartPreviousClose || meta.regularMarketPreviousClose;
   const varAtt = (prev && cur) ? (cur / prev - 1) * 100 : null;
-  const fine2025 = priceAtDec31(pairs);
-  const p7raw    = priceAtWeekStart(pairs); // chiusura venerdì scorso = base settimana corrente
-  const p30raw   = priceNAgo(pairs, 21);   // ~30 giorni calendario = 21 giorni borsa
-  const p60raw   = priceNAgo(pairs, 42);   // ~60 giorni calendario = 42 giorni borsa
-  const p90raw   = priceNAgo(pairs, 63);   // ~90 giorni calendario = 63 giorni borsa
-  const p180raw  = priceNAgo(pairs, 118);  // ~6 mesi ≈ 118 bar (safe margin dentro 6mo)
-  const p365raw  = priceNAgo(pairs, 240);  // ~1 anno — disponibile solo con dati >1y
+  const rif      = res.rif;   // risposta leggera: prezzi di riferimento gia' calcolati dal server
+  const indietro = n => rif ? (rif.n[n] ?? null) : priceNAgo(pairs, n);
+  const fine2025 = rif ? rif.fine : priceAtDec31(pairs);
+  const p7raw    = rif ? rif.sett : priceAtWeekStart(pairs); // chiusura venerdì scorso = base settimana corrente
+  const p30raw   = indietro(21);   // ~30 giorni calendario = 21 giorni borsa
+  const p60raw   = indietro(42);   // ~60 giorni calendario = 42 giorni borsa
+  const p90raw   = indietro(63);   // ~90 giorni calendario = 63 giorni borsa
+  const p180raw  = indietro(118);  // ~6 mesi ≈ 118 bar (safe margin dentro 6mo)
+  const p365raw  = indietro(240);  // ~1 anno — disponibile solo con dati >1y
   // noYTD=true → indici di livello (VIX, MOVE) — nessun rendimento ha senso
   const varYTD   = inst.noYTD ? null : (cur !== null && fine2025 !== null) ? cur - fine2025 : null;
   const ytdLocal = inst.noYTD ? null : (fine2025 ? (cur / fine2025 - 1) * 100 : null);
@@ -2273,7 +2304,12 @@ function processChart(inst, res) {
     p180:     perf180,
     p365:     perf365,
     yld:      res.yield_pct ?? null,
-    _hist:    pairs,   // dati storici per il grafico
+    _hist:    pairs,   // dati storici per il grafico (corti se la risposta e' leggera)
+    _histCorto: !!rif,
+    _fineErrata: !!rif?.fine_errata,
+    _ma50:    res.ma ? res.ma.above50  : undefined,
+    _ma200:   res.ma ? res.ma.above200 : undefined,
+    _pctFromMA200: (res.ma?.ma200 && res.ma.cur) ? (res.ma.cur - res.ma.ma200) / res.ma.ma200 * 100 : null,
     _loading: false,
     _err:     false,
   };
@@ -2321,75 +2357,62 @@ async function _loadAllInner() {
     renderTable();
   }
 
-  // Step 1: batch fetch FX + tutti gli strumenti in una sola richiesta al server
-  setProgress(10);
-  const allSymbols = [...FX_SYMBOLS, ...INSTRUMENTS.map(i => i.s)];
-  let batchData = {};
-  try {
-    const r = await fetch(`/yf/batch?syms=${encodeURIComponent(allSymbols.join(','))}&period=6mo&interval=1d`);
-    batchData = await r.json();
-  } catch(e) {
-    console.warn('Batch fetch fallito, uso fetch individuale come fallback', e);
-  }
-  setProgress(60);
+  setProgress(5);
+  const valide = new Set();                 // simboli arrivati in questo giro
+  const daRifare = new Set();               // vecchi in attesa di aggiornamento, o mancanti
+  const tutti = [...new Set(INSTRUMENTS.map(i => i.s))];
 
-  // Step 2: processa FX
-  for (const sym of FX_SYMBOLS) {
-    try {
-      const res = batchData[sym] || await fetchChart(sym);
-      if (res.error) continue;
-      const pairs = extractPairs(res);
-      const ccy = sym.replace('EUR','').replace('=X','');
-      fxHist[ccy] = {
-        cur:   res.meta.regularMarketPrice,
-        dec31: priceAtDec31(pairs),
-        d7:    priceNAgo(pairs, 7),
-        d22:   priceNAgo(pairs, 22),
-      };
-    } catch {}
-  }
+  const applica = dati => {
+    for (const [sym, res] of Object.entries(dati)) {
+      if (!res || res.error) { daRifare.add(sym); continue; }
+      if (res.meta._aggiorno) daRifare.add(sym); else daRifare.delete(sym);
+      valide.add(sym);
+      if (FX_SYMBOLS.includes(sym)) {
+        const ccy = sym.replace('EUR','').replace('=X','');
+        fxHist[ccy] = { cur: res.meta.regularMarketPrice, dec31: res.rif.fine,
+                        d7: res.rif.n[7] ?? null, d22: res.rif.n[22] ?? null };
+      }
+      INSTRUMENTS.forEach((inst, idx) => {
+        if (inst.s === sym) rows[idx] = {...rows[idx], ...processChart(inst, res)};
+      });
+    }
+    renderTable();
+    setProgress(5 + 85 * valide.size / (tutti.length || 1));
+  };
+
+  // Prima i cambi (servono per la performance in euro), poi la scheda aperta, poi il resto
   fxHist['EUR'] = {cur:1, dec31:1, d7:1, d22:1};
+  applica(await chiediBatch(FX_SYMBOLS));
+  const daFare = new Set(tutti.filter(s => !valide.has(s)));
+  const prossimo = () => {                  // ricalcolato ogni volta: segue il filtro aperto
+    const aperti = [...new Set(applyFilters(rows).map(r => r.s))].filter(s => daFare.has(s));
+    const pacchetto = [...new Set([...aperti, ...daFare])].slice(0, PACCHETTO);
+    pacchetto.forEach(s => daFare.delete(s));
+    return pacchetto;
+  };
+  await Promise.all([1,2,3].map(async () => {
+    while (daFare.size) applica(await chiediBatch(prossimo()));
+  }));
+  FX_SYMBOLS.filter(s => !valide.has(s)).forEach(s => daRifare.add(s));
+  dopoCaricamento();
 
-  // Step 3: processa strumenti
-  let done = 0;
-  const total = INSTRUMENTS.length;
+  // Aggiorna i dati che il server ha dato subito dalla memoria e quelli rimasti in coda
+  await aPacchetti([...daRifare], PACCHETTO, async p => applica(await chiediBatch(p, {fresco: true})));
+  // Recupero: i simboli ancora vuoti, uno per uno
+  const vuoti = () => tutti.filter(s => !valide.has(s));
+  for (let giro = 0; giro < 2 && vuoti().length; giro++)
+    await aPacchetti(vuoti(), 1, async p => applica(await chiediBatch(p, {fresco: true})));
+  const adesso = new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
   INSTRUMENTS.forEach((inst, idx) => {
-    const res = batchData[inst.s];
-    if (res && !res.error) {
-      rows[idx] = processChart(inst, res);
-    } else {
-      rows[idx] = {...inst, _loading:false, _err:true,
+    // chi ha un valore della volta precedente lo tiene (con la sua ora)
+    if (!valide.has(inst.s) && rows[idx].valore == null)
+      rows[idx] = {...inst, _loading:false, _err:true, _ndOra: adesso,
         ora:null, valore:null, varAtt:null, fine2025:null,
         varYTD:null, ytdLocal:null, ytdEur:null, p30:null, p60:null, p90:null, p7:null, p180:null, p365:null, yld:null};
-    }
-    done++;
-    setProgress(60 + done / total * 40);
-    updateRow(idx);
   });
-  renderCharts();
+  dopoCaricamento();
 
-  // Carica rendimento (yield) per strumenti obbligazionari — fetch individuali parallele
-  await loadYields();
-
-  // Post-processing: per strumenti con dati storici rotti (plateau yfinance),
-  // usa il proxy dell'underlying commodity per calcolare YTD approssimativo
-  rows.forEach((row, idx) => {
-    if (row.fine2025 !== null || !row.proxyFor) return;
-    const proxy = rows.find(r => r.s === row.proxyFor);
-    if (!proxy) return;
-    // Usa YTD EUR del proxy (gold futures / silver futures) come stima
-    if (proxy.ytdEur !== null) rows[idx].ytdEur   = proxy.ytdEur;
-    if (proxy.ytdLocal !== null) rows[idx].ytdLocal = proxy.ytdLocal;
-    if (proxy.fine2025 !== null) rows[idx].fine2025 = null; // non mostrare prezzo fuorviante
-  });
-
-  // Calcola prima la Forza Relativa (richiesta dallo score titoli)
-  try { computeRS(); } catch(e) { console.warn('computeRS err:', e); }
-
-  // Poi calcola Score Momentum Composito (usa _rs per i singoli titoli)
-  try { computeMomentumScores(); } catch(e) { console.warn('computeMomentumScores err:', e); }
-
-  // Salva in localStorage (yield già valorizzati)
+  // Salva in localStorage
   try {
     // Salva senza _hist (troppo grande) né _ma50/_ma200 (ricaricarti freschi)
     // eslint-disable-next-line no-unused-vars
@@ -2402,94 +2425,53 @@ async function _loadAllInner() {
   document.getElementById('sb-rows').textContent = `${rows.length} strumenti monitorati`;
   setStatus('ok', `● Live — ${now}`);
   setTimeout(() => { document.getElementById('prog-wrap').classList.remove('visible'); }, 800);
-  try { renderCharts(); } catch(e) { console.warn('renderCharts err:', e); }
-  try { renderHeatmap(); } catch(e) { console.warn('renderHeatmap err:', e); }
   scheduleRefresh();
   startCdBar(600);
-  loadMA();
   loadLongTermData();
 }
 
 // ═══════════════════════════════════════════════════
-//  MA50/MA200 SEMAPHORE — caricamento asincrono
+//  PACCHETTI
 // ═══════════════════════════════════════════════════
-async function loadMA() {
-  const symbols = INSTRUMENTS.map(i => i.s);
-  // Costruisci indice sym → row idx (un simbolo può apparire più volte)
-  const symToIdxs = {};
-  INSTRUMENTS.forEach((inst, idx) => {
-    if (!symToIdxs[inst.s]) symToIdxs[inst.s] = [];
-    symToIdxs[inst.s].push(idx);
-  });
+const PACCHETTO = 25;
 
-  const CHUNK = 60; // max simboli per richiesta
-  for (let start = 0; start < symbols.length; start += CHUNK) {
-    const chunk = [...new Set(symbols.slice(start, start + CHUNK))]; // deduplica
-    try {
-      const r = await fetch(`/ma?syms=${encodeURIComponent(chunk.join(','))}`);
-      if (!r.ok) continue;
-      const data = await r.json();
-      for (const [sym, ma] of Object.entries(data)) {
-        const idxs = symToIdxs[sym] || [];
-        for (const idx of idxs) {
-          if (!rows[idx]) continue;
-          rows[idx]._ma50  = ma.above50  ?? null;
-          rows[idx]._ma200 = ma.above200 ?? null;
-          rows[idx]._pctFromMA200 = (ma.ma200 && ma.cur) ? ((ma.cur - ma.ma200) / ma.ma200 * 100) : null;
-          updateRow(idx);
-        }
-      }
-    } catch (e) {
-      console.warn('[MA] fetch fallita per chunk', start, e);
-    }
-  }
-  // Ricalcola segnali operativi (le MA influenzano i segnali azionari)
+async function chiediBatch(syms, {period = '6mo', interval = '1d', fresco = false} = {}) {
+  if (!syms.length) return {};
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 20000);
+  try {
+    const r = await fetch(`/yf/batch?compatto=1${fresco ? '&fresco=1' : ''}&period=${period}&interval=${interval}` +
+                          `&syms=${encodeURIComponent(syms.join(','))}`, {signal: stop.signal});
+    if (r.ok) return await r.json();
+  } catch (e) { console.warn('pacchetto fallito', e); }
+  finally { clearTimeout(timer); }
+  return Object.fromEntries(syms.map(s => [s, {error: 'nessuna risposta'}]));
+}
+
+// esegue fn su gruppi di `n` elementi, 3 alla volta
+async function aPacchetti(elenco, n, fn) {
+  const gruppi = [];
+  for (let i = 0; i < elenco.length; i += n) gruppi.push(elenco.slice(i, i + n));
+  await Promise.all([1,2,3].map(async () => { while (gruppi.length) await fn(gruppi.shift()); }));
+}
+
+// segnali, forza relativa e pannelli, una volta sola a dati arrivati
+function dopoCaricamento() {
+  // per strumenti con dati storici rotti (plateau yfinance) usa lo YTD del sottostante
   rows.forEach((row, idx) => {
-    rows[idx]._signal = computeAssetSignal(rows[idx]);
-    rows[idx]._action = deriveAction(rows[idx]._signal);
-    updateRow(idx);
+    if (row.fine2025 !== null || !row.proxyFor) return;
+    const proxy = rows.find(r => r.s === row.proxyFor);
+    if (!proxy) return;
+    if (proxy.ytdEur != null)   rows[idx].ytdEur   = proxy.ytdEur;
+    if (proxy.ytdLocal != null) rows[idx].ytdLocal = proxy.ytdLocal;
   });
-  // Aggiorna il Market Breadth Panel dopo aver caricato tutte le MA
-  updateBreadthPanel();
-  // Bias globale dipende da _ma200 → aggiorna dopo MA
-  updateGlobalBias();
-  updateTopSignalsBtn();
-  pushSignalsToServer();
+  try { computeRS(); } catch(e) { console.warn('computeRS err:', e); }
+  try { computeMomentumScores(); } catch(e) { console.warn('computeMomentumScores err:', e); }
+  try { updateBreadthPanel(); } catch(e) { console.warn(e); }
+  try { renderCharts(); } catch(e) { console.warn('renderCharts err:', e); }
+  try { renderHeatmap(); } catch(e) { console.warn('renderHeatmap err:', e); }
 }
 
-// ═══════════════════════════════════════════════════
-//  YIELD — fetch individuale per strumenti obbligazionari
-// ═══════════════════════════════════════════════════
-async function loadYields() {
-  const BOND_CATS = new Set(['INDICE OBBLIGAZIONARIO','ETF OBB. MASTER']);
-  const bonds = INSTRUMENTS
-    .map((inst, idx) => ({inst, idx}))
-    .filter(({inst}) => BOND_CATS.has(inst.a));
-  if (!bonds.length) return;
-
-  // Deduplica per simbolo (stesso ETF può comparire in più sezioni)
-  const seen = new Set();
-  const unique = bonds.filter(({inst}) => {
-    if (seen.has(inst.s)) return false;
-    seen.add(inst.s); return true;
-  });
-
-  // Fetch parallele — usa endpoint individuale che chiama ticker.info
-  await Promise.all(unique.map(async ({inst}) => {
-    try {
-      const r = await fetch(`/yf/${encodeURIComponent(inst.s)}?period=1y&interval=1d`);
-      const data = await r.json();
-      if (data.error || data.yield_pct == null) return;
-      // Aggiorna TUTTE le righe con questo simbolo
-      INSTRUMENTS.forEach((i2, idx2) => {
-        if (i2.s === inst.s && BOND_CATS.has(i2.a) && rows[idx2]) {
-          rows[idx2].yld = data.yield_pct;
-          updateRow(idx2);
-        }
-      });
-    } catch(e) { /* silenzioso */ }
-  }));
-}
 
 // ═══════════════════════════════════════════════════
 //  FEATURE 2 — SCORE MOMENTUM COMPOSITO (0-100)
@@ -2991,67 +2973,9 @@ function computeMomentumScores() {
     rows[idx]._momentum = score;
     rows[idx]._signal   = computeAssetSignal(rows[idx]);
     rows[idx]._action   = deriveAction(rows[idx]._signal);
-    updateRow(idx);
   });
+  renderTable();
   updateGlobalBias();
-  updateTopSignalsBtn();
-  pushSignalsToServer();
-}
-
-function pushSignalsToServer() {
-  try {
-    const today = new Date().toISOString().slice(0, 10);
-    const r2 = v => v != null ? Math.round(v * 100) / 100 : null;
-    const r1 = v => v != null ? Math.round(v * 10)  / 10  : null;
-    const r0 = v => v != null ? Math.round(v)              : null;
-    const stripArrow = s => (s || '').replace(/^[↑↓]+\s*/, '').trim();
-    const stripEmoji = s => (s || '').replace(/^\S+\s+/, '').trim();
-    const nomeIt    = s => (s || '').replace(/\s*\([^)]*\)/g, '').trim();
-
-    const segnali = rows
-      .filter(r => !r._loading && !r._err && (r._action === 3 || r._action === 1))
-      .map(r => {
-        // data nel fuso della borsa (in UTC le borse europee risultavano al giorno prima)
-        let priceDate = today;
-        if (r._priceTs) {
-          try { priceDate = new Date(r._priceTs * 1000).toLocaleDateString('en-CA', { timeZone: r._priceTz || 'UTC' }); }
-          catch (e) { priceDate = new Date(r._priceTs * 1000).toISOString().slice(0, 10); }
-        }
-        const tc    = computeTrendConsistency(r);
-        const trend = tc ? stripArrow(tc.label) : null;
-        return {
-          simbolo:     r.s,
-          nome:        nomeIt(r.i),
-          segnale:     r._action === 3 ? 'BUY' : 'SELL',
-          prezzo:      r.valore ?? null,
-          data_prezzo: priceDate,
-          categoria:   r.a,
-          link:        'https://monitor-mercati-production.up.railway.app/monitor-mercati.html#' + encodeURIComponent(r.s),
-          var_1s:      r2(r.p7),
-          var_1m:      r2(r.p30),
-          var_3m:      r2(r.p90),
-          dist_mm200:  r1(r._pctFromMA200),
-          trend,
-          azione:      stripEmoji(r._signal?.label),
-          forza:       r._signal?.strengthLabel ?? null,
-          forza_punti: r0(r._momentum),
-          avviso:      stripEmoji(r._signal?.tags?.find(t => t.label.includes('VIX'))?.label || ''),
-        };
-      });
-
-    const seen = new Set();
-    const deduped = segnali.filter(s => { if (seen.has(s.simbolo)) return false; seen.add(s.simbolo); return true; });
-    const nBuy  = deduped.filter(s => s.segnale === 'BUY').length;
-    const nSell = deduped.filter(s => s.segnale === 'SELL').length;
-    const payload = {
-      aggiornato_al: today,
-      generato_il:   new Date().toISOString().replace('Z', '+00:00'),
-      conteggio:     { BUY: nBuy, SELL: nSell },
-      segnali:       deduped,
-    };
-    fetch('/api/signals', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) })
-      .catch(() => {});
-  } catch(e) {}
 }
 
 function updateTopSignalsBtn(filteredRows) {
@@ -5261,32 +5185,27 @@ document.querySelector('.hm-controls')?.addEventListener('click', e => {
 // ── Carica dati storici lunghi (5y settimanale) in background ──
 async function loadLongTermData() {
   const syms = [...new Set(INSTRUMENTS.map(i => i.s))];
-  let wData = {};
-  try {
-    const r = await fetch(`/yf/batch?syms=${encodeURIComponent(syms.join(','))}&period=5y&interval=1wk`);
-    wData = await r.json();
-  } catch(e) { console.warn('Long-term batch failed:', e); return; }
-
-  const perfW = (pairs, n, cur) => {
-    if (!pairs || pairs.length < n + 1 || !cur) return null;
-    const old = pairs[pairs.length - 1 - n]?.c;
-    return old ? (cur / old - 1) * 100 : null;
+  const opz = {period: '5y', interval: '1wk'};
+  const applica = dati => {
+    INSTRUMENTS.forEach((inst, idx) => {
+      const res = dati[inst.s], row = rows[idx];
+      if (!res || !row) return;
+      if (res.error) { row._lungo = false; return; }
+      const cur = row.valore;
+      const perf = n => (cur && res.rif.n[n]) ? (cur / res.rif.n[n] - 1) * 100 : null;
+      Object.assign(row, {_lungo: true, p1y: perf(52), p2y: perf(104), p3y: perf(156), p5y: perf(260)});
+      // Migliora p180 se non calcolabile dai dati giornalieri
+      if (!row.p180) row.p180 = perf(26);
+    });
+    renderTable();
   };
-
-  INSTRUMENTS.forEach((inst, idx) => {
-    const res = wData[inst.s];
-    if (!res || res.error) return;
-    const pairs = extractPairs(res);
-    const cur   = rows[idx]?.valore;
-    if (!cur || !pairs.length) return;
-    rows[idx].p1y  = perfW(pairs, 52,  cur);
-    rows[idx].p2y  = perfW(pairs, 104, cur);
-    rows[idx].p3y  = perfW(pairs, 156, cur);
-    rows[idx].p5y  = perfW(pairs, 260, cur);
-    // Migliora p180/p365 se non calcolabili dai dati giornalieri
-    if (!rows[idx].p180) rows[idx].p180 = perfW(pairs, 26, cur);
-    updateRow(idx);
+  const mancanti = [];
+  await aPacchetti(syms, PACCHETTO, async p => {
+    const d = await chiediBatch(p, opz);
+    mancanti.push(...p.filter(s => !d[s] || d[s].error));
+    applica(d);
   });
+  await aPacchetti(mancanti, PACCHETTO, async p => applica(await chiediBatch(p, {...opz, fresco: true})));
   renderCharts();
   renderHeatmap();
 }
@@ -5560,38 +5479,31 @@ async function loadEtfTab(force = false) {
   etfBuildCatChips();
 
   const allSyms = etfAllList().map(e => e.sym);
-  // Chunk da 8 simboli in parallelo — evita timeout su Railway
-  const CHUNK = 8;
-  const chunks = [];
-  for (let i = 0; i < allSyms.length; i += CHUNK) chunks.push(allSyms.slice(i, i + CHUNK));
-  const yrStart = new Date(new Date().getFullYear(), 0, 1).getTime() / 1000;
-  const parseRaw = raw => Object.entries(raw).map(([sym, d]) => {
-    if (!d || !d.closes || d.closes.length < 5) return null;
-    // Filtra pairs validi (closes e timestamps allineati)
-    const pairs = (d.timestamp||d.timestamps||[]).map((t,i) => [t, d.closes[i]]).filter(([t,c]) => c != null && c > 0);
-    if (pairs.length < 5) return null;
-    const cl = pairs.map(p => p[1]);
-    const ts = pairs.map(p => p[0]);
-    const last = cl[cl.length - 1];
-    const chg = n => { const ref = cl[Math.max(0, cl.length-1-n)]; return ref ? Math.round((last/ref-1)*10000)/100 : null; };
-    // YTD: cerca il primo giorno dell'anno nei timestamps
-    let ytd = null;
-    let ytdRef = null;
-    for (let i = 0; i < ts.length; i++) {
-      if (ts[i] >= yrStart) { ytdRef = i > 0 ? cl[i-1] : cl[0]; break; }
+  const pc = (last, ref) => ref ? Math.round((last/ref-1)*10000)/100 : null;
+  const dati = {};
+  const applica = raw => {
+    for (const [sym, d] of Object.entries(raw)) {
+      if (!d || d.error) continue;
+      const last = d.closes[d.closes.length - 1];
+      const n = k => d.rif.n[k] ?? d.rif.primo;
+      dati[sym] = { symbol: sym, price: last, currency: d.meta.currency === 'N/A' ? '' : d.meta.currency,
+                    change1d: pc(last, n(1)), change1w: pc(last, n(5)), change1m: pc(last, n(21)),
+                    changeYTD: pc(last, d.rif.fine ?? d.rif.primo), change1y: pc(last, n(252)) };
     }
-    // Se non trovato (tutti i ts < yrStart), usa il primo disponibile
-    if (ytdRef == null && cl.length > 0) ytdRef = cl[0];
-    if (ytdRef) ytd = Math.round((last/ytdRef-1)*10000)/100;
-    return { symbol:sym, price:last, currency:d.currency||(d.meta&&d.meta.currency)||'', change1d:chg(1), change1w:chg(5), change1m:chg(21), changeYTD:ytd, change1y:chg(252) };
-  }).filter(Boolean);
-  try {
-    const raws = await Promise.all(chunks.map(ch =>
-      fetch('/yf/batch?syms=' + encodeURIComponent(ch.join(',')) + '&period=1y').then(r => r.json()).catch(() => ({}))
-    ));
-    _etfData = raws.flatMap(parseRaw);
-  } catch(e) { _etfData = []; }
-  if (!_etfData.length) _etfLoaded = false;   // nessun dato: al prossimo ingresso nella scheda riprova
+    _etfData = Object.values(dati);
+    if (_etfData.length) {
+      document.getElementById('etf-loading').style.display = 'none';
+      document.getElementById('etf-table-wrap').style.display = 'block';
+      etfRender();
+    }
+  };
+  const vuoti = () => allSyms.filter(s => !dati[s]);
+  await aPacchetti(allSyms, PACCHETTO, async p => applica(await chiediBatch(p)));
+  for (let giro = 0; giro < 2 && vuoti().length; giro++)
+    await aPacchetti(vuoti(), 1, async p => applica(await chiediBatch(p, {fresco: true})));
+  const adesso = new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+  _etfData = [..._etfData, ...vuoti().map(s => ({symbol: s, nd: adesso}))];
+  if (!Object.keys(dati).length) _etfLoaded = false;   // nessun dato: al prossimo ingresso riprova
 
   document.getElementById('etf-loading').style.display = 'none';
   document.getElementById('etf-table-wrap').style.display = 'block';
@@ -5644,8 +5556,9 @@ function etfRender() {
     return _etfSortAsc ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
   });
 
-  const pct = v => {
-    if (v == null) return '<span style="color:var(--text2)">—</span>';
+  const vuota = r => `<span style="color:var(--text2);font-size:10px">${r.nd ? 'non disponibile ' + r.nd : '…'}</span>`;
+  const pct = (v, r) => {
+    if (v == null) return vuota(r);
     const col = v > 0 ? '#4caf50' : v < 0 ? '#ef5350' : 'var(--text2)';
     return `<span style="color:${col};font-weight:700">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
   };
@@ -5656,18 +5569,18 @@ function etfRender() {
   };
 
   document.getElementById('etf-tbody').innerHTML = rows.map(r => {
-    const price = r.price != null ? `${r.price.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:4})} ${r.currency||''}` : '<span style="color:var(--text2)">—</span>';
+    const price = r.price != null ? `${r.price.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:4})} ${r.currency||''}` : vuota(r);
     const catCol = catColors[r.cat] || '#64748b';
     return `<tr style="border-bottom:1px solid var(--border)" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
       <td style="padding:8px 12px;font-weight:600">${r.name}</td>
       <td style="padding:8px 12px;font-family:monospace;color:var(--text2)">${r.sym}</td>
       <td style="padding:8px 12px"><span style="font-size:10px;padding:2px 7px;border-radius:8px;background:${catCol}22;color:${catCol};font-weight:700">${r.cat}</span></td>
       <td style="padding:8px 12px;text-align:right;font-weight:600">${price}</td>
-      <td style="padding:8px 12px;text-align:right">${pct(r.change1d)}</td>
-      <td style="padding:8px 12px;text-align:right">${pct(r.change1w)}</td>
-      <td style="padding:8px 12px;text-align:right">${pct(r.change1m)}</td>
-      <td style="padding:8px 12px;text-align:right">${pct(r.changeYTD)}</td>
-      <td style="padding:8px 12px;text-align:right">${pct(r.change1y)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1d, r)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1w, r)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1m, r)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.changeYTD, r)}</td>
+      <td style="padding:8px 12px;text-align:right">${pct(r.change1y, r)}</td>
     </tr>`;
   }).join('') || `<tr><td colspan="9" style="padding:24px;text-align:center;color:var(--text2)">Nessun ETF trovato</td></tr>`;
 }
@@ -6373,7 +6286,7 @@ async function loadAndDraw(row, period) {
   if (cfg.src === 'hist') {
     pairs = row._hist || [];
     // Se _hist non è disponibile (riga da cache), fetch individuale
-    if (!pairs.length) {
+    if (!pairs.length || row._histCorto) {
       document.getElementById('modal-loading').style.display = 'block';
       try {
         const url = `/yf/${encodeURIComponent(row.s)}?period=6mo&interval=1d`;
@@ -6381,6 +6294,7 @@ async function loadAndDraw(row, period) {
         const j   = await res.json();
         if (!j.error) {
           row._hist = extractPairs(j);
+          row._histCorto = false;
           pairs = row._hist;
         }
       } catch(e) {}
