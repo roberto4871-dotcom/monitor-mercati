@@ -31,6 +31,25 @@ for f in glob.glob('.github/scripts/*.py'):
     except SyntaxError as e:
         errori.append(f'{f}: {e}')
 
+# anche il Python scritto dentro i workflow: un nome mancante li fa fallire solo su GitHub
+import re, tempfile, textwrap
+for f in sorted(glob.glob('.github/workflows/*.y*ml')):
+    try:
+        lavori = yaml.safe_load(open(f)).get('jobs', {})
+    except Exception:
+        continue
+    for lavoro in lavori.values():
+        for passo in lavoro.get('steps', []):
+            blocchi = re.findall(r"<<\s*'?(PYEOF)'?[^\n]*\n(.*?)\n\s*\1", passo.get('run', ''), re.S)
+            for n, (_, codice) in enumerate(blocchi, 1):
+                with tempfile.NamedTemporaryFile('w', suffix='.py') as tmp:
+                    tmp.write(textwrap.dedent(codice))
+                    tmp.flush()
+                    r = subprocess.run([py, '-m', 'pyflakes', tmp.name], capture_output=True, text=True)
+                for line in (r.stdout + r.stderr).splitlines():
+                    if 'undefined name' in line or 'syntax' in line.lower() or 'invalid' in line.lower():
+                        errori.append(f'{f}, "{passo.get("name")}" blocco {n}: {line.split(":", 1)[-1]}')
+
 for t in ('test_freschezza', 'test_riscalda', 'test_fonte_prezzo', 'test_confronto_simboli',
           'test_porta_oraria', 'test_tetto_yahoo', 'test_registro_variazioni', 'test_storico_proxy',
           'test_dati_al', 'test_senza_weekend', 'test_specchio_settimana', 'test_rollover', 'test_front_ufficiale', 'test_chiusure_vuote', 'test_orario_salvataggi', 'test_chiusure_mercati', 'test_quotazioni', 'test_ultimo_dato', 'test_fonti_macro', 'test_ripetizioni', 'test_yahoo_stabile'):

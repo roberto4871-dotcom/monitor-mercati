@@ -140,6 +140,7 @@ jobs:
           with open('/tmp/trend.json') as f:
               td = json.load(f)
           import time, urllib.request
+          default_syms = {'^GSPC','^STOXX','FTSEMIB.MI','^NDX','^GDAXI','^N225','EEM'}
           for giro in (1, 2, 3):
               if default_syms <= {s['simbolo'] for s in td.get('simboli', [])}:
                   break
