@@ -1,6 +1,17 @@
 {
- "aggiornato_il": "2026-12-24T05:12:54Z",
+ "aggiornato_il": "2026-12-24T06:30:28Z",
  "eventi": [
+  {
+   "simbolo": "PL=F",
+   "nome": "Platino",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-23",
+   "registrato_il": "2026-12-24T06:30:28Z"
+  },
   {
    "simbolo": "A2A.MI",
    "nome": "A2A",
