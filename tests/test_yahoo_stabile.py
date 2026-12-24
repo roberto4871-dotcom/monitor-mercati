@@ -98,6 +98,14 @@ def test_durante_il_blocco_non_si_chiama_e_non_si_aspetta():
     assert s.chiedi('h', finta(r), (), {}).v == 1 and s.di_fila == 0
 
 
+def test_ritmo_massimo():
+    attese = []
+    s = y.Yahoo(adesso=lambda: 1000.0, dormi=attese.append, intervallo=0.5)
+    for _ in range(3):
+        s.chiedi('h', finta([Dati(1)]), (), {})
+    assert attese == [0.5, 1.0]
+
+
 def test_fred_senza_chiave_o_simbolo_non_coperto():
     import riserva_fred as f
     os.environ.pop('FRED_API_KEY', None)

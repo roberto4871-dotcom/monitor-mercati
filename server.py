@@ -21,7 +21,7 @@ import yahoo_stabile as _yahoo
 
 # Tutte le richieste di prezzi a Yahoo passano di qui: tentativi, rallentamento e ultimo dato buono
 import riserva_fred as _riserva
-_YAHOO = _yahoo.Yahoo(riserva=_riserva.storico)
+_YAHOO = _yahoo.Yahoo(riserva=_riserva.storico, intervallo=float(os.environ.get('YF_INTERVALLO', '0.16')))
 _STATO_RISERVA = {'chiave': bool(_riserva.chiave()), 'prova': None}
 
 

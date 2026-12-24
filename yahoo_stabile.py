@@ -48,8 +48,10 @@ def chiave(chi, args, kw):
 
 
 class Yahoo:
-    def __init__(self, adesso=time.time, dormi=time.sleep, riserva=None):
+    def __init__(self, adesso=time.time, dormi=time.sleep, riserva=None, intervallo=0):
         self.adesso, self.dormi, self.riserva = adesso, dormi, riserva
+        self.intervallo = intervallo    # secondi minimi tra una richiesta e la successiva
+        self.prossima = 0.0
         self.di_fila = 0                # rifiuti consecutivi, di tutti
         self.pausa_fino = 0.0
         self.usate = {}                 # simbolo -> {fonte: (quando, data dell'ultimo dato)}
@@ -76,6 +78,17 @@ class Yahoo:
             out = {s: {f: d for f, (q, d) in v.items() if q >= limite} for s, v in self.usate.items()}
         return {s: v for s, v in sorted(out.items()) if v}
 
+    def _turno(self):
+        """Un ritmo solo per tutti: le raffiche sono cio' che fa scattare il blocco di Yahoo."""
+        if not self.intervallo:
+            return
+        with self.lock:
+            ora = self.adesso()
+            quando = max(ora, self.prossima)
+            self.prossima = quando + self.intervallo
+        if quando > ora:
+            self.dormi(quando - ora)
+
     def _chiama(self, fn, args, kw):
         attesa = self.pausa_fino - self.adesso()
         if attesa > 0 and self.di_fila >= BLOCCO_DOPO:
@@ -83,6 +96,7 @@ class Yahoo:
             raise RuntimeError('Too Many Requests (Yahoo in pausa)')
         if attesa > 0:
             self.dormi(attesa)
+        self._turno()
         if self.adesso() < self.prudente_fino:
             with self.pochi:
                 return fn(*args, **kw)
