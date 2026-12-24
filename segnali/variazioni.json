@@ -1,6 +1,238 @@
 {
- "aggiornato_il": "2026-12-24T06:30:28Z",
+ "aggiornato_il": "2026-12-24T21:33:57Z",
  "eventi": [
+  {
+   "simbolo": "AD.AS",
+   "nome": "Ahold Delhaize",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "AMGN",
+   "nome": "Amgen",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "BAC",
+   "nome": "Bank of America",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "BCHN.L",
+   "nome": "Invesco Global Blockchain",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "BRK-B",
+   "nome": "Berkshire Hath. B",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "C",
+   "nome": "Citigroup",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "ETN",
+   "nome": "Eaton Corporation",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "FSKY.L",
+   "nome": "First Trust Cloud Computing",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "GLD",
+   "nome": "SPDR Gold Shares",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "GS",
+   "nome": "Goldman Sachs",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "INFR.AS",
+   "nome": "iSh. Global Infrastr.",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "ITX.MC",
+   "nome": "Inditex",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "JPM",
+   "nome": "JP Morgan",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "MC.PA",
+   "nome": "LVMH",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "MS",
+   "nome": "Morgan Stanley",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "MSFT",
+   "nome": "Microsoft",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "OR.PA",
+   "nome": "L'Oréal",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "OXY",
+   "nome": "Occidental",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "PRX.AS",
+   "nome": "Prosus",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "T",
+   "nome": "AT&T",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "TXN",
+   "nome": "Texas Instruments",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
+  {
+   "simbolo": "XSGI.L",
+   "nome": "Xtrackers S&P Glob Infrastr",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-24T21:33:57Z"
+  },
   {
    "simbolo": "PL=F",
    "nome": "Platino",
