@@ -2427,7 +2427,8 @@ async function _loadAllInner() {
   setTimeout(() => { document.getElementById('prog-wrap').classList.remove('visible'); }, 800);
   scheduleRefresh();
   startCdBar(600);
-  loadLongTermData();
+  // gli storici di 5 anni servono solo ai grafici: si chiedono quando si guarda quella scheda
+  if (document.getElementById('tab-charts').classList.contains('active')) loadLongTermData();
 }
 
 // ═══════════════════════════════════════════════════
@@ -5183,7 +5184,10 @@ document.querySelector('.hm-controls')?.addEventListener('click', e => {
 });
 
 // ── Carica dati storici lunghi (5y settimanale) in background ──
+let _lungoAlle = 0;
 async function loadLongTermData() {
+  if (Date.now() - _lungoAlle < 3600_000) return;
+  _lungoAlle = Date.now();
   const syms = [...new Set(INSTRUMENTS.map(i => i.s))];
   const opz = {period: '5y', interval: '1wk'};
   const applica = dati => {
@@ -5412,7 +5416,7 @@ document.querySelectorAll('.tab').forEach(t => {
     document.querySelectorAll('.tab,.tab-content').forEach(el=>el.classList.remove('active'));
     t.classList.add('active');
     document.getElementById('tab-'+t.dataset.tab).classList.add('active');
-    if (t.dataset.tab === 'charts') renderCharts();
+    if (t.dataset.tab === 'charts') { renderCharts(); if (!loading) loadLongTermData(); }
     if (t.dataset.tab === 'bonds')  loadBondTab();
     if (t.dataset.tab === 'etf')    loadEtfTab();
     if (t.dataset.tab === 'macro')  { loadMacroTab(); renderMomentumRank(); }
