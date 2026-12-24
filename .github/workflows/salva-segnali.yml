@@ -69,6 +69,7 @@ jobs:
           URL_ROLL="$BASE/api/roll_status"
           URL_ROLLDET="$BASE/api/roll_detect"
           URL_SPECCHIO="$BASE/api/specchio"
+          URL_FONTI="$BASE/api/fonti"
 
           for attempt in 1 2 3; do
             echo "=== Tentativo $attempt ==="
@@ -90,6 +91,9 @@ jobs:
               # specchio: risponde sempre dalla cache (loop background), quindi veloce
               curl -sf --max-time 120 "$URL_SPECCHIO" -o /tmp/specchio.json \
                 || echo '{}' > /tmp/specchio.json
+              # fonte usata per ogni simbolo (non blocca il salvataggio)
+              curl -sf --max-time 60 "$URL_FONTI" -o /tmp/fonti.json \
+                || echo '{}' > /tmp/fonti.json
               break
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -467,6 +471,7 @@ jobs:
           cp /tmp/mercato.json    segnali/mercato.json
           cp /tmp/portafogli.json portafogli/rendimenti.json
           cp /tmp/settori.json    segnali/settori.json
+          cp /tmp/fonti.json      segnali/fonti.json
           if [ -n "$DATA" ]; then
             cp /tmp/ultimo.json "segnali/archivio/${DATA}.json"
           fi

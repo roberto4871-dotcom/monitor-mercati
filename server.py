@@ -16,6 +16,19 @@ import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import quotazioni as _quotazioni
 import fonti_macro as _fonti
+import ripetizioni as _ripetizioni
+import yahoo_stabile as _yahoo
+
+# Tutte le richieste di prezzi a Yahoo passano di qui: tentativi, rallentamento e ultimo dato buono
+import riserva_fred as _riserva
+_YAHOO = _yahoo.Yahoo(riserva=_riserva.storico)
+_STATO_RISERVA = {'chiave': bool(_riserva.chiave()), 'prova': None}
+
+
+def _prova_riserva():
+    """All'avvio una richiesta sola a FRED, per sapere in /api/diag se la chiave funziona."""
+    d = _riserva.storico('^VIX', {'period': '1mo'})
+    _STATO_RISERVA['prova'] = 'non riuscita' if d is None else f'riuscita, ultimo dato {str(d.index[-1])[:10]}'
 import ultimo_dato as _ultimo
 
 # 22/12/2026: il server arrivava a 5 GB di RAM (Railway fa pagare la memoria). Su Linux
@@ -358,11 +371,13 @@ def _yf_limita(fn, sem, att, wait, tot):
 
 try:
     if not getattr(yf.Ticker.history, '_yf_limitata', False):
-        yf.Ticker.history = _yf_limita(yf.Ticker.history, threading.BoundedSemaphore(_YF_MAX_PARALLEL),
-                                       'hist_attive', 'hist_in_attesa', 'hist_totali')
+        yf.Ticker.history = _YAHOO.avvolgi(_yf_limita(
+            yf.Ticker.history, threading.BoundedSemaphore(_YF_MAX_PARALLEL),
+            'hist_attive', 'hist_in_attesa', 'hist_totali'), 'history')
     if not getattr(yf.download, '_yf_limitata', False):
-        yf.download = _yf_limita(yf.download, threading.BoundedSemaphore(_YF_MAX_DOWNLOAD),
-                                 'dl_attivi', 'dl_in_attesa', 'dl_totali')
+        yf.download = _YAHOO.avvolgi(_yf_limita(
+            yf.download, threading.BoundedSemaphore(_YF_MAX_DOWNLOAD),
+            'dl_attivi', 'dl_in_attesa', 'dl_totali'), 'download')
 except Exception as _e:
     print(f'  [yf] tetto chiamate non attivato: {_e}')
 
@@ -3791,6 +3806,7 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
             '_is_equity':  is_equity,
         }
     except Exception as e:
+        _dopo_errore_quota(e)
         print(f'[auto] {sym}: {e}')
         return None
 
@@ -3802,14 +3818,10 @@ def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
     c = _trend_memoria.get(sym)
     if c and time.time() - c[0] < 600:
         return c[1]
-    for attesa in (0, 2, 5):
-        time.sleep(attesa)
-        r = _scarica_trend(sym, cat, name, sp500_hist, vix_hist, reg_score)
-        if r:
-            _trend_memoria[sym] = (time.time(), r)
-            return r
-        if c and time.time() - c[0] < 7200:
-            break                       # c'e' gia' un dato recente: inutile insistere
+    r = _scarica_trend(sym, cat, name, sp500_hist, vix_hist, reg_score)
+    if r:
+        _trend_memoria[sym] = (time.time(), r)
+        return r
     return c[1] if c and time.time() - c[0] < 7200 else None
 
 
@@ -6161,6 +6173,8 @@ def _handle_diag():
         'ora_utc': datetime.datetime.utcnow().isoformat(),
         'avvio_utc': _SERVER_START_UTC,
         'avvio_salvataggi': _AVVIO_STATO,
+        'yahoo_rifiuti': dict(_YAHOO.conta),
+        'riserva_fred': _STATO_RISERVA,
         'segnali_da_ricalcolare': _needs_auto_compute(),
         'memoria': mem,
         'thread_attivi': threading.active_count(),
@@ -6968,22 +6982,17 @@ def _auto_compute_signals():
         results     = []
         usciti      = []   # erano BUY/SELL venerdi' scorso, oggi NEUTRO
         neutri_syms = []   # calcolati come NEUTRO oggi (segnale valido, non errore)
-        with ThreadPoolExecutor(max_workers=10) as ex:
-            futures = {
-                ex.submit(_compute_full_signal_py, sym, cat, name, sp500_hist, vix_hist, prev_friday): sym
+        voci = {sym: (sym, cat, name, sp500_hist, vix_hist, prev_friday)
                 for sym, cat, name in _AUTO_SYMBOLS
-                if cat != 'VOLATILITA'  # mirrors dashboard: no signals for volatility indices
-            }
-            for f in as_completed(futures):
-                r = f.result()
-                if r is None:
-                    pass  # download/calcolo fallito: finira' in mancanti
-                elif r.pop('_uscito', False):
-                    usciti.append(r)
-                elif r.pop('_neutro', False):
-                    neutri_syms.append(r['simbolo'])
-                else:
-                    results.append(r)
+                if cat != 'VOLATILITA'}  # mirrors dashboard: no signals for volatility indices
+        # i simboli che Yahoo rifiuta si riprovano (3 volte, a gruppi) prima di darli per mancanti
+        for r in _ripetizioni.calcola_con_ripetizioni(voci, _compute_full_signal_py).values():
+            if r.pop('_uscito', False):
+                usciti.append(r)
+            elif r.pop('_neutro', False):
+                neutri_syms.append(r['simbolo'])
+            else:
+                results.append(r)
 
         # Deduplica mantenendo l'ordine di _AUTO_SYMBOLS (come pushSignalsToServer)
         results.sort(key=lambda r: _AUTO_SYM_ORDER.get(r['simbolo'], 9999))
@@ -8724,6 +8733,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        elif self.path.startswith('/api/fonti'):
+            self._json({'generato_il': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                        'nota': "fonte usata per ogni simbolo nelle ultime 6 ore, con la data dell'ultimo dato",
+                        'simboli': _YAHOO.fonti()})
         elif self.path.startswith('/api/series/'):
             self._json(_fetch_series(self.path))
         elif self.path.startswith('/api/b/'):
@@ -9973,6 +9986,7 @@ def _etf_fetch_perf(symbol):
 
 
 if __name__ == '__main__':
+    threading.Thread(target=_prova_riserva, daemon=True).start()
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     print(f'\n  Monitor Mercati — http://localhost:{PORT}/monitor-mercati.html\n')
     print('  (Ctrl+C per fermare)\n')

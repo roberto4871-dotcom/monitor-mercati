@@ -33,7 +33,7 @@ for f in glob.glob('.github/scripts/*.py'):
 
 for t in ('test_freschezza', 'test_riscalda', 'test_fonte_prezzo', 'test_confronto_simboli',
           'test_porta_oraria', 'test_tetto_yahoo', 'test_registro_variazioni', 'test_storico_proxy',
-          'test_dati_al', 'test_senza_weekend', 'test_specchio_settimana', 'test_rollover', 'test_front_ufficiale', 'test_chiusure_vuote', 'test_orario_salvataggi', 'test_chiusure_mercati', 'test_quotazioni', 'test_ultimo_dato', 'test_fonti_macro'):
+          'test_dati_al', 'test_senza_weekend', 'test_specchio_settimana', 'test_rollover', 'test_front_ufficiale', 'test_chiusure_vuote', 'test_orario_salvataggi', 'test_chiusure_mercati', 'test_quotazioni', 'test_ultimo_dato', 'test_fonti_macro', 'test_ripetizioni', 'test_yahoo_stabile'):
     r = subprocess.run([sys.executable, f'tests/{t}.py'], capture_output=True, text=True)
     if r.returncode != 0:
         errori.append(f'{t} falliti: ' + (r.stdout + r.stderr)[-300:])
