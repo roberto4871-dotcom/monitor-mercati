@@ -1991,7 +1991,7 @@ function momentumColor(score) {
 function motivoVuoto(col, row) {
   const k = col.key, na = (t, s) => [t, s];
   if (k === 'yld') return ['INDICE OBBLIGAZIONARIO','ETF OBB. MASTER'].includes(row.a)
-    ? na('n.d.', 'Yahoo non fornisce il rendimento') : na('n.a.', 'solo per le obbligazioni');
+    ? na('n.d.', 'il monitor non scarica ancora il rendimento') : na('n.a.', 'solo per le obbligazioni');
   if (!['num2','pct','numS'].includes(col.fmt)) return na('n.a.', 'non si calcola per questa riga');
   if (row.noYTD && ['varYTD','ytdLocal','ytdEur'].includes(k)) return na('n.a.', 'indice di livello: nessun rendimento');
   if (k === 'ytdEur' && row.noEur) return na('n.a.', 'cambio o indice: nessuna conversione in euro');
