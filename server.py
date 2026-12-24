@@ -14,6 +14,7 @@ import threading
 import datetime
 import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import quotazioni as _quotazioni
 
 # 22/12/2026: il server arrivava a 5 GB di RAM (Railway fa pagare la memoria). Su Linux
 # l'allocatore crea molte "arene" per i thread e non restituisce lo spazio libero:
@@ -59,7 +60,7 @@ _yf_semaphore = threading.Semaphore(2)
 # davano file vuoti o parziali. Qui il limite vale per OGNI chiamata a
 # Ticker.history() e yf.download(), ovunque sia scritta nel codice: chi supera
 # il tetto aspetta il suo turno (e rispetta il cooldown dopo un 429).
-_YF_MAX_PARALLEL = int(os.environ.get('YF_MAX_PARALLEL', '6'))
+_YF_MAX_PARALLEL = int(os.environ.get('YF_MAX_PARALLEL', '8'))
 _YF_MAX_DOWNLOAD = int(os.environ.get('YF_MAX_DOWNLOAD', '2'))
 _yf_stats = {'hist_attive': 0, 'hist_in_attesa': 0, 'hist_totali': 0,
              'dl_attivi': 0, 'dl_in_attesa': 0, 'dl_totali': 0}
@@ -519,271 +520,26 @@ _macro_live_cache = None; _macro_live_ts = 0.0; MACRO_LIVE_TTL = 7200   # 2h (er
 # ISIN cache — permanente (ISIN non cambia mai)
 
 
+def _scarica_quota(sym, period, interval):
+    return _quotazioni.scarica_yahoo(yf, sym, period, interval,
+                                     sym in _SIMBOLI_CORRETTI or sym.startswith(_SIMBOLI_SENZA_WEEKEND))
+
+
+def _dopo_errore_quota(e):
+    if is_rate_limit_error(e):
+        _yf_set_cooldown(10)
+
+
+# Coda unica per la pagina: un simbolo per richiesta, 8 in parallelo, 4 tentativi, ultimo dato buono.
+_QUOTE = _quotazioni.Quotazioni(_scarica_quota, dopo_errore=_dopo_errore_quota)
+
+
+def fetch_batch_bulk(symbols, period='3mo', interval='1d', attesa=None, subito=False):
+    return _QUOTE.prendi(symbols, period, interval, attesa=attesa, subito=subito)
+
+
 def fetch_symbol(symbol, period='3mo', interval='1d'):
-    cache_key = f'{symbol}|{period}|{interval}'
-    ttl = CACHE_TTL if period in ('3mo', '6mo', '1mo') else CACHE_TTL_LONG
-
-    with _cache_lock:
-        cached = _cache.get(cache_key)
-        if cached and (time.time() - cached['ts']) < ttl:
-            return cached['data']
-
-    # Mappa periodi lunghi → anni (il parametro period= di yfinance è inaffidabile per periodi >3mo)
-    LONG_PERIODS = {'1y': 1, '2y': 2, '3y': 3, '5y': 5, '10y': 10}
-
-    try:
-        ticker = yf.Ticker(symbol)
-        today  = datetime.date.today()
-        if period in LONG_PERIODS:
-            start = today.replace(year=today.year - LONG_PERIODS[period])
-            hist  = _yf_history(ticker, timeout=20, start=start, end=today, interval=interval, auto_adjust=False)
-        elif period == 'max':
-            hist  = _yf_history(ticker, timeout=25, start='1970-01-01', end=today, interval=interval, auto_adjust=False)
-        else:
-            hist  = _yf_history(ticker, timeout=15, period=period, interval=interval, auto_adjust=False)
-        if hist is None or hist.empty:
-            return {'error': f'Nessun dato per {symbol} (timeout o dati mancanti)'}
-        info   = ticker.fast_info
-
-        closes     = hist['Close'].tolist()
-        opens      = hist['Open'].tolist()
-        highs      = hist['High'].tolist()
-        lows       = hist['Low'].tolist()
-        volumes    = [int(v) if v == v else 0 for v in hist['Volume'].tolist()]
-        timestamps = [int(dt.timestamp()) for dt in hist.index]
-        cur_price  = float(info.last_price) if hasattr(info, 'last_price') and info.last_price else closes[-1]
-        prev_close = float(info.previous_close) if hasattr(info, 'previous_close') and info.previous_close else (closes[-2] if len(closes) > 1 else None)
-        cur_time   = int(hist.index[-1].timestamp())
-        tz         = str(hist.index.tz) if hist.index.tz else 'UTC'
-
-        # Rendimento (yield) — solo per fetch principale (non per periodi lunghi del grafico)
-        yield_pct = None
-        if period in ('3mo', '6mo'):
-            try:
-                full_info = _yf_call(lambda: ticker.info, timeout=10, default={}) or {}
-                raw = (full_info.get('yield') or full_info.get('dividendYield')
-                       or full_info.get('trailingAnnualDividendYield'))
-                if raw and raw > 0:
-                    yield_pct = round(raw * 100, 3)
-            except Exception:
-                pass
-            # Fallback: calcola yield da dividendi degli ultimi 12 mesi
-            if yield_pct is None:
-                try:
-                    divs = _yf_call(lambda: ticker.dividends, timeout=8, default=None)
-                    if divs is not None and not divs.empty:
-                        annual_div = float(divs.last('365D').sum())
-                        if annual_div > 0 and cur_price > 0:
-                            yield_pct = round(annual_div / cur_price * 100, 2)
-                except Exception:
-                    pass
-
-        data = {
-            'meta': {
-                'regularMarketPrice': cur_price,
-                'chartPreviousClose': prev_close,
-                'regularMarketTime':  cur_time,
-                'exchangeTimezoneName': tz,
-                'currency': getattr(info, 'currency', 'N/A'),
-            },
-            'timestamp': timestamps,
-            'closes':    closes,
-            'opens':     opens,
-            'highs':     highs,
-            'lows':      lows,
-            'volumes':   volumes,
-            'yield_pct': yield_pct,
-        }
-
-        with _cache_lock:
-            _cache[cache_key] = {'data': data, 'ts': time.time()}
-        return data
-
-    except Exception as e:
-        return {'error': str(e)}
-
-
-def fetch_batch_bulk(symbols, period='3mo', interval='1d'):
-    """Scarica tutti i simboli con una sola chiamata yf.download() — molto più veloce."""
-    results = {}
-    to_fetch = []
-    ttl = CACHE_TTL if period in ('3mo', '6mo', '1mo') else CACHE_TTL_LONG
-
-    with _cache_lock:
-        for sym in symbols:
-            key = f'{sym}|{period}|{interval}'
-            c = _cache.get(key)
-            if c and (time.time() - c['ts']) < ttl:
-                results[sym] = c['data']
-            else:
-                to_fetch.append(sym)
-
-    if not to_fetch:
-        return results
-
-    LONG_PERIODS = {'1y': 1, '2y': 2, '3y': 3, '5y': 5, '10y': 10}
-    today = datetime.date.today()
-
-    def safe_float(v):
-        try:
-            f = float(v)
-            return None if f != f else f  # NaN → None
-        except Exception:
-            return None
-
-    try:
-        if period in LONG_PERIODS:
-            start = today.replace(year=today.year - LONG_PERIODS[period])
-            raw = _yf_download(to_fetch, start=str(start), end=str(today),
-                              interval=interval, auto_adjust=False,
-                              group_by='ticker', progress=False, threads=True)
-        elif period == 'max':
-            raw = _yf_download(to_fetch, start='1970-01-01', end=str(today),
-                              interval=interval, auto_adjust=False,
-                              group_by='ticker', progress=False, threads=True)
-        else:
-            # 400 giorni garantisce: priceAtDec31 (fine anno prec.) + p180 (118 barre) + p365 (240 barre)
-            start = today - datetime.timedelta(days=400)
-            end   = today + datetime.timedelta(days=1)
-            raw = _yf_download(to_fetch, start=str(start), end=str(end),
-                              interval=interval, auto_adjust=False,
-                              group_by='ticker', progress=False, threads=True)
-        if raw is None or raw.empty:
-            raise Exception('timeout o dati vuoti da yf.download')
-    except Exception as e:
-        print(f'  [batch] yf.download fallito ({e}), uso fetch individuale a chunk')
-        if is_rate_limit_error(e):
-            _yf_set_cooldown(20)
-        # Suddividi in chunk da 15 con pausa tra chunk per evitare rate limit
-        CHUNK = 15
-        for i in range(0, len(to_fetch), CHUNK):
-            chunk = to_fetch[i:i + CHUNK]
-            _yf_wait_cooldown()
-            with ThreadPoolExecutor(max_workers=3) as ex:
-                futures = {ex.submit(fetch_symbol, sym, period, interval): sym for sym in chunk}
-                for future in as_completed(futures):
-                    sym = futures[future]
-                    try:
-                        results[sym] = future.result()
-                    except Exception as e2:
-                        if is_rate_limit_error(e2):
-                            _yf_set_cooldown(20)
-                        results[sym] = {'error': str(e2)}
-            if i + CHUNK < len(to_fetch):
-                time.sleep(1)   # pausa 1s tra chunk
-        return results
-
-    import pandas as pd
-    is_multi = isinstance(raw.columns, pd.MultiIndex)
-
-    for sym in to_fetch:
-        try:
-            if is_multi:
-                try:
-                    hist = raw[sym].copy()
-                except KeyError:
-                    results[sym] = {'error': f'Nessun dato per {sym}'}
-                    continue
-            else:
-                hist = raw.copy()
-
-            hist = hist.dropna(subset=['Close'])
-            if hist.empty:
-                results[sym] = {'error': f'Nessun dato per {sym}'}
-                continue
-
-            closes     = [safe_float(v) for v in hist['Close'].tolist()]
-            opens      = [safe_float(v) for v in hist['Open'].tolist()]
-            highs      = [safe_float(v) for v in hist['High'].tolist()]
-            lows       = [safe_float(v) for v in hist['Low'].tolist()]
-            volumes    = [int(v) if v == v else 0 for v in hist['Volume'].tolist()]
-            timestamps = [int(dt.timestamp()) for dt in hist.index]
-
-            # prev_close = ultimo close storico (sempre il giorno prima dell'ultimo bar)
-            # cur_price  = last close dal download — potrebbe essere ieri se borsa aperta oggi
-            cur_price  = closes[-1]
-            prev_close = closes[-2] if len(closes) > 1 else None
-            cur_time   = timestamps[-1]
-            tz         = str(hist.index.tz) if hist.index.tz else 'UTC'
-
-            data = {
-                'meta': {
-                    'regularMarketPrice':   cur_price,
-                    'chartPreviousClose':   prev_close,
-                    'regularMarketTime':    cur_time,
-                    'exchangeTimezoneName': tz,
-                    'currency': 'N/A',
-                    '_stale': False,  # verrà marcato True se i dati sono di ieri
-                },
-                'timestamp': timestamps,
-                'closes':    closes,
-                'opens':     opens,
-                'highs':     highs,
-                'lows':      lows,
-                'volumes':   volumes,
-                'yield_pct': None,
-            }
-
-            # Marca come stale se l'ultimo bar non è di oggi
-            today_midnight = int(datetime.datetime.combine(today, datetime.time.min).timestamp())
-            if cur_time < today_midnight:
-                data['meta']['_stale'] = True
-
-            results[sym] = data
-            with _cache_lock:
-                _cache[f'{sym}|{period}|{interval}'] = {'data': data, 'ts': time.time()}
-
-        except Exception as e:
-            results[sym] = {'error': str(e)}
-
-    # ── Aggiornamento prezzi real-time per simboli con dati stantii ────────
-    # Se l'ultimo bar storico è di ieri (borsa ancora aperta oggi), prova a
-    # ottenere il prezzo live tramite fast_info (quota real-time / 15min delay).
-    stale_syms = [s for s in to_fetch
-                  if isinstance(results.get(s), dict) and results[s].get('meta', {}).get('_stale')]
-    # Salta fast_info fuori orario di mercato (weekend/notte): i dati di ieri
-    # sono già quelli definitivi — inutile fare 400 chiamate individuali e rallentare il load.
-    if stale_syms and not _is_market_hours():
-        print(f'  [batch] {len(stale_syms)} simboli stale ma mercati chiusi — skip fast_info')
-        stale_syms = []
-    if stale_syms:
-        print(f'  [batch] {len(stale_syms)} simboli con dati di ieri → fetch real-time prices')
-
-        def _rt_price(sym):
-            try:
-                with _yf_semaphore:
-                    _yf_wait_cooldown()
-                    fi = yf.Ticker(sym).fast_info
-                    price = getattr(fi, 'last_price', None)
-                    prev  = getattr(fi, 'previous_close', None)
-                    ts    = getattr(fi, 'last_fetch_time', None) or time.time()
-                    if price and float(price) > 0:
-                        return sym, float(price), float(prev) if prev else None, int(ts)
-            except Exception as e:
-                if is_rate_limit_error(e):
-                    _yf_set_cooldown(15)
-            return sym, None, None, None
-
-        with ThreadPoolExecutor(max_workers=min(len(stale_syms), 4)) as pool:
-            rt_res = list(pool.map(_rt_price, stale_syms))
-
-        for sym, rt_price, rt_prev, rt_ts in rt_res:
-            if rt_price and sym in results and isinstance(results[sym], dict):
-                m = results[sym]['meta']
-                # prev_close corretto = storico close di ieri (già in chartPreviousClose)
-                # cur_price aggiornato = real-time
-                m['regularMarketPrice'] = rt_price
-                m['regularMarketTime']  = rt_ts or int(time.time())
-                m['_stale'] = False
-                print(f'  [rt] {sym}: {rt_price:.4f}')
-                # Aggiorna cache con prezzo live
-                key = f'{sym}|{period}|{interval}'
-                with _cache_lock:
-                    if key in _cache:
-                        _cache[key]['data']['meta']['regularMarketPrice'] = rt_price
-                        _cache[key]['data']['meta']['regularMarketTime']  = m['regularMarketTime']
-
-    return results
+    return _QUOTE.prendi([symbol], period, interval, attesa=25)[symbol]
 
 
 def fetch_ma_batch(symbols):
@@ -9212,8 +8968,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         symbols  = [s.strip() for s in syms_raw.split(',') if s.strip()]
         period   = params.get('period',   ['3mo'])[0]
         interval = params.get('interval', ['1d'])[0]
-
-        self._json(fetch_batch_bulk(symbols, period, interval))
+        # compatto=1: solo i dati della tabella; fresco=1: niente dati in attesa di aggiornamento.
+        # In ogni caso si risponde entro 8 secondi: cio' che manca resta in coda.
+        res = fetch_batch_bulk(symbols, period, interval, attesa=8,
+                               subito=params.get('fresco', ['0'])[0] != '1')
+        if params.get('compatto', ['0'])[0] == '1':
+            res = {s: _quotazioni.compatta(d) for s, d in res.items()}
+        self._json(res)
 
     def handle_yf(self):
         parts  = self.path[4:].split('?', 1)
@@ -9231,16 +8992,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._json(fetch_symbol(symbol, period=period, interval=interval))
 
 
-_ETF_WARMUP_SYMS = [
-    'SWDA.MI','VWCE.DE','IUSQ.DE','SPY5.MI',
-    'CSSPX.MI','IUS3.DE','EQQQ.MI',
-    'EXSA.DE','MEUD.MI','IESE.MI',
-    'EIMI.MI','VFEM.MI','AEEM.MI',
-    'AGGH.MI','IEAG.AS','XGIU.MI','IBTS.MI','IEGE.MI',
-    'IBTM.MI',
-    'SGLN.MI','CMOD.MI','EXXY.MI','SXLE.MI',
-    'IQQH.DE','HEAL.MI','IQQF.DE',
-]
+_FX_PAGINA = [(f'EUR{c}=X', 'FX', c) for c in ('USD', 'GBP', 'JPY', 'CHF', 'CNY', 'BRL', 'AUD', 'CAD',
+              'INR', 'HKD', 'MXN', 'KRW', 'SGD', 'TWD', 'IDR', 'PHP', 'ARS')]
 
 def _start_cache_warmup():
     """Popola le cache macro/yields/ETF in background all'avvio."""
@@ -9262,15 +9015,13 @@ def _start_cache_warmup():
             print('[warmup] news-feed OK')
         except Exception as e:
             print(f'[warmup] news-feed: {e}')
-        # Pre-fetch ETF con 1y di dati a chunk di 8 (più robusto)
-        chunk_size = 8
-        for i in range(0, len(_ETF_WARMUP_SYMS), chunk_size):
-            chunk = _ETF_WARMUP_SYMS[i:i+chunk_size]
-            try:
-                fetch_batch_bulk(chunk, period='1y', interval='1d')
-                print(f'[warmup] ETF chunk {i//chunk_size+1} OK ({chunk})')
-            except Exception as e:
-                print(f'[warmup] ETF chunk {i//chunk_size+1}: {e}')
+        # Tutti i simboli della dashboard nella memoria quotazioni, a gruppi piccoli
+        try:
+            syms = list(dict.fromkeys([s for s, _, _ in _AUTO_SYMBOLS] + [s for s, _, _ in _FX_PAGINA]))
+            _QUOTE.riscalda(syms)
+            print(f'[warmup] quotazioni OK ({len(syms)} simboli)')
+        except Exception as e:
+            print(f'[warmup] quotazioni: {e}')
         print('[warmup] Pre-riscaldamento completato.')
     threading.Thread(target=_run, daemon=True, name='cache-warmup').start()
 
