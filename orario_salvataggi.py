@@ -110,7 +110,7 @@ def parti():
     orologio = Orologio(token)
 
     def _ciclo():
-        time.sleep(60)    # il server deve essere pronto a rispondere
+        time.sleep(600)   # dopo un riavvio Yahoo e' sotto carico: un salvataggio subito fallirebbe
         while True:
             try:
                 orologio.giro(datetime.datetime.now(ROMA))

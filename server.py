@@ -6936,6 +6936,16 @@ def _movimenti_impl():
     return result
 
 
+_ultimo_monco = 0.0
+
+
+def _calcolo_monco(nuovo, vecchio, attesi):
+    """True se al nuovo calcolo manca piu' del 5% degli strumenti e c'e' un elenco completo di prima."""
+    limite = 0.05 * attesi
+    return (len(nuovo.get('mancanti', [])) > limite and bool(vecchio.get('segnali'))
+            and len(vecchio.get('mancanti', [])) <= limite)
+
+
 def _auto_compute_signals():
     """Calcola autonomamente tutti i segnali senza browser. Aggiorna _signals_store."""
     global _AUTO_COMPUTING
@@ -7084,6 +7094,13 @@ def _auto_compute_signals():
         }
 
         with _signals_lock:
+            if _calcolo_monco(payload, _signals_store, len(all_active)):
+                # Yahoo ha rifiutato molte richieste: resta l'ultimo elenco completo, si riprovera'
+                _signals_store['ripristinato'] = True
+                global _ultimo_monco
+                _ultimo_monco = time.time()
+                print(f'[auto] calcolo incompleto ({len(mancanti)} mancanti): resta quello precedente', flush=True)
+                return
             _signals_store.clear()
             _signals_store.update(payload)
             _signals_store.pop('ripristinato', None)
@@ -7110,6 +7127,8 @@ def _auto_compute_signals():
 
 def _needs_auto_compute():
     """True se i segnali sono vuoti o più vecchi di 12 ore."""
+    if time.time() - _ultimo_monco < 480:      # calcolo appena scartato: non insistere con Yahoo
+        return False
     with _signals_lock:
         s = dict(_signals_store)
     if not s or not s.get('segnali') or s.get('ripristinato'):
@@ -7216,11 +7235,11 @@ def _ripristina_segnali():
 def _orologio_segnali():
     """Calcola i segnali dopo l'avvio e dopo ogni chiusura, senza aspettare che qualcuno li chieda."""
     _ripristina_segnali()
-    time.sleep(90)
+    time.sleep(420)          # prima finisce il caricamento dell'avvio, che gia' impegna Yahoo
     ultimo = 0.0
     while True:
         try:
-            if time.time() - ultimo > 1800 and _needs_auto_compute():
+            if time.time() - ultimo > 900 and _needs_auto_compute():
                 ultimo = time.time()
                 _trigger_auto_compute_and_wait(timeout=0)
         except Exception as e:
