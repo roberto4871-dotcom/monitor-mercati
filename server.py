@@ -15,6 +15,7 @@ import datetime
 import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import quotazioni as _quotazioni
+import fonti_macro as _fonti
 import ultimo_dato as _ultimo
 
 # 22/12/2026: il server arrivava a 5 GB di RAM (Railway fa pagare la memoria). Su Linux
@@ -1538,297 +1539,27 @@ def fetch_global_yields():
     return result
 
 
-def _bls_fetch():
-    """CPI USA e Core CPI da BLS (Bureau of Labor Statistics). Nessuna API key."""
-    try:
-        import requests as req
-        year_now = datetime.datetime.now().year
-        payload = {
-            'seriesid': ['CUUR0000SA0', 'CUUR0000SA0L1E'],
-            'startyear': str(year_now - 1),
-            'endyear':   str(year_now),
-        }
-        r = req.post('https://api.bls.gov/publicAPI/v1/timeseries/data/',
-                     json=payload, timeout=15,
-                     headers={'User-Agent': 'Mozilla/5.0'})
-        if r.status_code != 200:
-            return {}
-        result = {}
-        for series in r.json().get('Results', {}).get('series', []):
-            sid  = series['seriesID']
-            data = series['data']
-            if len(data) >= 13:
-                latest   = float(data[0]['value'])
-                prev_yr  = float(data[12]['value'])
-                pct      = round((latest - prev_yr) / prev_yr * 100, 1)
-                date_lbl = f"{data[0]['periodName'][:3]} {data[0]['year']}"
-                if sid == 'CUUR0000SA0':
-                    result['cpi']      = {'v': pct, 'date': date_lbl}
-                elif sid == 'CUUR0000SA0L1E':
-                    result['cpi_core'] = {'v': pct, 'date': date_lbl}
-        return result
-    except Exception as e:
-        print(f'  [macro-live] BLS: {e}')
-        return {}
 
 
-def _ecb_hicp(country_code):
-    """HICP variazione annua (%) per paese.
-    Fonte primaria: BIS WS_LONG_CPI (aggiornato mensile, dati 2026).
-    Fallback: ECB ICP (serie discontinued, ultima obs dic-2025).
-    country_code: codice ECB (U2=eurozona, DE, IT, FR, ES).
-    """
-    import requests as req
-    # Mappa codici ECB → BIS (U2=eurozona in ECB, XM=eurozona in BIS)
-    BIS_MAP = {'U2': 'XM', 'DE': 'DE', 'IT': 'IT', 'FR': 'FR', 'ES': 'ES',
-               'GB': 'GB', 'US': 'US', 'JP': 'JP'}
-    bis_cc = BIS_MAP.get(country_code, country_code)
-    hdrs = {'User-Agent': 'Mozilla/5.0'}
-
-    # 1) Prova BIS WS_LONG_CPI — dati mensili aggiornati
-    try:
-        url = (f'https://stats.bis.org/api/v1/data/BIS,WS_LONG_CPI,1.0/'
-               f'M.{bis_cc}.771?lastNObservations=3&format=csvdata')
-        r = req.get(url, timeout=10, headers=hdrs)
-        if r.status_code == 200:
-            best = None
-            for line in r.text.splitlines():
-                if not line or line.startswith('FREQ'):
-                    continue
-                parts = line.split(',')
-                # Cols: FREQ(0) REF_AREA(1) UNIT_MEASURE(2) ... TIME_PERIOD(9) OBS_VALUE(10)
-                if len(parts) >= 11:
-                    try:
-                        period = parts[9]  # YYYY-MM
-                        val    = float(parts[10])
-                        if best is None or period > best['date']:
-                            best = {'v': round(val, 2), 'date': period, 'src': 'BIS'}
-                    except (ValueError, IndexError):
-                        pass
-            if best:
-                return best
-    except Exception as e:
-        print(f'  [macro-live] BIS HICP {bis_cc}: {e}')
-
-    # 2) Fallback ECB ICP (discontinuato feb-2026, ultima obs dic-2025)
-    try:
-        url = (f'https://data-api.ecb.europa.eu/service/data/'
-               f'ICP/M.{country_code}.N.000000.4.ANR'
-               f'?lastNObservations=2&format=csvdata')
-        r = req.get(url, timeout=10, headers=hdrs)
-        if r.status_code == 200:
-            for line in reversed(r.text.splitlines()):
-                if not line or line.startswith('KEY') or line.startswith('#') or line.startswith('{'):
-                    continue
-                parts = line.split(',')
-                if len(parts) >= 9:
-                    try:
-                        return {'v': float(parts[8]), 'date': parts[7][:7], 'src': 'ECB'}
-                    except ValueError:
-                        continue
-    except Exception as e:
-        print(f'  [macro-live] ECB HICP {country_code}: {e}')
-    return None
 
 
-def _nyfed_effr():
-    """Tasso Fed dalla NY Fed EFFR API (ufficiale, no API key, affidabile su Railway)."""
-    try:
-        import requests as req
-        url = 'https://markets.newyorkfed.org/api/rates/effr/last/1.json'
-        r = req.get(url, timeout=10, headers={'User-Agent': 'Mozilla/5.0'})
-        if r.status_code != 200:
-            return None
-        data = r.json()
-        entry = data.get('refRates', [{}])[0]
-        v = entry.get('percentRate')
-        d = entry.get('effectiveDate', '')
-        if v is None:
-            return None
-        return {'v': float(v), 'date': d, '_src': 'NYFED'}
-    except Exception as e:
-        print(f'  [macro-live] NYFED EFFR: {e}')
-        return None
 
 
-def _fred_rate(series_id):
-    """Ultimo valore da una serie FRED (es. DFEDTARU, IRSTJPRESLN, IRSTCHRESLN)."""
-    import requests as req
-    urls = [
-        f'https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}',
-        f'https://fred.stlouisfed.org/data/{series_id}.txt',
-    ]
-    for url in urls:
-        try:
-            r = req.get(url, timeout=12, headers={'User-Agent': 'Mozilla/5.0 (compatible; MarketMonitor/1.0)'})
-            if r.status_code != 200:
-                continue
-            lines = [l for l in r.text.splitlines() if l and not l.startswith('DATE') and not l.startswith('Title') and not l.startswith('Series') and not l.startswith('Source') and not l.startswith('Release') and not l.startswith('Units') and not l.startswith('Multiplier') and not l.startswith('Currency') and not l.startswith('Unique') and not l.startswith('Seasonal') and not l.startswith('Last') and not l.startswith('Notes')]
-            for line in reversed(lines):
-                parts = line.split(',') if ',' in line else line.split()
-                if len(parts) < 2:
-                    continue
-                val_str = parts[1].strip()
-                if val_str in ('.', 'Value', '') or not val_str:
-                    continue
-                try:
-                    return {'v': float(val_str), 'date': parts[0].strip()}
-                except ValueError:
-                    continue
-        except Exception as e:
-            print(f'  [macro-live] FRED {series_id} {url}: {e}')
-    return None
 
 
-def _ecb_policy_rates():
-    """Tasso BCE depositi (DFR) e rifinanziamento principale (MRR). Restituisce dict."""
-    import requests as req
-
-    def _parse_ecb_csv(text):
-        """Estrae (value, date) dall'ultima riga dati CSV ECB."""
-        for line in reversed(text.splitlines()):
-            if not line or line.startswith('KEY') or line.startswith('#') or line.startswith('{'):
-                continue
-            parts = line.split(',')
-            # CSV: KEY(0)…DATA_TYPE_FM(7),TIME_PERIOD(8),OBS_VALUE(9)
-            if len(parts) >= 10:
-                try:
-                    return float(parts[9]), parts[8][:10]
-                except (ValueError, IndexError):
-                    continue
-        return None, None
-
-    result = {}
-    hdrs = {'User-Agent': 'Mozilla/5.0 (compatible; MarketMonitor/1.0)'}
-
-    for key, series_id in [('dfr', 'B.U2.EUR.4F.KR.DFR.LEV'),
-                            ('mrr', 'B.U2.EUR.4F.KR.MRR_FR.LEV')]:
-        v, date = None, None
-
-        # Tentativo 1: ECB Data API principale (CSV)
-        try:
-            url = f'https://data-api.ecb.europa.eu/service/data/FM/{series_id}?lastNObservations=1&format=csvdata'
-            r = req.get(url, timeout=12, headers=hdrs)
-            if r.status_code == 200:
-                v, date = _parse_ecb_csv(r.text)
-        except Exception as e:
-            print(f'  [macro-live] ECB CSV {key}: {e}')
-
-        # Tentativo 2: ECB Data API — formato JSON (stesso server, path diverso)
-        if v is None:
-            try:
-                url = f'https://data-api.ecb.europa.eu/service/data/FM/{series_id}?lastNObservations=1&format=jsondata&detail=dataonly'
-                r = req.get(url, timeout=12, headers={**hdrs, 'Accept': 'application/json'})
-                if r.status_code == 200:
-                    d = r.json()
-                    datasets = d.get('dataSets', [{}])
-                    series = datasets[0].get('series', {}) if datasets else {}
-                    for sv in series.values():
-                        obs = sv.get('observations', {})
-                        if obs:
-                            last_key = max(obs.keys(), key=int)
-                            v = float(obs[last_key][0])
-                            # data dalla struttura structure
-                            try:
-                                struct = d['structure']['dimensions']['observation']
-                                times  = next(dim for dim in struct if dim['id'] == 'TIME_PERIOD')
-                                date   = times['values'][int(last_key)]['id'][:10]
-                            except Exception:
-                                date = str(datetime.date.today())
-                            break
-            except Exception as e:
-                print(f'  [macro-live] ECB JSON {key}: {e}')
-
-        if v is not None:
-            result[key] = {'v': v, 'date': date or str(datetime.date.today())}
-        else:
-            print(f'  [macro-live] ECB {key}: tutti i tentativi falliti')
-
-    return result
 
 
-def _boe_base_rate():
-    """Tasso ufficiale BOE (IUDBEDR) via CSV API."""
-    try:
-        import requests as req
-        today = datetime.date.today()
-        start = (today - datetime.timedelta(days=180)).strftime('%d/%b/%Y')
-        end   = today.strftime('%d/%b/%Y')
-        url   = (f'https://www.bankofengland.co.uk/boeapps/database/_iadb-FromShowColumns.asp'
-                 f'?csv.x=yes&Datefrom={start}&Dateto={end}'
-                 f'&SeriesCodes=IUDBEDR&CSVF=TT&UsingCodes=Y&VPD=Y&VFD=N')
-        r = req.get(url, timeout=10, headers={'User-Agent': 'Mozilla/5.0'})
-        if r.status_code != 200:
-            return None
-        for line in reversed(r.text.splitlines()):
-            if not line or line.startswith('DATE') or line.startswith('"'):
-                continue
-            parts = line.split(',')
-            if len(parts) >= 2:
-                try:
-                    return {'v': float(parts[1].strip()), 'date': parts[0].strip()}
-                except ValueError:
-                    continue
-        return None
-    except Exception as e:
-        print(f'  [macro-live] BOE rate: {e}')
-        return None
 
 
 def fetch_macro_live():
-    """Inflazione live (BLS + ECB) + tassi ufficiali live (ECB + BOE). Cache 30 min."""
+    """Inflazione e tassi ufficiali (fonti_macro.py: fonte e seconda fonte per ogni dato)."""
     global _macro_live_cache, _macro_live_ts
     now = time.time()
     if _macro_live_cache and (now - _macro_live_ts) < MACRO_LIVE_TTL:
         return _macro_live_cache
-
-    print('[macro-live] Fetching inflazione e tassi...')
-
-    # ── Inflazione ─────────────────────────────────────────────
-    infl = {}
-    us = _bls_fetch()
-    if us.get('cpi'):
-        infl['US']      = {'name':'USA',      'flag':'🇺🇸', 'label':'CPI',      **us['cpi']}
-    if us.get('cpi_core'):
-        infl['US_core'] = {'name':'USA Core', 'flag':'🇺🇸', 'label':'CPI Core', **us['cpi_core']}
-
-    for code, name, flag in [('U2','Eurozona','🇪🇺'),('DE','Germania','🇩🇪'),
-                               ('IT','Italia','🇮🇹'),('FR','Francia','🇫🇷'),('ES','Spagna','🇪🇸')]:
-        d = _ecb_hicp(code)
-        if d:
-            infl[code] = {'name': name, 'flag': flag, 'label': 'HICP', **d}
-
-    # ── Tassi ufficiali ────────────────────────────────────────
-    rates = {}
-    ecb = _ecb_policy_rates()
-    if ecb.get('dfr'):
-        rates['ECB_DFR'] = {'name':'BCE — Depositi', 'flag':'🇪🇺', 'src':'ECB', **ecb['dfr']}
-    if ecb.get('mrr'):
-        rates['ECB_MRR'] = {'name':'BCE — Rif. Princ.', 'flag':'🇪🇺', 'src':'ECB', **ecb['mrr']}
-    boe = _boe_base_rate()
-    if boe:
-        rates['BOE'] = {'name':'Bank of England', 'flag':'🇬🇧', 'src':'BOE', **boe}
-
-    # Fed funds — fonte primaria: NY Fed EFFR API (ufficiale, no key)
-    #             fallback: FRED CSV / .txt
-    fed = _nyfed_effr() or _fred_rate('DFEDTARU')
-    if fed:
-        rates['FED'] = {'name':'Federal Reserve', 'flag':'🇺🇸', 'src': fed.pop('_src', 'NYFED'), **fed}
-
-    # BOJ policy rate
-    boj = _fred_rate('IRSTJPRESLN')
-    if boj:
-        rates['BOJ'] = {'name':'Banca del Giappone', 'flag':'🇯🇵', 'src':'FRED', **boj}
-
-    # SNB policy rate
-    snb = _fred_rate('IRSTCHRESLN')
-    if snb:
-        rates['SNB'] = {'name':'SNB Svizzera', 'flag':'🇨🇭', 'src':'FRED', **snb}
-
-    print(f'  [macro-live] inflazione={list(infl.keys())} tassi={list(rates.keys())}')
-    result = {'inflation': infl, 'rates': rates, 'ts': int(now)}
-    _macro_live_cache = result
-    _macro_live_ts = now
+    result = {**_fonti.raccogli(), 'ts': int(now)}
+    print(f"  [macro-live] inflazione={list(result['inflation'])} tassi={list(result['rates'])}")
+    _macro_live_cache, _macro_live_ts = result, now
     return result
 
 
@@ -9070,18 +8801,10 @@ def _unisci_voci(nuovo, vecchio):
     return out
 
 
-def _calcola_bond_macro():
-    res = _bond_get_macro()
-    if 'ecbRate' not in res:
-        vecchio = (_ULTIMI['bond_macro'].valore or {}).get('ecbRate')
-        res['ecbRate'] = vecchio or {'value': 2.75, 'isStale': True}   # depositi dal 23/12/2026
-    return res
-
-
 _ULTIMI = {
     'macro_live': _ultimo.UltimoDato('macro-live', lambda: fetch_macro_live(), MACRO_LIVE_TTL, _unisci_voci),
     'mercato':    _ultimo.UltimoDato('mercato', lambda: _handle_mercato_api(), MERCATO_TTL),
-    'bond_macro': _ultimo.UltimoDato('bond-macro', _calcola_bond_macro, 120, _unisci_voci),
+    'bond_macro': _ultimo.UltimoDato('bond-macro', lambda: _bond_get_macro(), 120, _unisci_voci),
 }
 
 _URL_ISTANTANEA = ('https://raw.githubusercontent.com/roberto4871-dotcom/monitor-mercati/'
@@ -9711,16 +9434,9 @@ def _bond_get_macro():
     result = {}
     btp = _bond_yield_10y('Italia')
     if btp: result['ita10y'] = {'value': btp, 'date': datetime.date.today().isoformat()}
-    try:
-        r  = _req.get('https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?format=jsondata&lastNObservations=1', timeout=8)
-        ds = r.json().get('dataSets', [{}])[0]
-        sv = list((ds.get('series') or {}).values())
-        if sv:
-            obs = sv[0].get('observations', {})
-            keys = sorted(obs.keys(), key=int)
-            if keys: result['ecbRate'] = {'value': round(obs[keys[-1]][0], 2)}
-    except Exception as e:
-        print(f'  [bond macro] tasso BCE non scaricato: {e}', flush=True)
+    dfr = ((_ULTIMI['macro_live'].leggi(attesa=30) or {}).get('rates') or {}).get('ECB_DFR')
+    if dfr:
+        result['ecbRate'] = {'value': dfr['v'], 'date': dfr['date']}
     try:
         r  = _req.get('https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y?format=jsondata&lastNObservations=1', timeout=8)
         ds = r.json().get('dataSets', [{}])[0]

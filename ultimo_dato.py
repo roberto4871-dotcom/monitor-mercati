@@ -15,6 +15,8 @@ class UltimoDato:
         with self.lock:
             if valore and self.valore is None:
                 self.valore, self.ripristinato = valore, True
+            elif valore and self.unisci:        # arrivato dopo il primo calcolo: colma i buchi
+                self.valore = self.unisci(self.valore, valore)
 
     def _aggiorna(self, fine):
         try:

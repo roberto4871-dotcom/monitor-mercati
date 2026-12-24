@@ -5691,6 +5691,7 @@ function renderBondMacroCards(m) {
     return `<div style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 14px">
       <div style="font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:.5px">${c.label}</div>
       <div style="font-size:22px;font-weight:800;color:${col};margin-top:3px">${c.fmt(val)}</div>
+      ${dataSeVecchia(obj.date) ? `<div style="font-size:10px;color:var(--text3)">al ${dataSeVecchia(obj.date)}</div>` : ''}
     </div>`;
   }).join('');
   if (m.lastUpdate) {
@@ -6930,7 +6931,7 @@ async function updateBondMacroBar() {
 
     const ecb = d.ecbRate?.value;
     if (ecb != null)
-      chips.push(`<span class="bond-chip blue" title="Tasso BCE">BCE ${ecb.toFixed(2)}%</span>`);
+      chips.push(`<span class="bond-chip blue" title="Tasso BCE">BCE ${ecb.toFixed(2)}%${dataSeVecchia(d.ecbRate.date) ? ' · al ' + dataSeVecchia(d.ecbRate.date) : ''}</span>`);
 
     const btp = d.ita10y?.value;
     if (btp != null)
@@ -8152,12 +8153,13 @@ loadAll();
 
 // ── Dati statici (aggiornati alle ultime letture ufficiali) ─
 // Aggiornati al 28 giugno 2026
+// Il tasso non e' scritto qui: arriva da /macro-live. `trend` serve solo al punteggio dei segnali.
 const CB_RATES = [
-  { key:'fed', flag:'🇺🇸', name:'Federal Reserve',    rate:3.75, trend:'hold', label:'Tre hold consecutivi — attesa dati macro' },
-  { key:'ecb', flag:'🇪🇺', name:'BCE',                rate:2.75, trend:'hike', label:'Depositi 2,75% dal 23/12 (rif. princ. 2,90%, marginale 3,15%)' },
-  { key:'boe', flag:'🇬🇧', name:'Bank of England',    rate:3.75, trend:'hold', label:'Tassi fermi — attesa dati inflazione UK' },
-  { key:'boj', flag:'🇯🇵', name:'Banca del Giappone', rate:0.75, trend:'hike', label:'Ciclo di rialzi in pausa — incertezza geopolitica' },
-  { key:'snb', flag:'🇨🇭', name:'SNB Svizzera',       rate:0.00, trend:'hold', label:'Tasso zero — inflazione sotto target' },
+  { key:'fed', flag:'🇺🇸', name:'Federal Reserve',    trend:'hold', label:'Obiettivo sui fed funds, limite superiore' },
+  { key:'ecb', flag:'🇪🇺', name:'BCE',                trend:'hike', label:'Tasso sui depositi' },
+  { key:'boe', flag:'🇬🇧', name:'Bank of England',    trend:'hold', label:'Bank Rate' },
+  { key:'boj', flag:'🇯🇵', name:'Banca del Giappone', trend:'hike', label:'Tasso overnight non garantito' },
+  { key:'snb', flag:'🇨🇭', name:'SNB Svizzera',       trend:'hold', label:'Tasso guida' },
 ];
 
 // Riunioni FOMC (date di pubblicazione decisione — giorno 2)
@@ -8330,10 +8332,11 @@ async function loadMacroTab(force = false) {
   }
 
   try {
-    [_globalYields, _macroLive] = await Promise.all([
-      fetchWithTimeout('/global-yields', 60000),
-      fetchWithTimeout('/macro-live', 60000),
-    ]);
+    // tassi e inflazione compaiono appena arrivano, senza aspettare i rendimenti (piu' lenti a freddo)
+    const macro = fetchWithTimeout('/macro-live', 60000).then(d => {
+      _macroLive = d; renderMacroCB(); renderMacroInflation(); renderMacroRates();
+    });
+    [_globalYields] = await Promise.all([fetchWithTimeout('/global-yields', 60000), macro]);
     _macroLoaded = true;
     upd.textContent =
       'Aggiornato: ' + new Date().toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
@@ -8374,8 +8377,17 @@ function _fmtMacroDate(s) {
     const mesi = ['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
     return (mesi[parseInt(m[2],10)-1] || m[2]) + ' ' + m[1];
   }
-  // "Mar 2026" già formattato, o data testuale — restituisce as-is
+  const g = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (g) return new Date(s + 'T12:00:00').toLocaleDateString('it-IT', {day:'numeric', month:'short', year:'numeric'});
   return s;
+}
+
+// La data del dato, solo se ha piu' di un mese ('' altrimenti). Per i mensili conta la fine del mese.
+function dataSeVecchia(d) {
+  if (!d) return '';
+  const m = String(d).match(/^(\d{4})-(\d{2})$/);
+  const t = m ? Date.UTC(+m[1], +m[2], 0) : Date.parse(d);
+  return (isNaN(t) || Date.now() - t <= 31 * 864e5) ? '' : _fmtMacroDate(String(d));
 }
 
 // ── Inflazione live ──────────────────────────────────────────
@@ -8384,12 +8396,6 @@ function renderMacroInflation() {
   const d  = _macroLive;
   if (!d || !d.inflation || Object.keys(d.inflation).length === 0) {
     el.innerHTML = '<div class="yc-section-loading">Dati non disponibili</div>'; return;
-  }
-  if (d.ts) {
-    const dt = new Date(d.ts * 1000);
-    document.getElementById('ml-infl-upd').textContent =
-      dt.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) + ' ' +
-      dt.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
   }
   const ORDER = ['US','US_core','U2','DE','IT','FR','ES'];
   const rows  = ORDER.map(k => {
@@ -8457,10 +8463,10 @@ function renderMacroCB() {
     // Usa tasso live se disponibile, altrimenti fallback su statico
     const liveKey  = CB_LIVE_KEY[cb.key];
     const live     = liveKey ? liveRates[liveKey] : null;
-    const rate     = live ? live.v : cb.rate;
     const liveBadge = live
-      ? `<span style="font-size:8px;color:#4caf50;margin-left:4px" title="Live — ${live.src} · ${live.date}">● live</span>`
-      : `<span style="font-size:8px;color:#546e7a;margin-left:4px">● statico</span>`;
+      ? `<span style="font-size:8px;color:#4caf50;margin-left:4px" title="${live.src} · ${live.date}">● ${live.src}</span>`
+      : `<span style="font-size:8px;color:#546e7a;margin-left:4px">● non disponibile</span>`;
+    const vecchia = dataSeVecchia(live?.date);
 
     return `<div class="cb-row">
       <div>
@@ -8469,7 +8475,8 @@ function renderMacroCB() {
         ${fmtNext ? `<div class="cb-next" style="margin-top:1px">${fmtNext}</div>` : ''}
       </div>
       <div style="text-align:right;flex-shrink:0">
-        <div class="cb-rate">${rate.toFixed(2)}%</div>
+        <div class="cb-rate">${live ? live.v.toFixed(2) + '%' : 'n.d.'}</div>
+        ${vecchia ? `<div class="cb-next">al ${vecchia}</div>` : ''}
         <div class="cb-trend ${cb.trend}">${cb.trend === 'hold' ? '⏸ Hold' : cb.trend === 'cut' ? '↓ Taglio' : '↑ Rialzo'}</div>
       </div>
     </div>`;
@@ -8799,18 +8806,15 @@ function renderMorningView() {
   // ── PANNELLO 2: BANCHE CENTRALI & MACRO ──────────────────────
   const liveRates = _macroLive?.rates || {};
   const infl = _macroLive?.inflation || {};
-  const cbRate = (liveKey, staticCb) => {
+  const nota = d => dataSeVecchia(d) ? ` <span style="font-size:9px;color:var(--text3)">(${dataSeVecchia(d)})</span>` : '';
+  const cbRate = liveKey => {
     const live = liveRates[liveKey];
-    const v = live ? live.v : (staticCb?.rate ?? null);
-    if (v == null) return bold('—', 'var(--text3)');
-    return bold(v.toFixed(2)+'%') + (live ? '' : ' <span style="font-size:9px;color:var(--text3)">(st.)</span>');
+    return live ? bold(live.v.toFixed(2)+'%') + nota(live.date) : bold('n.d.', 'var(--text3)');
   };
-  const cbMap = {};
-  CB_RATES.forEach(c => cbMap[c.key] = c);
   const fmtInfl = key => {
     const d = infl[key]; if (!d) return bold('—', 'var(--text3)');
     const v = +d.v;
-    return bold(v.toFixed(1)+'%', v>3?colNeg:v>2?colWarn:colPos);
+    return bold(v.toFixed(1)+'%', v>3?colNeg:v>2?colWarn:colPos) + nota(d.date);
   };
   const vix = rows.find(x=>x.s==='^VIX');
   const usd = rows.find(x=>x.s==='DX-Y.NYB');
@@ -8820,11 +8824,11 @@ function renderMorningView() {
   const macroPanel = `<div class="mrn-panel">
     <div class="mrn-panel-title">🏛 Banche Centrali & Inflazione</div>
     ${mSub('Tassi Ufficiali')}
-    ${mRow('🇺🇸 Federal Reserve', cbRate('FED', cbMap['fed']))}
-    ${mRow('🇪🇺 BCE (DFR)',        cbRate('ECB_DFR', cbMap['ecb']))}
-    ${mRow('🇬🇧 Bank of England',  cbRate('BOE', cbMap['boe']))}
-    ${mRow('🇯🇵 Bank of Japan',    cbRate('BOJ', cbMap['boj']))}
-    ${mRow('🇨🇭 SNB Svizzera',     cbRate('SNB', cbMap['snb']))}
+    ${mRow('🇺🇸 Federal Reserve', cbRate('FED'))}
+    ${mRow('🇪🇺 BCE (DFR)',        cbRate('ECB_DFR'))}
+    ${mRow('🇬🇧 Bank of England',  cbRate('BOE'))}
+    ${mRow('🇯🇵 Bank of Japan',    cbRate('BOJ'))}
+    ${mRow('🇨🇭 SNB Svizzera',     cbRate('SNB'))}
     ${mSub('Inflazione YoY')}
     ${mRow('🇺🇸 USA',      fmtInfl('US'))}
     ${mRow('🇪🇺 Eurozona', fmtInfl('U2'))}
@@ -9122,16 +9126,18 @@ function _dpMacroContext() {
   }
   // Tassi BCE/BOE
   const rates = _macroLive?.rates || {};
+  const conData = r => dataSeVecchia(r.date) ? ` (${dataSeVecchia(r.date)})` : '';
   const ratesParts = [];
-  if (rates['ECB_DFR']) ratesParts.push(`BCE ${rates['ECB_DFR'].v.toFixed(2)}%`);
-  if (rates['BOE'])     ratesParts.push(`BOE ${rates['BOE'].v.toFixed(2)}%`);
+  if (rates['ECB_DFR']) ratesParts.push(`BCE ${rates['ECB_DFR'].v.toFixed(2)}%` + conData(rates['ECB_DFR']));
+  if (rates['BOE'])     ratesParts.push(`BOE ${rates['BOE'].v.toFixed(2)}%` + conData(rates['BOE']));
   if (ratesParts.length) lines.push(`Tassi ufficiali: ${ratesParts.join(' | ')}`);
   // Inflazione
   const infl = _macroLive?.inflation || {};
   const inflParts = [];
-  if (infl['US'])   inflParts.push(`US ${(+infl['US'].v).toFixed(1)}%`);
-  if (infl['U2'])   inflParts.push(`EU ${(+infl['U2'].v).toFixed(1)}%`);
-  if (infl['IT'])   inflParts.push(`IT ${(+infl['IT'].v).toFixed(1)}%`);
+  for (const [k, n] of [['US','US'], ['U2','EU'], ['IT','IT']]) {
+    const d = infl[k];
+    if (d) inflParts.push(`${n} ${(+d.v).toFixed(1)}%` + (dataSeVecchia(d.date) ? ` (${dataSeVecchia(d.date)})` : ''));
+  }
   if (inflParts.length) lines.push(`Inflazione: ${inflParts.join(' | ')}`);
   // VIX e USD
   const vix = rows.find(r => r.s === '^VIX');
@@ -9160,7 +9166,7 @@ function _dpBondsContext() {
   const m = _bondMacroCache;
   const lines = [];
   if (m) {
-    if (m.ecbRate)       lines.push(`Tasso BCE: ${m.ecbRate.value?.toFixed(2)}%`);
+    if (m.ecbRate)       lines.push(`Tasso BCE: ${m.ecbRate.value?.toFixed(2)}%` + (dataSeVecchia(m.ecbRate.date) ? ` (${dataSeVecchia(m.ecbRate.date)})` : ''));
     if (m.ita10y)        lines.push(`BTP 10Y: ${m.ita10y.value?.toFixed(2)}%`);
     if (m.ger10y)        lines.push(`Bund 10Y: ${m.ger10y.value?.toFixed(2)}%`);
     if (m.spreadBtpBund) lines.push(`Spread BTP-Bund: ${m.spreadBtpBund.value} bp`);
