@@ -2222,7 +2222,10 @@ _EQUITY_CATS = frozenset([
 ])
 def _bond_adj():
     """Come nella pagina: -15 se le banche in rialzo sono piu' di quelle in taglio, +10 al contrario."""
-    dec = ((_ULTIMI['macro_live'].leggi(attesa=40) or {}).get('decisions') or {}).values()
+    v = _ULTIMI['macro_live'].leggi(attesa=40) or {}
+    if not v.get('decisions'):      # copia salvata prima del riavvio: si aspetta il dato nuovo
+        v = _ULTIMI['macro_live'].leggi(fresco=True, attesa=60) or {}
+    dec = (v.get('decisions') or {}).values()
     rialzi = sum(d['trend'] == 'hike' for d in dec)
     tagli  = sum(d['trend'] == 'cut'  for d in dec)
     return -15 if rialzi > tagli else 10 if tagli > rialzi else 0
@@ -3792,7 +3795,25 @@ def _compute_full_signal_py(sym, cat, name, sp500_hist, vix_hist, prev_friday_st
         return None
 
 
+_trend_memoria = {}       # simbolo -> (quando, risultato buono)
+
 def _compute_trend_data_py(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
+    """Trend di un simbolo con memoria: se Yahoo rifiuta si riprova, poi vale l'ultimo buono (max 2 ore)."""
+    c = _trend_memoria.get(sym)
+    if c and time.time() - c[0] < 600:
+        return c[1]
+    for attesa in (0, 2, 5):
+        time.sleep(attesa)
+        r = _scarica_trend(sym, cat, name, sp500_hist, vix_hist, reg_score)
+        if r:
+            _trend_memoria[sym] = (time.time(), r)
+            return r
+        if c and time.time() - c[0] < 7200:
+            break                       # c'e' gia' un dato recente: inutile insistere
+    return c[1] if c and time.time() - c[0] < 7200 else None
+
+
+def _scarica_trend(sym, cat, name, sp500_hist, vix_hist, reg_score=0):
     """Compute trend/MA/crossover data for /api/trend.
     Returns for ALL signals (5 levels), plus mm50, mm200, incrocio, max_12m, dist_max.
     reg_score: fresh regime score (0-3) passed by _handle_trend_api."""
@@ -4793,6 +4814,15 @@ def _handle_serie_6mesi_api():
             for r in ex.map(_dl, mancano):
                 if r:
                     results_map[r['simbolo']] = r
+
+    # chi non ha risposto adesso prende la serie buona di meno di 2 ore fa
+    recenti = _serie_6mesi_cache.setdefault('buone', {})
+    for s, r in results_map.items():
+        if s not in gia:
+            recenti[s] = (time.time(), r)
+    for s, _, _ in unique_syms:
+        if s not in results_map and s in recenti and time.time() - recenti[s][0] < 7200:
+            results_map[s] = recenti[s][1]
 
     # Restore dashboard order
     ordered = [results_map[s] for s, _, _ in unique_syms if s in results_map]

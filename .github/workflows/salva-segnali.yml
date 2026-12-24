@@ -135,8 +135,21 @@ jobs:
           # Valida trend
           with open('/tmp/trend.json') as f:
               td = json.load(f)
+          import time, urllib.request
+          for giro in (1, 2, 3):
+              if default_syms <= {s['simbolo'] for s in td.get('simboli', [])}:
+                  break
+              print(f'trend incompleto ({len(td.get("simboli", []))} simboli): riprovo tra 90 s ({giro}/3)')
+              time.sleep(90)
+              try:
+                  with urllib.request.urlopen(os.environ['BASE_URL'] + '/api/trend', timeout=240) as r:
+                      nuovo = r.read()
+                  td = json.loads(nuovo)
+                  with open('/tmp/trend.json', 'wb') as f:   # e' il file che verra' salvato
+                      f.write(nuovo)
+              except Exception as e:
+                  print(f'trend: scaricamento fallito: {e}')
           simboli_trend = td.get('simboli', [])
-          default_syms = {'^GSPC','^STOXX','FTSEMIB.MI','^NDX','^GDAXI','^N225','EEM'}
           found = {s['simbolo'] for s in simboli_trend}
           missing = default_syms - found
           if missing:
