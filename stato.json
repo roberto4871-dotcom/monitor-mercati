@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-25T22:31:58+01:00",
+  "generato_il": "2026-12-25T23:33:02+01:00",
   "ok": false,
   "rollover_mancante": [
     "NG=F 29/12/2026"
@@ -15,14 +15,14 @@
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2026-12-25T16:42:32.800843+00:00",
+      "aggiornato_il": "2026-12-25T22:30:53.139435+00:00",
       "dati_al": "2026-12-24",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2026-12-25T16:42:29.269559+00:00",
+      "aggiornato_il": "2026-12-25T22:30:49.562189+00:00",
       "dati_al": "2026-12-24",
       "righe": 7,
       "ok": true,
@@ -36,21 +36,21 @@
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2026-12-25T16:26:51.652905+00:00",
+      "aggiornato_il": "2026-12-25T21:45:45.722862+00:00",
       "dati_al": "2026-12-24",
       "righe": 1,
       "ok": true,
       "errore": null
     },
     "segnali/movimenti.json": {
-      "aggiornato_il": "2026-12-24T22:29:41.281992+01:00",
-      "dati_al": "2026-12-24",
+      "aggiornato_il": "2026-12-25T22:35:12.489359+01:00",
+      "dati_al": "2026-12-25",
       "righe": 1,
       "ok": true,
       "errore": null
     },
     "portafogli/rendimenti.json": {
-      "aggiornato_il": "2026-12-25T16:44:48.248628+00:00",
+      "aggiornato_il": "2026-12-25T22:32:57.168385+00:00",
       "dati_al": "2026-12-23",
       "righe": 20,
       "ok": true,
@@ -64,21 +64,21 @@
       "errore": null
     },
     "serie/6mesi.json": {
-      "aggiornato_il": "2026-12-25T16:44:25.127047+00:00",
+      "aggiornato_il": "2026-12-25T22:32:46.502817+00:00",
       "dati_al": "2026-12-24",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2026-12-25T16:44:25.613998+00:00",
+      "aggiornato_il": "2026-12-25T22:32:46.841628+00:00",
       "dati_al": "2026-12-25",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2026-12-25T16:43:14.252702+01:00",
+      "aggiornato_il": "2026-12-25T22:31:22.646369+01:00",
       "dati_al": "2026-12-25",
       "righe": 1272,
       "ok": true,
@@ -86,15 +86,8 @@
     },
     "bond/storico_10a.json": {
       "aggiornato_il": null,
-      "dati_al": "2026-12-24",
-      "righe": 7,
-      "ok": true,
-      "errore": null
-    },
-    "titoli/azioni.json": {
-      "aggiornato_il": "2026-12-25T03:43:29+01:00",
-      "dati_al": "2026-12-24",
-      "righe": 142,
+      "dati_al": "2026-12-25",
+      "righe": 8,
       "ok": true,
       "errore": null
     }
