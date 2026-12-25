@@ -1,6 +1,27 @@
 {
- "aggiornato_il": "2026-12-25T06:02:42Z",
+ "aggiornato_il": "2026-12-25T16:44:52Z",
  "eventi": [
+  {
+   "simbolo": "399001.SZ",
+   "nome": "SZSE Component",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-25T16:44:52Z"
+  },
+  {
+   "simbolo": "BTC-USD",
+   "nome": "Bitcoin (USD)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-24",
+   "registrato_il": "2026-12-25T16:44:52Z"
+  },
   {
    "simbolo": "AD.AS",
    "nome": "Ahold Delhaize",

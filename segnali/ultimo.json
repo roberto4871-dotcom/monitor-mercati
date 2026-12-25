@@ -1,7 +1,7 @@
 {
-  "aggiornato_al": "2026-12-24",
+  "aggiornato_al": "2026-12-25",
   "dati_al": "2026-12-24",
-  "generato_il": "2026-12-24T21:07:12.760898+00:00",
+  "generato_il": "2026-12-25T16:42:11.917031+00:00",
   "conteggio": {
     "BUY": 78,
     "SELL": 31
@@ -617,6 +617,13 @@
       "forza": null
     },
     {
+      "simbolo": "BTC-USD",
+      "nome": "Bitcoin (USD)",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "forza": null
+    },
+    {
       "simbolo": "^KS11",
       "nome": "KOSPI (Corea)",
       "da": "SELL",
@@ -657,6 +664,13 @@
       "da": "SELL",
       "a": "NEUTRO",
       "forza": null
+    },
+    {
+      "simbolo": "399001.SZ",
+      "nome": "SZSE Component",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "forza": "Debole"
     },
     {
       "simbolo": "BZ=F",
@@ -711,7 +725,6 @@
   "venerdi_prec_data": "2026-12-18",
   "simboli_neutro": [
     "000001.SS",
-    "399001.SZ",
     "AAPL",
     "ABBN.SW",
     "ABI.BR",
@@ -1141,7 +1154,7 @@
       "segnale_dal": "2026-12-17",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1330,7 +1343,7 @@
       "segnale_dal": "2026-12-17",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1492,7 +1505,7 @@
       "segnale_dal": "2026-12-17",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1600,7 +1613,7 @@
       "segnale_dal": "2026-12-17",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -2113,7 +2126,7 @@
       "segnale_dal": "2026-12-17",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -2653,7 +2666,7 @@
       "segnale_dal": "2026-12-17",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -3193,7 +3206,7 @@
       "segnale_dal": "2026-12-17",
       "segnale_prec": "NEUTRO",
       "sedute": 6,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "SELL"
     },
     {
@@ -3413,6 +3426,33 @@
       "segnale_venerdi_prec": "SELL"
     },
     {
+      "simbolo": "399001.SZ",
+      "nome": "SZSE Component",
+      "segnale": "SELL",
+      "prezzo": 10310.053,
+      "data_prezzo": "2026-12-25",
+      "fonte_prezzo": "quote_yahoo",
+      "data_ultimo_scambio": "2026-12-25",
+      "fonte_storico": null,
+      "categoria": "INDICE AZIONARIO",
+      "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#399001.SZ",
+      "var_1s": -3.85,
+      "var_1m": 2.24,
+      "var_3m": -24.91,
+      "dist_mm200": -23.9,
+      "trend": "↘ Pressione ribassista",
+      "azione": "Riduci",
+      "forza": "Debole",
+      "forza_punti": 26,
+      "avviso": "",
+      "data_segnale": "2026-12-25",
+      "segnale_dal": "2026-12-25",
+      "segnale_prec": "NEUTRO",
+      "sedute": 1,
+      "nuovo": true,
+      "segnale_venerdi_prec": "NEUTRO"
+    },
+    {
       "simbolo": "CL=F",
       "nome": "Petrolio WTI",
       "segnale": "SELL",
@@ -3551,9 +3591,9 @@
       "simbolo": "^TWII",
       "nome": "Taiwan Weighted",
       "segnale": "SELL",
-      "prezzo": 38040.02,
+      "prezzo": 38040.0195,
       "data_prezzo": "2026-12-24",
-      "fonte_prezzo": "quote_yahoo",
+      "fonte_prezzo": "barra_giornaliera",
       "data_ultimo_scambio": "2026-12-24",
       "fonte_storico": null,
       "categoria": "INDICE AZIONARIO",
@@ -3737,33 +3777,6 @@
       "segnale_venerdi_prec": "SELL"
     },
     {
-      "simbolo": "BTC-USD",
-      "nome": "Bitcoin (USD)",
-      "segnale": "SELL",
-      "prezzo": 48459.1719,
-      "data_prezzo": "2026-12-24",
-      "fonte_prezzo": "barra_giornaliera",
-      "data_ultimo_scambio": "2026-12-24",
-      "fonte_storico": null,
-      "categoria": "VALUTA",
-      "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#BTC-USD",
-      "var_1s": 4.42,
-      "var_1m": -8.15,
-      "var_3m": -40.4,
-      "dist_mm200": -29.3,
-      "trend": "↘ Pressione ribassista",
-      "azione": "Riduci",
-      "forza": "Debole",
-      "forza_punti": 17,
-      "avviso": "",
-      "data_segnale": "2026-11-10",
-      "segnale_dal": "2026-11-10",
-      "segnale_prec": "NEUTRO",
-      "sedute": 45,
-      "nuovo": false,
-      "segnale_venerdi_prec": "SELL"
-    },
-    {
       "simbolo": "NVDA",
       "nome": "Nvidia",
       "segnale": "SELL",
@@ -3928,6 +3941,14 @@
   ],
   "cambi_settimana": [
     {
+      "simbolo": "399001.SZ",
+      "nome": "SZSE Component",
+      "da": "NEUTRO",
+      "a": "SELL",
+      "data": "2026-12-25",
+      "forza": "Debole"
+    },
+    {
       "simbolo": "PRX.AS",
       "nome": "Prosus",
       "da": "NEUTRO",
@@ -4006,6 +4027,14 @@
       "a": "BUY",
       "data": "2026-12-24",
       "forza": "Forte"
+    },
+    {
+      "simbolo": "BTC-USD",
+      "nome": "Bitcoin (USD)",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-24",
+      "forza": null
     },
     {
       "simbolo": "INS.PA",
@@ -4312,16 +4341,24 @@
       "forza": "Medio"
     },
     {
-      "simbolo": "^BVSP",
-      "nome": "BOVESPA",
+      "simbolo": "EMSN.SW",
+      "nome": "EMS-Chemie",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
       "forza": null
     },
     {
-      "simbolo": "PL=F",
-      "nome": "Platino",
+      "simbolo": "CFR.SW",
+      "nome": "Richemont",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "JNJ",
+      "nome": "Johnson & Johnson",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4336,8 +4373,8 @@
       "forza": null
     },
     {
-      "simbolo": "INGA.AS",
-      "nome": "ING Groep",
+      "simbolo": "GLD",
+      "nome": "SPDR Gold Shares",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4360,14 +4397,6 @@
       "forza": null
     },
     {
-      "simbolo": "A2A.MI",
-      "nome": "A2A",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
       "simbolo": "BMED.MI",
       "nome": "Banca Mediolanum",
       "da": "SELL",
@@ -4384,136 +4413,8 @@
       "forza": null
     },
     {
-      "simbolo": "PRY.MI",
-      "nome": "Prysmian",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "BAC",
-      "nome": "Bank of America",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "C",
-      "nome": "Citigroup",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "GS",
-      "nome": "Goldman Sachs",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "JPM",
-      "nome": "JP Morgan",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "MSFT",
-      "nome": "Microsoft",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "MS",
-      "nome": "Morgan Stanley",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "OXY",
-      "nome": "Occidental",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "GLD",
-      "nome": "SPDR Gold Shares",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "TSLA",
-      "nome": "Tesla",
-      "da": "BUY",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "UNH",
-      "nome": "UnitedHealth Group",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "URNU.L",
-      "nome": "Global X Uranium",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "BCHN.L",
-      "nome": "Invesco Global Blockchain",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
       "simbolo": "RBOT.L",
       "nome": "iSh. Automation & Robotics",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "BAER.SW",
-      "nome": "Julius Baer",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "CFR.SW",
-      "nome": "Richemont",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "^STI",
-      "nome": "Straits Times (Singap.)",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4528,6 +4429,62 @@
       "forza": null
     },
     {
+      "simbolo": "INGA.AS",
+      "nome": "ING Groep",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "GS",
+      "nome": "Goldman Sachs",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "^BVSP",
+      "nome": "BOVESPA",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "BAER.SW",
+      "nome": "Julius Baer",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "BAC",
+      "nome": "Bank of America",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "MS",
+      "nome": "Morgan Stanley",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "^STI",
+      "nome": "Straits Times (Singap.)",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
       "simbolo": "COPX.MI",
       "nome": "Gl.X Copper Miners UCITS",
       "da": "SELL",
@@ -4536,16 +4493,80 @@
       "forza": null
     },
     {
-      "simbolo": "EMSN.SW",
-      "nome": "EMS-Chemie",
+      "simbolo": "URNU.L",
+      "nome": "Global X Uranium",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
       "forza": null
     },
     {
-      "simbolo": "JNJ",
-      "nome": "Johnson & Johnson",
+      "simbolo": "JPM",
+      "nome": "JP Morgan",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "C",
+      "nome": "Citigroup",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "UNH",
+      "nome": "UnitedHealth Group",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "BCHN.L",
+      "nome": "Invesco Global Blockchain",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "PL=F",
+      "nome": "Platino",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "OXY",
+      "nome": "Occidental",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "MSFT",
+      "nome": "Microsoft",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "PRY.MI",
+      "nome": "Prysmian",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "A2A.MI",
+      "nome": "A2A",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4554,6 +4575,14 @@
     {
       "simbolo": "ICOP.MI",
       "nome": "iSh. Copper Miners UCITS",
+      "da": "BUY",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "TSLA",
+      "nome": "Tesla",
       "da": "BUY",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4616,14 +4645,6 @@
       "forza": "Debole"
     },
     {
-      "simbolo": "GC=F",
-      "nome": "Oro",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-21",
-      "forza": null
-    },
-    {
       "simbolo": "CPR.MI",
       "nome": "Campari",
       "da": "BUY",
@@ -4632,16 +4653,16 @@
       "forza": null
     },
     {
-      "simbolo": "AMGN",
-      "nome": "Amgen",
+      "simbolo": "ADEN.SW",
+      "nome": "Adecco",
       "da": "BUY",
       "a": "NEUTRO",
       "data": "2026-12-21",
       "forza": null
     },
     {
-      "simbolo": "XOM",
-      "nome": "Exxon Mobil",
+      "simbolo": "GC=F",
+      "nome": "Oro",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-21",
@@ -4656,6 +4677,14 @@
       "forza": null
     },
     {
+      "simbolo": "XOM",
+      "nome": "Exxon Mobil",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-21",
+      "forza": null
+    },
+    {
       "simbolo": "ETN",
       "nome": "Eaton Corporation",
       "da": "SELL",
@@ -4664,19 +4693,11 @@
       "forza": null
     },
     {
-      "simbolo": "ADEN.SW",
-      "nome": "Adecco",
+      "simbolo": "AMGN",
+      "nome": "Amgen",
       "da": "BUY",
       "a": "NEUTRO",
       "data": "2026-12-21",
-      "forza": null
-    },
-    {
-      "simbolo": "HG=F",
-      "nome": "Rame (Copper)",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-20",
       "forza": null
     },
     {
@@ -4688,32 +4709,8 @@
       "forza": null
     },
     {
-      "simbolo": "MBG.DE",
-      "nome": "Mercedes-Benz",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-20",
-      "forza": null
-    },
-    {
       "simbolo": "BAMI.MI",
       "nome": "Banco BPM",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-20",
-      "forza": null
-    },
-    {
-      "simbolo": "BPE.MI",
-      "nome": "BPER Banca",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-20",
-      "forza": null
-    },
-    {
-      "simbolo": "GOOGL",
-      "nome": "Alphabet",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
@@ -4736,8 +4733,8 @@
       "forza": null
     },
     {
-      "simbolo": "^KS11",
-      "nome": "KOSPI (Corea)",
+      "simbolo": "BPE.MI",
+      "nome": "BPER Banca",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
@@ -4752,6 +4749,14 @@
       "forza": null
     },
     {
+      "simbolo": "MBG.DE",
+      "nome": "Mercedes-Benz",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-20",
+      "forza": null
+    },
+    {
       "simbolo": "KNIN.SW",
       "nome": "Kuehne & Nagel",
       "da": "SELL",
@@ -4760,8 +4765,32 @@
       "forza": null
     },
     {
+      "simbolo": "HG=F",
+      "nome": "Rame (Copper)",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-20",
+      "forza": null
+    },
+    {
       "simbolo": "ZC=F",
       "nome": "Mais (Corn)",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-20",
+      "forza": null
+    },
+    {
+      "simbolo": "GOOGL",
+      "nome": "Alphabet",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-20",
+      "forza": null
+    },
+    {
+      "simbolo": "^KS11",
+      "nome": "KOSPI (Corea)",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
@@ -4781,270 +4810,6 @@
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
-      "forza": null
-    },
-    {
-      "simbolo": "TEN.MI",
-      "nome": "Tenaris",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "UNI.MI",
-      "nome": "Unipol",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "CMCSA",
-      "nome": "Comcast",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "ZURN.SW",
-      "nome": "Zurich Insurance",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "DTE.DE",
-      "nome": "Deutsche Telekom",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "BAYN.DE",
-      "nome": "Bayer",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "VZ",
-      "nome": "Verizon",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "INW.MI",
-      "nome": "INWIT",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "MCD",
-      "nome": "McDonald's",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-18",
-      "forza": "Forte"
-    },
-    {
-      "simbolo": "BAS.DE",
-      "nome": "BASF",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "VOW3.DE",
-      "nome": "Volkswagen",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "ADYEN.AS",
-      "nome": "Adyen",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "AZM.MI",
-      "nome": "Azimut",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "FBK.MI",
-      "nome": "FinecoBank",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "PIRC.MI",
-      "nome": "Pirelli & C.",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "CVX",
-      "nome": "Chevron",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "NFLX",
-      "nome": "Netflix",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "ALAT.PA",
-      "nome": "Amundi MSCI Latin America",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "HTWO.L",
-      "nome": "L&G Hydrogen Economy",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "NUCL.L",
-      "nome": "VanEck Uranium & Nuclear",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "XMBR.DE",
-      "nome": "Xtrackers MSCI Brazil",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "ABBN.SW",
-      "nome": "ABB",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "FHZN.SW",
-      "nome": "Flughafen Zürich",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "GALE.SW",
-      "nome": "Galenica",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "LOGN.SW",
-      "nome": "Logitech",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "IBZL.L",
-      "nome": "iSh. MSCI Brazil",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "XSPS.L",
-      "nome": "Xtrackers S&P500 Inv Short",
-      "da": "BUY",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "AUCO.L",
-      "nome": "L&G Gold Mining",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "HYLE.DE",
-      "nome": "EUR High Yield (ETF)",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "TTE.PA",
-      "nome": "TotalEnergies",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "AAPL",
-      "nome": "Apple",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "ENI.MI",
-      "nome": "Eni",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
-      "forza": null
-    },
-    {
-      "simbolo": "PAEM.L",
-      "nome": "VanEck Pan Africa",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-18",
       "forza": null
     }
   ]
