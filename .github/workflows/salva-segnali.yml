@@ -487,7 +487,7 @@ jobs:
           python3 - <<'PYEOF'
           import json, datetime, os, sys
           sys.path.insert(0, os.path.join(os.environ['GITHUB_WORKSPACE'], 'codice', '.github', 'scripts'))
-          from dati_al import ultimo_giorno_borsa
+          from dati_al import ultimo_giorno_borsa, atteso_xetra
 
           REPO = '/tmp/repo-dati'
 
@@ -553,6 +553,16 @@ jobs:
               'bond/titoli.json', 'bond/storico_10a.json',
           ]
           files_out = {f: file_info(f) for f in FILES}
+
+          # rendimenti ETF (quasi tutti a Francoforte): il ritardo si misura sul calendario Xetra
+          rend = files_out['portafogli/rendimenti.json']
+          if rend['ok'] and rend['dati_al']:
+              roma = datetime.datetime.utcnow()
+              roma += datetime.timedelta(hours=2 if 3 < roma.month < 10 else 1)
+              atteso = atteso_xetra(roma).isoformat()
+              rend.update(calendario='Xetra', atteso_al=atteso, in_ritardo=rend['dati_al'] < atteso)
+              if rend['in_ritardo']:
+                  print(f'ATTENZIONE rendimenti in ritardo: dati al {rend["dati_al"]}, atteso {atteso}')
 
           mancanti_ultimo = []
           try:

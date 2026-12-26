@@ -19,6 +19,12 @@ def test():
     # dati_al esplicito nel weekend viene corretto
     assert m.dati_al('x.json', {'dati_al': '2026-12-19'}) == '2026-12-18'
     assert m.dati_al('x.json', {'dati_al': '2026-12-18'}) == '2026-12-18'
+    # calendario Xetra: Natale e San Silvestro non sono ritardi
+    T = m.datetime.datetime
+    for adesso, atteso in ((T(2026, 12, 24, 23, 30), '2026-12-23'), (T(2026, 12, 26, 7, 0), '2026-12-23'),
+                           (T(2026, 12, 28, 17, 40), '2026-12-23'), (T(2026, 12, 28, 23, 30), '2026-12-28'),
+                           (T(2027, 1, 1, 7, 0), '2026-12-30'), (T(2027, 1, 4, 7, 0), '2026-12-30')):
+        assert m.atteso_xetra(adesso).isoformat() == atteso, (adesso, m.atteso_xetra(adesso))
     print('test_dati_al OK')
 
 if __name__ == '__main__':

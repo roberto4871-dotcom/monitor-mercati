@@ -17,6 +17,9 @@ def test():
     ns['_roll_basis_file']['CL=F'] = [('2026-12-22', -0.61)]
     assert eff('CL=F', D(2026, 12, 23)) == [('2026-12-22', -0.61)]
     assert reg('CL=F', '2026-12-22', definitivo=True)
+    # gas naturale: provvisoria, applicata solo dal 30/12, registrata subito
+    assert eff('NG=F', D(2026, 12, 29)) == [] and eff('NG=F', D(2026, 12, 30)) == [('2026-12-30', -0.319)]
+    assert reg('NG=F', '2026-12-30') and not reg('NG=F', '2026-12-30', definitivo=True)
     # voci fisse gia' passate invariate
     assert ('2026-12-01', -5.22) in eff('BZ=F', D(2026, 12, 20))
     # continuita' della serie: vecchio contratto +basis prima dello switch = nuovo contratto

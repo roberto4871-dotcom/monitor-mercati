@@ -31,6 +31,36 @@ def passo(nome, ok, dettaglio=''):
     return ok
 
 
+def stato_di_prova(passi, d):
+    """Costruisce stato.json in una copia del ramo dati (nessuna scrittura su GitHub)."""
+    repo = os.path.join(d, 'repo-dati')
+    os.makedirs(repo)
+    if subprocess.run(f'git archive origin/dati-segnali | tar -x -C "{repo}"', shell=True).returncode:
+        return False
+    for scaricato, percorso in (('ultimo.json', 'segnali/ultimo.json'), ('trend.json', 'segnali/trend.json'),
+                                ('snapshot.json', 'segnali/snapshot.json'), ('serie6mesi.json', 'serie/6mesi.json'),
+                                ('serienomi.json', 'serie/nomi.json'), ('bond.json', 'bond/titoli.json'),
+                                ('mercato.json', 'segnali/mercato.json'), ('settori.json', 'segnali/settori.json'),
+                                ('portafogli.json', 'portafogli/rendimenti.json')):
+        shutil.copy(os.path.join(d, scaricato), os.path.join(repo, percorso))
+    os.symlink(os.getcwd(), os.path.join(d, 'codice'))
+    codice = next(c for p in passi.values()
+                  for c in re.findall(r"python3 - <<'PYEOF'\n(.*?)\nPYEOF", p.get('run', ''), re.S)
+                  if 'stato.json: ultimo dati_al' in c)
+    env = {**os.environ, 'GITHUB_WORKSPACE': d}
+    for comando in ([sys.executable, '.github/scripts/dati_al.py', 'inietta', repo],
+                    [sys.executable, '-c', codice.replace('/tmp/', d + '/')]):
+        r = subprocess.run(comando, env=env, capture_output=True, text=True)
+        print(r.stdout + r.stderr[-1500:])
+        if r.returncode:
+            return False
+    with open(os.path.join(repo, 'stato.json')) as f:
+        stato = json.load(f)
+    print('  stato.json: ok =', stato['ok'], '| rollover_mancante =', stato['rollover_mancante'])
+    print('  rendimenti:', stato['files']['portafogli/rendimenti.json'])
+    return True
+
+
 def contatori():
     try:
         with urllib.request.urlopen(BASE + '/api/diag', timeout=30) as r:
@@ -122,6 +152,8 @@ def main():
             print(r.stdout + r.stderr[-800:])
             if not passo('confronto con l\'ultimo salvataggio', r.returncode == 0):
                 return 1
+        if not passo('stato.json costruito come su GitHub', stato_di_prova(passi, d)):
+            return 1
         with urllib.request.urlopen(BASE + '/api/diag', timeout=30) as r:
             print('  richieste a Yahoo:', json.load(r).get('yahoo_rifiuti'))
         if impronta() != prima:

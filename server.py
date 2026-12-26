@@ -2998,10 +2998,16 @@ _ROLL_BASIS_TABLE = {
     'CL=F': [
         ('2026-12-22', -0.56),
     ],
+    # NG=F: LTD 29/12/2026, switch 30/12. Basis PROVVISORIO dai settlement ufficiali NYMEX del 24/12/2026,
+    # ultima seduta disponibile (CME Group, Henry Hub settlements: NGF27=3,444, NGG27=3,125 → −0,319).
+    # In _ROLL_PROVVISORI: dal 30/12 il rilevamento automatico la sostituisce con la misura vera.
+    'NG=F': [
+        ('2026-12-30', -0.319),
+    ],
 }
 
 # Voci della tabella fissa che sono stime: il rilevamento automatico le sostituisce con la misura vera.
-_ROLL_PROVVISORI = {('CL=F', '2026-12-22')}
+_ROLL_PROVVISORI = {('CL=F', '2026-12-22'), ('NG=F', '2026-12-30')}
 
 # Calendario prossime scadenze futures (aggiornare man mano che si aggiungono righe a _ROLL_BASIS_TABLE)
 # switch_date = prima seduta Yahoo con il contratto nuovo; label = LTD nel formato «SYM GG/MM/AAAA»

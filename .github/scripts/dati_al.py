@@ -28,6 +28,24 @@ def _data(s):
         return None
 
 
+# Giorni feriali in cui la Borsa tedesca (Xetra) e' chiusa. Da allungare ogni anno.
+CHIUSURE_XETRA = {
+    '2026-01-01', '2026-04-03', '2026-04-06', '2026-05-01', '2026-12-24', '2026-12-25', '2026-12-31',
+    '2027-01-01', '2027-03-26', '2027-03-29', '2027-12-24', '2027-12-31',
+}
+
+
+def atteso_xetra(adesso):
+    """Ultima seduta Xetra di cui ci si aspetta la chiusura (adesso: ora di Roma).
+    La seduta del giorno si pretende solo dalle 22: prima Yahoo puo' non averla ancora."""
+    d = adesso.date()
+    if adesso.hour < 22:
+        d -= datetime.timedelta(days=1)
+    while d.weekday() >= 5 or d.isoformat() in CHIUSURE_XETRA:
+        d -= datetime.timedelta(days=1)
+    return d
+
+
 def _piu_frequente(date):
     """Data piu' comune tra quelle feriali; a parita' la piu' recente."""
     ok = [d for d in (_data(x) for x in date) if d and d.weekday() < 5]
