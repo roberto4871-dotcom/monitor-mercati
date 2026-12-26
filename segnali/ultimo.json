@@ -1,7 +1,7 @@
 {
-  "aggiornato_al": "2026-12-25",
+  "aggiornato_al": "2026-12-26",
   "dati_al": "2026-12-24",
-  "generato_il": "2026-12-25T21:07:15.373543+00:00",
+  "generato_il": "2026-12-26T21:44:59.678060+00:00",
   "conteggio": {
     "BUY": 78,
     "SELL": 31
@@ -1208,7 +1208,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1289,7 +1289,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1424,7 +1424,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1721,7 +1721,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1829,7 +1829,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1856,7 +1856,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -1964,7 +1964,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -2261,7 +2261,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 4,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -2558,7 +2558,7 @@
       "segnale_dal": "2026-12-18",
       "segnale_prec": "NEUTRO",
       "sedute": 5,
-      "nuovo": true,
+      "nuovo": false,
       "segnale_venerdi_prec": "BUY"
     },
     {
@@ -3429,9 +3429,9 @@
       "simbolo": "399001.SZ",
       "nome": "SZSE Component",
       "segnale": "SELL",
-      "prezzo": 10310.053,
+      "prezzo": 10310.0498,
       "data_prezzo": "2026-12-25",
-      "fonte_prezzo": "quote_yahoo",
+      "fonte_prezzo": "barra_giornaliera",
       "data_ultimo_scambio": "2026-12-25",
       "fonte_storico": null,
       "categoria": "INDICE AZIONARIO",
@@ -4341,8 +4341,16 @@
       "forza": "Medio"
     },
     {
-      "simbolo": "EMSN.SW",
-      "nome": "EMS-Chemie",
+      "simbolo": "PRY.MI",
+      "nome": "Prysmian",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "A2A.MI",
+      "nome": "A2A",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4357,14 +4365,6 @@
       "forza": null
     },
     {
-      "simbolo": "JNJ",
-      "nome": "Johnson & Johnson",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
       "simbolo": "SU.PA",
       "nome": "Schneider Electric",
       "da": "SELL",
@@ -4373,8 +4373,40 @@
       "forza": null
     },
     {
+      "simbolo": "JNJ",
+      "nome": "Johnson & Johnson",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "GS",
+      "nome": "Goldman Sachs",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
       "simbolo": "GLD",
       "nome": "SPDR Gold Shares",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "EMSN.SW",
+      "nome": "EMS-Chemie",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "RBOT.L",
+      "nome": "iSh. Automation & Robotics",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4405,56 +4437,8 @@
       "forza": null
     },
     {
-      "simbolo": "ISP.MI",
-      "nome": "Intesa Sanpaolo",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "RBOT.L",
-      "nome": "iSh. Automation & Robotics",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "XLKS.L",
-      "nome": "Invesco US Technology Sector",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "INGA.AS",
-      "nome": "ING Groep",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "GS",
-      "nome": "Goldman Sachs",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "^BVSP",
-      "nome": "BOVESPA",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "BAER.SW",
-      "nome": "Julius Baer",
+      "simbolo": "MS",
+      "nome": "Morgan Stanley",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4469,8 +4453,64 @@
       "forza": null
     },
     {
-      "simbolo": "MS",
-      "nome": "Morgan Stanley",
+      "simbolo": "ISP.MI",
+      "nome": "Intesa Sanpaolo",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "JPM",
+      "nome": "JP Morgan",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "UNH",
+      "nome": "UnitedHealth Group",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "^BVSP",
+      "nome": "BOVESPA",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "URNU.L",
+      "nome": "Global X Uranium",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "BAER.SW",
+      "nome": "Julius Baer",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "INGA.AS",
+      "nome": "ING Groep",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "C",
+      "nome": "Citigroup",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4493,40 +4533,8 @@
       "forza": null
     },
     {
-      "simbolo": "URNU.L",
-      "nome": "Global X Uranium",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "JPM",
-      "nome": "JP Morgan",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "C",
-      "nome": "Citigroup",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "UNH",
-      "nome": "UnitedHealth Group",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "BCHN.L",
-      "nome": "Invesco Global Blockchain",
+      "simbolo": "MSFT",
+      "nome": "Microsoft",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4541,32 +4549,16 @@
       "forza": null
     },
     {
+      "simbolo": "BCHN.L",
+      "nome": "Invesco Global Blockchain",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
       "simbolo": "OXY",
       "nome": "Occidental",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "MSFT",
-      "nome": "Microsoft",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "PRY.MI",
-      "nome": "Prysmian",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-22",
-      "forza": null
-    },
-    {
-      "simbolo": "A2A.MI",
-      "nome": "A2A",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4591,6 +4583,14 @@
     {
       "simbolo": "PHAU.AS",
       "nome": "WisdomTree Phys. Gold",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-22",
+      "forza": null
+    },
+    {
+      "simbolo": "XLKS.L",
+      "nome": "Invesco US Technology Sector",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-22",
@@ -4645,14 +4645,6 @@
       "forza": "Debole"
     },
     {
-      "simbolo": "CPR.MI",
-      "nome": "Campari",
-      "da": "BUY",
-      "a": "NEUTRO",
-      "data": "2026-12-21",
-      "forza": null
-    },
-    {
       "simbolo": "ADEN.SW",
       "nome": "Adecco",
       "da": "BUY",
@@ -4661,9 +4653,17 @@
       "forza": null
     },
     {
-      "simbolo": "GC=F",
-      "nome": "Oro",
-      "da": "SELL",
+      "simbolo": "AMGN",
+      "nome": "Amgen",
+      "da": "BUY",
+      "a": "NEUTRO",
+      "data": "2026-12-21",
+      "forza": null
+    },
+    {
+      "simbolo": "CPR.MI",
+      "nome": "Campari",
+      "da": "BUY",
       "a": "NEUTRO",
       "data": "2026-12-21",
       "forza": null
@@ -4677,8 +4677,8 @@
       "forza": null
     },
     {
-      "simbolo": "XOM",
-      "nome": "Exxon Mobil",
+      "simbolo": "GC=F",
+      "nome": "Oro",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-21",
@@ -4693,11 +4693,19 @@
       "forza": null
     },
     {
-      "simbolo": "AMGN",
-      "nome": "Amgen",
-      "da": "BUY",
+      "simbolo": "XOM",
+      "nome": "Exxon Mobil",
+      "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-21",
+      "forza": null
+    },
+    {
+      "simbolo": "UBSG.SW",
+      "nome": "UBS Group",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-20",
       "forza": null
     },
     {
@@ -4717,8 +4725,8 @@
       "forza": null
     },
     {
-      "simbolo": "UBSG.SW",
-      "nome": "UBS Group",
+      "simbolo": "GOOGL",
+      "nome": "Alphabet",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
@@ -4727,6 +4735,14 @@
     {
       "simbolo": "TEMN.SW",
       "nome": "Temenos",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-20",
+      "forza": null
+    },
+    {
+      "simbolo": "MBG.DE",
+      "nome": "Mercedes-Benz",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
@@ -4749,14 +4765,6 @@
       "forza": null
     },
     {
-      "simbolo": "MBG.DE",
-      "nome": "Mercedes-Benz",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-20",
-      "forza": null
-    },
-    {
       "simbolo": "KNIN.SW",
       "nome": "Kuehne & Nagel",
       "da": "SELL",
@@ -4765,8 +4773,8 @@
       "forza": null
     },
     {
-      "simbolo": "HG=F",
-      "nome": "Rame (Copper)",
+      "simbolo": "^KS11",
+      "nome": "KOSPI (Corea)",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
@@ -4775,22 +4783,6 @@
     {
       "simbolo": "ZC=F",
       "nome": "Mais (Corn)",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-20",
-      "forza": null
-    },
-    {
-      "simbolo": "GOOGL",
-      "nome": "Alphabet",
-      "da": "SELL",
-      "a": "NEUTRO",
-      "data": "2026-12-20",
-      "forza": null
-    },
-    {
-      "simbolo": "^KS11",
-      "nome": "KOSPI (Corea)",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
@@ -4807,6 +4799,14 @@
     {
       "simbolo": "EMB",
       "nome": "EM Bond USD (ETF)",
+      "da": "SELL",
+      "a": "NEUTRO",
+      "data": "2026-12-20",
+      "forza": null
+    },
+    {
+      "simbolo": "HG=F",
+      "nome": "Rame (Copper)",
       "da": "SELL",
       "a": "NEUTRO",
       "data": "2026-12-20",
