@@ -7328,6 +7328,9 @@ def _scarica_series(path):
 
         parsed = _up.urlparse(path)
         sym    = parsed.path.split('/api/series/')[-1].strip('/')
+        # codici interni dello Specchio: su Yahoo «IT5Y» e simili sono strumenti diversi
+        if _up.unquote(sym) in ('IT2Y','IT5Y','IT10Y','IT30Y','DE2Y','DE10Y','FR10Y','SPREAD_IT_DE'):
+            return {'error': 'serie storica non disponibile per i titoli di Stato europei'}
         rng    = _up.parse_qs(parsed.query).get('range', ['1y'])[0]
         if rng not in _SERIES_INTERVALS:
             rng = '1y'

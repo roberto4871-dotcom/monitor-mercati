@@ -614,7 +614,25 @@ function openModal(sym, nome) {
   currentModalSym = sym;
   document.getElementById('modal-title').textContent = nome;
   document.getElementById('modal').classList.add('open');
+  const tabs = document.querySelector('.chart-tabs');
+  if (_EU_BOND_SYMS.has(sym)) {
+    // Il codice interno (IT5Y...) su Yahoo e' un altro strumento: nessun grafico
+    tabs.style.display = 'none';
+    _pulisciGrafico();
+    document.getElementById('chart-info').textContent = '';
+    const loading = document.getElementById('chart-loading');
+    loading.textContent = 'Per i titoli di Stato europei e lo spread il grafico storico non è disponibile: il monitor ha solo il dato del giorno.';
+    loading.style.display = 'flex';
+    return;
+  }
+  tabs.style.display = '';
   loadChart(sym, currentRange);
+}
+function _pulisciGrafico() {
+  if (chartObj) chartObj.destroy?.();
+  chartObj = null;
+  const canvas = document.getElementById('chart-canvas');
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
 }
 function closeModal() {
   document.getElementById('modal').classList.remove('open');
@@ -634,9 +652,10 @@ function switchTab(range, btn) {
 async function loadChart(sym, range) {
   const loading = document.getElementById('chart-loading');
   const info = document.getElementById('chart-info');
+  loading.textContent = 'Caricamento…';
   loading.style.display = 'flex';
   info.textContent = '';
-  if (chartObj) { chartObj.destroy?.(); chartObj = null; }
+  _pulisciGrafico();
 
   try {
     const res = await fetch(`/api/series/${encodeURIComponent(sym)}?range=${range}`);
