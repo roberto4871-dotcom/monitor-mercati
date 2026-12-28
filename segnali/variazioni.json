@@ -1,6 +1,60 @@
 {
- "aggiornato_il": "2026-12-28T16:43:22Z",
+ "aggiornato_il": "2026-12-28T22:33:10Z",
  "eventi": [
+  {
+   "simbolo": "GS",
+   "nome": "Goldman Sachs",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-28",
+   "registrato_il": "2026-12-28T22:33:10Z"
+  },
+  {
+   "simbolo": "HG=F",
+   "nome": "Rame (Copper)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-28",
+   "registrato_il": "2026-12-28T22:33:10Z"
+  },
+  {
+   "simbolo": "T",
+   "nome": "AT&T",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-28",
+   "registrato_il": "2026-12-28T22:33:10Z"
+  },
+  {
+   "simbolo": "VIV.PA",
+   "nome": "Vivendi",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-28",
+   "registrato_il": "2026-12-28T22:33:10Z"
+  },
+  {
+   "simbolo": "^BVSP",
+   "nome": "BOVESPA",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-28",
+   "registrato_il": "2026-12-28T22:33:10Z"
+  },
   {
    "simbolo": "AD.AS",
    "nome": "Ahold Delhaize",

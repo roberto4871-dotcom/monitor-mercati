@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-28T17:43:22+01:00",
+  "generato_il": "2026-12-28T23:33:10+01:00",
   "ok": false,
   "rollover_mancante": [
     "BZ=F 31/12/2026"
@@ -10,19 +10,19 @@
     "segnali/ultimo.json": {
       "aggiornato_il": "2026-12-28+01:00",
       "dati_al": "2026-12-28",
-      "righe": 104,
+      "righe": 101,
       "ok": true,
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2026-12-28T16:40:53.398287+00:00",
+      "aggiornato_il": "2026-12-28T22:31:13.389540+00:00",
       "dati_al": "2026-12-28",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2026-12-28T16:40:49.930893+00:00",
+      "aggiornato_il": "2026-12-28T22:31:06.543822+00:00",
       "dati_al": "2026-12-28",
       "righe": 7,
       "ok": true,
@@ -36,7 +36,7 @@
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2026-12-28T15:53:15.043116+00:00",
+      "aggiornato_il": "2026-12-28T21:50:04.417626+00:00",
       "dati_al": "2026-12-28",
       "righe": 1,
       "ok": true,
@@ -50,13 +50,13 @@
       "errore": null
     },
     "portafogli/rendimenti.json": {
-      "aggiornato_il": "2026-12-28T16:43:18.394664+00:00",
+      "aggiornato_il": "2026-12-28T22:33:05.749995+00:00",
       "dati_al": "2026-12-28",
       "righe": 20,
       "ok": true,
       "errore": null,
       "calendario": "Xetra",
-      "atteso_al": "2026-12-23",
+      "atteso_al": "2026-12-28",
       "in_ritardo": false
     },
     "storico/etf.json": {
@@ -67,21 +67,21 @@
       "errore": null
     },
     "serie/6mesi.json": {
-      "aggiornato_il": "2026-12-28T16:42:55.251329+00:00",
+      "aggiornato_il": "2026-12-28T22:32:54.359446+00:00",
       "dati_al": "2026-12-28",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2026-12-28T16:42:55.546928+00:00",
+      "aggiornato_il": "2026-12-28T22:32:54.907102+00:00",
       "dati_al": "2026-12-28",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2026-12-28T16:29:08.749593+01:00",
+      "aggiornato_il": "2026-12-28T22:21:50.131018+01:00",
       "dati_al": "2026-12-28",
       "righe": 1272,
       "ok": true,
