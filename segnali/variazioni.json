@@ -1,6 +1,271 @@
 {
- "aggiornato_il": "2026-12-29T06:02:19Z",
+ "aggiornato_il": "2026-12-29T16:42:45Z",
  "eventi": [
+  {
+   "simbolo": "ADEN.SW",
+   "nome": "Adecco",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "AIR.PA",
+   "nome": "Airbus",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "AMS.SW",
+   "nome": "AMS-Osram",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "ASML",
+   "nome": "ASML Holding",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "BMW.DE",
+   "nome": "BMW",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "BZU.MI",
+   "nome": "Buzzi",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "EMSN.SW",
+   "nome": "EMS-Chemie",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "ENEL.MI",
+   "nome": "Enel",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "ETN",
+   "nome": "Eaton Corporation",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "FHZN.SW",
+   "nome": "Flughafen Zürich",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "FORN.SW",
+   "nome": "Forbo Holding",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "FSKY.L",
+   "nome": "First Trust Cloud Computing",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "GC=F",
+   "nome": "Oro",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "GOOGL",
+   "nome": "Alphabet",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "GS",
+   "nome": "Goldman Sachs",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "HG=F",
+   "nome": "Rame (Copper)",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "HLT.PA",
+   "nome": "AMU STOXX 600 Healthcare",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "ITWN.L",
+   "nome": "iSh. MSCI Taiwan",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "ITWN.MI",
+   "nome": "iShares MSCI Taiwan",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "PHIA.AS",
+   "nome": "Philips",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "RACE.MI",
+   "nome": "Ferrari",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "UNH",
+   "nome": "UnitedHealth Group",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "XFVT.DE",
+   "nome": "Xtrackers FTSE Vietnam",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "XSGI.L",
+   "nome": "Xtrackers S&P Glob Infrastr",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
+  {
+   "simbolo": "ZC=F",
+   "nome": "Mais (Corn)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T16:42:45Z"
+  },
   {
    "simbolo": "GS",
    "nome": "Goldman Sachs",
