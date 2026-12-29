@@ -2875,7 +2875,7 @@ _AUTO_SYMBOLS_PLACEHOLDER = [
     ('XLYS.L','ETF SETTORIALE','Invesco US Cons. Disc. Sector'),
     ('XLFS.L','ETF SETTORIALE','Invesco US Financials Sector'),
     ('COPX.MI','INFRASTRUTTURA ENERGETICA AI','Gl.X Copper Miners UCITS'),
-    ('ICOP.MI','INFRASTRUTTURA ENERGETICA AI','iSh. Copper Miners UCITS'),
+    ('COPM.MI','INFRASTRUTTURA ENERGETICA AI','iSh. Copper Miners UCITS'),
     ('INRG.MI','INFRASTRUTTURA ENERGETICA AI','iSh. Global Clean Energy Trans.'),
     ('INFR.MI','INFRASTRUTTURA ENERGETICA AI','iSh. Global Infrastructure'),
     ('PAVE.MI','INFRASTRUTTURA ENERGETICA AI','Gl.X U.S. Infrastructure Dev.'),
