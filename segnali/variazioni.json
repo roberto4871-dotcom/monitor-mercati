@@ -1,6 +1,86 @@
 {
- "aggiornato_il": "2026-12-29T16:42:45Z",
+ "aggiornato_il": "2026-12-29T22:32:28Z",
  "eventi": [
+  {
+   "simbolo": "AMS.SW",
+   "nome": "AMS-Osram",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
+  {
+   "simbolo": "BCHN.L",
+   "nome": "Invesco Global Blockchain",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
+  {
+   "simbolo": "BMW.DE",
+   "nome": "BMW",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
+  {
+   "simbolo": "COPX.MI",
+   "nome": "Gl.X Copper Miners UCITS",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
+  {
+   "simbolo": "FORN.SW",
+   "nome": "Forbo Holding",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
+  {
+   "simbolo": "MU",
+   "nome": "Micron Technology",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
+  {
+   "simbolo": "TUR.PA",
+   "nome": "Amundi MSCI Turkey",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
+  {
+   "simbolo": "WFC",
+   "nome": "Wells Fargo",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-29",
+   "registrato_il": "2026-12-29T22:32:28Z"
+  },
   {
    "simbolo": "ADEN.SW",
    "nome": "Adecco",
