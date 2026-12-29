@@ -2984,6 +2984,10 @@ _ROLL_BASIS_TABLE = {
     # basis = prezzo_nuovo − prezzo_vecchio misurati nella STESSA seduta (il giorno prima)
     'BZ=F': [
         ('2026-12-01', -5.22),    # 30/11: BZF27=95,66, BZG27=90,44 → diff −5,22
+        # LTD di BZG27 31/12: il monitor resta su BZG27 (contratto di riferimento) fino a quel giorno.
+        # Basis PROVVISORIO del 28/12 (BZG27=91,18, BZH27=89,07 → −2,11), in _ROLL_PROVVISORI:
+        # dal 2/1 il rilevamento automatico lo sostituisce con la misura sul 31/12.
+        ('2027-01-02', -2.11),
     ],
     'GC=F': [
         ('2026-11-30', 28.10),    # 29/11: Yahoo GC=F già su GCG27 dal 30/11; spread +28,10
@@ -3007,7 +3011,7 @@ _ROLL_BASIS_TABLE = {
 }
 
 # Voci della tabella fissa che sono stime: il rilevamento automatico le sostituisce con la misura vera.
-_ROLL_PROVVISORI = {('CL=F', '2026-12-22'), ('NG=F', '2026-12-30')}
+_ROLL_PROVVISORI = {('BZ=F', '2027-01-02'), ('CL=F', '2026-12-22'), ('NG=F', '2026-12-30')}
 
 # Calendario prossime scadenze futures (aggiornare man mano che si aggiungono righe a _ROLL_BASIS_TABLE)
 # switch_date = prima seduta Yahoo con il contratto nuovo; label = LTD nel formato «SYM GG/MM/AAAA»

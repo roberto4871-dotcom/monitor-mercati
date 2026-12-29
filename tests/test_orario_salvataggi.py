@@ -50,6 +50,17 @@ def test_recupero_dopo_riavvio_solo_entro_2_ore():
     o.giro(r(2026, 12, 22, 23, 45))
     assert len(lanci) == 1
 
+def test_movimenti_e_storico():
+    u = m.ultimo_orario
+    assert u(r(2026, 12, 29, 18, 13), 'movimenti.yml') == r(2026, 12, 29, 17, 40)
+    assert u(r(2026, 12, 29, 23, 30), 'salva-storico.yml') == r(2026, 12, 29, 23, 0)
+    assert u(r(2027, 1, 2, 10, 0), 'salva-storico.yml') == r(2027, 1, 2, 9, 30)      # sabato
+    lanci = []
+    o = m.Orologio('x', salvato=lambda s, t: False, occupato=lambda t: False,
+                   lancia=lambda t: lanci.append(1), workflow='movimenti.yml')
+    o.giro(r(2026, 12, 29, 17, 40))
+    assert len(lanci) == 1
+
 if __name__ == '__main__':
     for n, t in list(globals().items()):
         if n.startswith('test_'):

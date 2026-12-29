@@ -23,6 +23,9 @@ jobs:
         with:
           sparse-checkout: .github/scripts
       - id: p
+        env:
+          SALTA_SE_SALVATO: 'salva-storico.yml'
+          GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/porta_oraria.py "${{ github.event.schedule }}" '0 22 * * 1-5=+1' '0 21 * * 1-5=+2' '30 8 * * 6=+1' '30 7 * * 6=+2'
 
   salva:

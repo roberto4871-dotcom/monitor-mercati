@@ -20,6 +20,10 @@ def test():
     # gas naturale: provvisoria, applicata solo dal 30/12, registrata subito
     assert eff('NG=F', D(2026, 12, 29)) == [] and eff('NG=F', D(2026, 12, 30)) == [('2026-12-30', -0.319)]
     assert reg('NG=F', '2026-12-30') and not reg('NG=F', '2026-12-30', definitivo=True)
+    # Brent: registrato prima della scadenza del 31/12, ma applicato solo dal 2/1 (prima la serie e' BZG27)
+    assert reg('BZ=F', '2027-01-02') and not reg('BZ=F', '2027-01-02', definitivo=True)
+    assert [x[0] for x in eff('BZ=F', D(2027, 1, 1))] == ['2026-12-01']
+    assert ('2027-01-02', -2.11) in eff('BZ=F', D(2027, 1, 2))
     # voci fisse gia' passate invariate
     assert ('2026-12-01', -5.22) in eff('BZ=F', D(2026, 12, 20))
     # continuita' della serie: vecchio contratto +basis prima dello switch = nuovo contratto
