@@ -3,17 +3,10 @@
   "dati_al": "2026-12-28",
   "generato_il": "2026-12-28T21:22:07.667393+00:00",
   "conteggio": {
-    "BUY": 61,
+    "BUY": 60,
     "SELL": 40
   },
   "cambi_venerdi": [
-    {
-      "simbolo": "ICOP.MI",
-      "nome": "iSh. Copper Miners UCITS",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "forza": "Medio"
-    },
     {
       "simbolo": "NG=F",
       "nome": "Gas Naturale",
@@ -1284,33 +1277,6 @@
       "sedute": 3,
       "nuovo": true,
       "segnale_venerdi_prec": "BUY"
-    },
-    {
-      "simbolo": "ICOP.MI",
-      "nome": "iSh. Copper Miners UCITS",
-      "segnale": "BUY",
-      "prezzo": 28.6,
-      "data_prezzo": "2026-12-28",
-      "fonte_prezzo": "barra_giornaliera",
-      "data_ultimo_scambio": "2026-12-28",
-      "fonte_storico": null,
-      "categoria": "INFRASTRUTTURA ENERGETICA AI",
-      "link": "https://monitor-mercati-production.up.railway.app/monitor-mercati.html#ICOP.MI",
-      "var_1s": 0.7,
-      "var_1m": 14.86,
-      "var_3m": -3.05,
-      "dist_mm200": 4.2,
-      "trend": "↗ Recupero in corso",
-      "azione": "Accumula",
-      "forza": "Medio",
-      "forza_punti": 75,
-      "avviso": "",
-      "data_segnale": "2026-12-28",
-      "segnale_dal": "2026-12-28",
-      "segnale_prec": "NEUTRO",
-      "sedute": 1,
-      "nuovo": true,
-      "segnale_venerdi_prec": "NEUTRO"
     },
     {
       "simbolo": "BARN.SW",
@@ -3285,14 +3251,6 @@
     }
   ],
   "cambi_settimana": [
-    {
-      "simbolo": "ICOP.MI",
-      "nome": "iSh. Copper Miners UCITS",
-      "da": "NEUTRO",
-      "a": "BUY",
-      "data": "2026-12-28",
-      "forza": "Medio"
-    },
     {
       "simbolo": "JPM",
       "nome": "JP Morgan",
