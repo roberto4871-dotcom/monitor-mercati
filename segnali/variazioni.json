@@ -1,6 +1,236 @@
 {
- "aggiornato_il": "2026-12-30T06:02:10Z",
+ "aggiornato_il": "2026-12-30T16:42:59Z",
  "eventi": [
+  {
+   "simbolo": "AIR.PA",
+   "nome": "Airbus",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "AMS.SW",
+   "nome": "AMS-Osram",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "BMW.DE",
+   "nome": "BMW",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "BNP.PA",
+   "nome": "BNP Paribas",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "BRK-B",
+   "nome": "Berkshire Hath. B",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "BRNT.L",
+   "nome": "WisdomTree Brent Crude",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "CFR.SW",
+   "nome": "Richemont",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "EMSN.SW",
+   "nome": "EMS-Chemie",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "ENEL.MI",
+   "nome": "Enel",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "FHZN.SW",
+   "nome": "Flughafen Zürich",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "FORN.SW",
+   "nome": "Forbo Holding",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "FSKY.L",
+   "nome": "First Trust Cloud Computing",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "HG=F",
+   "nome": "Rame (Copper)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "ITWN.L",
+   "nome": "iSh. MSCI Taiwan",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "ITWN.MI",
+   "nome": "iShares MSCI Taiwan",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "PHIA.AS",
+   "nome": "Philips",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "PWR",
+   "nome": "Quanta Services",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "SUN.SW",
+   "nome": "Sulzer",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "URNU.L",
+   "nome": "Global X Uranium",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "XLCS.L",
+   "nome": "Invesco Communic. S&P US Sector",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "ZW=F",
+   "nome": "Grano (Wheat)",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
+  {
+   "simbolo": "^KS11",
+   "nome": "KOSPI (Corea)",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T16:42:59Z"
+  },
   {
    "simbolo": "AMS.SW",
    "nome": "AMS-Osram",
