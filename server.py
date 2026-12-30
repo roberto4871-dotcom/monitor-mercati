@@ -14,6 +14,7 @@ import threading
 import datetime
 import concurrent.futures
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import storico_tassi
 import quotazioni as _quotazioni
 import fonti_macro as _fonti
 import ripetizioni as _ripetizioni
@@ -6671,8 +6672,8 @@ _movimenti_cache      = {'data': None, 'ts': 0}
 _movimenti_cache_lock = threading.Lock()
 MOVIMENTI_TTL = 600  # 10 min
 
-_prev_yields_cache      = {'btp10': None, 'bund10': None, 'data': None, 'ts': 0}
-_prev_yields_cache_lock = threading.Lock()
+_storico10_cache      = {'data': [], 'ts': 0}
+_storico10_cache_lock = threading.Lock()
 
 _ecb_eurusd_cache      = {'data': None, 'ts': 0}
 _ecb_eurusd_cache_lock = threading.Lock()
@@ -6708,34 +6709,23 @@ def _get_ecb_eurusd():
         return None
 
 
-def _get_prev_yields():
-    """Return (btp10, bund10, data_str) from bond/storico_10a.json (GitHub dati-segnali)."""
-    with _prev_yields_cache_lock:
-        if (_prev_yields_cache['ts'] and
-                time.time() - _prev_yields_cache['ts'] < 23 * 3600):
-            return (_prev_yields_cache['btp10'], _prev_yields_cache['bund10'],
-                    _prev_yields_cache.get('data'))
+def _storico_10a():
+    """bond/storico_10a.json dal ramo dati-segnali (tenuto in memoria 10 minuti)."""
+    with _storico10_cache_lock:
+        if _storico10_cache['ts'] and time.time() - _storico10_cache['ts'] < 600:
+            return _storico10_cache['data']
     try:
         import urllib.request
         url = ('https://raw.githubusercontent.com/roberto4871-dotcom/'
                'monitor-mercati/dati-segnali/bond/storico_10a.json')
         with urllib.request.urlopen(url, timeout=10) as r:
             storico = json.loads(r.read())
-        today_str = str(datetime.date.today())
-        prev_entries = [e for e in storico if str(e.get('data', '')) < today_str]
-        if not prev_entries:
-            return None, None, None
-        last = max(prev_entries, key=lambda e: str(e['data']))
-        btp10 = last.get('btp10')
-        bund10 = last.get('bund10')
-        data  = last.get('data')
-        with _prev_yields_cache_lock:
-            _prev_yields_cache.update({'btp10': btp10, 'bund10': bund10,
-                                       'data': data, 'ts': time.time()})
-        return btp10, bund10, data
+        with _storico10_cache_lock:
+            _storico10_cache.update({'data': storico, 'ts': time.time()})
+        return storico
     except Exception as e:
-        print(f'[movimenti] prev yields fetch error: {e}', flush=True)
-        return None, None, None
+        print(f'[movimenti] storico 10a error: {e}', flush=True)
+        return _storico10_cache['data']
 
 
 def _rome_time():
@@ -6784,10 +6774,10 @@ def _movimenti_impl():
     import pandas as pd
 
     # Fetch ECB EUR/USD, prev yields in background while downloading market data
-    _yields_result = [None, None, None]
+    _storico_result = [[]]
     _ecb_result    = [None]
     def _fetch_yields_bg():
-        _yields_result[0], _yields_result[1], _yields_result[2] = _get_prev_yields()
+        _storico_result[0] = _storico_10a()
     def _fetch_ecb_bg():
         _ecb_result[0] = _get_ecb_eurusd()
     _yt = threading.Thread(target=_fetch_yields_bg, daemon=True)
@@ -6810,9 +6800,7 @@ def _movimenti_impl():
         mkt_raw = None
 
     _yt.join(timeout=12); _et.join(timeout=15)
-    btp10_prev, bund10_prev, btp_prev_data = _yields_result
     ecb_rates = _ecb_result[0]   # list[(date_str, rate)] sorted asc, or None
-    print(f'[movimenti] btp10_prev={btp10_prev} bund10_prev={bund10_prev}', flush=True)
 
     is_multi = (mkt_raw is not None and not mkt_raw.empty and
                 isinstance(mkt_raw.columns, pd.MultiIndex))
@@ -6892,31 +6880,30 @@ def _movimenti_impl():
             'superata':  abs(var) >= soglia,
         })
 
-    # BTP/Bund yields from bond state (bonds is a list, populated by background thread)
-    bonds_snap = _bond_state.get('bonds') or []
-    cur_curve  = _bond_yield_curve(bonds_snap) if bonds_snap else {}
-    # btp10_prev / bund10_prev already fetched concurrently above
-
-    def _find_10yr(pts):
-        if not pts:
-            return None
-        best = min(pts, key=lambda x: abs(x[0] - 10))
-        return round(best[1], 3) if abs(best[0] - 10) <= 4 else None
-
-    btp10_cur  = _find_10yr(cur_curve.get('BTP',  []))
-    bund10_cur = _find_10yr(cur_curve.get('Bund', []))
+    # BTP/Bund: la chiusura delle 17:30 usata dallo Specchio (CNBC), non la curva dei titoli
+    with _bond_state_lock:
+        _snap = dict(_bond_state.get('official_close_snap') or {})
+        _vive = dict(_bond_state.get('cnbc_bonds') or {})
+    rif = storico_tassi.riferimento(_snap, _vive, rome_dt)
+    btp10_cur, bund10_cur, data_tassi, chiusura_uff = rif or (None, None, None, False)
+    prima = storico_tassi.precedente(_storico_result[0], data_tassi) if rif else None
+    btp10_prev    = prima.get('btp10')  if prima else None
+    bund10_prev   = prima.get('bund10') if prima else None
+    btp_prev_data = prima.get('data')   if prima else None
 
     if btp10_cur is not None:
         var_btp = round((btp10_cur - btp10_prev) * 100, 1) if btp10_prev is not None else None
         strumenti.append({
             'nome':      'BTP 10 anni',
             'simbolo':   'BTP_10Y',
+            'fonte':     'CNBC',
             'livello':   btp10_cur,
             'prec':      btp10_prev,
             'data_prec': btp_prev_data,
             'var':       var_btp,
             'unita':     '%',
-            'ora_dato':  str(today),
+            'ora_dato':  data_tassi,
+            'chiusura_ufficiale': chiusura_uff,
             'chiuso':    eu_closed,
             'soglia':    15,
             'superata':  abs(var_btp) >= 15 if var_btp is not None else False,
@@ -6930,13 +6917,15 @@ def _movimenti_impl():
         strumenti.append({
             'nome':      'Spread BTP-Bund 10 anni',
             'simbolo':   'BTP_BUND_SPREAD',
-            'fonte':     'curva',
+            'fonte':     'CNBC',
+            'bund10':    bund10_cur,
             'livello':   spread_cur_pb,   # punti base (es. 93, non 0.93)
             'prec':      spread_prev_pb,
             'data_prec': btp_prev_data,
             'var':       var_spread,
             'unita':     'pb',
-            'ora_dato':  str(today),
+            'ora_dato':  data_tassi,
+            'chiusura_ufficiale': chiusura_uff,
             'chiuso':    eu_closed,
             'soglia':    15,
             'superata':  abs(var_spread) >= 15 if var_spread is not None else False,

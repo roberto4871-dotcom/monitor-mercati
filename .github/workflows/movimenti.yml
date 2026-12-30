@@ -84,24 +84,27 @@ jobs:
 
           # Aggiorna bond/storico_10a.json con l'entry di oggi (BTP10, Bund10, spread_pb)
           python3 - <<'PYEOF'
-          import json, os, datetime
+          import json, os
 
           with open('/tmp/movimenti.json') as f:
               mv = json.load(f)
 
+          # nello storico entrano solo le chiusure ufficiali, datate al giorno di Borsa
           btp10, bund10, spread_pb, ora_dato = None, None, None, None
           for s in mv.get('strumenti', []):
+              if not s.get('chiusura_ufficiale'):
+                  continue
               if s['nome'] == 'BTP 10 anni':
                   btp10    = s.get('livello')
                   ora_dato = s.get('ora_dato')
               elif s['nome'] == 'Spread BTP-Bund 10 anni':
                   spread_pb = s.get('livello')   # già in punti base
+                  bund10    = s.get('bund10')
 
-          if btp10 is None:
-              print('BTP10 assente, storico non aggiornato'); exit(0)
+          if btp10 is None or spread_pb is None:
+              print('Nessuna chiusura ufficiale BTP/Bund, storico non aggiornato'); exit(0)
 
-          bund10 = round(btp10 - spread_pb / 100, 4) if spread_pb is not None else None
-          today  = ora_dato or str(datetime.date.today())
+          today = ora_dato
 
           path = 'bond/storico_10a.json'
           storico = json.load(open(path)) if os.path.exists(path) else []
