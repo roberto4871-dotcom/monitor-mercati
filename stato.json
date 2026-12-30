@@ -1,5 +1,5 @@
 {
-  "generato_il": "2026-12-30T03:55:38+01:00",
+  "generato_il": "2026-12-30T03:56:17+01:00",
   "ok": true,
   "rollover_mancante": [],
   "rollover_errore": {},
@@ -95,6 +95,13 @@
     "titoli/dividendi.json": {
       "aggiornato_il": "2026-12-30T03:55:37+01:00",
       "dati_al": "2026-12-30",
+      "righe": 142,
+      "ok": true,
+      "errore": null
+    },
+    "titoli/azioni.json": {
+      "aggiornato_il": "2026-12-30T03:55:11+01:00",
+      "dati_al": "2026-12-29",
       "righe": 142,
       "ok": true,
       "errore": null
