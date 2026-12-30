@@ -1,6 +1,69 @@
 {
- "aggiornato_il": "2026-12-30T16:42:59Z",
+ "aggiornato_il": "2026-12-30T22:32:10Z",
  "eventi": [
+  {
+   "simbolo": "AD.AS",
+   "nome": "Ahold Delhaize",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T22:32:10Z"
+  },
+  {
+   "simbolo": "EMB",
+   "nome": "EM Bond USD (ETF)",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T22:32:10Z"
+  },
+  {
+   "simbolo": "FORN.SW",
+   "nome": "Forbo Holding",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T22:32:10Z"
+  },
+  {
+   "simbolo": "FSKY.L",
+   "nome": "First Trust Cloud Computing",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T22:32:10Z"
+  },
+  {
+   "simbolo": "MA",
+   "nome": "Mastercard",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T22:32:10Z"
+  },
+  {
+   "simbolo": "TUR.PA",
+   "nome": "Amundi MSCI Turkey",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-30",
+   "registrato_il": "2026-12-30T22:32:10Z"
+  },
   {
    "simbolo": "AIR.PA",
    "nome": "Airbus",
