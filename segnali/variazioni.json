@@ -1,6 +1,59 @@
 {
- "aggiornato_il": "2026-12-31T16:42:40Z",
+ "aggiornato_il": "2026-12-31T22:32:28Z",
  "eventi": [
+  {
+   "simbolo": "AMD",
+   "nome": "AMD",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T22:32:28Z"
+  },
+  {
+   "simbolo": "GEV",
+   "nome": "GE Vernova",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T22:32:28Z"
+  },
+  {
+   "simbolo": "META",
+   "nome": "Meta Platforms",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T22:32:28Z"
+  },
+  {
+   "simbolo": "QQQ",
+   "nome": "Invesco QQQ Trust",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T22:32:28Z"
+  },
+  {
+   "simbolo": "T",
+   "nome": "AT&T",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T22:32:28Z"
+  },
   {
    "simbolo": "399001.SZ",
    "nome": "SZSE Component",
