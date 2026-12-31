@@ -1,6 +1,268 @@
 {
- "aggiornato_il": "2026-12-31T06:02:21Z",
+ "aggiornato_il": "2026-12-31T16:42:40Z",
  "eventi": [
+  {
+   "simbolo": "399001.SZ",
+   "nome": "SZSE Component",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "AMD",
+   "nome": "AMD",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "AMZN",
+   "nome": "Amazon",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "AUCO.L",
+   "nome": "L&G Gold Mining",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "BNP.PA",
+   "nome": "BNP Paribas",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "BRK-B",
+   "nome": "Berkshire Hath. B",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "BRNT.L",
+   "nome": "WisdomTree Brent Crude",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "CFR.SW",
+   "nome": "Richemont",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "DFNS.L",
+   "nome": "VanEck Defense",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "GC=F",
+   "nome": "Oro",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "GEV",
+   "nome": "GE Vernova",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "HD",
+   "nome": "Home Depot",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "IBGL.AS",
+   "nome": "EUR Govt Bond Broad (ETF)",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "INS.PA",
+   "nome": "AMU STOXX 600 Insurance",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Forte",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "META",
+   "nome": "Meta Platforms",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "MUV2.DE",
+   "nome": "Munich Re",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "NUCL.L",
+   "nome": "VanEck Uranium & Nuclear",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "PYPL",
+   "nome": "PayPal",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "QQQ",
+   "nome": "Invesco QQQ Trust",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "RBOT.L",
+   "nome": "iSh. Automation & Robotics",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "TLT",
+   "nome": "US Treasury 20+Y (ETF)",
+   "da": "NEUTRO",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "TUR.PA",
+   "nome": "Amundi MSCI Turkey",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "UNH",
+   "nome": "UnitedHealth Group",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "V",
+   "nome": "Visa",
+   "da": "BUY",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
+  {
+   "simbolo": "ZW=F",
+   "nome": "Grano (Wheat)",
+   "da": "n.d.",
+   "a": "SELL",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2026-12-31T16:42:40Z"
+  },
   {
    "simbolo": "AD.AS",
    "nome": "Ahold Delhaize",
