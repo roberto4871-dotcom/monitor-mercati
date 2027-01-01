@@ -1,6 +1,59 @@
 {
- "aggiornato_il": "2026-12-31T22:32:28Z",
+ "aggiornato_il": "2027-01-01T06:03:44Z",
  "eventi": [
+  {
+   "simbolo": "BNP.PA",
+   "nome": "BNP Paribas",
+   "da": "NEUTRO",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Forte",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2027-01-01T06:03:44Z"
+  },
+  {
+   "simbolo": "BRK-B",
+   "nome": "Berkshire Hath. B",
+   "da": "n.d.",
+   "a": "BUY",
+   "tipo": "entrato",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2027-01-01T06:03:44Z"
+  },
+  {
+   "simbolo": "HD",
+   "nome": "Home Depot",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2027-01-01T06:03:44Z"
+  },
+  {
+   "simbolo": "PYPL",
+   "nome": "PayPal",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Debole",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2027-01-01T06:03:44Z"
+  },
+  {
+   "simbolo": "WFC",
+   "nome": "Wells Fargo",
+   "da": "SELL",
+   "a": "NEUTRO",
+   "tipo": "uscito",
+   "motivo": "neutro",
+   "forza": "Medio",
+   "dati_al": "2026-12-31",
+   "registrato_il": "2027-01-01T06:03:44Z"
+  },
   {
    "simbolo": "AMD",
    "nome": "AMD",
