@@ -82,12 +82,12 @@ C | Citigroup | SELL | 2026-12-28 | SI | 109.7000 | 2026-12-31 | TITOLI USA | -2
 PHAG.AS | WisdomTree Phys. Silver | SELL | 2026-10-22 | NO | 36.0300 | 2026-12-31 | ETF COMM. MASTER | 0.04 | 0.33 | -26.30 | -27.0 | → Laterale | Riduci | Debole | 28 | 
 ITWN.L | iSh. MSCI Taiwan | SELL | 2026-12-30 | SI | 12360.0000 | 2026-12-31 | ETF INDICI | 2.07 | 0.64 | -21.85 | -9.3 | → Laterale | Riduci | Debole | 27 | 
 VACN.SW | VAT Group | SELL | 2026-10-30 | NO | 473.7000 | 2026-12-30 | SVIZZERA | 0.36 | -2.63 | -30.42 | -19.9 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
-BTC-USD | Bitcoin (USD) | SELL | 2026-12-27 | SI | 49012.0391 | 2027-01-01 | VALUTA | -0.46 | 4.44 | -36.51 | -27.9 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
 ^KS11 | KOSPI (Corea) | SELL | 2026-12-30 | SI | 5177.7998 | 2026-12-30 | INDICE AZIONARIO | -1.31 | -0.83 | -24.64 | -20.1 | Ribasso su tutti i periodi | Riduci | Medio | 26 | 
 COPX.MI | Gl.X Copper Miners UCITS | SELL | 2026-12-29 | SI | 44.2250 | 2026-12-30 | INFRASTRUTTURA ENERGETICA AI | -0.15 | 5.07 | -24.74 | -18.4 | ↘ Pressione ribassista | Riduci | Debole | 26 | 
 SI=F | Argento (Silver) | SELL | 2026-10-14 | NO | 42.7360 | 2026-12-31 | MATERIA PRIMA | 0.74 | -0.14 | -30.14 | -31.3 | ↘ Pressione ribassista | Riduci | Debole | 25 | 
 ITWN.MI | iShares MSCI Taiwan | SELL | 2026-12-30 | SI | 146.6000 | 2026-12-30 | ETF SINGLE COUNTRY | 3.09 | -0.39 | -21.41 | -8.4 | ↘ Pressione ribassista | Riduci | Debole | 25 | 
 ^TWII | Taiwan Weighted | SELL | 2026-12-23 | NO | 38835.2695 | 2026-12-31 | INDICE AZIONARIO | 2.09 | -6.51 | -18.47 | -8.3 | ↘ Pressione ribassista | Riduci | Debole | 25 | 
+BTC-USD | Bitcoin (USD) | SELL | 2026-12-27 | SI | 48316.0703 | 2027-01-01 | VALUTA | -1.87 | 2.95 | -37.41 | -28.9 | ↘ Pressione ribassista | Riduci | Debole | 23 | 
 CL=F | Petrolio WTI | SELL | 2026-12-23 | NO | 80.8700 | 2026-12-31 | MATERIA PRIMA | -0.07 | -6.41 | -12.92 | -9.3 | Ribasso in rallentamento | Riduci | Medio | 22 | 
 BABA | Alibaba Group | SELL | 2026-11-09 | NO | 82.1900 | 2026-12-31 | TITOLI USA | -3.63 | -7.18 | -23.51 | -27.0 | Ribasso su tutti i periodi | Riduci | Medio | 21 | 
 URNU.L | Global X Uranium | SELL | 2026-12-30 | SI | 17.3820 | 2026-12-31 | ETF MEGATREND | -3.26 | 2.65 | -28.51 | -32.1 | ↘ Pressione ribassista | Riduci | Debole | 21 | 
