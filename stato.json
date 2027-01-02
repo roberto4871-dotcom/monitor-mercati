@@ -1,8 +1,10 @@
 {
-  "generato_il": "2027-01-02T03:51:52+01:00",
-  "ok": true,
+  "generato_il": "2027-01-02T07:02:37+01:00",
+  "ok": false,
   "rollover_mancante": [],
-  "rollover_errore": {},
+  "rollover_errore": {
+    "BZ=F": "no data for BZG27 (exch=None)"
+  },
   "rollover_rilevato": {},
   "files": {
     "segnali/ultimo.json": {
@@ -13,14 +15,14 @@
       "errore": null
     },
     "segnali/snapshot.json": {
-      "aggiornato_il": "2027-01-01T22:30:47.983914+00:00",
+      "aggiornato_il": "2027-01-02T06:00:40.125645+00:00",
       "dati_al": "2026-12-31",
       "righe": 16,
       "ok": true,
       "errore": null
     },
     "segnali/trend.json": {
-      "aggiornato_il": "2027-01-01T22:30:44.372986+00:00",
+      "aggiornato_il": "2027-01-02T06:00:36.857537+00:00",
       "dati_al": "2026-12-31",
       "righe": 7,
       "ok": true,
@@ -34,7 +36,7 @@
       "errore": null
     },
     "segnali/settori.json": {
-      "aggiornato_il": "2027-01-01T21:49:37.527120+00:00",
+      "aggiornato_il": "2027-01-02T05:26:23.960530+00:00",
       "dati_al": "2026-12-31",
       "righe": 1,
       "ok": true,
@@ -48,7 +50,7 @@
       "errore": null
     },
     "portafogli/rendimenti.json": {
-      "aggiornato_il": "2027-01-01T22:32:27.062374+00:00",
+      "aggiornato_il": "2027-01-02T06:02:05.028841+00:00",
       "dati_al": "2026-12-30",
       "righe": 20,
       "ok": true,
@@ -65,21 +67,21 @@
       "errore": null
     },
     "serie/6mesi.json": {
-      "aggiornato_il": "2027-01-01T22:32:15.107898+00:00",
+      "aggiornato_il": "2027-01-02T06:01:54.026459+00:00",
       "dati_al": "2026-12-31",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "serie/nomi.json": {
-      "aggiornato_il": "2027-01-01T22:32:16.069491+00:00",
+      "aggiornato_il": "2027-01-02T06:01:54.769839+00:00",
       "dati_al": "2027-01-01",
       "righe": 436,
       "ok": true,
       "errore": null
     },
     "bond/titoli.json": {
-      "aggiornato_il": "2027-01-01T22:16:20.412801+01:00",
+      "aggiornato_il": "2027-01-02T05:47:06.283917+01:00",
       "dati_al": "2027-01-01",
       "righe": 1271,
       "ok": true,
@@ -89,20 +91,6 @@
       "aggiornato_il": null,
       "dati_al": "2026-12-30",
       "righe": 9,
-      "ok": true,
-      "errore": null
-    },
-    "titoli/dividendi.json": {
-      "aggiornato_il": "2027-01-02T03:51:00+01:00",
-      "dati_al": "2027-01-01",
-      "righe": 142,
-      "ok": true,
-      "errore": null
-    },
-    "titoli/azioni.json": {
-      "aggiornato_il": "2027-01-02T03:50:40+01:00",
-      "dati_al": "2026-12-31",
-      "righe": 142,
       "ok": true,
       "errore": null
     }
